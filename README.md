@@ -43,7 +43,7 @@ Works best on a computer (Chrome, Edge, Firefox). Phones aren't supported yet.
 | File / folder | What it is |
 |---|---|
 | `index.html` | The website |
-| `app.html` | The G-Warp Beta app (one single file, ~2.3 MB). **Only the developer or the owner changes it.** |
+| `app.html` | The G-Warp Beta app (one single file, ~2.3 MB). **Only verified the developer or the owner changes it.** |
 | `TODO.txt` | The main to-do list (URGENT / NOW / LATER / DONE) |
 | `ENGINE-MAP.txt` | The REAL names inside G-Warp's engine. Read before writing code. |
 | `STYLE-GUIDE.txt` | G-Warp's look, words and what's not allowed (brands, characters…) |
