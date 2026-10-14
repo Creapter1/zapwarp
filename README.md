@@ -50,8 +50,8 @@ Works best on a computer (Chrome, Edge, Firefox). Phones aren't supported yet.
 
 ## How it's built (the team)
 - **Owner (Creapter1):** decides everything, tests every update with screenshots.
-- **The reviewer:** first engineer + UI research. **The tester:** Scratch behaviour specs + tests. **The lab helper:** lab scientist (3 versions of every fix). **The designer:** icons and pictures.
-- **The developer:** checks everyone's work, fixes it, tests it, merges it into `app.html` and puts it on the website.
+- **The reviewer:** planning, research review, test design and evidence reconciliation. **The tester:** Scratch behavior specs/tests and extension audit. **The lab helper:** isolated A/B/C proposals and lab reports. **The designer:** original G-Warp visual assets.
+- **The developer:** the only AI authorized for main app engineering and `app.html`/`index.html` changes, subject to active-model verification and owner approval.
 - Everyone follows `TEAM.txt`. Typing **continue** to any AI means "re-read the files and keep going".
 
 ## Roadmap
