@@ -44,7 +44,7 @@ Works best on a computer (Chrome, Edge, Firefox). Phones aren't supported yet.
 | File / folder | What it is |
 |---|---|
 | `index.html` | The website |
-| `app.html` | The G-Warp Beta app (one single file, ~2.3 MB). **Only verified the developer or the owner changes it.** |
+| `app.html` | The G-Warp Beta app (one single file, ~2.3 MB). Any AI may add an explicitly assigned, uniquely marked inert proposal only; the developer alone may connect/integrate live behavior after model verification and owner authorization. |
 | `TODO.txt` | The main to-do list (URGENT / NOW / LATER / DONE) |
 | `ENGINE-MAP.txt` | The REAL names inside G-Warp's engine. Read before writing code. |
 | `STYLE-GUIDE.txt` | G-Warp's look, words and what's not allowed (brands, characters…) |
