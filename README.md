@@ -52,7 +52,7 @@ Works best on a computer (Chrome, Edge, Firefox). Phones aren't supported yet.
 ## How it's built (the team)
 - **Owner (Creapter1):** decides everything, tests every update with screenshots.
 - **The reviewer:** planning, research review, test design and evidence reconciliation. **The tester:** Scratch behavior specs/tests and extension audit. **The lab helper:** isolated A/B/C proposals and lab reports. **The designer:** original G-Warp visual assets.
-- **The developer:** the only AI authorized for main app engineering and `app.html`/`index.html` changes, subject to active-model verification and owner approval.
+- **All AIs:** may research, test and prepare code proposals; any proposal placed in `app.html` must remain inert and disconnected. **The developer:** sole AI authorized to connect/integrate proposals and conduct official side-by-side visual/runtime review and screenshots, subject to active-model verification and owner approval.
 - Everyone follows `TEAM.txt`. Typing **continue** to any AI means "re-read the files and keep going".
 
 ## Roadmap
