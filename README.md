@@ -32,7 +32,7 @@ No account is needed. Online project loading, extensions and services you set up
 
 ## team
 
-Creapter1 owns every decision and approves every release. The team is **The developer** (builds into the app) and **The reviewer** (research, reviews, tests, icons and art), with the developer as a helper. The designer, the tester and the lab helper are retired; their work is in `archive/`. Before contributing, read the [rules](README.md) and the [to-do list](team/TEAM-TODO.md). "Continue" means: reread the to-do and status files and resume the next job.
+Creapter1 owns every decision and approves every release. The team is **The developer** (builds into the app) and **The reviewer** (research, reviews, tests, icons and art), with the developer as a helper. The designer, the tester and the lab helper are retired. **team: work on the team branch** – read its rules and to-do list first. Nothing goes live until the owner merges it into main.
 
 ## Licence and independence
 
