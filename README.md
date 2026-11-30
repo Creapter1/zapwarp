@@ -24,7 +24,6 @@ It works like Scratch/TurboWarp (same blocks, same project files), but it has it
 | `docs/` | documentation pages and tutorials |
 | `site/` | extra website files |
 | `desktop/` | the Windows desktop version (exe build files) |
-| `research/` | "how to make a game" notes that G-Spark (the built-in AI helper) reads |
 
 ## Beta notes
 
