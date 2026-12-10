@@ -537,7 +537,7 @@
       if (orig.__gwHuntfix) return;
       const wrapped = function (node) {
         try {
-          if (node && node.tagName === 'SCRIPT' && /cdn\.jsdelivr\.net\/gh\/Creapter1\/gwarp@team\/packs-dev\/packs\.js/i.test(node.src || '')) {
+          if (node && node.tagName === 'SCRIPT' && /cdn\.jsdelivr\.net\/gh\/Creapter1\/(?:gwarp|zapwarp)@team\/packs-dev\/packs\.js/i.test(node.src || '')) {
             node.src = 'packs-dev/packs.js';
             mark('dev-pack-local');
           }
