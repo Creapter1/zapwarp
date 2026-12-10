@@ -1,6 +1,6 @@
-# G-Warp
+# ZapWarp
 
-G-Warp (short for **G Wrapper**) is a free, fan-made block-coding and game-making app. Connect blocks to make games, animations and interactive stories, draw costumes, and create music – with G-Warp's own dark electric look and the G-Spark mascot.
+ZapWarp (formerly G-Warp) is a free, fan-made block-coding and game-making app. Connect blocks to make games, animations and interactive stories, draw costumes, and create music – with ZapWarp's own dark electric look and the G-Spark mascot.
 
 It works like Scratch/TurboWarp (same blocks, same project files), but it has its own style. It is in **beta**: keep a backup of important projects.
 
@@ -8,8 +8,8 @@ It works like Scratch/TurboWarp (same blocks, same project files), but it has it
 
 | | |
 |---|---|
-| **[Open the app](app.html)** | the G-Warp editor |
-| **[Website](index.html)** | the G-Warp homepage |
+| **[Open the app](app.html)** | the ZapWarp editor |
+| **[Website](index.html)** | the ZapWarp homepage |
 | **[Documentation](docs/index.html)** | [getting started](docs/start.html), [FAQ](docs/faq.html), guides, [tutorials](docs/tutorials/index.html), [glossary](docs/glossary.html), [parents & teachers](docs/parents.html) |
 | **[Licence (MIT)](LICENSE)** | free to use; see [credits](docs/credits.html) for third-party parts |
 | **Rules** | [Terms of Service](docs/terms.html), [Privacy Policy](docs/privacy.html), [Security policy](SECURITY.md) |
@@ -37,5 +37,5 @@ Creapter1 makes ZapWarp, owns every decision and approves every release. Nothing
 
 ## Licence and independence
 
-The code in this repository is released under the **[MIT License](LICENSE)**. Third-party extensions may have their own creators and licences – check each one before redistributing. G-Warp is an independent fan project and is **not** made by or connected to Scratch, the Scratch Foundation, MIT, TurboWarp or PenguinMod.
-G-Warp's own code is MIT licensed (see LICENSE). Libraries, fonts and extensions made by others keep their own licenses: see the [Credits](docs/credits.html) page. The name, logo and mascots are not covered by the MIT License: see [brand/TRADEMARK.md](brand/TRADEMARK.md).
+The code in this repository is released under the **[MIT License](LICENSE)**. Third-party extensions may have their own creators and licences – check each one before redistributing. ZapWarp is an independent fan project and is **not** made by or connected to Scratch, the Scratch Foundation, MIT, TurboWarp or PenguinMod.
+ZapWarp's own code is MIT licensed (see LICENSE). Libraries, fonts and extensions made by others keep their own licenses: see the [Credits](docs/credits.html) page. The name, logo and mascots are not covered by the MIT License: see [brand/TRADEMARK.md](brand/TRADEMARK.md).
