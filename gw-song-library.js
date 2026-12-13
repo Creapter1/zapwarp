@@ -204,7 +204,7 @@ window.GW_SONG_LIBRARY = {
 ["tropical","Tropical House","Electronic & Dance",112,0,"tropical","house","bouncy",{"melody":["Pluck Synth","Music Box"],"backing":["Acoustic Guitar"],"bass":["Sub Bass"],"drums":["Pop Kit","Shaker"],"fills":["Risers & Crashes"]}],
 ["trap","Trap","Hip-Hop & Urban",140,0,"trap","trap","trap",{"melody":["Music Box"],"backing":["Synth Pad"],"bass":["808 Bass"],"drums":["808 Kit","808 Hi-Hats"],"fills":["Risers & Crashes"]}],
 ["drill","Drill","Hip-Hop & Urban",142,0,"drill","trap","trap",{"melody":["Grand Piano"],"backing":["String Ensemble"],"bass":["808 Bass"],"drums":["808 Kit"],"fills":["Impacts"]}],
-["sexydrill","Sexy Drill","Hip-Hop & Urban",142,0,"drill","trap","sparse",{"melody":["Vocal Chops"],"backing":["Rhodes Keys"],"bass":["808 Bass"],"drums":["808 Kit","Hand Claps"],"fills":["Risers & Crashes"]}],
+["sexydrill","Melodic Drill","Hip-Hop & Urban",142,0,"drill","trap","sparse",{"melody":["Vocal Chops"],"backing":["Rhodes Keys"],"bass":["808 Bass"],"drums":["808 Kit","Hand Claps"],"fills":["Risers & Crashes"]}],
 ["lofi","Lofi Hip Hop","Hip-Hop & Urban",84,0.14,"lofi","sparse","sparse",{"melody":["Grand Piano"],"backing":["Rhodes Keys"],"bass":["Sub Bass"],"drums":["Lo-fi Kit"],"fills":["Risers & Crashes"]}],
 ["boombap","Boom Bap","Hip-Hop & Urban",90,0.12,"boombap","sparse","sparse",{"melody":["Brass"],"backing":["Rhodes Keys"],"bass":["Electric Bass"],"drums":["Lo-fi Kit"],"fills":["Percussion Fills"]}],
 ["westcoast","West Coast","Hip-Hop & Urban",96,0.08,"westcoast","bouncy","sparse",{"melody":["Lead Synth"],"backing":["Synth Pad"],"bass":["Synth Bass"],"drums":["Pop Kit","Hand Claps"],"fills":["Risers & Crashes"]}],
