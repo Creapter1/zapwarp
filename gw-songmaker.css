@@ -662,6 +662,7 @@ button:focus-visible, select:focus-visible, [role="tab"]:focus-visible, a:focus-
 #gwSndPane-song .gwarr-foot .gwarr-addbar { order: 1; flex: 0 0 auto; margin: 0px 0px 0px auto !important; gap: 6px !important; }
 #gwSndPane-song .gwarr-foot .gwarr-save { order: 2; flex: 0 1 auto; min-width: 0px; margin: 0px; padding: 0px; border: 0px; gap: 8px; flex-wrap: nowrap; }
 #gwSndPane-song .gwarr-foot .gwarr-status { flex: 0 1 auto; min-width: 0px; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#gwSndPane-song .gwarr-foot .gwarr-status{flex:0 0 auto;width:clamp(80px,9cqw,240px);max-width:none} /* 13 Dec (owner: the screen shrank after Surprise me): a long message took room from the colour key, the key wrapped and the music grid got smaller - the line has a fixed width now */
 #gwSndPane-song.gwfit-c .gwarr-sgrid { --dj: 92px; --h: 28px; gap: 6px; }
 #gwSndPane-song.gwfit-c #gwArr :is(.gwarr-actions, .gwarr-foot) .gw7-btn { height: 28px; font-size: 12px; }
 #gwSndPane-song.gwfit-c #gwArr :is(#gwArrPlay, #gwArrStop, #gwArrUndo, #gwArrRedo, #gwArrClear, #gwArrAddPart, #gwArrDupPart, #gwArrRemovePart, #gwArrDownload) { width: 30px; }

@@ -1207,7 +1207,7 @@
   }
   window.GW_SONG_LIVE = { now: () => { if (!P.out || !P.ctx) return null; const p = Math.max(0, Math.floor((P.ctx.currentTime - P.t0) / partSeconds()) + P.from); if (p >= S.parts) return null; return { part: p, energy: realEnergy(p) }; }, /* 2 Nov: Grapher the DJ reads this */ resched: reschedLive, info: () => { const n = P.ctx ? P.ctx.currentTime : 0, o = {}; Object.entries(P.rec || {}).forEach(([p, r]) => { o[p] = r.filter(x => x.w > n).length; }); return o; } };
   function play(fromPart = 0) {
-    stop(true); stopPreview();
+    stop(true); stopPreview(); P.userLook = false; // 13 Dec: a new play follows the play line again
     const ctx = audio(), out = ctx.createGain(); out.connect(ctx.destination);
     const t0 = ctx.currentTime + 0.1; Object.assign(P, { ctx, out, b: buses(ctx, out, t0 - fromPart * partSeconds()), t0, from: fromPart, next: fromPart, rec: {} });
     const pump = () => {
@@ -1329,7 +1329,7 @@
 
   /* ---------------- UI ---------------- */
   const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v; else if (k === 'html') el.innerHTML = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (v != null) el.setAttribute(k, v); } kids.flat().forEach(c => c != null && el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c)); return el; };
-  function setStatus(msg) { const s = by('gwArrStatus'); if (s) s.textContent = msg; }
+  function setStatus(msg) { const s = by('gwArrStatus'); if (s) { s.textContent = msg; s.title = msg; } } // 13 Dec: the whole message on hover (the line has a fixed width)
   /* 8 Nov (A5): the style-change list - add as many as you like, each with a style, a start and an end time, and on/off. */
   function openSections(anchor) {
     let pop = by('gwArrSecPop'); if (pop) { pop.remove(); return; }
@@ -1488,10 +1488,15 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     mount.appendChild(root);
     by('gwArrGrid').addEventListener('click', onGridClick);
     /* (9 Dec): the mouse wheel slides the parts left / right when they don't all fit; sliding by hand pauses the page turning */
-    { const w = by('gwArrGridWrap'), mark = () => { P.userScrollAt = Date.now(); };
+    /* (13 Dec, owner: "scrolling the music sideways jumps all the way to the last part"): while the song played, the page turning
+       pulled the view back to the play line (at once after the scroll bar or a touchpad, 2.5 s after the wheel), and a 2-pixel overflow
+       from the play line's carts stopped the wheel from sliding the parts. Now every sideways move you make yourself counts, and the
+       page turning waits until the play line is back in view. */
+    { const w = by('gwArrGridWrap'), mark = () => { P.userScrollAt = Date.now(); P.userLook = true; };
       w.addEventListener('pointerdown', e => { if (e.target === w) mark(); }, true);
+      w.addEventListener('scroll', () => { const a = P.autoLeft; P.autoLeft = null; if (a == null || Math.abs(w.scrollLeft - a) > 1) mark(); }, { passive: true });
       w.addEventListener('wheel', e => { if (e.ctrlKey || w.scrollWidth <= w.clientWidth + 1) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-        if (!side && w.scrollHeight > w.clientHeight + 1) return; const d = side ? e.deltaX : e.deltaY; if (!d) return;
+        if (!side && w.scrollHeight > w.clientHeight + 8) return; const d = side ? e.deltaX : e.deltaY; if (!d) return;
         e.preventDefault(); mark(); w.scrollLeft += d * (e.deltaMode === 1 ? 40 : 1); }, { passive: false }); }
     try { new ResizeObserver(() => paintMelLines()).observe(by('gwArrGrid')); } catch (e) {} /* (8 Dec, owner): the melody lines follow the grid's width */
     // A7: remember the song BEFORE any setting or Generate / Surprise changes it (capture runs before the control's own handler)
@@ -1693,9 +1698,10 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
   /* (9 Dec, owner: at most 10 parts across, the rest slides sideways): while the song plays the timeline turns the page when
      the needle leaves the view - but not for 2.5 s after you slide it yourself */
   function followNeedle(x) {
-    const w = by('gwArrGridWrap'); if (!w || w.scrollWidth <= w.clientWidth + 1 || Date.now() - (P.userScrollAt || 0) < 2500) return;
-    const lab = P.cols[0] ? P.cols[0].offsetLeft : 0;
-    if (x < w.scrollLeft + lab || x > w.scrollLeft + w.clientWidth - 12) w.scrollLeft = Math.max(0, x - lab - 6);
+    const w = by('gwArrGridWrap'); if (!w || w.scrollWidth <= w.clientWidth + 1) return;
+    const lab = P.cols[0] ? P.cols[0].offsetLeft : 0, inView = x >= w.scrollLeft + lab && x <= w.scrollLeft + w.clientWidth - 12;
+    if (P.userLook) { if (inView && Date.now() - (P.userScrollAt || 0) > 800) P.userLook = false; return; } // 13 Dec: you are looking around - wait
+    if (!inView) { const to = Math.max(0, Math.min(w.scrollWidth - w.clientWidth, x - lab - 6)); P.autoLeft = to; w.scrollLeft = to; }
   }
   /* (9 Dec, owner: "replace the red line with electricity ... a tiny cart with 2 wheels on the top edge and on the bottom edge"):
      the play line is the code area's electric wire (same flow) between two little carts whose wheels turn while the song plays.
