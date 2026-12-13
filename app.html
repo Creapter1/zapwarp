@@ -42,7 +42,7 @@ L.ready=function(){build();return!!L.el;};
 window.gwPlayer.info().then(function(i){L.info=i||{};build();},function(){L.info={};build();});
 var mo=new MutationObserver(function(){if(document.body){build();if(L.el)mo.disconnect();}});mo.observe(document.documentElement,{childList:true});
 document.addEventListener('DOMContentLoaded',build);})();}</script>
-<script src="gw-run-throttle.js?v=15770"></script>
+<script src="gw-run-throttle.js?v=15771"></script>
 <script id="gw-cs-icons">/* (22 Nov, owner rule "no emojis in G-Warp's UI - use real icons"): GW_I makes a Font Awesome icon,
    GW_EMOJI_FA turns the emoji kept in recipe / tip data into the matching icon when it is shown. */
 window.GW_I=c=>{const i=document.createElement('i');i.className='fa-solid '+c;i.setAttribute('aria-hidden','true');return i;};
@@ -5044,7 +5044,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.77.0',label:'Beta v15.77.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.77.1',label:'Beta v15.77.1',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -8189,7 +8189,7 @@ nodes.push(el);cur=b.next;}return nodes;};
 })();
 </script>
 
-<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15770"></script>
+<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15771"></script>
 
 
 <script id="gw-v1561-viewport-stage-fix-js">
@@ -9465,8 +9465,8 @@ window.GW_SONG_HOST = {
   onStop: fn => document.getElementById('stopBtn')?.addEventListener('click', fn)
 };
 </script>
-<script src="gw-song-library.js?v=15770"></script>
-<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15770"></script>
+<script src="gw-song-library.js?v=15771"></script>
+<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15771"></script>
 <script id="gw-v1571-blocks">
 (() => {
   'use strict';
@@ -15802,7 +15802,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
-<script src="gw-a3-skins.js?v=15770" onerror="this.remove()"></script><script src="gw-a3-settings.js?v=15770" onerror="this.remove()"></script><!-- 9 Dec 2026 (A3): skins for extensions (Animated Text, Lily's Skins, Lily's Video) -->
+<script src="gw-a3-skins.js?v=15771" onerror="this.remove()"></script><script src="gw-a3-settings.js?v=15771" onerror="this.remove()"></script><!-- 9 Dec 2026 (A3): skins for extensions (Animated Text, Lily's Skins, Lily's Video) -->
 <script id="gw-v1510-pmcore">
 (() => {
   'use strict';
@@ -25951,8 +25951,8 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
 <script id="gw-v1558-visits" src="gw-stats.js" defer></script><!-- v15.58.0: visit + online-now counter, only on the real site, numbers only (owner 2026-10-26) -->
 <!-- website build: the private local-AI helper (gwarp-ollama.js) is not included -->
 <script src="gspark-draw.js"></script>
-<script src="gw-perf.js?v=15770" onerror="this.remove()"></script><!-- Owns this file: all speed / performance work (owner, 3 Nov) -->
-<script src="lan-live.js"></script><!-- 9 Nov (owner): LAN Live - everyone edits the same project at the same time, plus a temporary chat --><script src="lan-share.js?v=15770"></script>
+<script src="gw-perf.js?v=15771" onerror="this.remove()"></script><!-- Owns this file: all speed / performance work (owner, 3 Nov) -->
+<script src="lan-live.js"></script><!-- 9 Nov (owner): LAN Live - everyone edits the same project at the same time, plus a temporary chat --><script src="lan-share.js?v=15771"></script>
 <script id="gw-app1-webshare">
 (() => {
   'use strict';
@@ -29675,10 +29675,10 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   GW.smoothFrame = (now, draw) => { if (!on() || !prev.size || !iv) return; drawAt(Math.min(1, (now - stepT) / iv), draw); };
 })();
 </script>
-<script src="gw-svg360.js?v=15770" onerror="this.remove()"></script><!-- 23 Nov: SVG 360 (turn a vector costume in 3D). 9 Dec (owner): reworked (2.0.0), for everyone, marked "Preview" -->
-<script src="gw-bigmap.js?v=15770" onerror="this.remove()"></script><!-- 23 Nov: Big map (parallax layers / giant maps, plain Scratch code). 9 Dec (owner): a map maker with pieces + a tutorial (2.0.0), for everyone, marked "Preview" -->
-<script src="gw-spark-pro.js?v=15770" onerror="this.remove()"></script><!-- 9 Dec (owner: "more professional, like FL Studio"): Spark Studio's hint bar, velocity, snap / quantize, ghost notes, mixer, pattern tools -->
-<script src="gw-graffy-draw.js?v=15770" onerror="this.remove()"></script><!-- 9 Dec (owner): Graffy draws by itself when no local AI is connected (the website build) -->
+<script src="gw-svg360.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: SVG 360 (turn a vector costume in 3D). 9 Dec (owner): reworked (2.0.0), for everyone, marked "Preview" -->
+<script src="gw-bigmap.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: Big map (parallax layers / giant maps, plain Scratch code). 9 Dec (owner): a map maker with pieces + a tutorial (2.0.0), for everyone, marked "Preview" -->
+<script src="gw-spark-pro.js?v=15771" onerror="this.remove()"></script><!-- 9 Dec (owner: "more professional, like FL Studio"): Spark Studio's hint bar, velocity, snap / quantize, ghost notes, mixer, pattern tools -->
+<script src="gw-graffy-draw.js?v=15771" onerror="this.remove()"></script><!-- 9 Dec (owner): Graffy draws by itself when no local AI is connected (the website build) -->
 <script src="gw-book.js" onerror="this.remove()"></script>
 <script id="gw-project-settings">/* 7 Dec 2026 (owner: "we should have the option to save [the settings] into the current project ... when you hit
    save ... automatically saved inside the project, just like how TurboWarp does it"). The settings a project runs with (frame rate,
@@ -29800,7 +29800,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
     tick.gwRunCritical = true; setInterval(tick, 1000); // not slowed down by gw-run-throttle.js while a project runs
   }
 })();</script>
-<script src="gw-fast.js?v=15770" onerror="this.remove()"></script><script src="gw-warp.js?v=15770" onerror="this.remove()"></script><!-- 8 Dec 2026: run without screen refresh My Blocks as plain JavaScript (speed mission) --><!-- 26 Nov: the Project Book (the scripts as plain data). Step 1a of team/TURBO-STYLE-PLAN.md: nothing depends on it yet -->
+<script src="gw-fast.js?v=15771" onerror="this.remove()"></script><script src="gw-warp.js?v=15771" onerror="this.remove()"></script><!-- 8 Dec 2026: run without screen refresh My Blocks as plain JavaScript (speed mission) --><!-- 26 Nov: the Project Book (the scripts as plain data). Step 1a of team/TURBO-STYLE-PLAN.md: nothing depends on it yet -->
 <script id="gw-cs-typed-undo">/* (22 Nov, fuzzer find): a value typed into a block lives only in the input's .value, but undo snapshots copy the
    code area's HTML - so the snapshot kept the OLD value, typing never made an undo step, and Undo+Redo lost what was typed.
    Now every snapshot first writes the typed values into the HTML, and finishing an edit (change / Enter / Tab / leaving the
@@ -30338,6 +30338,7 @@ body.gwsp-adv #gwSndPane-instruments #gwSparkHost>#gwSpark3{flex:1 1 auto;min-he
 #gwSndPane-song .gwarr-foot .gwarr-addbar{order:1;margin:0 0 0 auto!important;flex:none;gap:6px!important}
 #gwSndPane-song .gwarr-foot .gwarr-save{order:2;flex:0 1 auto;min-width:0;margin:0;padding:0;border:0;gap:8px;flex-wrap:nowrap}
 #gwSndPane-song .gwarr-foot .gwarr-status{flex:0 1 auto;min-width:0;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gwSndPane-song .gwarr-foot .gwarr-status{flex:0 0 auto;width:clamp(80px,9cqw,240px);max-width:none} /* 13 Dec (owner: the screen shrank after Surprise me): a long message took room from the colour key, the key wrapped and the music grid got smaller - the line has a fixed width now */
 /* ---- tighter (gwfit-c) ---- */
 #gwSndPane-song.gwfit-c .gwarr-sgrid{--dj:92px;--h:28px;gap:6px}
 #gwSndPane-song.gwfit-c #gwArr :is(.gwarr-actions,.gwarr-foot) .gw7-btn{height:28px;font-size:12px}
