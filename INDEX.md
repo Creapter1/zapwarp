@@ -24,3 +24,4 @@
 | v15.75.0 | 2026-12-10 | d3ba704 | Merge pull request #41 from Creapter1/claude/v1575-1210 |
 | v15.76.0 | 2026-12-11 | 61c8bde | Merge pull request #43 from Creapter1/claude/v1576-1211 |
 | v15.77.0 | 2026-12-12 | e665b0c | Merge pull request #45 from Creapter1/claude/app-update-v15770 |
+| v15.77.1 | 2026-12-13 | 3238ebf | Merge pull request #47 from Creapter1/claude/song-fix-1213 |
