@@ -30,3 +30,4 @@
 | v15.77.4 | 2026-12-14 | 02fac8d | v15.77.4: Song maker secret reward - "Creapter's Original", a hidden melody that Surprise me can find |
 | v15.77.5 | 2026-12-14 | 07c8a48 | v15.77.5: Song maker tour with the DJ, and a little DJ in Spark Studio |
 | v15.77.6 | 2026-12-14 | 464f484 | v15.77.6: Song maker - Download no longer freezes the browser; part volumes for Melody, Backing, Bass, Drums and Fills |
+| v15.77.7 | 2026-12-14 | 85e236b | v15.77.7: Song maker styles - every style change is its own style with its own instruments and Spark Studio parts |
