@@ -1048,7 +1048,37 @@
      and bass also cover their 2-part chord pattern. Per slice the fullest part wins (square on, no twist, main style, most
      notes). Drum hits keep their own kind (rim, shaker, crash...) - Spark Studio shows them on its nearest row. */
   let capCtx = null;
-  function layerNotes(stem) {
+  /* 14 Dec (owner: "Style 1, Style 2"): every style change is its own style, with its own instruments and its own Spark Studio parts.
+     A new style starts as a copy of your Spark Studio parts (the owner's pick), in the new style's sounds. The instrument menu has a
+     Style switch on top: the menu then shows and changes the style picked there, and its Spark Studio button opens that style's part
+     (Back to Song maker puts it into that style). Style 1 is the song's own style. A style made before this keeps playing the song's
+     own parts until you edit it. */
+  let EDIT = 0, LN_ONLY = -1; // EDIT: 0 = Style 1 (the song), k = S.styleSections[k - 1]
+  const userStyles = () => (Array.isArray(S.styleSections) ? S.styleSections : []);
+  const styleOk = x => !!x && x.on !== false && !!GENRE[x.genre] && x.toSec > x.fromSec;
+  function userStyleAt(p) { // the style change part p plays in (its index in S.styleSections), or -1 - the same rule as sectionsFor()
+    const ps = 8 * 60 / S.bpm; let best = -1, from = -1;
+    userStyles().forEach((x, i) => { if (!styleOk(x)) return; const a = Math.max(0, Math.round(x.fromSec / ps / 2) * 2), b = Math.min(S.parts, Math.max(a + 2, Math.round(x.toSec / ps / 2) * 2));
+      if (a <= p && p < b && x.fromSec >= from) { best = i; from = x.fromSec; } });
+    return best;
+  }
+  function activeStyles() { const a = new Set(); for (let p = 0; p < S.parts; p++) { const k = userStyleAt(p); if (k >= 0) a.add(k + 1); } return [0, ...[...a].sort((x, y) => x - y)]; }
+  const editSec = () => { const x = EDIT > 0 ? userStyles()[EDIT - 1] : null; return styleOk(x) && activeStyles().includes(EDIT) ? x : null; };
+  function styleInst(x) { if (!x.inst || typeof x.inst !== 'object') x.inst = instOf(x.genre); return x.inst; }
+  const styleName = k => { if (!k) return `Style 1: ${G().label}`; const x = userStyles()[k - 1], n = activeStyles().indexOf(k) + 1; return x ? `Style ${n || k + 1}: ${GENRE[x.genre]?.label || x.genre} (${fmt(x.fromSec)}-${fmt(x.toSec)})` : `Style ${k + 1}`; };
+  const menuLayers = stem => { const x = editSec(); if (!x) return layers(stem); const l = styleInst(x)[stem]; return Array.isArray(l) && l.length ? l : [CATALOG[stem][0][0]]; };
+  function inStyle(fn) { // run fn with the picked style's parts and instruments in the song's place (what Spark Studio reads and writes)
+    const x = editSec(); if (!x) return fn();
+    const keep = { my: S.my, myMelody: S.myMelody, inst: S.inst, libMel: S.libMel };
+    if (!x.my) { x.my = JSON.parse(JSON.stringify(S.my || {})); if (!('myMelody' in x)) x.myMelody = S.myMelody ? JSON.parse(JSON.stringify(S.myMelody)) : null; }
+    S.my = x.my; S.myMelody = x.myMelody ?? null; S.inst = styleInst(x);
+    try { return fn(); } finally { x.my = S.my; x.myMelody = S.myMelody; x.inst = S.inst; S.my = keep.my; S.myMelody = keep.myMelody; S.inst = keep.inst; S.libMel = keep.libMel; if (P.out) { try { reschedLive(); } catch (e) {} } }
+  }
+  function layerNotes(stem) { // 14 Dec: the picked style's notes (from its own parts of the song), else the song's own
+    const x = editSec(); if (!x) return layerNotesCore(stem); LN_ONLY = EDIT - 1;
+    try { return inStyle(() => layerNotesCore(stem)); } finally { LN_ONLY = -1; }
+  }
+  function layerNotesCore(stem) {
     if (!STEMS.some(x => x.id === stem)) return null;
     const K = melLoop(), mel = stem === 'melody', c = mel ? K : S.my?.[stem]?.length ? myK(stem) : stem === 'backing' || stem === 'bass' ? 2 : 1;
     const gcd = (a, b) => b ? gcd(b, a % b) : a, span = [1, 2, 4, 8].find(n => n >= Math.min(8, K * c / gcd(K, c))) || 8;
@@ -1059,7 +1089,7 @@
     const rank = p => (S.grid[stem][p] ? 4 : 0) + (S.dyn?.[p] ? 0 : 2) + (sectionAt(p)?.i ? 0 : 1), seen = new Set();
     for (let k = 0; k < span; k++) {
       let best = -1, got = [], score = -1; const off = 32 * k;
-      for (let p = 0; p < S.parts; p++) { if (((gi(p) % span) + span) % span !== k) continue;
+      for (let p = 0; p < S.parts; p++) { if (((gi(p) % span) + span) % span !== k) continue; if (LN_ONLY >= 0 && userStyleAt(p) !== LN_ONLY) continue;
         const o = mel ? [] : read(p), sc = rank(p) * 1000 + o.length; if (sc > score) { score = sc; best = p; got = o; } }
       if (best < 0) continue;
       if (mel) (() => { try { return melodyNotes(best); } catch (e) { return []; } })().forEach(([st, len, n]) => notes.push({ step: off + Math.max(0, Math.min(31, Math.round(st))), len: Math.max(1, Math.round(len / 0.92)), n }));
@@ -1094,8 +1124,9 @@
   function schedulePartCore(ctx, b, p, tp) {
     const sec = schedulePart.__alt ? null : sectionAt(p);
     if (sec && sec.i > 0 && GENRE[sec.genre]) { // v15.21.0: this section plays in another style's sounds and beat (same tune, chords and key)
-      const keep = S.inst; S.inst = { ...instOf(sec.genre), fills: keep.fills }; schedulePart.__alt = sec.genre;
-      try { return schedulePart(ctx, b, p, tp); } finally { S.inst = keep; schedulePart.__alt = null; }
+      const keep = S.inst, keepMy = S.my, keepMel = S.myMelody, us = userStyles()[userStyleAt(p)] || null; // 14 Dec: a style with its own instruments / parts plays those
+      S.inst = us && us.inst ? us.inst : { ...instOf(sec.genre), fills: keep.fills }; if (us && us.my) { S.my = us.my; S.myMelody = us.myMelody ?? null; } schedulePart.__alt = sec.genre;
+      try { return schedulePart(ctx, b, p, tp); } finally { S.inst = keep; S.my = keepMy; S.myMelody = keepMel; schedulePart.__alt = null; }
     }
     const e = S.energy[p], lv = level(e), beat = 60 / S.bpm, step = beat / 4, bar = beat * 4, g = schedulePart.__alt && GENRE[schedulePart.__alt] ? GENRE[schedulePart.__alt] : G();
     const sw = s => (g.swing && Math.floor(s) % 4 === 2 ? g.swing * beat : 0);
@@ -1401,12 +1432,12 @@
     const draw = () => { pop.innerHTML = '';
       pop.appendChild(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px' }, h('b', { html: '<i class="fa-solid fa-sliders" aria-hidden="true"></i> Style changes' }), h('button', { type: 'button', class: 'gw7-btn', 'aria-label': 'Close', html: '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', onclick: () => pop.remove() })));
       pop.appendChild(h('div', { class: 'gw7-sub', text: 'Song length ' + fmt(songSec()) + '. Times like 1:00. Same tune and chords, different sounds and beat.' }));
-      S.styleSections.forEach((x, i) => { const sel = h('select', { class: 'gw7-field', style: 'max-width:120px', onchange: e => { pushSong(); x.genre = e.target.value; apply(); } });
+      S.styleSections.forEach((x, i) => { const sel = h('select', { class: 'gw7-field', style: 'max-width:120px', onchange: e => { pushSong(); x.genre = e.target.value; delete x.inst; apply(); } }); /* 14 Dec: the new genre's instruments */
         GENRES.forEach(g => { const o = h('option', { value: g.id, text: g.label }); if (g.id === x.genre) o.selected = true; sel.appendChild(o); });
         const tf = (k) => h('input', { class: 'gw7-field', value: fmt(x[k]), style: 'width:52px', title: k === 'fromSec' ? 'Start (m:ss)' : 'End (m:ss)', onchange: e => { const v = toSec(e.target.value); if (isFinite(v)) { pushSong(); x[k] = Math.max(0, Math.min(songSec(), v)); if (x.toSec <= x.fromSec) x.toSec = Math.min(songSec(), x.fromSec + partSeconds()); apply(); } draw(); } });
         const on = h('input', { type: 'checkbox', title: 'On / off', onchange: e => { pushSong(); x.on = e.target.checked; apply(); } }); on.checked = x.on !== false;
-        pop.appendChild(h('div', { style: 'display:flex;gap:6px;align-items:center;margin-top:6px' }, on, sel, tf('fromSec'), h('span', { text: '→' }), tf('toSec'), h('button', { type: 'button', class: 'gw7-btn', html: '<i class="fa-solid fa-trash" aria-hidden="true"></i>', title: 'Remove', onclick: () => { pushSong(); S.styleSections.splice(i, 1); apply(); draw(); } }))); });
-      pop.appendChild(h('button', { type: 'button', class: 'gw7-btn sound', style: 'margin-top:8px', text: '+ Add style change', onclick: () => { pushSong(); const L = S.styleSections, last = L.length ? L[L.length - 1].toSec : Math.min(60, songSec() / 2), a = Math.min(last, Math.max(0, songSec() - partSeconds())); const other = GENRES.find(g => g.id !== S.genre && g.family === G().family) || GENRES.find(g => g.id !== S.genre); L.push({ id: 'sec_' + Date.now().toString(36), genre: other.id, fromSec: a, toSec: Math.min(songSec(), a + 30), on: true }); apply(); draw(); } }));
+        pop.appendChild(h('div', { style: 'display:flex;gap:6px;align-items:center;margin-top:6px' }, on, sel, tf('fromSec'), h('span', { text: '→' }), tf('toSec'), h('button', { type: 'button', class: 'gw7-btn', html: '<i class="fa-solid fa-trash" aria-hidden="true"></i>', title: 'Remove', onclick: () => { pushSong(); S.styleSections.splice(i, 1); EDIT = 0; apply(); draw(); } }))); });
+      pop.appendChild(h('button', { type: 'button', class: 'gw7-btn sound', style: 'margin-top:8px', text: '+ Add style change', onclick: () => { pushSong(); const L = S.styleSections, last = L.length ? L[L.length - 1].toSec : Math.min(60, songSec() / 2), a = Math.min(last, Math.max(0, songSec() - partSeconds())); const other = GENRES.find(g => g.id !== S.genre && g.family === G().family) || GENRES.find(g => g.id !== S.genre); L.push({ id: 'sec_' + Date.now().toString(36), genre: other.id, fromSec: a, toSec: Math.min(songSec(), a + 30), on: true, my: JSON.parse(JSON.stringify(S.my || {})), myMelody: S.myMelody ? JSON.parse(JSON.stringify(S.myMelody)) : null }); /* 14 Dec: a copy of your parts */ apply(); draw(); } }));
     };
     draw(); document.body.appendChild(pop); const r = anchor.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(innerWidth - 350, r.left)) + 'px'; pop.style.top = Math.min(innerHeight - 100, r.bottom + 6) + 'px';
   }
@@ -1632,6 +1663,12 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     if (!pop.hidden && pop.dataset.stem === stem) { closeLayers(); return; }
     pop.dataset.stem = stem; pop.innerHTML = '';
     pop.style.setProperty('--c', st.color);
+    { const SL = activeStyles(); if (!SL.includes(EDIT)) EDIT = 0; /* 14 Dec: Style 1 / Style 2... - the menu and its Spark Studio button change the style shown here */
+      if (SL.length > 1) { const go = d => { EDIT = SL[(SL.indexOf(EDIT) + d + SL.length) % SL.length]; pop.hidden = true; openLayers(stem, anchor); setStatus(`${styleName(EDIT)}: this menu and its Spark Studio button change this style.`); };
+        pop.appendChild(h('div', { class: 'gwarr-pop-style', style: 'display:flex;align-items:center;gap:6px;margin:0 0 8px' },
+          h('button', { type: 'button', class: 'gw7-btn', 'aria-label': 'Previous style', title: 'Previous style', html: '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>', onclick: () => go(-1) }),
+          h('b', { text: styleName(EDIT), role: 'status', style: 'flex:1;text-align:center;font-size:12.5px' }),
+          h('button', { type: 'button', class: 'gw7-btn', 'aria-label': 'Next style', title: 'Next style', html: '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>', onclick: () => go(1) }))); } }
     /* (8 Dec, owner): "Spark Studio" right next to the layer name opens THIS layer's notes in Spark Studio */
     pop.appendChild(h('div', { class: 'gwarr-pop-head' }, h('div', { class: 'gwarr-pop-title' }, h('b', { text: st.label + ' layers' }),
       h('button', { type: 'button', class: 'gwarr-pop-spark', id: 'gwArrToSpark', title: `Open the ${st.label} of this song in Spark Studio - the same notes it plays now, one whole melody. Change any note, then go back: the Song maker plays your version (Undo takes it back).`, 'aria-label': `Open ${st.label} in Spark Studio`, html: '<i class="fa-solid fa-bolt" aria-hidden="true"></i>Spark Studio', onclick: () => toSpark(stem) })),
@@ -1641,7 +1678,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
         h('option', { value: '', text: 'Style\'s own' }), Object.entries(GROOVES[stem]).map(([k, l]) => h('option', { value: k, text: l })));
       gsel.value = grooveOf(stem) || '';
       pop.appendChild(h('label', { class: 'gwarr-pop-groove' }, h('span', { text: 'Pattern' }), gsel)); }
-    const cur = layers(stem);
+    const cur = menuLayers(stem);
     CATALOG[stem].forEach(([name]) => {
       const on = cur.includes(name), full = cur.length >= MAX_LAYERS && !on, id = 'gwArrLayer-' + stem + '-' + name.replace(/\W+/g, '');
       const box = h('input', { type: 'checkbox', id, 'data-layer': name });
@@ -1677,10 +1714,10 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     const btn = document.querySelector(`.gwarr-layerbtn[data-stem="${stem}"]`); btn?.setAttribute('aria-expanded', 'false'); if (refocus) btn?.focus();
   }
   function toggleLayer(stem, name, on, box) {
-    let cur = [...layers(stem)];
+    let cur = [...menuLayers(stem)];
     if (on) { if (!cur.includes(name)) cur.push(name); if (cur.length > MAX_LAYERS) cur = cur.slice(0, MAX_LAYERS); }
     else { if (cur.length === 1) { box.checked = true; setStatus('Keep at least one sound on this row. To silence it, turn its blocks off.'); return; } cur = cur.filter(n => n !== name); }
-    S.inst[stem] = cur; setStatus(`${STEMS.find(s => s.id === stem).label}: ${cur.join(' + ')}.`);
+    { const x = editSec(); if (x) styleInst(x)[stem] = cur; else S.inst[stem] = cur; } setStatus(`${editSec() ? styleName(EDIT) + ' - ' : ''}${STEMS.find(s => s.id === stem).label}: ${cur.join(' + ')}.`);
     const btn = document.querySelector(`.gwarr-layerbtn[data-stem="${stem}"]`); renderGrid();
     const nb = document.querySelector(`.gwarr-layerbtn[data-stem="${stem}"]`); if (nb) { const pop = by('gwArrLayerPop'); pop.hidden = true; openLayers(stem, nb); }
   }
@@ -1790,7 +1827,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
         q('How do I start?', '', h('p', { text: 'Pick a genre, mood and theme: the sounds change at once. Then press Generate for a new song. Or click the DJ for a surprise song: a random melody, backing, bass and drums. Double-click the ? and the DJ shows you around.' })),
         q('What can I make?', '', h('p', { text: `${GENRES.length} genres, ${MOODS.length} moods and ${THEMES.length} themes. Combine up to ${MAX_TAGS} of each with "+". The Melody box has ${MEL_LIB.filter(shown).length} ready melodies, sorted by mood and style.` })),
         q('What do the symbols mean?', 'gwarr-qa-wide', sym),
-        q('How do I edit the song?', '', h('p', { text: 'Click a square: lighter, harder or off. Click an energy icon: the whole part gets wilder. "+" in Twist: a new tune. Stack up to 3 instruments on a row and pick its pattern. A phrase is 2 parts: under each one, copy it or add one after it. Hold a time and drag it to move a part. The arrow next to Volume gives each part its own volume.' })),
+        q('How do I edit the song?', '', h('p', { text: 'Click a square: lighter, harder or off. Click an energy icon: the whole part gets wilder. "+" in Twist: a new tune. Stack up to 3 instruments on a row and pick its pattern. A phrase is 2 parts: under each one, copy it or add one after it. Hold a time and drag it to move a part. The arrow next to Volume gives each part its own volume. With style changes, the instrument menu has a Style switch: each style keeps its own instruments and Spark Studio parts.' })),
         q('Can I change it in Spark Studio?', '', h('p', { text: 'Yes. Click the instrument button on a row (like Lead Synth) and pick Spark Studio. Change the notes, then press Back to Song maker. The Tune switches to Mix (mine + generated).' })),
         q('How do I use it?', 'gwarr-qa-wide', h('p', { text: 'Save song to sprite puts it in this sprite\'s sounds: use it with a "play sound until done" block. Download saves a WAV file. Scratch takes songs up to 3 minutes.' }))));
   }
@@ -1871,7 +1908,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     setStatus('Loaded "' + (r.name || 'your song') + '" - edit it and press Save to sprite again.'); return true; }
   window.GW_SONG_ARRANGER = { surprise, grooveInfo, setGroove, grooves: GROOVES, melodyLib: () => MEL_LIB.filter(shown).map(m => ({ id: m.id, title: m.t, feel: MEL_FEELS[m.f], genre: m.gl, mode: m.mode, parts: m.p, mood: melMood(m), style: melStyle(m), group: melGroup(m) })), melodyMoods: MEL_MOODS, useLibMelody, loadRecipe, movePart, removeParts, addPart, duplicateParts, setMyPart: (layer, notes) => { S.my = S.my || {}; S.my[layer] = Array.isArray(notes) && notes.length ? notes : null; if (S.my[layer] && (!S.tune || S.tune === 'mix')) S.tune = 'mixmine'; /* (8 Dec): your layer is in -> Mix + mine (the same sound) */ try { refresh(); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} return S.my[layer]; }, myParts: () => S.my || {}, keyInfo: () => ({ root: S.root, scale: [...(S.modeOverride ? SCALES[S.mode] : moodTune()[0])], name: keyName(), bpm: S.bpm }), setMyLen: (layer, k) => { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), [layer]: Math.max(1, Math.min(8, k | 0 || 1)) }; }, drumAt: (dest, kind, t, vel, kit) => { try { drum(audio(), dest, kind, t, vel == null ? 0.9 : vel, kit || 'pop'); } catch (e) {} }, tapDrum: (kind, kit) => { try { const ctx = audio(); drum(ctx, ctx.destination, kind, ctx.currentTime + 0.01, 0.9, kit || 'pop'); } catch (e) {} }, state: S, generate, setStyle, melodyNotes, setMyMelody, play, stop, previewLayer, renderOffline, saveToSprite, diagnostics, catalog: CATALOG, genres: GENRES, moods: MOODS, themes: THEMES, maxLayers: MAX_LAYERS, twists, lengths: LENGTHS, lenSec: LEN_SEC, tempos: TEMPOS, snapBpm, tempoFor, refresh, partsFor, realEnergy, energyScore, shiftAt, altOn, sectionsFor, sectionAt, addTag, removeTag, maxTags: MAX_TAGS, mix: MIX, loudness, limit,
     /* (8 Dec, owner): melody loop markers + "Place in Spark Studio" (read one layer, undo point, status line) */
-    melodyLoop: () => ({ parts: melLoop(), seconds: melLoop() * partSeconds(), pos: [...Array(S.parts).keys()].map(melPos) }), layerNotes, toSpark, pushUndo: () => pushSong(), status: m => setStatus(m),
+    melodyLoop: () => ({ parts: melLoop(), seconds: melLoop() * partSeconds(), pos: [...Array(S.parts).keys()].map(melPos) }), layerNotes, toSpark, editStyle: () => (editSec() ? EDIT : 0), styleName: k => styleName(k | 0), withStyle: (k, fn) => { const keep = EDIT; EDIT = k | 0; try { return inStyle(fn); } finally { EDIT = keep; } }, pushUndo: () => pushSong(), status: m => setStatus(m),
     /* (11 Dec): the library in use, the online check (true when a newer one was added), the Song maker window */
     library: LIB, checkLibrary: libCheck, openWindow: openOwnWindow, sendToApp };
 

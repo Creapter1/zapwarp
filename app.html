@@ -5044,7 +5044,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.77.6',label:'Beta v15.77.6',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.77.7',label:'Beta v15.77.7',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -9466,7 +9466,7 @@ window.GW_SONG_HOST = {
 };
 </script>
 <script src="gw-song-library.js?v=15774"></script>
-<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15776"></script>
+<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15777"></script>
 <script id="gw-v1571-blocks">
 (() => {
   'use strict';
@@ -27552,9 +27552,9 @@ body.gwsp-adv #gwCreateMelody,body.gwsp-adv #gwspAll,body.gwsp-adv .gwsp2{displa
   st.bars=L.parts*2;st.x=0;st.from=0;st.pick.clear();const hs=by('sp3Hs');if(hs)hs.scrollLeft=0;
   st.T[id].notes=t.drum?L.notes.map(x=>({s:x.step,k:near(x.kind),...(DR.some(d=>d[0]===x.kind)?{}:{o:x.kind})})):L.notes.map(x=>({s:x.step,l:Math.max(1,x.len|0),n:x.n}));
   if(t.drum){if(['pop','lofi','break','808'].includes(L.kit))st.kit=L.kit;}else if(/^studio:/.test(L.lead||'')&&names().includes(L.lead.slice(7)))st.T[id].ins=[L.lead.slice(7)];
-  Object.assign(LINK,{id,sig:sigOf(id),ins:st.T[id].ins[0],song:songSig(id),undo:st.undo.length});
+  Object.assign(LINK,{id,sig:sigOf(id),ins:st.T[id].ins[0],song:songSig(id),undo:st.undo.length,style:sa.editStyle?.()||0}); /* 14 Dec: the Song maker style this layer came from */
   selTrack(id);syncUI();draw();
-  const b=linkBar();if(b){b.style.setProperty('--c',t.c);b.innerHTML=`<span class="t"><i class="fa-solid fa-bolt" aria-hidden="true"></i><b>${t.name}</b> from the Song maker: ${st.bars} bars = ${L.parts} part${L.parts>1?'s':''}${L.loop===L.parts?', one whole melody':''}. Change any note, then go back.</span><button type="button" class="use" data-link="back" id="sp3LinkBack" title="Put your ${t.name} into the Song maker and go back. Nothing changes there if you changed nothing. Undo in the Song maker takes it back."><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Song maker</button><button type="button" data-link="close" id="sp3LinkClose" title="Close this bar - the Song maker stays as it was" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;b.hidden=false;}
+  const b=linkBar();if(b){b.style.setProperty('--c',t.c);b.innerHTML=`<span class="t"><i class="fa-solid fa-bolt" aria-hidden="true"></i><b>${t.name}</b>${LINK.style&&sa.styleName?' ('+sa.styleName(LINK.style)+')':''} from the Song maker: ${st.bars} bars = ${L.parts} part${L.parts>1?'s':''}${L.loop===L.parts?', one whole melody':''}. Change any note, then go back.</span><button type="button" class="use" data-link="back" id="sp3LinkBack" title="Put your ${t.name} into the Song maker and go back. Nothing changes there if you changed nothing. Undo in the Song maker takes it back."><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Song maker</button><button type="button" data-link="close" id="sp3LinkClose" title="Close this bar - the Song maker stays as it was" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;b.hidden=false;}
   LINK.page=0;LINK.G=t.drum?null:slScale(t);if(isSimple())document.querySelector('#gwSparkHost .gwsh-parts button[data-part="'+id+'"]')?.click();slBox();slDraw(true);slSync();
   say('Loaded the Song maker\'s '+t.name+': the notes it plays now'+(t.drum?' (on Spark Studio\'s 5 drum rows)':'')+'. Change anything, then press Back to Song maker.');return true;}
  function linkBack(go){const id=LINK.id,sa=SA();if(!id||!sa)return false;const t=TD(id),keepIns=st.T[id].ins[0]===LINK.ins,changed=st.undo.length>=LINK.undo&&sigOf(id)!==LINK.sig,same=songSig(id)===LINK.song;endLink();
@@ -27562,7 +27562,7 @@ body.gwsp-adv #gwCreateMelody,body.gwsp-adv #gwspAll,body.gwsp-adv .gwsp2{displa
   if(!changed)msg=go?'Nothing changed in Spark Studio - the Song maker keeps its own '+t.name+'.':'';
   else if(!same)msg='The Song maker\'s song changed since you opened '+t.name+' here, so it was not put in. Use the arrow next to '+t.name+' to send it anyway.';
   else if(!st.T[id].notes.some(x=>x.s<steps()))msg=t.name+' is empty here, so the Song maker keeps its own. To make it quiet, turn its squares off.';
-  else{const was=sa.state?.tune;sa.pushUndo?.();done=useTrack(id,true,{keepIns});if(done){sa.setMyLen?.(id,parts());if(sa.state)sa.state.tune=was==='mine'?'mine':'mixmine'; /* (8 Dec, owner): Tune -> Mix (old + new + mine), My melody stays */sa.refresh?.();msg='The Song maker now plays your '+t.name+' from Spark Studio. Undo takes it back.';}}
+  else{const was=sa.state?.tune;sa.pushUndo?.();const w=f=>LINK.style&&sa.withStyle?sa.withStyle(LINK.style,f):f();done=w(()=>useTrack(id,true,{keepIns}));if(done){w(()=>sa.setMyLen?.(id,parts()));if(sa.state)sa.state.tune=was==='mine'?'mine':'mixmine'; /* (8 Dec, owner): Tune -> Mix (old + new + mine), My melody stays */sa.refresh?.();msg='The Song maker now plays your '+t.name+' from Spark Studio. Undo takes it back.';}}
   if(msg)say(msg);if(go)by('gwSndTab-song')?.click();if(msg){try{sa.status?.(msg);}catch(e){}try{window.GW?.toast?.(msg);}catch(e){}}return done;}
  function fromSong(only){if(only&&TD(only))return fromLayer(only);endLink();const sa=SA();if(!sa)return say('Open the Song maker once first.');push();const my=sa.myParts?.()||{},S=sa.state||{},len=my.len||{};let got=[];
   const mm=Array.isArray(S.myMelody)&&S.myMelody.length&&(S.tune==='mine'||S.tune==='mixmine')?S.myMelody:null;
