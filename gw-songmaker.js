@@ -1182,7 +1182,12 @@
 
   /* ---------------- live playback (lookahead, so edits apply to upcoming parts) ---------------- */
   const P = { ctx: null, out: null, b: null, t0: 0, from: 0, next: 0, timer: 0, raf: 0, col: null, cols: [] };
-  function audio() { const a = HOST.audioCtx?.() || new AudioContext(); if (a.state === 'suspended') a.resume().catch(() => {}); return a; }
+  /* 14 Dec (owner: songs stutter or cut out on his Razer headset in the desktop app, fine on his Logitech): the Song maker played through
+     the app's game-sound context, which asks for the smallest sound buffer (about 10 ms), so a busy moment could run late on some
+     headsets. Songs are scheduled ahead anyway, so the Song maker now has its own context with the bigger "playback" buffer;
+     game sounds and the instrument keys keep the quick one. */
+  let songCtx = null;
+  function audio() { const a = songCtx || (songCtx = new AudioContext({ latencyHint: 'playback' })); if (a.state === 'suspended') a.resume().catch(() => {}); return a; }
   /* (2 Nov, to-do M3): every note of a scheduled part is remembered, so a change you make while the song plays
      (a square, an energy, an instrument) is heard right away: the notes not yet played are taken back and the part is
      scheduled again from "now" on. Notes already ringing keep ringing. */

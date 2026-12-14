@@ -733,7 +733,7 @@ button:focus-visible, select:focus-visible, [role="tab"]:focus-visible, a:focus-
 #gwArrNeedle .gwn-beam { position: absolute; left: 5px; top: 11px; bottom: 11px; width: 14px; background: var(--gw8-wire) 0 0/14px 24px repeat-y; filter: drop-shadow(rgba(74, 222, 128, 0.85) 0px 0px 4px); animation: 0.55s linear 0s infinite normal none running gw8Flow; }
 #gwArrNeedle .gwn-cart { position: absolute; left: 0px; width: 24px; height: 14px; overflow: visible; filter: drop-shadow(rgba(74, 222, 128, 0.6) 0px 0px 3px); }
 #gwArrNeedle .gwn-top { top: -2px; transform: scaleY(-1); }
-#gwArrNeedle .gwn-bot { bottom: -2px; }
+#gwArrNeedle .gwn-bot { bottom: 0; } /* 14 Dec (owner: the Song maker resized after Surprise me, then Play): the bottom cart stuck out 2 px below the timeline, so the fit check saw a timeline that "does not fit" and switched to the tighter look - the cart now ends at the timeline edge */
 #gwArrNeedle .gwn-wheel { transform-box: fill-box; transform-origin: 50% 50%; animation: 0.5s linear 0s infinite normal none running gwnSpin; }
 @keyframes gwnSpin { 
   100% { transform: rotate(360deg); }

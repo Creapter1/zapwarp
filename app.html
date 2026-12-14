@@ -5044,7 +5044,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.77.2',label:'Beta v15.77.2',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.77.3',label:'Beta v15.77.3',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -9466,7 +9466,7 @@ window.GW_SONG_HOST = {
 };
 </script>
 <script src="gw-song-library.js?v=15772"></script>
-<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15771"></script>
+<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15773"></script>
 <script id="gw-v1571-blocks">
 (() => {
   'use strict';
@@ -30412,7 +30412,7 @@ body.gwsp-adv #gwSndPane-instruments #gwSparkHost>#gwSpark3{flex:1 1 auto;min-he
 #gwArrNeedle .gwn-beam{position:absolute;left:5px;top:11px;bottom:11px;width:14px;background:var(--gw8-wire) 0 0/14px 24px repeat-y;filter:drop-shadow(0 0 4px rgba(74,222,128,.85));animation:gw8Flow .55s linear infinite}
 #gwArrNeedle .gwn-cart{position:absolute;left:0;width:24px;height:14px;overflow:visible;filter:drop-shadow(0 0 3px rgba(74,222,128,.6))}
 #gwArrNeedle .gwn-top{top:-2px;transform:scaleY(-1)}
-#gwArrNeedle .gwn-bot{bottom:-2px}
+#gwArrNeedle .gwn-bot{bottom:0} /* 14 Dec (owner: the Song maker resized after Surprise me, then Play): the bottom cart stuck out 2 px below the timeline, so the fit check saw a timeline that "does not fit" and switched to the tighter look - the cart now ends at the timeline edge */
 #gwArrNeedle .gwn-wheel{transform-box:fill-box;transform-origin:50% 50%;animation:gwnSpin .5s linear infinite}
 @keyframes gwnSpin{to{transform:rotate(360deg)}}
 body.gw-calm #gwArrNeedle :is(.gwn-beam,.gwn-wheel){animation:none}
