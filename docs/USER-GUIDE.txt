@@ -17,8 +17,6 @@ Beginner learning path: ../docs/LEARNING-GUIDE.md
 Deep engineering research: ../docs/ENGINEERING-REFERENCE.md
 Master index: ../docs/README.md
 UI reference: docs/SCREENSHOT-UI-DOCUMENTATION.md
-Visual maps: team/images/gwarp-ui-map.svg and team/images/gwarp-interactions-map.svg
-Behavior audit: team/NOTES.md › UI-AUDIT.txt
 Source: app.html
 
 CONTENTS
@@ -46,7 +44,7 @@ CONTENTS
 - Sprite list: select the sprite whose code, costumes, and sounds you want to edit.
 - Main tabs: Code, Costumes, Sounds.
 - More menu: project/file, edit/history, tools, and settings actions.
-- Extra tools documented in the source include Extensions, G-Spark AI/search/debugging, music/instrument creation, tilemap, behavior design, LAN collaboration, diagnostics, restore points, and advanced settings. Some may be experimental or dependent on browser/build. See [the AI guide](./ai.html) for the difference between the existing G-Spark AI helper and the planned local-model feature; do not assume a local model is already connected.
+- Extra tools documented in the source include Extensions, G-Spark AI/search/debugging, music/instrument creation, tilemap, behavior design, LAN collaboration, diagnostics, restore points, and advanced settings. Some may be experimental or dependent on browser/build. See [the AI guide](./ai.html) for what the G-Spark AI helper and the other AI helpers can do.
 
 2. MAKE YOUR FIRST PROJECT
 1. Open ZapWarp and select a sprite.
@@ -269,10 +267,10 @@ Import/export changed a project: check unsupported extensions, assets, variables
 7. Separate source-inspected findings from browser-reproduced findings.
 
 15. VERIFICATION STATUS
-This guide is updated against the GitHub v15.48.0 source and recent commit diffs. The repository log reports that the main Select-tool Playwright test passed, the 20 costume-animation fixtures passed, and the parity runner passed 39/39 (30 fixtures + 9 extras, with a correction for T043 applied by the runner in memory). Older costume tests are also reported passing. These are REPORTED TEST results from the commit/log, not tests independently re.
+This guide is updated against the GitHub v15.48.0 source and recent commit diffs. The repository log reports that the main Select-tool Playwright test passed, the 20 costume-animation fixtures passed, and the parity runner passed 39/39 (30 parity fixtures + 9 extra checks, with a correction for T043 applied by the runner in memory). Older costume tests are also reported passing. These are REPORTED TEST results from the commit log, not tests independently rerun for this guide.
 
 IMPORTANT: after that reported Select-tool PASS, a later same-version commit added three assertions for a freshly drawn rectangle retaining its handles, resizing it immediately, and clicking elsewhere to draw a new shape. The repository has no test-run result recorded after that latest addition; those three behaviors are NOT YET VERIFIED for the newest commit. The full v15.48.0 regression was also reported as still running, with two failures described as expected legacy title/version and old Developer-mode-animation checks; those have not been independently confirmed here.
 
-The verification for this update was a static GitHub source/diff and documentation audit. No browser/runtime execution was possible in this review environment. Do not treat code presence, a test file, or a prior PASS as proof that the newest commit passed. Re-run `team/tests/test_select.js` against the current `app.html`; then run the relevant costume regression tests and complete the full suite before claiming the current Beta is fully verified. The user guide and current task list should be updated with the exact results and environment.
+The verification for this update was a static GitHub source/diff and documentation audit. No browser/runtime execution was possible in this review environment. Do not treat code presence, a test file, or a prior PASS as proof that the newest commit passed. Re-run the Select-tool test (`test_select.js`) against the current `app.html`; then run the relevant costume regression tests and complete the full suite before claiming the current Beta is fully verified. The user guide and current task list should be updated with the exact results and environment.
 
 Still unverified in the reported runs: all browsers beyond Chromium, all interactions at small window sizes, project save/reopen after every transform type, accessibility/reduced motion, and full public-site loading. Live-verified items listed in the older 2026-10-13 report remain evidence only for that older build.

@@ -1,4 +1,4 @@
-/* gw-book.js - THE PROJECT BOOK (26 Nov 2026). Step 1a of team/TURBO-STYLE-PLAN.md (owner's decision 26 Nov).
+/* gw-book.js - THE PROJECT BOOK (26 Nov 2026). Step 1a of the turbo-style plan (owner's decision 26 Nov).
 
    What it is: the scripts of a project as plain data, not as page pieces. One table of blocks per sprite. Every block has an ID and a
    small record: its kind, the block after it, the block it sits in, the first block of each of its mouths (C blocks), its typed values
@@ -277,7 +277,7 @@
     timer = 0; if (!devOn() || (window.Engine && window.Engine.isRunning) || window.GW_DRAG_AT > 0) return;
     const ws = document.getElementById('workspaceCanvas'); if (!ws) return; const n = ws.getElementsByClassName('scratch-block').length;
     const now = performance.now(); if (n === seenBlocks || !n || now - lastTouch < 5000 || (lastRun && now - lastRun < 300000)) return; seenBlocks = n; lastRun = now; // at most once in 5 minutes, and never while the user is busy (0.6 s on a 2,000-block project)
-    const run = () => { try { const r = check({ quiet: 1 }); window.GW_BOOK.last = r; if (!r.ok) { console.warn('[Project Book] round trip is NOT the same', r); try { window.GW && window.GW.toast && window.GW.toast('Project Book check (Developer mode): ' + r.diffs.length + ' difference' + (r.diffs.length === 1 ? '' : 's') + '. Tell the developer: "book check failed".'); } catch (e) {} } } catch (e) { window.GW_BOOK.last = { ok: false, error: String(e && e.message || e) }; console.warn('[Project Book] check failed to run', e); } };
+    const run = () => { try { const r = check({ quiet: 1 }); window.GW_BOOK.last = r; if (!r.ok) { console.warn('[Project Book] round trip is NOT the same', r); try { window.GW && window.GW.toast && window.GW.toast('Project Book check (Developer mode): ' + r.diffs.length + ' difference' + (r.diffs.length === 1 ? '' : 's') + '. Please report: "book check failed".'); } catch (e) {} } } catch (e) { window.GW_BOOK.last = { ok: false, error: String(e && e.message || e) }; console.warn('[Project Book] check failed to run', e); } };
     (window.requestIdleCallback || (f => setTimeout(f, 50)))(run, { timeout: 4000 });
   };
   const poll = () => { if (!timer) timer = setTimeout(auto, 6000); };

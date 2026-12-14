@@ -1,10 +1,9 @@
 /* GENERATED FILE - do not edit.
    A3 SB3 song carrier: recipe comments on export, sounds + recipes on import.
-   Source: song-identity/{identity,bridge,sb3}.js or song-recipe/recipe.js
-   Rebuild: node song-identity/build.js
-   Loaded by gw-perf.js (the file); app.html is unchanged. */
+   Rebuilt by a build script from its own source files.
+   Loaded by gw-perf.js; app.html is unchanged. */
 /*
- * A3 SB3 song carrier — Extra-owned, loaded by gw-perf.js after the identity bridge.
+ * A3 SB3 song carrier — loaded by gw-perf.js after the identity bridge.
  *
  * The app's final exporter writes sounds but no recipe comments. Its importer rebuilds
  * sprites and blocks but drops sounds. This module closes that exact gap without editing

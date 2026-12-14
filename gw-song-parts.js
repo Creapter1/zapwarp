@@ -1,8 +1,7 @@
 /* GENERATED FILE - do not edit.
    A6 part moves: stable slot/seed identity, block move, voice remap.
-   Source: a6-parts/parts.js
-   Rebuild: node a6-parts/build.js
-   Loaded by gw-perf.js (the file); app.html is unchanged. */
+   Rebuilt by a build script from its own source file.
+   Loaded by gw-perf.js; app.html is unchanged. */
 /*
  * G-Warp part moves (A6) — move whole parts by dragging time headers.
  *

@@ -1,8 +1,7 @@
 /* GENERATED FILE - do not edit.
    A7 undo/redo: full-song snapshot, one push per gesture, 100-entry cap,
-   redo, and incremental cell paint. Source: a7-undo/undo.js
-   Rebuild: node a7-undo/build.js
-   Loaded by gw-perf.js (the file); app.html is unchanged. */
+   redo, and incremental cell paint. Rebuilt by a build script from its own source file.
+   Loaded by gw-perf.js; app.html is unchanged. */
 /*
  * G-Warp undo / redo + smooth editing (A7).
  *

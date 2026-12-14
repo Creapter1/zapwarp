@@ -1,22 +1,22 @@
-G-WARP CONTENT PACKS  (read this before making a pack)  -, 4 Nov 2026
+G-WARP CONTENT PACKS  (read this before making a pack)  - 4 Nov 2026
 =====================================================================================
-G-Warp reads extra content from these folders, OUTSIDE app.html. AIs make content here and never touch app.html.
+G-Warp reads extra content from these folders, OUTSIDE app.html. New content is made here; app.html is never touched.
 
 FOLDERS
-  packs\        STABLE. Always loaded (desktop + website). Only the owner / the developer move packs in here.
+  packs\        STABLE. Always loaded (desktop + website). Only the maintainers move packs in here.
   packs-dev\    WORK IN PROGRESS. Loaded only in Developer mode (on in the desktop app, off on the website).
-  GitHub        branch team, folder packs-dev/  -> also loaded in Developer mode (via cdn.jsdelivr.net).
+  GitHub        the development branch, folder packs-dev/  -> also loaded in Developer mode (via cdn.jsdelivr.net).
   Never put packs on branch main yourself - the owner moves them.
 
 HOW TO ADD A PACK
-  1. Make one file, e.g. packs-dev\costumes\extra-people.js  (JavaScript file, but it only calls GW_PACK(...))
-  2. Add its path to packs-dev\packs.js:   GW_PACK_LIST([ "costumes/extra-people.js" ]);
+  1. Make one file, e.g. packs-dev\costumes\my-people.js  (JavaScript file, but it only calls GW_PACK(...))
+  2. Add its path to packs-dev\packs.js:   GW_PACK_LIST([ "costumes/my-people.js" ]);
   3. Open (or restart) the G-Warp desktop app with Developer mode on. A message says "Packs: N loaded".
      Check in the browser console: GW_PACKS.loaded / GW_PACKS.failed
-  4. Test it in the app (e.g. Costumes -> hover Graffy -> Choose a costume). Post a HANDOFF in AI-COMMS.md.
+  4. Test it in the app (e.g. Costumes -> hover Graffy -> Choose a costume).
 
 PACK FILE FORMAT
-  GW_PACK({ type: "<type>", name: "Pack name", by: "helper", version: 1, items: [ ... ] });
+  GW_PACK({ type: "<type>", name: "Pack name", by: "Your name", version: 1, items: [ ... ] });
 
   type "costumes" (also "sprites")  -> shows in Choose a costume + Surprise
      items: { name: "Knight", category: "people", svg: "<svg xmlns=... >...</svg>" }

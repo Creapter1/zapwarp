@@ -1,4 +1,4 @@
-/* G-Warp site footer (shared by the website and the docs). The developer, 9 Nov 2026 (owner: "a footer like PenguinMod and TurboWarp"). */
+/* G-Warp site footer (shared by the website and the docs). 9 Nov 2026 (owner: "a footer like PenguinMod and TurboWarp"). */
 .gwf{padding:0!important;text-align:left;margin-top:48px;border-top:1px solid var(--line,#2a2a48);background:var(--panel,#11111f);color:var(--muted,#a3a3c2);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .gwf-in{max-width:none;margin:0 auto;padding:32px clamp(16px,4.5vw,96px) 24px} /* 3 Dec 2026: full width (owner) */
 .gwf-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px}

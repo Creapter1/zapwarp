@@ -24,7 +24,6 @@ It works like Scratch/TurboWarp (same blocks, same project files), but it has it
 | `index.html`, `stats.html`, `sitemap.xml`, `gw-stats.js` | the website (they must stay here for the site to work) |
 | `docs/` | documentation pages and tutorials |
 | `site/` | extra website files |
-| `desktop/` | the Windows desktop version (exe build files) |
 | `SECURITY.md` | how to report a security problem |
 
 ## Beta notes

@@ -112,7 +112,7 @@ else {
       const body = `**What happened:** ${f.pr.type}: ${quiet(f.pr.msg)}\n\n**Seen in:** ${link(f.projects[0])}\n\n**G-Warp version:** ${v || 'unknown'}  -  first seen ${now}\n\n` +
         (f.pr.detail ? '**Details:**\n```\n' + f.pr.detail + '\n```\n\n' : '') + `**Seen 1 time** in ${f.projects.length} project(s) this run.\n\n` +
         '**How to check a fix:** open the G-Warp link above, press the green flag, and watch the browser console (F12).\n\n' +
-        '_Filed by the bug robot. Fixers: read AGENTS.md first (backup before editing, smallest fix, test, write down what you did)._\n\n' + `<!-- bug-robot sig:${f.sig} -->\n<!-- seen:1 -->`;
+        '_Filed by the bug robot. Fixers: back up before editing, make the smallest fix, test it, and write down what you did._\n\n' + `<!-- bug-robot sig:${f.sig} -->\n<!-- seen:1 -->`;
       await gh('POST', `/repos/${REPO}/issues`, { title: `[robot] ${f.pr.type}: ${quiet(norm(f.pr.msg).slice(0, 90))}`, body, labels: ['bug-robot'] });
     } else { updated++;
       const n = (+(/<!-- seen:(\d+) -->/.exec(is.body || '') || [0, 1])[1]) + 1;

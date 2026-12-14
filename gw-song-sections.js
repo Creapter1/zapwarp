@@ -1,8 +1,7 @@
 /* GENERATED FILE - do not edit.
    A5 style sections: explicit, seconds-based song sections.
-   Source: a5-sections/sections.js
-   Rebuild: node a5-sections/build.js
-   Loaded by gw-perf.js (the file); app.html is unchanged. */
+   Rebuilt by a build script from its own source file.
+   Loaded by gw-perf.js; app.html is unchanged. */
 /*
  * G-Warp style sections (A5) — explicit, time-based song sections.
  *

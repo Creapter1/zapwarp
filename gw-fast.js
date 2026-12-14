@@ -1,4 +1,4 @@
-/* gw-fast.js - SCRIPTS AS FAST CODE (26 Nov 2026). Step 2 of team/TURBO-STYLE-PLAN.md. ON since v15.70.17.
+/* gw-fast.js - SCRIPTS AS FAST CODE (26 Nov 2026). Step 2 of the turbo-style plan. ON since v15.70.17.
    Turn off:  window.GW_FAST_ON = false  (before a project starts) = the old block-by-block way.
 
    What it does: when a script starts, G-Warp writes one JavaScript function for it (a function that can pause and go on later),
@@ -119,7 +119,7 @@
   // a condition: 1 true, 0 false, 2 not ready yet
   rt.cond = (th, b) => { b.__thread = th; try { return R.cond(th, b) ? 1 : 0; } catch (e) { if (e && e === R.RETRY()) return 2; return 0; } };
   // how often a repeat block runs; null = not ready yet (28 Nov: was -1, the same as "repeat (-1)", which then never went on: bug 12)
-  rt.count = (th, b) => { b.__thread = th; try { const x = Number(window.GW8.resolveInput(th, b, 0, '0')); return Math.round(x === x ? x : 0); } /* 9 Dec (agent L): like Scratch, Infinity stays Infinity (repeat (1/0) loops forever) */ catch (e) { if (e && e === R.RETRY()) return null; console.warn('[G-Warp fast] repeat', e); return 0; } };
+  rt.count = (th, b) => { b.__thread = th; try { const x = Number(window.GW8.resolveInput(th, b, 0, '0')); return Math.round(x === x ? x : 0); } /* 9 Dec: like Scratch, Infinity stays Infinity (repeat (1/0) loops forever) */ catch (e) { if (e && e === R.RETRY()) return null; console.warn('[G-Warp fast] repeat', e); return 0; } };
   // a My Block call: 0 = not ready yet, 1 = nothing to run, else the made function of its definition (its frame is on th.callStack)
   /* 30 Nov (speed): a My Block call that is not written in place. The first call of a call block goes the old way (R.callCustom:
      finds the definition and its inside through the page); what it found is kept on the call block until the code area changes, so the

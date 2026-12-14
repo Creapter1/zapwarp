@@ -1,19 +1,19 @@
 # ZapWarp Implementation Map: How the Actual App Works
 
-This is the main technical guide to **the application in this repository**. It describes the real screens, the real runtime, the actual tool modules, how data moves through ZapWarp, and how that compares with Scratch 3's implementation. It is not a generic programming tutorial or an AI-agent guide.
+This is the main technical guide to **the application in this repository**. It describes the real screens, the real runtime, the actual tool modules, how data moves through ZapWarp, and how that compares with Scratch 3's implementation. It is not a generic programming tutorial.
 
-**Source baseline used:** `app.html` from the repository's main branch, titled “ZapWarp Beta”; the companion team/ENGINE-MAP.txt records Beta v15.45.0 and the inspected source SHA `7ce527ca2908c63bbdfe642856ca29fd82178648`. The source includes later feature modules whose internal IDs keep older version numbers. Re-check the live file before relying on any implementation detail.
+**Source baseline used:** `app.html` from the repository's main branch, titled “ZapWarp Beta”; the companion engine map (an internal developer note) records Beta v15.45.0 and the inspected source SHA `7ce527ca2908c63bbdfe642856ca29fd82178648`. The source includes later feature modules whose internal IDs keep older version numbers. Re-check the live file before relying on any implementation detail.
 
 ## Start here: which file explains what?
 
 - **[app.html](../app.html)** is the actual application: the interface, the custom engine, the Stage, block editing, media tools and later features are packaged inside this large HTML file.
 - **[index.html](../index.html)** is the website entry page. It is not the project runtime.
-- **team/ENGINE-MAP.txt** is the short, critical list of real ZapWarp globals and hooks.
+- The **engine map** (an internal developer note, not included here) is the short, critical list of real ZapWarp globals and hooks.
 - **[Complete user guide](../docs/USER-GUIDE.txt)** tells you how to operate the current app.
 - **[UI/screenshots guide](../docs/SCREENSHOT-UI-DOCUMENTATION.md)** names visible controls and contains real browser captures.
 - **[Live UI verification](./LIVE-UI-VERIFICATION.txt)** records the actions that were actually tested and the remaining gaps.
-- **UI audit** is a detailed source inspection. A static concern in that file is not automatically a reproduced bug.
-- **TODO** and **MERGE-QUEUE** show what is current work and what is only a candidate patch.
+- The **UI audit** (an internal developer note, not included here) is a detailed source inspection. A static concern in that audit is not automatically a reproduced bug.
+- The internal **TODO** and **merge queue** lists (not included here) show what is current work and what is only a candidate patch.
 
 ## How it is packaged
 
@@ -63,7 +63,7 @@ After a drag is finished, the stack must be either attached to a valid place or 
 
 ZapWarp's runtime defines a `ScriptThread` class. In the inspected source, each thread carries the target/sprite, a block sequence, a program counter (`pc`), a call stack, a wait deadline (`waitUntil`) and a finished flag. Its `step()` method advances execution when the thread is not finished, the project is running and any wait deadline has passed.
 
-The initial `startGreenFlagExecution()` scans top-level `.block-stack` elements for a `when_flag` hat and creates threads. Later modules add or refine live editing, clone behavior, nested control blocks and My Blocks; the source explicitly says the runner reads blocks from the workspace while they run. Because those later modules patch the original runtime, use the current whole file and team/ENGINE-MAP.txt before editing execution code.
+The initial `startGreenFlagExecution()` scans top-level `.block-stack` elements for a `when_flag` hat and creates threads. Later modules add or refine live editing, clone behavior, nested control blocks and My Blocks; the source explicitly says the runner reads blocks from the workspace while they run. Because those later modules patch the original runtime, use the current whole file and the engine map before editing execution code.
 
 **Do not use Scratch VM names as though they were ZapWarp hooks.** ZapWarp does not expose `window.vm` or `runtime.sequencer`. The recorded main runtime object is `window.Engine`; the real thread step is `ScriptThread.step()`. The engine map says `ScriptThread` itself is not exported globally, though its instances are reachable through `Engine.threads`.
 
@@ -89,7 +89,7 @@ ZapWarp also has shared helper/feature objects: `GW` for engine and rendering he
 
 The primary paint system is exposed as `window.GW_V15_COSTUME_EDITOR`. Its documented methods include save, bitmap/vector load, list refresh, mode switch and SVG cleaning. The companion `window.GW_VECTOR_EDITOR` handles vector mode and shared costume-coordinate mapping.
 
-The vector editor introduced by `gw-v1700-vector-editor` keeps vectors as SVG geometry instead of flattening the drawing to an 80×80 image. It preserves costume proportions and rotation centre and can keep an imported vector costume's shapes editable. The `gw-v17010-bitmap` module keeps bitmap costumes at their proper dimensions rather than squeezing everything into a fixed 80×80 result. Bitmap tools operate on a canvas; vector tools transform/select SVG elements. The active tool and selection are different state in each mode, and the real field names are in team/ENGINE-MAP.txt.
+The vector editor introduced by `gw-v1700-vector-editor` keeps vectors as SVG geometry instead of flattening the drawing to an 80×80 image. It preserves costume proportions and rotation centre and can keep an imported vector costume's shapes editable. The `gw-v17010-bitmap` module keeps bitmap costumes at their proper dimensions rather than squeezing everything into a fixed 80×80 result. Bitmap tools operate on a canvas; vector tools transform/select SVG elements. The active tool and selection are different state in each mode, and the real field names are in the engine map.
 
 When diagnosing paint problems, trace this path in order: selected sprite → active costume → editor mode → canvas/SVG load → pointer coordinate conversion → edit operation → save back to costume → refresh thumbnail and Stage. A canvas changing on screen is not enough: verify that the underlying costume and its rotation centre survive a save and fresh reload.
 
@@ -192,7 +192,7 @@ That is also how to understand the current ZapWarp source: follow each feature t
 
 ZapWarp has accumulated multiple inline modules and patches. A later script can replace an earlier event handler or add behavior to an earlier object. **Order matters.** Search for the module ID and function name, read the earlier definition it relies on, and inspect the later patches before drawing conclusions.
 
-For code work, follow the repo's workflow: read team/TEAM.txt, team/TODO.txt, team/ENGINE-MAP.txt and team/MERGE-QUEUE.txt first. The repository rule is that the feature work goes into small files under `team/` with a matching notes file; only the owner or the developer changes `app.html` and `index.html`. Don't replace the large app with a rewritten copy.
+For code work, follow the repo's workflow: read the TODO list, the engine map and the merge queue first. The repository rule is that contributed feature work goes into small separate files with a matching notes file; only the main maintainers change `app.html` and `index.html`. Don't replace the large app with a rewritten copy.
 
 For every feature, verify the whole path:
 **visible control → event handler → model/state change → runtime/drawing/audio effect → save/load path.**

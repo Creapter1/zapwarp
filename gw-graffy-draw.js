@@ -1,14 +1,9 @@
-/* gw-graffy-draw.js - Graffy's own drawings, so "Tell me what to draw" works with NO local AI (the website build).
-   The developer, 9 Dec 2026. Owner: "on the website build, 'Tell me what to draw' added no costume in a test - fix it so the built-in
-   drawing works when no local AI is connected".
-   Why it added nothing: Graffy only asked G-Spark's local AI (window.GW_OLLAMA, from gwarp-ollama.js). The website build does not
-   have that file, so Graffy answered "I need G-Spark's AI" and stopped; on the desktop with the AI switched off the AI call failed
-   and nothing was added either.
+/* gw-graffy-draw.js - Graffy's own drawings, so "Tell me what to draw" works on the website build.
+   9 Dec 2026. Owner: "on the website build, 'Tell me what to draw' added no costume in a test - fix it".
    Now: Graffy reads what you asked for (a thing + maybe a colour: "a red car", "draw me a happy cat", "blue star") and draws it
    from its own recipes (sun, moon, flower, house, car, cat, dog, apple, balloon, snowman, ghost, mushroom, rainbow, boat,
    butterfly, smiley, shapes...) or from G-Warp's built-in costume library (rocket, robot, coin, heart, tree, fish...), in your
    colour. Sparky draws it on the paint area (GSPARK_DRAW) and it is added as a new costume; without Sparky it is added at once.
-   With a local AI connected, Graffy still asks the AI first and only draws itself when the AI added nothing.
    API: window.GW_GRAFFY_DRAW { find(text) -> { name, svg, from } | null, draw(text) -> Promise<{ ok, name, from, said }>, list } */
 (function () {
   'use strict';
@@ -93,7 +88,7 @@
   var LIST = 'sun, moon, flower, house, car, cat, dog, apple, balloon, snowman, ghost, mushroom, rainbow, boat, butterfly, a smiley, a rocket, a robot, a coin, a heart, a tree, a fish, a star';
   function draw(text) {
     var f = find(text);
-    if (!f) return Promise.resolve({ ok: false, said: 'I can\'t draw that one by myself yet. Try: ' + LIST + ' - with a colour if you like ("a blue cat"). For anything else, connect the local AI.' });
+    if (!f) return Promise.resolve({ ok: false, said: 'I can\'t draw that one by myself yet. Try: ' + LIST + ' - with a colour if you like ("a blue cat").' });
     var n0 = count(), G = window.GSPARK_DRAW, name = f.name.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
     var go = G && G.draw && !(G.isBusy && G.isBusy()) ? Promise.resolve().then(function () { return G.draw(f.svg, name); }).catch(function () { return null; }) : Promise.resolve(null);
     return go.then(function (r) {

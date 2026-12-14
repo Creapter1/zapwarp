@@ -1,8 +1,8 @@
 /* ==========================================================================
    gspark-draw.js  ·  "Sparky draws" for G-Warp  ·  v1.0.0 (2026-10-27)
-   Task B  ·  chat B
+   Task B
    --------------------------------------------------------------------------
-   Loaded by ONE line in app.html, right after the gwarp-ollama.js line:
+   Loaded by ONE line in app.html:
 
        <script src="gspark-draw.js"></script><!-- private build: Sparky draws (Task B) -->
 
@@ -108,7 +108,7 @@
      1. clean + parse the incoming SVG
      ====================================================================== */
 
-  /* AI models love wrapping svg in prose or ``` fences - dig the element out. */
+  /* Replies often wrap the svg in prose or ``` fences - dig the element out. */
   function cleanSvgText(raw) {
     let t = raw;
     if (t && typeof t === 'object' && t.nodeType === 1) {
@@ -286,7 +286,7 @@
     ov.style.pointerEvents = 'none';
     ov.style.overflow = 'visible';
     ov.style.zIndex = '6';
-    /* Fix: a blank sheet under Sparky's drawing, so it is not drawn on top of the costume that is open
+    /* fix: a blank sheet under Sparky's drawing, so it is not drawn on top of the costume that is open
        (the drawing becomes a NEW costume; the open one is not changed) */
     const sheet = document.createElementNS(SVGNS, 'rect');
     sheet.setAttribute('x', '0'); sheet.setAttribute('y', '0'); sheet.setAttribute('width', String(VB.w)); sheet.setAttribute('height', String(VB.h));
@@ -840,7 +840,7 @@
     __gsparkDraw: true,
     version: VERSION,
     draw,
-    addInstant: (svgText, name) => addCostume(cleanSvgText(svgText), String(name || 'frame').slice(0, 40)),   // Extra animation frames, no drawing show
+    addInstant: (svgText, name) => addCostume(cleanSvgText(svgText), String(name || 'frame').slice(0, 40)),   // extra animation frames, no drawing show
     cancel,
     session: null,
     isBusy: () => !!window.GSPARK_DRAW.session,

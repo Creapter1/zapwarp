@@ -1,5 +1,5 @@
 /* gw-svg360.js - SVG 360: turn a vector costume in 3D (X / Y / Z) and keep it a 2D SVG.
-   The developer, 23 Nov 2026 (owner: "the goal is SVG 360 rotation with 100% accuracy ... use Sparky as the default").
+   23 Nov 2026 (owner: "the goal is SVG 360 rotation with 100% accuracy ... use Sparky as the default").
 
    How it works (exact math, no guessing):
    - Every top-level shape or group of the costume is one flat PART (G-Spark: leg, leg, body, arm, arm).

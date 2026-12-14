@@ -1,8 +1,7 @@
 /* GENERATED FILE - do not edit.
    A3 song recipe codec, copied verbatim so the app can load it.
-   Source: song-identity/{identity,bridge,sb3}.js or song-recipe/recipe.js
-   Rebuild: node song-identity/build.js
-   Loaded by gw-perf.js (the file); app.html is unchanged. */
+   Rebuilt by a build script from its own source files.
+   Loaded by gw-perf.js; app.html is unchanged. */
 /*
  * G-Warp Song maker recipe codec (A3).
  *

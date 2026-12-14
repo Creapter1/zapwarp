@@ -1,13 +1,12 @@
 /* GENERATED FILE - do not edit.
    Song identity for the melody library and for saved songs.
-   Source: song-identity/{identity,bridge,sb3}.js or song-recipe/recipe.js
-   Rebuild: node song-identity/build.js
-   Loaded by gw-perf.js (the file); app.html is unchanged. */
+   Rebuilt by a build script from its own source files.
+   Loaded by gw-perf.js; app.html is unchanged. */
 /*
  * G-Warp song identity (A3 companion) — stable, human-readable identity for every melody in
  * the library and for every song the Song maker saves.
  *
- * Why a separate module: A3's recipe codec (`song-recipe/recipe.js`) says *what* state a
+ * Why a separate module: A3's recipe codec (gw-song-recipe.js) says *what* state a
  * song had. This says *which song it is*: one identity per piece of music, unchanged by a rename,
  * a new name, another pack, or a save to a second sprite. Two identical pieces are one identity,
  * not two entries.
@@ -297,7 +296,7 @@
 /*
  * Song identity bridge — the part that runs inside G-Warp.
  *
- * app.html loads gw-perf.js (the file), which loads this file, so nothing here touches
+ * app.html loads gw-perf.js, which loads this file, so nothing here touches
  * app.html. It does three additive things and never blocks or breaks the app:
  *   1. every melody in GW_PACKS.melodies (the list the app loads and hands out) gets a
  *      gwIdentity: { label, key, sameAs } — human-readable, stable across renames;

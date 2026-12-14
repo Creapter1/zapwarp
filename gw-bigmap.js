@@ -1,5 +1,5 @@
 /* gw-bigmap.js - Big map (parallax): a tool that builds a big, scrolling, wrap-around map out of picture layers.
-   The developer, 23 Nov 2026 (owner: "the map is 2D so it will calculate a location ... to make it look like the parallax that moves";
+   23 Nov 2026 (owner: "the map is 2D so it will calculate a location ... to make it look like the parallax that moves";
    "don't create the game, create the tools so someone else can use them to create the game").
 
    You pick a picture for every layer (your own vector costumes / backdrops, or the example pictures), set how fast each

@@ -26,7 +26,7 @@ This directory contains the public guides for the ZapWarp application. The websi
 - The engineering guide describes Tilemap, Behavior Designer, file import/export and other ZapWarp-specific implementation layers.
 
 ## 5. AI and safe use
-- [AI assistant guide](./ai.html) — G-Spark AI, knowledge packs, online-service cautions, model names and the local-model plan.
+- [AI assistant guide](./ai.html) — G-Spark AI, Grapher, Graffy, online-service cautions and tips for asking.
 - [Safety and privacy](./safety.html) — safer project and service use.
 - [Credits](./credits.html) — independence and third-party licence information.
 

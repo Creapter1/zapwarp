@@ -445,9 +445,9 @@
     });
     return out;
   }
-  /* v15.53.0 (merged A+B on owner's request): the FRESH tunes (from the music lab - archive/LAB-music.txt) sit next to the
+  /* v15.53.0 (merged A+B on owner's request): the FRESH tunes (from the music lab) sit next to the
      original (classic) tunes. Tune: Mix (default: old + new in every song) / Classic (only the old tunes) / Fresh (only the new). Fresh tunes:
-     every genre, mood and theme changes the TUNE, not just the sound. Before, the 12 themes made 1 melody, the 16 moods ~6, the 28 genres 7.
+     every genre, mood and theme changes the TUNE, not just the sound. Before, the 12 themes made 1 melody, the 16 moods ~6, the 28 genres 7 (measured).
      - mood: its own scale (mode), how far the tune jumps, which way it leans, short or long notes
      - theme: the shape of the tune over 2 bars (arch, climb, hook, pedal, question-and-answer, falling ...)
      - genre: its own rhythm (the genre's template, changed in a fixed way for that genre)
@@ -975,10 +975,10 @@
   const sparkEdits = () => (Array.isArray(S.myMelody) && S.myMelody.length > 0 && !S.libMel) || ['backing', 'bass', 'drums', 'fills'].some(k => Array.isArray(S.my?.[k]) && S.my[k].length > 0);
   function dropSparkEdits() { const len = { ...(S.my?.len || {}) }; if (!S.libMel) { S.myMelody = null; delete len.melody; } ['backing', 'bass', 'drums', 'fills'].forEach(k => { if (S.my) S.my[k] = null; delete len[k]; }); S.my = { ...(S.my || {}), len }; }
   const melPos = p => { const K = melLoop(); return ((gi(p) % K) + K) % K; };
-  /* (9 Nov, owner): the melody library - every melody the three Extras wrote in the Melody Lab (57, checked for
+  /* (9 Nov, owner): the melody library - every melody written in the Melody Lab (57, checked for
      copies of famous tunes). Pick one in "Melody": the song gets a matching genre, mood, theme and key (major / minor), and
      the melody plays as the lead. Like SoundDraw: lots of styles to start from. Data: n = "step,len,scale-degree" per note.
-     6 Dec (owner: "add more melody"): 17 more (each checked: inside its parts, no overlapping notes),
+     6 Dec (owner: "add more melody"): 17 more, (each checked: inside its parts, no overlapping notes),
      among them "The Worst Day" - a new theme for the owner's game in the mood of its intro (its own notes, not the intro's).
      6 Dec (owner: "listen to some sounds on SOUNDRAW and learn from them"): measured 22 of their trap melody loops by
      numbers only (no notes copied): 0.3-0.9 notes per beat, mostly on the beat, notes a beat or longer, middle register.
