@@ -28,3 +28,4 @@
 | v15.77.2-b | 2026-12-13 | d2f928e | Tidy up code notes and docs |
 | v15.77.3 | 2026-12-14 | f7d9eda | v15.77.3: Song maker fixes - pressing Play no longer changes the Song maker's size; songs no longer stutter on some headsets |
 | v15.77.4 | 2026-12-14 | 02fac8d | v15.77.4: Song maker secret reward - "Creapter's Original", a hidden melody that Surprise me can find |
+| v15.77.5 | 2026-12-14 | 07c8a48 | v15.77.5: Song maker tour with the DJ, and a little DJ in Spark Studio |
