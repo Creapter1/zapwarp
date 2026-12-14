@@ -1064,7 +1064,7 @@
   }
   function activeStyles() { const a = new Set(); for (let p = 0; p < S.parts; p++) { const k = userStyleAt(p); if (k >= 0) a.add(k + 1); } return [0, ...[...a].sort((x, y) => x - y)]; }
   const editSec = () => { const x = EDIT > 0 ? userStyles()[EDIT - 1] : null; return styleOk(x) && activeStyles().includes(EDIT) ? x : null; };
-  function styleInst(x) { if (!x.inst || typeof x.inst !== 'object') x.inst = instOf(x.genre); return x.inst; }
+  function styleInst(x) { if (!x.inst || typeof x.inst !== 'object') x.inst = { ...instOf(x.genre), fills: [...layers('fills')] }; return x.inst; } /* the song's fills, as before */
   const styleName = k => { if (!k) return `Style 1: ${G().label}`; const x = userStyles()[k - 1], n = activeStyles().indexOf(k) + 1; return x ? `Style ${n || k + 1}: ${GENRE[x.genre]?.label || x.genre} (${fmt(x.fromSec)}-${fmt(x.toSec)})` : `Style ${k + 1}`; };
   const menuLayers = stem => { const x = editSec(); if (!x) return layers(stem); const l = styleInst(x)[stem]; return Array.isArray(l) && l.length ? l : [CATALOG[stem][0][0]]; };
   function inStyle(fn) { // run fn with the picked style's parts and instruments in the song's place (what Spark Studio reads and writes)

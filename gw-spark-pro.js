@@ -64,11 +64,24 @@
     + '#gwspHint{position:absolute;display:flex;align-items:center;gap:8px;padding:0 12px;box-sizing:border-box;border-radius:10px;background:linear-gradient(90deg,#1d1226,#16142a);border:1px solid #5b2130;color:#e7e7f5;font:12.5px/1.3 system-ui,sans-serif;pointer-events:none;overflow:hidden;white-space:nowrap;z-index:3}'
     + '#gwspHint[hidden]{display:none}#gwspHint i{color:#f87171}#gwspHint b{color:#fff;flex:none}#gwspHint span{overflow:hidden;color:#cfcfe6;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:12px}'
     + '#gwSparkHost .gwsh-help{font:800 13px system-ui,sans-serif;width:30px;height:30px;border-radius:50%;border:1px solid #3b3b60;background:#15152a;color:#cfcfe6;cursor:pointer;flex:none}'
-    + '#gwSparkHost .gwsh-help[aria-pressed="true"]{border-color:#ef4444;color:#fff;background:#3b1220}#gwSparkHost .gwsh-help:focus-visible{outline:2px solid #4ade80;outline-offset:2px}';
+    + '#gwSparkHost .gwsh-help[aria-expanded="true"]{border-color:#ef4444;color:#fff;background:#3b1220}#gwSparkHost .gwsh-help:focus-visible{outline:2px solid #4ade80;outline-offset:2px}'
+    /* 14 Dec: the help panel */
+    + '#gwspHelpPop{position:fixed;z-index:950;overflow:auto;padding:10px 14px 14px;border:1px solid #ef4444;border-radius:14px;background:#12121f;color:#e5e7eb;box-shadow:0 18px 44px rgba(0,0,0,.6);font:13px/1.45 system-ui,sans-serif;text-align:left}'
+    + '#gwspHelpPop[hidden]{display:none}#gwspHelpPop:focus{outline:none}#gwspHelpPop [hidden]{display:none}'
+    + '#gwspHelpPop .t{display:flex;align-items:center;gap:10px;margin:0 0 8px}#gwspHelpPop .t b{font:800 15px system-ui,sans-serif;color:#fff;margin-right:auto}'
+    + '#gwspHelpPop .tabs{display:flex;gap:4px;padding:3px;border:1px solid #3b3b60;border-radius:999px}'
+    + '#gwspHelpPop .tabs button{border:0;border-radius:999px;padding:5px 14px;background:transparent;color:#cfcfe6;font:800 12.5px system-ui,sans-serif;cursor:pointer}'
+    + '#gwspHelpPop .tabs button[aria-selected="true"]{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}'
+    + '#gwspHelpPop .x{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #3b3b60;background:#15152a;color:#cfcfe6;cursor:pointer}#gwspHelpPop .x:hover{border-color:#ef4444;color:#fff}'
+    + '#gwspHelpPop .hints{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border-radius:10px;background:#1a1a2e;color:#cfcfe6;font-weight:700;cursor:pointer}'
+    + '#gwspHelpPop .hints input{accent-color:#ef4444;width:16px;height:16px;margin:0}'
+    + '#gwspHelpPop .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}#gwspHelpPop .grid[hidden]{display:none}'
+    + '#gwspHelpPop section{padding:9px 11px;border:1px solid #2a2a48;border-radius:11px;background:#16162a}#gwspHelpPop section.wide{grid-column:1/-1}'
+    + '#gwspHelpPop h4{display:flex;align-items:center;gap:7px;margin:0 0 4px;font:800 13.5px system-ui,sans-serif;color:#fca5a5}#gwspHelpPop h4 i{color:#ef4444}'
+    + '#gwspHelpPop p{margin:0;color:#d4d4e8}#gwspHelpPop button:focus-visible,#gwspHelpPop input:focus-visible{outline:2px solid #4ade80;outline-offset:2px}';
 
   /* ---------- "What is this?" - one line per control ---------- */
   var HELP = [
-    ['#gwspHelp', 'What is this?', 'Point at any button and this bar tells you what it does. Click to turn the explanations off or on.'],
     ['.gwsh-mode [data-m="simple"]', 'Simple', 'Tap squares to make music - quick and easy.'],
     ['.gwsh-mode [data-m="advanced"]', 'Advanced', 'Tracks, a piano roll and a mixer, like a real music studio.'],
     ['.gwsh-parts button', 'Part', 'Pick the part you make: melody, backing, bass, drums, fills or voice. A dot means it has notes.'],
@@ -141,7 +154,74 @@
     ['.gwsp-inst select', 'Instrument', 'The sound this part plays with.']
   ];
   var hint = null, head = null;
+  /* ---------- 14 Dec (owner: "Spark Studio needs a full explanation, the ? should work properly"): the ? opens a help panel that
+     explains everything, Simple and Advanced. The point-and-explain bar stays: its switch is in the panel. ---------- */
+  var HELPDOC = {
+    simple: [
+      ['How do I start?', 'Pick a part at the top: Melody, Backing, Bass, Drums, Fills or Voice. Tap squares to add notes, then press Play. When you like it, press Use all in Song maker.'],
+      ['The squares', 'Each column is a moment: 16 steps (2 bars), played from left to right. Each row is a note: Do at the bottom, up to Do↑ (the same note, higher) at the top. For Drums and Fills each row is a drum. Tap a square again to remove the note. In the Song maker the notes play in the song\'s own key, so they always fit.'],
+      ['The parts', 'Melody: your tune. Backing: chords, up to 4 notes at a time. Bass: the low line, one note at a time. Drums: kick, snare, hi-hat, clap and open hat. Fills: extra drum hits, like a drum roll. A dot on a part means it has notes.'],
+      ['Sounds and ideas', 'Melody, Backing and Bass can play up to 3 instruments together (+ add). Your notes stay when you change them. Start from an idea (or a beat, for Drums) fills the squares with a ready pattern that you can change.'],
+      ['The buttons', 'Play and Stop. Clear removes every note. Melody also has Hold notes (each note lasts until the next one, for a smooth sound), Loop (plays again and again), Speed (slow, normal or fast) and Save melody: it keeps your tune in a list, click it to load it again.'],
+      ['Voice', 'Press Record and sing, rap or talk into the microphone. Play it back, save it as a sound of this sprite, or delete it and try again. Play them all plays it with the other parts.'],
+      ['All parts', 'Play them all plays every part together, in time. Stop them all stops them. Use all in Song maker sends every part with notes to the Song maker; empty parts stay the Song maker\'s own. Want more control? Advanced has tracks, a piano roll and a mixer.', 1]
+    ],
+    advanced: [
+      ['How do I start?', 'Click a track in the Tracks list: Melody, Backing, Bass, Drums or Fills. Pick Draw (D) and click in the piano roll to add notes. Press Play or the Space bar. Use all in Song maker puts your tracks in the song.'],
+      ['The piano roll', 'Each row is a note, high notes at the top; click a key on the left to hear it. Lighter rows are in the song\'s key, and Scale only hides the other notes. Each column is a moment. Click the ruler on top to move the play line. Velocity, at the bottom: drag a bar up for a louder note, down for a softer one.'],
+      ['Tools', 'Select (S): drag a box around notes, then drag them, use the arrow keys, Delete, or Ctrl+C and Ctrl+V. Draw (D): click for a note, drag for many, drag a note to move it, drag its right edge to make it longer; right-click removes it. Paint (P): drag along a row. Erase (E): drag over notes.'],
+      ['The top bar', 'Play (Space), Stop, Loop and the Metronome. The numbers show bar : beat : step. Length: 2 to 16 bars (2 bars = 1 part in the Song maker). Speed: beats per minute; auto = the Song maker\'s speed. Swing: a bouncy groove.'],
+      ['Changing notes', 'Note: how long a new note is. Snap: where notes may start, and Quantize (Q) puts them right on it. Pitch: -12 and +12 move the picked notes (or the whole track) an octave, -1 and +1 one key. Repeat bars 1-2 copies the start into every bar. Double makes the pattern twice as long. Undo (Ctrl+Z), Redo (Ctrl+Y), Zoom - and +.'],
+      ['Tracks', 'M mutes a track, S solos it (only it plays). Pick its instrument or drum kit and its volume; the arrow button sends it to the Song maker. Under the tracks: Pan (left or right speaker), Echo, up to 2 more layers (3 instruments at once) and Clear. Right-click a track to copy, paste or clear its pattern.'],
+      ['Mixer, ghost notes and keys', 'Mixer (F9): big faders with level meters, pan and echo for every track, and a master fader. Ghost notes (G): the other tracks\' notes show faintly, so your parts fit together. The keyboard button lists every shortcut.'],
+      ['Voice', 'Press Record on the Voice track and sing, rap or talk into the microphone: it plays along with the tracks. Use its volume, M and S, and the save button to keep it as a sound of this sprite.'],
+      ['Working with the Song maker', 'From Song maker loads the song\'s parts into the tracks. Use all in Song maker sends every track with notes back; empty tracks stay the Song maker\'s own. Save as a sound plays the whole mix once and saves it to this sprite. In the Song maker, the instrument menu of a row has a Spark Studio button: it opens that row here, with a bar on top that says which part (and which style) it is. Press Back to Song maker when you are done.', 1]
+    ]
+  };
+  function helpMode() { var b = document.querySelector('#gwSparkHost .gwsh-mode [aria-pressed="true"]'); return b && b.getAttribute('data-m') === 'advanced' ? 'advanced' : 'simple'; }
+  function helpTab(m) {
+    var p = by('gwspHelpPop'); if (!p) return;
+    [].forEach.call(p.querySelectorAll('[data-h]'), function (b) { var on = b.getAttribute('data-h') === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    [].forEach.call(p.querySelectorAll('[data-for]'), function (g) { g.hidden = g.getAttribute('data-for') !== m; });
+  }
+  function helpPlace() {
+    var p = by('gwspHelpPop'), b = by('gwspHelp'); if (!p || p.hidden || !b) return;
+    var r = b.getBoundingClientRect(), W = Math.min(760, innerWidth - 24), L = Math.max(12, Math.min(r.right - W, innerWidth - W - 12)), T = Math.max(12, r.bottom + 8);
+    if (innerHeight - T < 280) T = Math.max(12, innerHeight - 12 - Math.min(innerHeight - 24, 560)); /* little room under the ?: lift it */
+    p.style.width = W + 'px'; p.style.left = L + 'px'; p.style.top = T + 'px'; p.style.maxHeight = (innerHeight - T - 12) + 'px';
+  }
+  function helpBuild() {
+    var p = by('gwspHelpPop'); if (p) return p;
+    var sec = function (L) { return L.map(function (q) { return '<section' + (q[2] ? ' class="wide"' : '') + '><h4><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>' + esc(q[0]) + '</span></h4><p>' + esc(q[1]) + '</p></section>'; }).join(''); };
+    p = document.createElement('div'); p.id = 'gwspHelpPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Spark Studio help'); p.tabIndex = -1; p.hidden = true;
+    p.innerHTML = '<div class="t"><b>Spark Studio help</b><div class="tabs" role="tablist" aria-label="Help for">'
+      + '<button type="button" role="tab" data-h="simple" aria-controls="gwspHelpSimple">Simple</button><button type="button" role="tab" data-h="advanced" aria-controls="gwspHelpAdvanced">Advanced</button></div>'
+      + '<button type="button" class="x" aria-label="Close help" title="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
+      + '<label class="hints"><input type="checkbox"> Explain each button when I point at it (in the bar at the top)</label>'
+      + '<div class="grid" id="gwspHelpSimple" data-for="simple" role="tabpanel" aria-label="Simple">' + sec(HELPDOC.simple) + '</div>'
+      + '<div class="grid" id="gwspHelpAdvanced" data-for="advanced" role="tabpanel" aria-label="Advanced">' + sec(HELPDOC.advanced) + '</div>';
+    document.body.appendChild(p);
+    p.addEventListener('click', function (e) { var t = e.target.closest('[data-h]'); if (t) helpTab(t.getAttribute('data-h')); if (e.target.closest('.x')) helpShow(false, true); });
+    p.addEventListener('keydown', function (e) {
+      e.stopPropagation(); /* the studio's keys (Space = play...) wait while the help is open */
+      if (e.key === 'Escape') helpShow(false, true);
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.closest('[data-h]')) { var m = e.target.getAttribute('data-h') === 'simple' ? 'advanced' : 'simple'; helpTab(m); p.querySelector('[data-h="' + m + '"]').focus(); }
+    });
+    var cb = p.querySelector('.hints input');
+    cb.addEventListener('change', function () { pref.hints = cb.checked; savePref(); var host = by('gwSparkHost'); if (host) host.classList.toggle('gwsp-hints', pref.hints); showHint(pref.hints ? { n: 'What is this?', t: 'Point at any button and this bar tells you what it does.' } : null); });
+    document.addEventListener('pointerdown', function (e) { if (!p.hidden && !(e.target.closest && e.target.closest('#gwspHelpPop,#gwspHelp'))) helpShow(false); }, true);
+    addEventListener('resize', helpPlace); document.addEventListener('scroll', helpPlace, { capture: true, passive: true });
+    return p;
+  }
+  function helpShow(open, back) {
+    var b = by('gwspHelp'), p = helpBuild(); if (!b) return;
+    if (open === undefined) open = p.hidden;
+    p.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    if (open) { p.querySelector('.hints input').checked = !!pref.hints; helpTab(helpMode()); helpPlace(); p.focus({ preventScroll: true }); }
+    else if (back) b.focus();
+  }
   function hintFor(t, host) {
+    if (t && t.closest && t.closest('#gwspHelp')) return null; /* 14 Dec: the ? stays visible when you point at it */
     for (var a = t; a && a !== host && a.nodeType === 1; a = a.parentElement) {
       for (var i = 0; i < HELP.length; i++) { try { if (a.matches(HELP[i][0])) return { n: HELP[i][1], t: HELP[i][2] }; } catch (e) {} }
       var ti = a.getAttribute('title'); if (ti && /^(BUTTON|SELECT|INPUT|CANVAS|LABEL|A)$/.test(a.tagName)) return { n: a.getAttribute('aria-label') || (a.textContent || '').trim().slice(0, 30) || 'This', t: ti };
@@ -166,9 +246,9 @@
     var host = by('gwSparkHost'); head = host && host.querySelector('.gwsh-head'); if (!head || by('gwspHint')) return !!head;
     hint = document.createElement('div'); hint.id = 'gwspHint'; hint.hidden = true; hint.setAttribute('aria-hidden', 'true'); head.appendChild(hint);
     var b = document.createElement('button'); b.type = 'button'; b.id = 'gwspHelp'; b.className = 'gwsh-help'; b.textContent = '?';
-    b.setAttribute('aria-pressed', String(pref.hints)); b.setAttribute('aria-label', 'What is this? Explanations on or off'); b.title = 'What is this? Point at any button to see what it does (click to turn it off / on)';
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'gwspHelpPop'); b.setAttribute('aria-label', 'Spark Studio help'); b.title = 'Help: how everything in Spark Studio works, Simple and Advanced';
     host.classList.toggle('gwsp-hints', pref.hints);
-    b.addEventListener('click', function () { pref.hints = !pref.hints; savePref(); host.classList.toggle('gwsp-hints', pref.hints); b.setAttribute('aria-pressed', String(pref.hints)); showHint(pref.hints ? { n: 'What is this?', t: 'Point at any button and this bar tells you what it does.' } : null); });
+    b.addEventListener('click', function () { helpShow(); }); helpBuild();
     (head.querySelector('.gwsh-mode') || head).after(b);
     host.addEventListener('pointerover', function (e) { showHint(hintFor(e.target, host)); });
     host.addEventListener('focusin', function (e) { showHint(hintFor(e.target, host)); });
@@ -410,6 +490,7 @@
   function boot() {
     if (!by('gwspProCss') && document.body) { var s = document.createElement('style'); s.id = 'gwspProCss'; s.textContent = CSS; document.body.appendChild(s); }
     hostSetup();
+    var hp = by('gwspHelpPop'), hh = by('gwSparkHost'); if (hp && !hp.hidden && !(hh && hh.offsetParent)) helpShow(false);
     var R = by('gwSpark3'); if (R && S3() && S3().push) addControls(R);
   }
   setInterval(function () { try { boot(); } catch (e) {} }, 800);
