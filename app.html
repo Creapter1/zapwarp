@@ -5044,7 +5044,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.77.8',label:'Beta v15.77.8',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.78.0',label:'Beta v15.78.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -8499,7 +8499,11 @@ nodes.push(el);cur=b.next;}return nodes;};
     ['bubble', 'fa-droplet', 'Bubble pop', () => ({ wave: 'sine', freq: R(300, 600), slide: R(3, 6), sustain: R(0.01, 0.03), decay: R(0.04, 0.08), snap: R(0.05, 0.15), room: R(0.08, 0.15), vol: 0.6 })],
     ['random', 'fa-shuffle', 'Surprise me', () => ({ room: Math.random() < 0.5 ? R(0, 0.3) : 0, body: Math.random() < 0.3 ? R(0, 0.4) : 0, snap: Math.random() < 0.3 ? R(0, 0.4) : 0, wave: pick(FX_WAVES)[0], freq: Math.pow(2, R(6, 11)), slide: Math.random() < 0.6 ? R(-4, 4) : 0, dslide: Math.random() < 0.3 ? R(-6, 6) : 0, arp: Math.random() < 0.35 ? pick([-12, -5, 3, 4, 5, 7, 12]) : 0, arpTime: R(0.1, 0.7), vibDepth: Math.random() < 0.3 ? R(0.1, 2) : 0, vibSpeed: R(2, 15), attack: Math.random() < 0.3 ? R(0, 0.2) : 0, sustain: R(0.03, 0.4), punch: R(0, 0.6), decay: R(0.05, 0.8), repeat: Math.random() < 0.2 ? R(0.05, 0.3) : 0, duty: R(0.1, 0.5), dutySweep: Math.random() < 0.3 ? R(-0.5, 0.5) : 0, lp: Math.random() < 0.4 ? R(0.3, 0.95) : 1, lpSweep: Math.random() < 0.3 ? R(-2, 2) : 0, res: R(0, 0.5), hp: Math.random() < 0.3 ? R(0, 0.25) : 0, crunch: Math.random() < 0.25 ? R(0, 0.5) : 0 })]
   ];
-  const FXS = { p: { ...FX_DEF }, kind: '', live: true, buf: null, t: 0, edit: null, name: '' };
+  const FXS = { p: { ...FX_DEF }, kind: '', live: true, buf: null, t: 0, edit: null, name: '', mode: 'real', rp: null };
+  /* 14 Dec 2026 (owner: "Effect maker: a 100% rework with realistic effects - zombie, sword swing, door creak - pitch etc."):
+     Realistic is the main mode now (gw-sfx.js builds those sounds from physics). Retro 8-bit keeps the old maker, so every
+     sound made before still opens and changes. A realistic recipe is { v: 2, kind, seed, sliders }. */
+  const REAL = () => window.GW_SFX_REAL || null, fxCur = () => FXS.mode === 'real' && FXS.rp && REAL() ? FXS.rp : FXS.p;
   const fxClamp = p => { const o = { ...FX_DEF, ...p }; for (const [k, , mn, mx] of FX_SL) o[k] = Math.max(mn, Math.min(mx, Number(o[k]) || 0)); if (!FX_WAVES.some(w => w[0] === o.wave)) o.wave = 'square'; return o; };
   /* 6 Dec (owner: "some sounds are good but we need more refined ones"). Measured every kind 12 times: Jump, Gunshot
      and Alarm sometimes made broken samples (the old muffle filter went unstable when set high), most kinds clicked at the
@@ -8549,21 +8553,29 @@ nodes.push(el);cur=b.next;}return nodes;};
     for (let i = 0; i < n; i++) x[i] *= k * (i >= n - fade ? (n - i) / fade : 1);
     return x;
   }
-  function fxBuffer(p) { const d = fxRender(p), b = ac().createBuffer(1, d.length, 44100); b.copyToChannel(d, 0); return b; }
+  function fxBuffer(p) { const d = p && p.v === 2 && REAL() ? REAL().render(p) : fxRender(p), b = ac().createBuffer(1, d.length, 44100); b.copyToChannel(d, 0); return b; }
   function fxPlay() {
-    stopPreview(); const b = FXS.buf = fxBuffer(FXS.p), a = ac(), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(); SS.preview = src;
+    stopPreview(); const b = FXS.buf = fxBuffer(fxCur()), a = ac(), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(); SS.preview = src;
     src.onended = () => { if (SS.preview === src) SS.preview = null; }; fxWave(b);
   }
   function fxWave(b) {
     const cv = by('gwfxWave'); if (!cv) return; const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-    const g = cv.getContext('2d'), W = cv.width, H = cv.height, d = (b || FXS.buf || fxBuffer(FXS.p)).getChannelData(0), per = d.length / W;
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height, d = (b || FXS.buf || fxBuffer(fxCur())).getChannelData(0), per = d.length / W;
     g.clearRect(0, 0, W, H); g.strokeStyle = 'rgba(148,163,184,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
     g.fillStyle = '#c084fc'; for (let x = 0; x < W; x++) { let mn = 1, mx = -1; for (let i = Math.floor(x * per), e = Math.min(d.length, Math.floor((x + 1) * per) + 1); i < e; i++) { const v = d[i]; if (v < mn) mn = v; if (v > mx) mx = v; } g.fillRect(x, H / 2 - mx * H / 2 * 0.92, 1, Math.max(1, (mx - mn) * H / 2 * 0.92)); }
     const len = by('gwfxLen'); if (len) len.textContent = sec(d.length / 44100);
   }
-  let fxT = 0; const fxSoon = () => { clearTimeout(fxT); fxT = setTimeout(() => { FXS.live ? fxPlay() : fxWave(FXS.buf = fxBuffer(FXS.p)); }, 140); };
+  let fxT = 0; const fxSoon = () => { clearTimeout(fxT); fxT = setTimeout(() => { FXS.live ? fxPlay() : fxWave(FXS.buf = fxBuffer(fxCur())); }, 140); };
   function fxSync() {   // controls show FXS.p
     const box = by('gwfx'); if (!box) return;
+    const real = FXS.mode === 'real' && !!REAL() && !!FXS.rp;
+    box.querySelectorAll('[data-fxmode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.fxmode === 'real') === real)));
+    box.querySelectorAll('.gwfx-real').forEach(e => { e.hidden = !real; }); box.querySelectorAll('.gwfx-retro').forEach(e => { e.hidden = real; });
+    box.querySelectorAll('[data-real]').forEach(b => b.setAttribute('aria-pressed', String(real && b.dataset.real === FXS.rp.kind)));
+    if (real) { const k = REAL().kind(FXS.rp.kind);
+      for (const [key, , , , , fmt] of REAL().sliders) { const r = by('gwfr-' + key), o = by('gwfr-' + key + '-v'); if (r) r.value = FXS.rp[key]; if (o) o.textContent = fmt(FXS.rp[key]); }
+      ['a', 'b', 'c'].forEach((q, i) => { const ch = k.ch[i], r = by('gwfr-' + q), o = by('gwfr-' + q + '-v'), l = by('gwfr-' + q + '-l'); if (r) { r.value = FXS.rp[q]; r.setAttribute('aria-label', ch.label); } if (l) l.textContent = ch.label; if (o) o.textContent = ch.fmt(FXS.rp[q]); });
+      const ct = by('gwfrCharT'); if (ct) ct.textContent = k.label; }
     box.querySelectorAll('[data-wave]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wave === FXS.p.wave)));
     box.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === FXS.kind)));
     for (const [k, , mn, mx, step, , fmt] of FX_SL) { const r = by('gwfx-' + k), o = by('gwfx-' + k + '-v'); if (!r) continue; r.value = step ? FXS.p[k] : Math.log2(FXS.p[k]); if (o) o.textContent = fmt(FXS.p[k]); }
@@ -8572,14 +8584,22 @@ nodes.push(el);cur=b.next;}return nodes;};
     const upd = by('gwfxUpdate'); if (upd) { upd.hidden = !FXS.edit; if (FXS.edit) upd.innerHTML = '<i class="fa-solid fa-rotate"></i> Update “' + h('b', { text: FXS.edit.name }).innerHTML + '”'; }
   }
   function fxKind(id) { const k = FX_KINDS.find(x => x[0] === id); if (!k) return; FXS.kind = id; FXS.p = fxClamp(k[3]()); const nm = by('gwfxName'); if (nm && !FXS.edit) nm.value = k[2].toLowerCase(); fxSync(); fxPlay(); }
-  function fxMutate() { const p = { ...FXS.p }; for (const [k, , mn, mx, step] of FX_SL) { if (k === 'vol' || Math.random() < 0.55) continue; if (!step) p[k] = Math.max(mn, Math.min(mx, p[k] * Math.pow(2, R(-0.3, 0.3)))); else if (p[k] !== FX_DEF[k] || Math.random() < 0.15) p[k] = Math.max(mn, Math.min(mx, p[k] + R(-0.08, 0.08) * (mx - mn))); } FXS.p = fxClamp(p); fxSync(); fxPlay(); }
+  function fxReal(id) { /* a realistic kind: a new take each press */
+    if (!REAL()) return; if (id === 'random') { const o = REAL().order; id = o[Math.floor(Math.random() * o.length)]; }
+    FXS.mode = 'real'; FXS.rp = REAL().make(id); const nm = by('gwfxName'); if (nm && !FXS.edit) nm.value = REAL().kind(id).label.toLowerCase(); fxSync(); fxPlay();
+  }
+  function fxTake() { if (REAL() && FXS.rp) { FXS.rp = REAL().make(FXS.rp.kind, FXS.rp); fxSync(); fxPlay(); } } /* same sliders, a new take */
+  function fxMode(m) { FXS.mode = m === 'real' && REAL() ? 'real' : 'retro'; if (FXS.mode === 'real' && !FXS.rp) FXS.rp = REAL().make('zombie'); fxSync(); fxWave(FXS.buf = fxBuffer(fxCur())); }
+  function fxMutate() { if (FXS.mode === 'real' && FXS.rp && REAL()) { const q = { ...FXS.rp }; ['a', 'b', 'c'].forEach(k => { q[k] = Math.max(0, Math.min(1, q[k] + R(-0.12, 0.12))); }); q.pitch = Math.max(-12, Math.min(12, Math.round((q.pitch + R(-1, 1)) * 2) / 2)); FXS.rp = REAL().fix(q); fxSync(); fxPlay(); return; }
+    const p = { ...FXS.p }; for (const [k, , mn, mx, step] of FX_SL) { if (k === 'vol' || Math.random() < 0.55) continue; if (!step) p[k] = Math.max(mn, Math.min(mx, p[k] * Math.pow(2, R(-0.3, 0.3)))); else if (p[k] !== FX_DEF[k] || Math.random() < 0.15) p[k] = Math.max(mn, Math.min(mx, p[k] + R(-0.08, 0.08) * (mx - mn))); } FXS.p = fxClamp(p); fxSync(); fxPlay(); }
   function fxSave(update) {
     const s = spr(); if (!s) { status('Pick a sprite first.'); return; }
-    const b = fxBuffer(FXS.p), name = (by('gwfxName')?.value || '').trim().slice(0, 50) || (FX_KINDS.find(k => k[0] === FXS.kind)?.[2] || 'effect').toLowerCase(), recipe = { ...FXS.p, kind: FXS.kind || 'custom', v: 1 };
+    const real = fxCur() !== FXS.p, b = fxBuffer(fxCur()), name = (by('gwfxName')?.value || '').trim().slice(0, 50) || (real ? REAL().kind(FXS.rp.kind).label : (FX_KINDS.find(k => k[0] === FXS.kind)?.[2] || 'effect')).toLowerCase(), recipe = real ? { ...FXS.rp } : { ...FXS.p, kind: FXS.kind || 'custom', v: 1 };
     if (update && FXS.edit) { const snd = (s.sounds || []).find(x => x.assetId === FXS.edit.id); if (snd) { Object.assign(snd, { dataUrl: wavUrl(b), duration: b.duration, sampleRate: b.sampleRate, channels: 1, gwSfx: recipe }); refreshBlocks(); SS.sig = ''; renderSoundList(true); status('Updated “' + snd.name + '”.'); return; } }
     const a = addSound(name, b, { gwSfx: recipe, source: 'effect-maker' }); if (a) { FXS.edit = { id: a.assetId, name: a.name }; fxSync(); status('Saved “' + a.name + '” to ' + s.name + '. Use it with the “start sound” block.'); }
   }
-  function fxOpen(snd) { FXS.p = fxClamp(snd.gwSfx || {}); FXS.kind = snd.gwSfx?.kind || ''; FXS.edit = { id: snd.assetId, name: snd.name }; showPane('sfx'); const nm = by('gwfxName'); if (nm) nm.value = snd.name; fxSync(); fxWave(FXS.buf = fxBuffer(FXS.p)); }
+  function fxOpen(snd) { const g = snd.gwSfx || {}; if (g.v === 2 && REAL()) { FXS.mode = 'real'; FXS.rp = REAL().fix(g); } else { FXS.mode = 'retro'; FXS.p = fxClamp(g); FXS.kind = g.kind || ''; }
+    FXS.edit = { id: snd.assetId, name: snd.name }; showPane('sfx'); const nm = by('gwfxName'); if (nm) nm.value = snd.name; fxSync(); fxWave(FXS.buf = fxBuffer(fxCur())); }
   function buildSfx() {
     if (!by('gwfxCss')) document.head.appendChild(h('style', { id: 'gwfxCss', text: `
 #gwfx{display:flex;flex-direction:column;gap:12px}
@@ -8610,20 +8630,30 @@ nodes.push(el);cur=b.next;}return nodes;};
 #gwfx .gwfx-save input[type=text]{flex:1;min-width:140px;height:34px;padding:0 10px;border:1px solid var(--gw7-line);border-radius:10px;background:#0b0d1a;color:var(--gw7-text);font:600 12.5px system-ui}
 #gwfx .gwfx-live{display:flex;gap:6px;align-items:center;color:#cbd5e1;font:600 11.5px system-ui;margin-left:auto}
 #gwfx button:focus-visible,#gwfx input:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
-#gwfx [hidden]{display:none!important}` }));
+#gwfx [hidden]{display:none!important}
+#gwfx .gwfx-modes{align-self:flex-start}#gwfx .gwfx-modes button{padding:7px 16px;font-size:12.5px}
+#gwfx .gwfx-cats{display:flex;flex-direction:column;gap:10px}#gwfx .gwfx-cat h4{margin:0 0 6px;color:#cbd5e1;font:800 12px system-ui}` }));
     const wrap = h('div', { id: 'gwfx' });
     wrap.appendChild(h('div', { class: 'gw7-pane-intro' }, h('h3', { class: 'gw7-title', text: 'Effect maker' }), h('p', { class: 'gw7-sub', text: 'Pick a kind of sound. Press it again for a new one, or shape it with the sliders. Then save it to your sprite.' })));
-    wrap.appendChild(h('div', { class: 'gwfx-kinds', role: 'group', 'aria-label': 'Kinds of sound' }, FX_KINDS.map(([id, ic, label]) => h('button', { type: 'button', class: 'gwfx-kind', 'data-kind': id, 'aria-pressed': 'false', title: label + ': press again for another one', onclick: () => fxKind(id) }, h('i', { class: 'fa-solid ' + ic, 'aria-hidden': 'true' }), label))));
+    wrap.appendChild(h('div', { class: 'gwfx-modes gwfx-seg', role: 'group', 'aria-label': 'Kind of sounds', hidden: REAL() ? null : '' },
+      h('button', { type: 'button', 'data-fxmode': 'real', 'aria-pressed': 'true', title: 'Real-world sounds: creatures, fighting, doors, nature', onclick: () => fxMode('real') }, 'Realistic'),
+      h('button', { type: 'button', 'data-fxmode': 'retro', 'aria-pressed': 'false', title: 'Old game console sounds, made from one wave', onclick: () => fxMode('retro') }, 'Retro 8-bit')));
+    if (REAL()) { const cats = {}; REAL().order.forEach(id => { const k = REAL().kind(id); (cats[k.cat] = cats[k.cat] || []).push(k); });
+      const kb = (id, ic, label) => h('button', { type: 'button', class: 'gwfx-kind', 'data-real': id, 'aria-pressed': 'false', title: label + ': press again for another one', onclick: () => fxReal(id) }, h('i', { class: 'fa-solid ' + ic, 'aria-hidden': 'true' }), label);
+      wrap.appendChild(h('div', { class: 'gwfx-real gwfx-cats' }, ...Object.keys(cats).map(c => h('div', { class: 'gwfx-cat' }, h('h4', { text: c }), h('div', { class: 'gwfx-kinds', role: 'group', 'aria-label': c }, cats[c].map(k => kb(k.id, k.icon, k.label))))),
+        h('div', { class: 'gwfx-cat' }, h('div', { class: 'gwfx-kinds', role: 'group', 'aria-label': 'Surprise' }, kb('random', 'fa-dice', 'Surprise me'))))); }
+    wrap.appendChild(h('div', { class: 'gwfx-kinds gwfx-retro', role: 'group', 'aria-label': 'Kinds of sound' }, FX_KINDS.map(([id, ic, label]) => h('button', { type: 'button', class: 'gwfx-kind', 'data-kind': id, 'aria-pressed': 'false', title: label + ': press again for another one', onclick: () => fxKind(id) }, h('i', { class: 'fa-solid ' + ic, 'aria-hidden': 'true' }), label))));
     wrap.appendChild(h('div', { class: 'gwfx-card' },
       h('div', { class: 'gwfx-play' },
         h('button', { type: 'button', class: 'gw7-btn sound gwfx-big', title: 'Play (Space while a slider is focused works too)', onclick: () => fxPlay(), html: '<i class="fa-solid fa-play"></i> Play' }),
         h('div', { class: 'gwfx-wavebox' }, h('canvas', { id: 'gwfxWave', 'aria-hidden': 'true' }), h('span', { id: 'gwfxLen' }))),
       h('div', { class: 'gwfx-row' },
-        h('div', { class: 'gwfx-seg', role: 'group', 'aria-label': 'Wave' }, FX_WAVES.map(([w, label]) => h('button', { type: 'button', 'data-wave': w, 'aria-pressed': 'false', onclick: () => { FXS.p.wave = w; fxSync(); fxSoon(); } }, label))),
+        h('button', { type: 'button', class: 'gw7-btn gwfx-real', title: 'The same sliders, another take', onclick: fxTake, html: '<i class="fa-solid fa-dice"></i> New take' }),
+        h('div', { class: 'gwfx-seg gwfx-retro', role: 'group', 'aria-label': 'Wave' }, FX_WAVES.map(([w, label]) => h('button', { type: 'button', 'data-wave': w, 'aria-pressed': 'false', onclick: () => { FXS.p.wave = w; fxSync(); fxSoon(); } }, label))),
         h('button', { type: 'button', class: 'gw7-btn', title: 'Change it a little', onclick: fxMutate, html: '<i class="fa-solid fa-wand-magic-sparkles"></i> Change a little' }),
-        h('button', { type: 'button', class: 'gw7-btn', title: 'Back to a plain beep', onclick: () => { FXS.p = { ...FX_DEF }; FXS.kind = ''; fxSync(); fxPlay(); }, html: '<i class="fa-solid fa-rotate-left"></i> Plain beep' }),
+        h('button', { type: 'button', class: 'gw7-btn gwfx-retro', title: 'Back to a plain beep', onclick: () => { FXS.p = { ...FX_DEF }; FXS.kind = ''; fxSync(); fxPlay(); }, html: '<i class="fa-solid fa-rotate-left"></i> Plain beep' }),
         h('label', { class: 'gwfx-live' }, h('input', { type: 'checkbox', checked: '', onchange: e => { FXS.live = e.target.checked; } }), 'Play while I change it'))));
-    const groups = h('div', { class: 'gwfx-groups' });
+    const groups = h('div', { class: 'gwfx-groups gwfx-retro' });
     for (const gname of ['Pitch', 'Shape', 'Tone', 'Polish']) {
       const card = h('div', { class: 'gwfx-card' }, h('h4', { text: gname }));
       for (const [k, label, mn, mx, step, grp] of FX_SL) {
@@ -8636,15 +8666,22 @@ nodes.push(el);cur=b.next;}return nodes;};
       groups.appendChild(card);
     }
     wrap.appendChild(groups);
+    if (REAL()) { const rs = (key, label, mn, mx, step) => h('label', { class: 'gwfx-sl' }, h('span', { id: 'gwfr-' + key + '-l', text: label }), h('output', { id: 'gwfr-' + key + '-v' }),
+        h('input', { type: 'range', id: 'gwfr-' + key, min: mn, max: mx, step, 'aria-label': label, oninput: e => { if (!FXS.rp) return; FXS.rp[key] = Number(e.target.value); fxSync(); fxSoon(); }, onkeydown: e => { if (e.key === ' ') { e.preventDefault(); fxPlay(); } } }));
+      const sl = k => { const d = REAL().sliders.find(x => x[0] === k); return rs(k, d[1], d[2], d[3], d[4]); };
+      wrap.appendChild(h('div', { class: 'gwfx-groups gwfx-real' },
+        h('div', { class: 'gwfx-card' }, h('h4', { text: 'Sound' }), sl('pitch'), sl('len'), sl('vol')),
+        h('div', { class: 'gwfx-card' }, h('h4', { id: 'gwfrCharT', text: 'Character' }), rs('a', 'Character', 0, 1, 0.01), rs('b', 'Character', 0, 1, 0.01), rs('c', 'Character', 0, 1, 0.01)),
+        h('div', { class: 'gwfx-card' }, h('h4', { text: 'Place' }), sl('tone'), sl('room'), sl('dist')))); }
     wrap.appendChild(h('div', { class: 'gw7-savebar gwfx-save' },
       h('input', { type: 'text', id: 'gwfxName', value: 'effect', maxlength: '50', 'aria-label': 'Sound name' }),
       h('button', { type: 'button', class: 'gw7-btn', id: 'gwfxUpdate', hidden: '', onclick: () => fxSave(true) }),
       h('button', { type: 'button', class: 'gw7-btn sound', onclick: () => fxSave(false), html: '<i class="fa-solid fa-plus"></i> Save to sprite' }),
-      h('button', { type: 'button', class: 'gw7-btn', title: 'Download as a .wav file', onclick: () => { const b = fxBuffer(FXS.p), a = h('a', { href: wavUrl(b), download: ((by('gwfxName')?.value || 'effect').replace(/[\\/:*?"<>|]+/g, '_')) + '.wav' }); document.body.appendChild(a); a.click(); a.remove(); }, html: '<i class="fa-solid fa-download"></i> .wav' })));
-    setTimeout(() => { fxSync(); fxWave(FXS.buf = fxBuffer(FXS.p)); }, 0);
+      h('button', { type: 'button', class: 'gw7-btn', title: 'Download as a .wav file', onclick: () => { const b = fxBuffer(fxCur()), a = h('a', { href: wavUrl(b), download: ((by('gwfxName')?.value || 'effect').replace(/[\\/:*?"<>|]+/g, '_')) + '.wav' }); document.body.appendChild(a); a.click(); a.remove(); }, html: '<i class="fa-solid fa-download"></i> .wav' })));
+    setTimeout(() => { if (!REAL()) FXS.mode = 'retro'; else if (!FXS.rp) { FXS.rp = REAL().make('zombie'); const nm = by('gwfxName'); if (nm && !FXS.edit) nm.value = 'zombie'; } fxSync(); fxWave(FXS.buf = fxBuffer(fxCur())); }, 0);
     return wrap;
   }
-  window.GW_EFFECT_MAKER = { render: fxRender, kinds: () => FX_KINDS.map(k => k[0]), make: id => { const k = FX_KINDS.find(x => x[0] === id); return k ? fxClamp(k[3]()) : null; } };
+  window.GW_EFFECT_MAKER = { real: () => REAL(), render: p => (p && p.v === 2 && REAL() ? REAL().render(p) : fxRender(p)), kinds: () => FX_KINDS.map(k => k[0]), make: id => { const k = FX_KINDS.find(x => x[0] === id); return k ? fxClamp(k[3]()) : null; } };
 
   function buildSoundStudio() {
     if (by('gwSoundStudio')) return true;
@@ -29669,7 +29706,8 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
 </script>
 <script src="gw-svg360.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: SVG 360 (turn a vector costume in 3D). 9 Dec (owner): reworked (2.0.0), for everyone, marked "Preview" -->
 <script src="gw-bigmap.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: Big map (parallax layers / giant maps, plain Scratch code). 9 Dec (owner): a map maker with pieces + a tutorial (2.0.0), for everyone, marked "Preview" -->
-<script src="gw-spark-pro.js?v=15778" onerror="this.remove()"></script><!-- 9 Dec (owner: "more professional, like FL Studio"): Spark Studio's hint bar, velocity, snap / quantize, ghost notes, mixer, pattern tools -->
+<script src="gw-spark-pro.js?v=15778" onerror="this.remove()"></script>
+<script src="gw-sfx.js?v=15780" onerror="this.remove()"></script><!-- 9 Dec (owner: "more professional, like FL Studio"): Spark Studio's hint bar, velocity, snap / quantize, ghost notes, mixer, pattern tools -->
 <script src="gw-graffy-draw.js?v=15771" onerror="this.remove()"></script><!-- 9 Dec (owner): Graffy draws costumes by itself -->
 <script src="gw-book.js" onerror="this.remove()"></script>
 <script id="gw-project-settings">/* 7 Dec 2026 (owner: "we should have the option to save [the settings] into the current project ... when you hit
