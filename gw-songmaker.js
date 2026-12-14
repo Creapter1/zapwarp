@@ -886,8 +886,9 @@
     const echo = g => { const beat = 60 / (S.bpm || 100), dl = ctx.createDelay(2), dr = ctx.createDelay(2), fb = gain(0.32), send = gain(mo ? 0.2 : 0.15), m = ctx.createChannelMerger(2), lp = filt('lowpass', 3200, 0.5), hp = filt('highpass', 300, 0.5);
       dl.delayTime.value = dr.delayTime.value = Math.min(1.9, beat * 0.75); g.connect(send); send.connect(hp); hp.connect(lp); lp.connect(dl); dl.connect(m, 0, 0); dl.connect(dr); dr.connect(m, 0, 1); dr.connect(fb); fb.connect(dl); m.connect(rumble); };
     STEMS.forEach(st => { const g0 = gain(st.id === 'bass' ? MIX.bass : BUS[st.id] * (st.id === 'drums' ? (mo ? 0.85 : 0.9) : 1)); // drums a little under the music
+      const uv = gain(PARTVOL(st.id)); g0.connect(uv); (b.__parts = b.__parts || {})[st.id] = uv; // 14 Dec: the part's own volume (the arrow next to Volume)
       // Playful: the music box and square plucks lose their sting (a soft top on the melody only); bright and happy stays
-      let g = g0; if (!mo && st.id === 'melody') { const top = filt('highshelf', 6500); top.gain.value = -6; g0.connect(top); g = top; }
+      let g = uv; if (!mo && st.id === 'melody') { const top = filt('highshelf', 6500); top.gain.value = -6; uv.connect(top); g = top; }
       const sp3 = SP && SP.stems[st.id];
       if (sp3) sp3(g); else if (st.id === 'backing' || st.id === 'fills') haas(g, st.id === 'backing' ? (mo ? 16 : 14) : 11); else g.connect(rumble);
       if (st.id === 'melody' && !spins()) echo(g); // 8D: the circle is the movement, no left / right echo fighting it
@@ -895,9 +896,9 @@
     if (SP?.hatIn) { SP.hatOut.connect(b.drums); b.drums.__hatPan = SP.hatIn; } // hats through the drum bus, from their place in 3D
     b.__oscs = SP?.oscs || [];
     // bass harmonics (parallel): lows only → hard drive → keep the overtones → mix back
-    b.bass.connect(filt('lowpass', 320, 0.7)).connect(shaper(5)).connect(filt('highpass', 190, 0.7)).connect(gain(MIX.harm)).connect(rumble);
+    b.__parts.bass.connect(filt('lowpass', 320, 0.7)).connect(shaper(5)).connect(filt('highpass', 190, 0.7)).connect(gain(MIX.harm)).connect(rumble);
     // drum punch (parallel drive)
-    b.drums.connect(shaper(3)).connect(filt('highpass', 110, 0.7)).connect(gain(MIX.drumDrive)).connect(rumble);
+    b.__parts.drums.connect(shaper(3)).connect(filt('highpass', 110, 0.7)).connect(gain(MIX.drumDrive)).connect(rumble);
     return b;
   }
 
@@ -1286,6 +1287,28 @@
     setStatus(`Previewing ${name}.`);
     setTimeout(() => { if (PV.out === out) stopPreview(); }, 4200);
   }
+  /* 14 Dec (owner): the Volume slider is the master volume. The arrow next to it opens one volume per part (Melody, Backing, Bass,
+     Drums, Fills), all 100% at the start. Only you change them: Surprise me, Generate, melodies and styles never do. They are saved
+     with the song and change the sound at once while it plays. */
+  const PARTVOL = id => { const v = +(S.mix?.[id] ?? 100); return (Number.isFinite(v) ? Math.max(0, Math.min(150, v)) : 100) / 100; };
+  function setPartVol(id, v) { S.mix = { ...(S.mix || {}), [id]: v }; const p = P.b?.__parts?.[id]; if (p && P.ctx) p.gain.setTargetAtTime(v / 100, P.ctx.currentTime, 0.03); }
+  function openMix(btn) {
+    let pop = by('gwArrMixPop'); const close = () => { pop?.remove(); btn.setAttribute('aria-expanded', 'false'); };
+    if (pop) return close();
+    const pct = id => Math.round(PARTVOL(id) * 100);
+    pop = h('div', { id: 'gwArrMixPop', role: 'dialog', 'aria-label': 'Part volumes', style: 'position:fixed;z-index:9999;width:270px;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:#151a2e;border:1px solid #a855f7;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#e5e7eb;font:13px/1.3 system-ui,sans-serif' },
+      h('div', { style: 'display:flex;align-items:baseline;gap:8px;margin-bottom:6px' }, h('b', { text: 'Part volumes' }), h('span', { text: 'Master is the Volume slider', style: 'color:#a1a1aa;font-size:11.5px' })),
+      ...STEMS.map(st => { const out = h('output', { text: pct(st.id) + '%', style: 'width:40px;text-align:right' });
+        return h('label', { style: 'display:flex;align-items:center;gap:8px;margin:5px 0' }, h('span', { text: st.label, style: `width:62px;color:${st.color};font-weight:700` }),
+          h('input', { type: 'range', min: '0', max: '150', step: '5', value: String(pct(st.id)), 'aria-label': st.label + ' volume', style: 'flex:1;min-width:0;accent-color:#a855f7', oninput: e => { setPartVol(st.id, +e.target.value); out.textContent = e.target.value + '%'; } }), out); }),
+      h('button', { type: 'button', class: 'gw7-btn', text: 'All back to 100%', style: 'margin-top:4px', onclick: () => { STEMS.forEach(st => setPartVol(st.id, 100)); close(); openMix(btn); } }));
+    pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); btn.focus(); } });
+    document.body.appendChild(pop); const b = btn.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(innerWidth - 278, b.right - 270)) + 'px'; pop.style.top = Math.min(innerHeight - pop.offsetHeight - 8, b.bottom + 6) + 'px';
+    btn.setAttribute('aria-expanded', 'true'); pop.querySelector('input')?.focus();
+    const away = e => { if (!pop.isConnected) return document.removeEventListener('pointerdown', away, true); if (!e.target.closest?.('#gwArrMixPop,#gwArrMixBtn')) { close(); document.removeEventListener('pointerdown', away, true); } };
+    document.addEventListener('pointerdown', away, true);
+  }
   async function renderOffline(rate, channels, onProgress) {
     // One short OfflineAudioContext per part (plus a release tail), overlap-added into the song.
     const ps = partSeconds(), tail = 2.6, lead = 0.05, total = Math.ceil((S.parts * ps + tail + lead) * rate);
@@ -1345,9 +1368,22 @@
     } catch (e) { console.error('[Song maker]', e); setStatus('Could not make the song in this browser.'); }
     finally { if (btn) btn.disabled = false; }
   }
+  /* 14 Dec (owner: "downloading a song froze the whole of Chrome, then it downloaded"): the WAV went to the browser as one huge data:
+     link (a 2-minute song is about 30 MB of text), which Chrome reads in one go, so the whole browser stopped. Download now hands the
+     WAV over as a file (a Blob), and it is written with a typed array instead of one call per sample. */
+  function wavBlob(buf) {
+    const ch = Math.min(2, buf.numberOfChannels), len = buf.length, rate = buf.sampleRate, block = ch * 2, ab = new ArrayBuffer(44 + len * block), v = new DataView(ab);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + len * block, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, ch, true); v.setUint32(24, rate, true); v.setUint32(28, rate * block, true); v.setUint16(32, block, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, len * block, true);
+    const pcm = new Int16Array(ab, 44, len * ch); // WAV is little-endian, like every computer and phone browsers run on
+    for (let c = 0; c < ch; c++) { const s = buf.getChannelData(c); for (let i = 0, o = c; i < len; i++, o += ch) { const x = s[i] < -1 ? -1 : s[i] > 1 ? 1 : s[i]; pcm[o] = x < 0 ? x * 0x8000 : x * 0x7fff; } }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
   async function download() {
     const btn = by('gwArrDownload'); if (btn) btn.disabled = true; setStatus('Preparing a full-quality WAV…');
-    try { const buf = await mixVoice(await renderOffline(44100, 2, f => setStatus(`Preparing a full-quality WAV… ${Math.round(f * 100)}%`))), url = HOST.wavUrl?.(buf); const a = document.createElement('a'); a.href = url; a.download = `ZapWarp ${G().label} ${M().label} song.wav`; document.body.appendChild(a); a.click(); a.remove(); setStatus('Downloaded.'); }
+    try { const buf = await mixVoice(await renderOffline(44100, 2, f => setStatus(`Preparing a full-quality WAV… ${Math.round(f * 100)}%`))), url = URL.createObjectURL(wavBlob(buf)); const a = document.createElement('a'); a.href = url; a.download = `ZapWarp ${G().label} ${M().label} song.wav`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); setStatus('Downloaded.'); }
     catch (e) { setStatus('Could not make the WAV in this browser.'); }
     finally { if (btn) btn.disabled = false; }
   }
@@ -1488,7 +1524,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
         h('label', { class: 'gwarr-field' }, h('span', { text: 'Key' }), h('span', { class: 'gwarr-pair' }, rootSel, modeSel)),
         h('label', { class: 'gwarr-field gwarr-speed' }, h('span', {}, 'Speed ', h('output', { id: 'gwArrBpmVal' })), bpm),
 
-        h('label', { class: 'gwarr-field gwarr-speed gwarr-volfield' }, h('span', {}, 'Volume ', h('output', { id: 'gwArrVolVal', text: S.vol + '%' })), vol),
+        h('label', { class: 'gwarr-field gwarr-speed gwarr-volfield' }, h('span', {}, 'Volume ', h('output', { id: 'gwArrVolVal', text: S.vol + '%' })), vol, h('button', { type: 'button', id: 'gwArrMixBtn', title: 'Part volumes: Melody, Backing, Bass, Drums and Fills', 'aria-label': 'Part volumes', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', style: 'flex:none;width:24px;height:22px;margin-left:6px;padding:0;border-radius:6px;border:1px solid #3f3f46;background:#1f1b33;color:#e4e4e7;cursor:pointer;font-size:11px', html: '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>', onclick: e => { e.preventDefault(); openMix(e.currentTarget); } })),
         h('label', { class: 'gwarr-field gwarr-shift', title: 'Change the style (sounds + beat) for a part of the song: you choose the style and from when to when. Same tune and chords.' }, h('span', { text: 'Style' }), h('span', { class: 'gwarr-pair' }, h('button', { type: 'button', class: 'gw7-btn', id: 'gwArrSecBtn', html: '<i class="fa-solid fa-sliders" aria-hidden="true"></i> Edit', onclick: e => openSections(e.currentTarget) }), h('span', { id: 'gwArrShiftName', class: 'gw7-sub', style: 'margin:0' })))), h('div', { class: 'gwarr-djslot', id: 'gwArrDjSlot' }))),
       h('div', { class: 'gwarr-ovrow' }, h('div', { class: 'gwarr-overview', id: 'gwArrOverview', title: 'Click to play from that part', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); play(Math.min(S.parts - 1, Math.floor((e.clientX - r.left) / r.width * S.parts))); } }, h('div', { class: 'gwarr-progress', id: 'gwArrProgress' }))),
       h('div', { class: 'gwarr-gridwrap', id: 'gwArrGridWrap' },
@@ -1545,7 +1581,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
   /* (2 Nov, to-do M2): Clear all (empty song) + Undo for the squares, energies and twists */
   const SUNDO = [], SREDO = [];
   /* 8 Nov (A7): Undo / Redo cover EVERY Song maker change - squares, parts, settings (genre, mood, key, speed…), style changes, Generate / Surprise */
-  const SETK = ['genre', 'mood', 'theme', 'root', 'mode', 'modeOverride', 'bpm', 'tempo', 'sound', 'space', 'tune', 'vol', 'inst', 'genres', 'moods', 'themes', 'prog', 'prog2', 'motifs', 'seed', 'bright', 'my', 'myMelody', 'libMel', 'alt', 'shift', 'groove'];
+  const SETK = ['genre', 'mood', 'theme', 'root', 'mode', 'modeOverride', 'bpm', 'tempo', 'sound', 'space', 'tune', 'vol', 'mix', 'inst', 'genres', 'moods', 'themes', 'prog', 'prog2', 'motifs', 'seed', 'bright', 'my', 'myMelody', 'libMel', 'alt', 'shift', 'groove'];
   function songSnap() {
     let voice = null; try { voice = VOICE()?.snapshot?.() || null; } catch (e) {}
     return JSON.stringify({ parts: S.parts, grid: S.grid, energy: S.energy, dyn: S.dyn || [], partMeta: S.partMeta || [], sel: [...(S.sel || [])], voice, styleSections: S.styleSections || [], set: Object.fromEntries(SETK.map(k => [k, S[k] === undefined ? null : S[k]])) });
@@ -1754,7 +1790,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
         q('How do I start?', '', h('p', { text: 'Pick a genre, mood and theme: the sounds change at once. Then press Generate for a new song. Or click the DJ for a surprise song: a random melody, backing, bass and drums. Double-click the ? and the DJ shows you around.' })),
         q('What can I make?', '', h('p', { text: `${GENRES.length} genres, ${MOODS.length} moods and ${THEMES.length} themes. Combine up to ${MAX_TAGS} of each with "+". The Melody box has ${MEL_LIB.filter(shown).length} ready melodies, sorted by mood and style.` })),
         q('What do the symbols mean?', 'gwarr-qa-wide', sym),
-        q('How do I edit the song?', '', h('p', { text: 'Click a square: lighter, harder or off. Click an energy icon: the whole part gets wilder. "+" in Twist: a new tune. Stack up to 3 instruments on a row and pick its pattern. A phrase is 2 parts: under each one, copy it or add one after it. Hold a time and drag it to move a part.' })),
+        q('How do I edit the song?', '', h('p', { text: 'Click a square: lighter, harder or off. Click an energy icon: the whole part gets wilder. "+" in Twist: a new tune. Stack up to 3 instruments on a row and pick its pattern. A phrase is 2 parts: under each one, copy it or add one after it. Hold a time and drag it to move a part. The arrow next to Volume gives each part its own volume.' })),
         q('Can I change it in Spark Studio?', '', h('p', { text: 'Yes. Click the instrument button on a row (like Lead Synth) and pick Spark Studio. Change the notes, then press Back to Song maker. The Tune switches to Mix (mine + generated).' })),
         q('How do I use it?', 'gwarr-qa-wide', h('p', { text: 'Save song to sprite puts it in this sprite\'s sounds: use it with a "play sound until done" block. Download saves a WAV file. Scratch takes songs up to 3 minutes.' }))));
   }
@@ -1821,7 +1857,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
   }
   /* 8 Nov: A3 - open a saved G-Warp song (its gwSong recipe) back in the Song maker, even after a Scratch round-trip. */
   function loadRecipe(r) { if (!r || typeof r !== 'object' || !r.grid) return false; try { pushSong(); } catch (e) {}
-    ['genre','mood','theme','root','mode','bpm','tempo','parts','seed','prog','prog2','energy','grid','dyn','inst','motifs','bright','vol','sound','space','tune','genres','moods','themes','partMeta','styleSections','my','myMelody'].forEach(k => { if (r[k] !== undefined && r[k] !== null) S[k] = JSON.parse(JSON.stringify(r[k])); });
+    ['genre','mood','theme','root','mode','bpm','tempo','parts','seed','prog','prog2','energy','grid','dyn','inst','motifs','bright','vol','mix','sound','space','tune','genres','moods','themes','partMeta','styleSections','my','myMelody'].forEach(k => { if (r[k] !== undefined && r[k] !== null) S[k] = JSON.parse(JSON.stringify(r[k])); });
     S.groove = r.groove && typeof r.groove === 'object' && !Array.isArray(r.groove) ? JSON.parse(JSON.stringify(r.groove)) : null; // (10 Dec): a song saved before plays its genre's own patterns, as before
     S.libMel = typeof r.libMel === 'string' && MEL_LIB.some(m => m.id === r.libMel) ? r.libMel : ''; if (!['mix', 'mixmine', 'mine'].includes(S.tune)) S.tune = 'mix'; if (!SPACE_SAY[S.space]) S.space = 'stereo'; // (9 Dec)
     /* (8 Dec): songs saved before 8 Dec kept no tune ideas (motifs: []), so their melody could not play after opening them
@@ -1956,7 +1992,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     ['#gwArrBpm', 'Speed: make the song slower or faster.'],
     ['#gwArrRoot', 'Key: the notes the song uses. Minor sounds darker, major sounds brighter.'],
     ['#gwArrSpace', 'Space: normal stereo, or 3D and 8D sound that moves around your head. Try it with headphones.'],
-    ['#gwArrVol', 'Volume: how loud the song is.'],
+    ['#gwArrVol', 'Volume: how loud the whole song is. The arrow next to it gives each part its own volume.'],
     ['#gwArrGrid [data-cell]', 'Each square is one part of an instrument row. Click it again and again: light, medium, hard, extreme, then off.'],
     ['#gwArrGrid [data-energy]', 'Click an energy icon and that whole part gets one step wilder.'],
     ['#gwArrGrid .gwarr-layerbtn', 'Click an instrument to change it. Stack up to 3, hear each one, or open it in Spark Studio.'],
