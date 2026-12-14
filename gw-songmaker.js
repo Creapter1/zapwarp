@@ -993,12 +993,32 @@
   const MEL_GL = LIB.melodyGenreNames, cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
   const melStyle = m => (m.gl === 'chiptune' || m.gl === 'ambient' ? MEL_GL[m.gl] : MEL_STYLE[m.g] || MEL_GL[m.gl] || cap1(String(m.gl || m.g || '')));
   const melGroup = m => melMood(m) + ' · ' + melStyle(m);
-  function melGroups() { const by2 = new Map(); MEL_LIB.forEach(m => { const k = melGroup(m); if (!by2.has(k)) by2.set(k, []); by2.get(k).push(m); });
+  function melGroups() { const by2 = new Map(); MEL_LIB.filter(m => shown(m) || m.id === S.libMel).forEach(m => { const k = melGroup(m); if (!by2.has(k)) by2.set(k, []); by2.get(k).push(m); });
     return [...by2.entries()].sort((a, b) => MEL_MOODS.indexOf(melMood(a[1][0])) - MEL_MOODS.indexOf(melMood(b[1][0])) || a[0].localeCompare(b[0])).map(([k, l]) => [k, [...l].sort((x, y) => x.t.localeCompare(y.t))]); }
   /* 8 Dec (owner: "take the melody of each song, change 70% of it, and add it to our app"): 6 more from the owner's own songs
      (licensed to him on SoundDraw): The Worst Day Theme V2, Big bag on the hose, NO CHOSE RUUUUN, banding machine, menu, super fun.
      Each keeps the song's opening motif (18-27% of its notes, read from the song with the note transcriber); the rest is new. */
   const MEL_LIB = LIB.melodies; // the ready-made melodies (gw-song-library.js); the 9 Dec and 10 Dec ones are in there too
+  /* 14 Dec (owner: "if you get it, congrats, you found it"): a secret melody ("secret": true in the library) stays out of the Melody
+     box and the Surprise deck until Surprise me finds it (about 1 in 20 presses). Then a trophy shows, the whole song plays, and from
+     then on it is in the Melody box like any other. Found ones are remembered on this device. */
+  const FOUND_KEY = 'gw-song-secrets'; let FOUND = null;
+  const found = () => FOUND || (FOUND = (() => { try { return new Set(JSON.parse(localStorage.getItem(FOUND_KEY) || '[]')); } catch (e) { return new Set(); } })());
+  const shown = m => !m.secret || found().has(m.id);
+  const secretToFind = () => { const l = MEL_LIB.filter(m => m.secret && !found().has(m.id)); return l.length ? l[Math.floor(Math.random() * l.length)] : null; };
+  function secretFound(m) {
+    found().add(m.id); try { localStorage.setItem(FOUND_KEY, JSON.stringify([...found()])); } catch (e) {}
+    const sel = by('gwArrLib'); if (sel) { sel.replaceChildren(...libOpts()); sel.closest('label')?.setAttribute('title', libTitle()); }
+    refresh(true); play(0); setStatus(`Secret song found: “${m.t}” (${melGroup(m)}). It is in the Melody box now.`);
+    by('gwArrTrophy')?.remove();
+    const box = h('div', { id: 'gwArrTrophy', role: 'dialog', 'aria-labelledby': 'gwArrTrophyT', style: 'position:fixed;left:50%;top:28%;transform:translate(-50%,-50%);z-index:100000;display:flex;gap:14px;align-items:center;max-width:440px;padding:16px 18px;border-radius:14px;background:#17142a;border:2px solid #facc15;box-shadow:0 12px 40px rgba(0,0,0,.55);color:#f5f3ff;font:14px/1.4 system-ui,sans-serif' },
+      h('i', { class: 'fa-solid fa-trophy', 'aria-hidden': 'true', style: 'font-size:34px;color:#facc15' }),
+      h('div', { style: 'flex:1' }, h('b', { id: 'gwArrTrophyT', text: 'Congrats, you found it!', style: 'display:block;font-size:16px;margin-bottom:2px' }),
+        h('span', { text: `Trophy: Creapter's original song. “${m.t}” is a secret melody from Creapter, who makes ZapWarp. It stays in your Melody box.` })),
+      h('button', { type: 'button', class: 'gw7-btn', text: 'Nice!', onclick: () => box.remove() }));
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') box.remove(); });
+    document.body.appendChild(box); box.querySelector('button')?.focus();
+  }
   function useLibMelody(id, quiet) {
     const m = MEL_LIB.find(x => x.id === id);
     if (!m) { const lib = !!S.libMel; S.libMel = ''; if (lib) S.myMelody = null; if (S.tune === 'mix' && sparkEdits()) S.tune = 'mixmine'; refresh(true); if (P.out) play(0); return; }
@@ -1385,7 +1405,7 @@
      turn from a shuffled deck, so every melody (old and new) comes up before any repeats - and the other half make a new tune of
      their own. A melody the user made himself stays. */
   let surpriseDeck = [];
-  const nextLibMelody = () => { if (!surpriseDeck.length) { surpriseDeck = MEL_LIB.map(m => m.id); for (let i = surpriseDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [surpriseDeck[i], surpriseDeck[j]] = [surpriseDeck[j], surpriseDeck[i]]; } } return surpriseDeck.pop(); };
+  const nextLibMelody = () => { if (!surpriseDeck.length) { surpriseDeck = MEL_LIB.filter(shown).map(m => m.id); for (let i = surpriseDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [surpriseDeck[i], surpriseDeck[j]] = [surpriseDeck[j], surpriseDeck[i]]; } } return surpriseDeck.pop(); };
   /* (10 Dec, owner: "When I click Surprise Me I want a random melody, random backing, random bass, random drums (fills can be
      anything)"): after the melody (from the list or a new one, as before), rollVariety() picks the backing sound + pattern, the bass
      sound + style, the kit + drum pattern and the fills, each on its own from the genre's and mood's pools, never the same pick twice
@@ -1393,8 +1413,9 @@
   function surprise() {
     const pick = a => a[Math.floor(Math.random() * a.length)], oldBpm = S.bpm;
     if (!(ownTune() && !S.libMel && S.myMelody?.length) && Math.random() < 0.5) {
-      const id = nextLibMelody(), m = MEL_LIB.find(x => x.id === id); useLibMelody(id, true); rollVariety();
+      const sec = secretToFind(), id = sec && Math.random() < 0.1 ? sec.id : nextLibMelody(), m = MEL_LIB.find(x => x.id === id); useLibMelody(id, true); rollVariety();
       if (S.bpm < oldBpm && S.parts * 8 * 60 / S.bpm > SCRATCH_MAX + 0.01 && !NSC()?.get?.()) S.bpm = oldBpm;
+      if (sec && id === sec.id) return secretFound(m); // 14 Dec: the secret melody - a trophy, and the whole song plays
       refresh(true); if (P.out) play(0);
       setStatus(`Surprise: the melody “${m.t}”, ${G().label}, ${M().label}, ${themeName()} - ${grooveSay()} - all ${S.parts} parts.`); return;
     }
@@ -1408,7 +1429,7 @@
     generate(true); rollVariety(); refresh(true); setStatus(`Surprise: ${G().label}, ${M().label}, ${themeName()} - ${grooveSay()} - all ${S.parts} parts.`); if (P.out) play(0);
   }
   const libOpts = () => [h('option', { value: '', text: 'Song maker\'s own' }), ...melGroups().map(([label, list]) => h('optgroup', { label }, list.map(m => h('option', { value: m.id, text: m.t, title: label + ', ' + m.mode }))))];
-  const libTitle = () => 'Start from a ready-made melody: ' + MEL_LIB.length + ' melodies, sorted by mood and style. The song gets a matching genre, mood and key.';
+  const libTitle = () => 'Start from a ready-made melody: ' + MEL_LIB.filter(shown).length + ' melodies, sorted by mood and style. The song gets a matching genre, mood and key.';
   function build(mount) {
     const families = [...new Set(GENRES.map(g => g.family))];
     const genreSel = h('select', { id: 'gwArrGenre', class: 'gw7-field', onchange: e => { setStyle({ genre: e.target.value }); refresh(true); if (P.out) play(0); } },
@@ -1629,7 +1650,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
   }
   function refreshTop() {
     const set = (id, v) => { const el = by(id); if (el) el.value = String(v); };
-    set('gwArrGenre', S.genre); set('gwArrMood', S.mood); set('gwArrTheme', S.theme); set('gwArrSound', S.sound); set('gwArrSpace', S.space || 'stereo'); set('gwArrTune', ['mix', 'mixmine', 'mine'].includes(S.tune) ? S.tune : 'mix'); set('gwArrLib', S.libMel && S.myMelody?.length ? S.libMel : ''); set('gwArrRoot', S.root); set('gwArrMode', S.mode); 
+    set('gwArrGenre', S.genre); set('gwArrMood', S.mood); set('gwArrTheme', S.theme); set('gwArrSound', S.sound); set('gwArrSpace', S.space || 'stereo'); set('gwArrTune', ['mix', 'mixmine', 'mine'].includes(S.tune) ? S.tune : 'mix'); { const sl = by('gwArrLib'); if (sl && S.libMel && ![...sl.options].some(o => o.value === S.libMel)) sl.replaceChildren(...libOpts()); } /* 14 Dec: a song that uses a secret melody shows it */ set('gwArrLib', S.libMel && S.myMelody?.length ? S.libMel : ''); set('gwArrRoot', S.root); set('gwArrMode', S.mode); 
     const bv = by('gwArrBpmVal'); if (bv) bv.textContent = S.bpm + ' BPM';
 
     const sn = by('gwArrShiftName'); if (sn) { const L = sectionsFor(); sn.textContent = L.length > 1 ? L.slice(1).map(x => `→ ${GENRE[x.genre].label} at ${fmt(x.from * partSeconds())}`).join(' ') : 'None yet'; sn.title = L.length > 1 ? sn.textContent : 'No style changes yet - click Edit to add one'; }
@@ -1731,7 +1752,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
       h('div', { class: 'gwarr-helptop' }, h('b', { text: 'Song maker help' }), h('button', { type: 'button', class: 'gw7-btn gwarr-helpx', 'aria-label': 'Close help', title: 'Close', html: '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', onclick: () => helpShow(false, true) })),
       h('div', { class: 'gwarr-helpgrid' },
         q('How do I start?', '', h('p', { text: 'Pick a genre, mood and theme: the sounds change at once. Then press Generate for a new song. Or click the DJ for a surprise song: a random melody, backing, bass and drums.' })),
-        q('What can I make?', '', h('p', { text: `${GENRES.length} genres, ${MOODS.length} moods and ${THEMES.length} themes. Combine up to ${MAX_TAGS} of each with "+". The Melody box has ${MEL_LIB.length} ready melodies, sorted by mood and style.` })),
+        q('What can I make?', '', h('p', { text: `${GENRES.length} genres, ${MOODS.length} moods and ${THEMES.length} themes. Combine up to ${MAX_TAGS} of each with "+". The Melody box has ${MEL_LIB.filter(shown).length} ready melodies, sorted by mood and style.` })),
         q('What do the symbols mean?', 'gwarr-qa-wide', sym),
         q('How do I edit the song?', '', h('p', { text: 'Click a square: lighter, harder or off. Click an energy icon: the whole part gets wilder. "+" in Twist: a new tune. Stack up to 3 instruments on a row and pick its pattern. A phrase is 2 parts: under each one, copy it or add one after it. Hold a time and drag it to move a part.' })),
         q('Can I change it in Spark Studio?', '', h('p', { text: 'Yes. Click the instrument button on a row (like Lead Synth) and pick Spark Studio. Change the notes, then press Back to Song maker. The Tune switches to Mix (mine + generated).' })),
@@ -1812,7 +1833,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     try { if (r.voice) VOICE()?.restore?.(r.voice); } catch (e) {}
     try { refresh(true); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {}
     setStatus('Loaded "' + (r.name || 'your song') + '" - edit it and press Save to sprite again.'); return true; }
-  window.GW_SONG_ARRANGER = { surprise, grooveInfo, setGroove, grooves: GROOVES, melodyLib: () => MEL_LIB.map(m => ({ id: m.id, title: m.t, feel: MEL_FEELS[m.f], genre: m.gl, mode: m.mode, parts: m.p, mood: melMood(m), style: melStyle(m), group: melGroup(m) })), melodyMoods: MEL_MOODS, useLibMelody, loadRecipe, movePart, removeParts, addPart, duplicateParts, setMyPart: (layer, notes) => { S.my = S.my || {}; S.my[layer] = Array.isArray(notes) && notes.length ? notes : null; if (S.my[layer] && (!S.tune || S.tune === 'mix')) S.tune = 'mixmine'; /* (8 Dec): your layer is in -> Mix + mine (the same sound) */ try { refresh(); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} return S.my[layer]; }, myParts: () => S.my || {}, keyInfo: () => ({ root: S.root, scale: [...(S.modeOverride ? SCALES[S.mode] : moodTune()[0])], name: keyName(), bpm: S.bpm }), setMyLen: (layer, k) => { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), [layer]: Math.max(1, Math.min(8, k | 0 || 1)) }; }, drumAt: (dest, kind, t, vel, kit) => { try { drum(audio(), dest, kind, t, vel == null ? 0.9 : vel, kit || 'pop'); } catch (e) {} }, tapDrum: (kind, kit) => { try { const ctx = audio(); drum(ctx, ctx.destination, kind, ctx.currentTime + 0.01, 0.9, kit || 'pop'); } catch (e) {} }, state: S, generate, setStyle, melodyNotes, setMyMelody, play, stop, previewLayer, renderOffline, saveToSprite, diagnostics, catalog: CATALOG, genres: GENRES, moods: MOODS, themes: THEMES, maxLayers: MAX_LAYERS, twists, lengths: LENGTHS, lenSec: LEN_SEC, tempos: TEMPOS, snapBpm, tempoFor, refresh, partsFor, realEnergy, energyScore, shiftAt, altOn, sectionsFor, sectionAt, addTag, removeTag, maxTags: MAX_TAGS, mix: MIX, loudness, limit,
+  window.GW_SONG_ARRANGER = { surprise, grooveInfo, setGroove, grooves: GROOVES, melodyLib: () => MEL_LIB.filter(shown).map(m => ({ id: m.id, title: m.t, feel: MEL_FEELS[m.f], genre: m.gl, mode: m.mode, parts: m.p, mood: melMood(m), style: melStyle(m), group: melGroup(m) })), melodyMoods: MEL_MOODS, useLibMelody, loadRecipe, movePart, removeParts, addPart, duplicateParts, setMyPart: (layer, notes) => { S.my = S.my || {}; S.my[layer] = Array.isArray(notes) && notes.length ? notes : null; if (S.my[layer] && (!S.tune || S.tune === 'mix')) S.tune = 'mixmine'; /* (8 Dec): your layer is in -> Mix + mine (the same sound) */ try { refresh(); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} return S.my[layer]; }, myParts: () => S.my || {}, keyInfo: () => ({ root: S.root, scale: [...(S.modeOverride ? SCALES[S.mode] : moodTune()[0])], name: keyName(), bpm: S.bpm }), setMyLen: (layer, k) => { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), [layer]: Math.max(1, Math.min(8, k | 0 || 1)) }; }, drumAt: (dest, kind, t, vel, kit) => { try { drum(audio(), dest, kind, t, vel == null ? 0.9 : vel, kit || 'pop'); } catch (e) {} }, tapDrum: (kind, kit) => { try { const ctx = audio(); drum(ctx, ctx.destination, kind, ctx.currentTime + 0.01, 0.9, kit || 'pop'); } catch (e) {} }, state: S, generate, setStyle, melodyNotes, setMyMelody, play, stop, previewLayer, renderOffline, saveToSprite, diagnostics, catalog: CATALOG, genres: GENRES, moods: MOODS, themes: THEMES, maxLayers: MAX_LAYERS, twists, lengths: LENGTHS, lenSec: LEN_SEC, tempos: TEMPOS, snapBpm, tempoFor, refresh, partsFor, realEnergy, energyScore, shiftAt, altOn, sectionsFor, sectionAt, addTag, removeTag, maxTags: MAX_TAGS, mix: MIX, loudness, limit,
     /* (8 Dec, owner): melody loop markers + "Place in Spark Studio" (read one layer, undo point, status line) */
     melodyLoop: () => ({ parts: melLoop(), seconds: melLoop() * partSeconds(), pos: [...Array(S.parts).keys()].map(melPos) }), layerNotes, toSpark, pushUndo: () => pushSong(), status: m => setStatus(m),
     /* (11 Dec): the library in use, the online check (true when a newer one was added), the Song maker window */

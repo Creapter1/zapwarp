@@ -8,7 +8,7 @@
      update (both apps must know them, and some need code).
    - Everything after "window.GW_SONG_LIBRARY =" is plain JSON (double quotes, no trailing commas). Whole-line // comments are fine.
    melodies: id, t title, f feel (index in melodyFeels), g genre id, gl genre label, m mood id, th theme id, mode major/minor,
-     p parts (1 or 2), n notes "step,length,scale degree" (16th steps), optional k key (0 = C ... 11 = B) and tp speed.
+     p parts (1 or 2), n notes "step,length,scale degree" (16th steps), optional k key (0 = C ... 11 = B), tp speed, and secret (true: hidden until Surprise me finds it, then a trophy).
    genres: [id, label, family, bpm, swing, drum pattern, bass line, melody rhythm, {instruments per row}]
    moods: [id, label, icon, major/minor, [chord progressions], bpm x, rests, energy bias, brightness]
    themes: [id, label, icon, [energy of the 8 parts], [fills]]
@@ -16,8 +16,9 @@
    drumPatterns: per drum, the steps (16 per bar) in Mid, Intense and Extreme parts; basslines: [step, length, role] (r root, 3 third,
      5 fifth, 8 octave, 7 flat seven); rhythms: the melody's [step, length] over 2 bars */
 window.GW_SONG_LIBRARY = {
-"version": 1,
+"version": 2,
 "melodies": [
+{"id":"creapters-original","t":"Creapter's Original","f":4,"g":"orchestra","gl":"orchestra","m":"dark","th":"cinematic","mode":"minor","p":2,"k":3,"secret":true,"n":"0,2,-1 2,3,0 5,1,1 6,2,2 8,6,4 14,2,6 16,4,4 20,4,3 24,2,1 26,2,0 28,2,-1 30,2,0 32,4,4 36,2,6 38,2,7 40,4,6 44,2,5 46,2,4 48,2,3 50,2,4 52,4,2 56,2,1 58,2,-1 60,4,0"},
 {"id":"bounce-inspector","t":"Bounce Inspector","f":0,"g":"rock","gl":"rock","m":"happy","th":"gaming","mode":"major","p":1,"n":"0,2,0 2,1,1 3,1,2 4,2,4 6,2,2 8,2,5 10,2,4 16,2,5 18,2,4 20,2,2 22,2,0 24,2,1 26,2,2 28,4,4"},
 {"id":"checkpoint-cheer","t":"Checkpoint Cheer","f":0,"g":"techno","gl":"techno","m":"happy","th":"gaming","mode":"major","p":1,"n":"0,2,0 2,2,2 4,2,4 6,2,7 8,3,5 11,1,4 12,4,2 16,2,3 18,2,5 20,2,4 22,2,2 24,2,1 26,2,2 28,4,0"},
 {"id":"circuit-sunrise","t":"Circuit Sunrise","f":0,"g":"electro","gl":"edm","m":"happy","th":"vlog","mode":"major","p":1,"n":"0,1,0 1,1,0 2,1,2 3,1,4 4,2,5 6,2,4 8,4,2 12,2,1 14,2,0 16,1,2 17,1,4 18,1,5 19,1,7 20,2,6 22,2,5 24,4,4 28,2,2"},
