@@ -26,3 +26,4 @@
 | v15.77.0 | 2026-12-12 | e665b0c | Merge pull request #45 from Creapter1/app-update-v15770 |
 | v15.77.1 | 2026-12-13 | 3238ebf | Merge pull request #47 from Creapter1/song-fix-1213 |
 | v15.77.2-b | 2026-12-13 | d2f928e | Tidy up code notes and docs |
+| v15.77.3 | 2026-12-14 | f7d9eda | v15.77.3: Song maker fixes - pressing Play no longer changes the Song maker's size; songs no longer stutter on some headsets |
