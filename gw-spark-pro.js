@@ -415,3 +415,66 @@
   setInterval(function () { try { boot(); } catch (e) {} }, 800);
   window.GW_SPARK_PRO = { version: '1.0.0', after: after, ghost: ghost, quantize: quantize, double: double, toggleMixer: toggleMixer, toggleGhost: toggleGhost, help: HELP, hintFor: hintFor, pref: pref, mixer: MX };
 })();
+/* 14 Dec 2026 (owner): a little DJ at a table with a laptop, at the right end of Spark Studio's toolbar (Advanced), next to the zoom
+   - and +. He types when you scroll or type in Spark Studio, and he nods along while it plays. Only a picture: it never takes a
+   click, and it hides when the toolbar has no room for it. */
+(() => {
+  const by = id => document.getElementById(id);
+  const CSS = `#gwSparkDj{position:absolute;right:6px;bottom:1px;width:66px;height:48px;pointer-events:none;z-index:1}
+#gwSparkDj svg{display:block;width:100%;height:100%;overflow:visible}
+#gwSparkDj .hd,#gwSparkDj .hl,#gwSparkDj .hr,#gwSparkDj .nt{transform-box:fill-box}
+#gwSparkDj .hd{transform-origin:50% 100%;transition:transform .2s}
+#gwSparkDj.type .hd{transform:rotate(4deg) translateY(1px)}
+#gwSparkDj.type .hl{animation:gwsdTap .18s ease-in-out infinite}
+#gwSparkDj.type .hr{animation:gwsdTap .18s ease-in-out -.09s infinite}
+#gwSparkDj.listen .hd{animation:gwsdNod .55s ease-in-out infinite}
+#gwSparkDj .nt{opacity:0}
+#gwSparkDj.listen .nt{animation:gwsdNote 1.6s ease-out infinite}
+#gwSparkDj.listen .nt.n2{animation-delay:-.8s}
+@keyframes gwsdTap{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes gwsdNod{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) translateY(1px)}}
+@keyframes gwsdNote{0%{opacity:0;transform:translateY(4px)}30%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){#gwSparkDj *{animation:none!important}}
+body.gw-calm #gwSparkDj *{animation:none!important}`;
+  const SVG = `<svg viewBox="0 0 66 48" aria-hidden="true">
+ <text class="nt" x="52" y="9" font-size="9" fill="#4ade80">&#9834;</text><text class="nt n2" x="7" y="13" font-size="8" fill="#f87171">&#9835;</text>
+ <rect x="16" y="20" width="34" height="18" rx="8" fill="#4c1016" stroke="#7f1d1d" stroke-width="1.2"/>
+ <g class="hd">
+  <rect x="21" y="1.5" width="24" height="21" rx="7" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.4"/>
+  <rect x="24" y="4" width="5" height="2" rx="1" fill="#fff" opacity=".45"/>
+  <path d="M37.1 9.9A5.27 5.27 0 1 0 38.05 15.1H33.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20.4 5.8Q21 -2.8 32.8 -2.8Q44.6 -2.8 45.2 5.8Z" fill="#111827" stroke="#000" stroke-width=".8"/>
+  <path d="M21 4.6Q12.9 2.1 9.2 5.8Q14.2 8 21 6.8Z" fill="#1f2937" stroke="#000" stroke-width=".8"/>
+  <path d="M24.1 2.1Q32.8 -1 41.5 2.1" fill="none" stroke="#ef4444" stroke-width="1"/><circle cx="32.8" cy="-2.5" r="1.2" fill="#4ade80"/>
+  <path d="M19.1 10.2Q32.8 -9.7 46.4 10.2" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="16" y="7.1" width="6.2" height="9.9" rx="2.8" fill="#4ade80" stroke="#111827" stroke-width="1.2"/><rect x="43.3" y="7.1" width="6.2" height="9.9" rx="2.8" fill="#4ade80" stroke="#111827" stroke-width="1.2"/>
+ </g>
+ <rect x="21" y="21.5" width="24" height="11.5" rx="1.6" fill="#27272a" stroke="#52525b" stroke-width="1"/><circle cx="33" cy="27.2" r="1.8" fill="#a855f7"/>
+ <rect x="18" y="32.5" width="30" height="2.4" rx="1" fill="#3f3f46"/>
+ <path d="M18 27Q15.5 30 18.5 32.5M48 27Q50.5 30 47.5 32.5" fill="none" stroke="#4c1016" stroke-width="4" stroke-linecap="round"/>
+ <g class="hl"><circle cx="19" cy="32.6" r="2.6" fill="#fff" stroke="#7f1d1d" stroke-width="1"/></g>
+ <g class="hr"><circle cx="47" cy="32.6" r="2.6" fill="#fff" stroke="#7f1d1d" stroke-width="1"/></g>
+ <rect x="1" y="34.6" width="64" height="3.6" rx="1.5" fill="#3a2a33" stroke="#ef4444" stroke-width="1"/>
+ <rect x="5" y="38.2" width="3" height="9.8" fill="#241a20"/><rect x="58" y="38.2" width="3" height="9.8" fill="#241a20"/>
+</svg>`;
+  let typeUntil = 0;
+  function mount() {
+    const z = by('sp3ZoomIn'), bar = z && z.closest('.sp3-bar'); if (!bar || !z.offsetParent) return null;
+    let w = by('gwSparkDj'); if (w && bar.contains(w)) return w; if (w) w.remove();
+    if (!by('gw-spark-dj-css')) { const s = document.createElement('style'); s.id = 'gw-spark-dj-css'; s.textContent = CSS; document.head.appendChild(s); }
+    if (getComputedStyle(bar).position === 'static') bar.style.position = 'relative';
+    w = document.createElement('span'); w.id = 'gwSparkDj'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = SVG; bar.appendChild(w); return w;
+  }
+  const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  function paint() {
+    const w = mount(); if (!w) return; const bar = w.parentElement, r = w.getBoundingClientRect();
+    w.style.visibility = [...bar.children].some(c => c !== w && c.offsetParent && hits(r, c.getBoundingClientRect())) ? 'hidden' : '';
+    const cls = [Date.now() < typeUntil ? 'type' : '', window.GW_SPARK3?.state?.play ? 'listen' : ''].filter(Boolean).join(' ');
+    if (w.className !== cls) w.className = cls;
+  }
+  const busy = e => { const t = e.target; if (t instanceof Element && t.closest('#gwSndPane-instruments')) { typeUntil = Date.now() + 700; paint(); } };
+  document.addEventListener('wheel', busy, { capture: true, passive: true });
+  document.addEventListener('keydown', busy, true);
+  document.addEventListener('scroll', busy, { capture: true, passive: true });
+  setInterval(paint, 300);
+})();
