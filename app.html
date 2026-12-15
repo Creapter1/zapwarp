@@ -5071,7 +5071,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.10',label:'Beta v15.82.10',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.11',label:'Beta v15.82.11',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -16207,14 +16207,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('pointerdown', e => { if (e.target.closest?.('#extra-menu-trigger')) by('gw8ImportReport')?.remove(); }, true);
 
   /* ---------- loading ---------- */
-  const PICK_TYPES = [{ description: 'Projects (Scratch, TurboWarp, PenguinMod, ZapWarp)', accept: { 'application/x.scratch.sb3': ['.sb3'], 'application/x.gwarp.gb3': ['.gb3'], 'application/zip': ['.pmp', '.zip'], 'application/json': ['.json'] } }];
+  const PICK_TYPES = [{ description: 'Projects (Scratch, TurboWarp, PenguinMod, ZapWarp) and customizations', accept: { 'application/x.scratch.sb3': ['.sb3'], 'application/x.gwarp.gb3': ['.gb3'], 'application/zip': ['.pmp', '.zip'], 'application/json': ['.json'], 'application/x.zapwarp.cb3': ['.cb3'] } }];
   async function openFromComputer() {
     if (window.showOpenFilePicker) {
       try { const [hd] = await window.showOpenFilePicker({ types: PICK_TYPES, excludeAcceptAllOption: false, multiple: false }); const f = await hd.getFile(); await openFile(f, hd); return; }
       catch (e) { if (e?.name === 'AbortError') return; console.warn('[open picker]', e); }
     }
     let inp = by('gw10OpenInput');
-    if (!inp) { inp = h('input', { type: 'file', id: 'gw10OpenInput', accept: '.sb3,.gb3,.pmp,.zip,.json', style: 'display:none' }); inp.addEventListener('change', () => { const f = inp.files?.[0]; inp.value = ''; if (f) openFile(f, null); }); document.body.appendChild(inp); }
+    if (!inp) { inp = h('input', { type: 'file', id: 'gw10OpenInput', accept: '.sb3,.gb3,.pmp,.zip,.json,.cb3', style: 'display:none' }); inp.addEventListener('change', () => { const f = inp.files?.[0]; inp.value = ''; if (f) openFile(f, null); }); document.body.appendChild(inp); }
     inp.click();
   }
   /* 2 Dec (Episode 6): opening a G-Warp save of a big game took up to 35 s with no loading screen: the game was there half-loaded
@@ -16227,6 +16227,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   async function readZipJson(buf, name) { try { const z = await window.GW_V1580_SB3.unzip(buf); const t = await z.text(name); return t ? JSON.parse(t) : null; } catch { return null; } }
   async function openFile(file, handle, opts = {}) {
     const name = file.name || 'project.sb3';
+    if (/\.cb3$/i.test(name)) { window.GW_CUSTOMIZE_OPEN_FILE?.(file); return; } // 15 Dec 2026 (owner): a customization file, not a project: the project stays as it is
     try { if (!Restore.starter()) await Restore.point('before opening ' + name, true); } catch {}
     try { Engine.tileMaps = null; } catch {}
     try { window.GW_CLOUD?.projectChanging?.(null); } catch {} // v15.15.0: leave the old project's cloud room
@@ -23603,7 +23604,10 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
 (() => { let p = null; const v = () => (window.GW_BUILD && window.GW_BUILD.version) || '1';
   const load = () => p || (p = new Promise((ok, no) => { const add = (u, next) => { const s = document.createElement('script'); s.src = u + '?v=' + v(); s.onload = ok; s.onerror = () => { s.remove(); if (next) add(next); else { p = null; no(new Error('gw-customize.js')); } }; document.head.appendChild(s); }; add('gw-customize.js', 'https://creapter1.github.io/zapwarp/gw-customize.js'); }));
   window.GW_CUSTOMIZE_OPEN = cat => load().then(() => window.GW_CUSTOMIZE?.open?.(cat)).catch(() => window.GW?.toast?.('Customization could not load. Check the internet and try again.'));
-  try { const c = JSON.parse(localStorage.getItem('zw-customize') || 'null'); if (c && c.active) load(); } catch {} })();
+  window.GW_CUSTOMIZE_OPEN_FILE = file => load().then(() => window.GW_CUSTOMIZE?.importFile?.(file)).catch(() => window.GW?.toast?.('Customization could not load. Check the internet and try again.')); // 15 Dec 2026: a .cb3 customization file (G menu → Open)
+  try { const c = JSON.parse(localStorage.getItem('zw-customize') || 'null'); if (c && c.active) load();
+    else if (!c && window.gwApp && typeof window.gwApp.desktop === 'function') Promise.resolve(window.gwApp.desktop()).then(d => { const k = d && d.zwCustomize; if (k && k.format === 'zapwarp-customization' && !localStorage.getItem('zw-customize')) { window.GW_CUSTOMIZE_PENDING = k; load(); } }).catch(() => {}); // 15 Dec 2026 (owner): the desktop app keeps the customization from Done in its own settings
+  } catch {} })();
 </script>
 <script id="gw-v4400-report">
 (() => { const V = s => `${s} (v15.44.0)`; const ADDED = [V('Owner’s rule: ZapWarp works like Scratch but keeps its OWN look. The electric C-blocks and ZapWarp colours are back as the default; the Scratch look is an option in More → Settings → “Look like Scratch”. The green flag / stop above the stage are gone again (they live in the top bar)')];

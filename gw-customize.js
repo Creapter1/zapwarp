@@ -269,7 +269,9 @@ html.zwc-light .zwc-pick{background:#fff;border-color:#d8d2ff;color:#2c2360}
 .zwc-way em{display:block;margin-top:4px;font-style:normal;font-size:11px;color:#a99bff}
 .zwc-side{min-width:0;display:flex;flex-direction:column;gap:6px}
 .zwc-cap{font-size:11.5px;color:#b9b1e8}
-.zwc-reset{margin-right:auto}
+.zwc-reset{margin-right:0}
+.zwc-file + .zwc-file{margin-right:auto}
+#zwCustomize .gw8-dlg-foot{flex-wrap:wrap;gap:8px}
 #zwCustomize .zwc-spin{display:none;margin-left:6px;font-size:11px;color:#b9b1e8}
 #zwCustomize [aria-busy="true"] + .zwc-spin{display:inline-block}
 @media (max-width:820px){.zwc{grid-template-columns:1fr;overflow:auto}.zwc-nav{flex-direction:row;flex-wrap:wrap}.zwc-note{display:none}}
@@ -440,12 +442,56 @@ html.zwc-light .zwc-legend{color:#a36d00}
     const foot = by('zwCustomize')?.querySelector('.gw8-dlg-foot');
     foot?.prepend(h('button', { type: 'button', class: 'gw7-btn zwc-reset', onclick: async () => { await reset(); toast('Back to ZapWarp’s own look. Locked options stayed as they were.'); } }, icon('fa-rotate-left'), ' Reset to ZapWarp'));
     showCat(CATS.some(c => c[0] === cat) ? cat : 'look');
-    done.then(() => { UI = null; if (!by('zwCustomize')) by('zwcPanelCss')?.remove(); });
+    foot?.querySelector('.zwc-reset')?.after(h('button', { type: 'button', class: 'gw7-btn zwc-file', title: 'Save this customization as a file (ZapWarp custom.cb3)', onclick: exportFile }, icon('fa-download'), ' Save as file'),
+      h('button', { type: 'button', class: 'gw7-btn zwc-file', title: 'Open a customization file (.cb3)', onclick: pickFile }, icon('fa-folder-open'), ' Open a file'));
+    done.then(v => { UI = null; if (!by('zwCustomize')) by('zwcPanelCss')?.remove(); if (v === true) keepOnDesktop(); });
+  }
+  /* 15 Dec 2026 (owner): a customization can be saved as a file ("ZapWarp custom.cb3") and opened again: in this panel or with
+     the G menu's Open (it is not a project, so the project stays as it is). It holds the theme, the way, every option, the locks,
+     the picks, the Kept switches and your own wallpaper picture. In the desktop app, Done also keeps it in the app's own
+     settings, so it comes back even if the app's browser data is cleared. */
+  const FORMAT = 'zapwarp-customization';
+  function snapshot(withFiles = true) {
+    const keptOn = {}; for (const o of kept()) keptOn[o.id] = isOn(o);
+    const files = {}; if (withFiles) for (const o of options()) { try { const f = localStorage.getItem('zwc-file-' + o.id); if (f) files[o.id] = f; } catch {} }
+    return { format: FORMAT, version: 1, made: new Date().toISOString(), app: VER(), theme: S.theme, way: S.way, on: { ...S.on }, lock: { ...S.lock }, pick: { ...S.pick }, kept: keptOn, files };
+  }
+  function exportFile() {
+    const blob = new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' }), a = h('a', { href: URL.createObjectURL(blob), download: 'ZapWarp custom.cb3' });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Saved “ZapWarp custom.cb3”. Open it here or with the G menu → Open to get this look back.');
+  }
+  async function importData(d, quiet) {
+    if (!d || d.format !== FORMAT) throw new Error('not a ZapWarp customization');
+    if (!LIST) LIST = await getList();
+    const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, idOk = k => okId(k) || /^kept:[a-z][a-z0-9-]{0,40}$/.test(k) || k === 'theme';
+    for (const [k, v] of Object.entries(obj(d.files))) if (okId(k) && typeof v === 'string' && v.length < 6e6 && /^data:image\/(jpeg|png|webp);base64,/.test(v)) { try { localStorage.setItem('zwc-file-' + k, v); } catch { toast('The picture in that file is too big to keep here.'); } }
+    S.lock = Object.fromEntries(Object.entries(obj(d.lock)).filter(([k, v]) => v === true && idOk(k)));
+    S.pick = Object.fromEntries(Object.entries(obj(d.pick)).filter(([k, v]) => okId(k) && typeof v === 'string' && v.length <= 40));
+    const w = (LIST?.ways || []).find(x => x.id === d.way);
+    S.way = w ? w.id : 'zapwarp'; S.wayLook = w && w.color ? { bg: w.color, fg: w.textColor || '#ffffff' } : null; save();
+    stop('ways'); const jobs = [setTheme(d.theme === 'light' ? 'light' : 'dark')];
+    if (S.way !== 'zapwarp') jobs.push(start('ways').catch(() => {}));
+    const on = obj(d.on), kOn = obj(d.kept);
+    for (const o of options()) { if (kind(o) === 'file') stop(o.id); jobs.push(setOn(o, !!on[o.id], true)); }   // stopped first: a pick may be new
+    for (const o of kept()) if (typeof kOn[o.id] === 'boolean') jobs.push(setOn(o, kOn[o.id], true));
+    paint(); await Promise.all(jobs); paint();
+    if (!quiet) { toast('Customization has been added.'); await open(); }
+  }
+  async function importFile(file) {
+    try { if (!file || file.size > 8e6) throw new Error('too big'); await importData(JSON.parse(await file.text())); }
+    catch (e) { console.warn('[customize] file', e); toast('That file is not a ZapWarp customization (.cb3).'); }
+  }
+  function pickFile() { const inp = h('input', { type: 'file', accept: '.cb3,application/json' }); inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (f) importFile(f); }); inp.click(); }
+  function keepOnDesktop() {
+    const app = window.gwApp; if (!app || typeof app.setDesktop !== 'function') return;
+    try { Promise.resolve(app.setDesktop({ zwCustomize: snapshot(false) })).catch(() => {}); } catch {}
   }
   function close() { by('zwCustomize')?.querySelector('.gw8-dlg-x')?.click(); }
 
   window.GW_CUSTOMIZE = { open, close, define, state: () => JSON.parse(JSON.stringify(S)), live: () => Object.keys(live), list: () => LIST,
-    setTheme, useWay, reset, option: async (id, v) => { const o = [...options(), ...kept()].find(x => x.id === id) || { id }; await setOn(o, v); },
+    setTheme, useWay, reset, importFile, exportFile, importData, option: async (id, v) => { const o = [...options(), ...kept()].find(x => x.id === id) || { id }; await setOn(o, v); },
     lock: (id, v) => { const o = [...options(), ...kept()].find(x => x.id === id || 'kept:' + x.id === id) || { id }; setLock(o, v); } };
   if (anyOn()) boot();
+  if (window.GW_CUSTOMIZE_PENDING) { const d = window.GW_CUSTOMIZE_PENDING; window.GW_CUSTOMIZE_PENDING = null; importData(d, true).catch(e => console.warn('[customize] desktop copy', e)); }
 })();
