@@ -22816,7 +22816,7 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     /* 22 Nov (speed): the sizes are only used by the "Look like Scratch" option, and only C-blocks near a change
        are measured again. Before, every DOM change measured every C-block (about 2 s of work in 4 s on a big project). */
     let t = 0; const dirty = new Set();
-    const later = recs => { if (!document.body.classList.contains('gw32-cblocks')) return; for (const r of recs) { const n = r.target.nodeType === 1 ? r.target : r.target.parentElement; const c = n?.closest?.('.block-c-shape'); if (c) dirty.add(c); r.addedNodes.forEach(a => { if (a.nodeType !== 1) return; if (a.matches('.block-c-shape')) dirty.add(a); a.querySelectorAll?.('.block-c-shape').forEach(x => dirty.add(x)); }); }
+    const later = (recs = []) => { if (!document.body.classList.contains('gw32-cblocks')) return; for (const r of recs) { const n = r.target.nodeType === 1 ? r.target : r.target.parentElement; const c = n?.closest?.('.block-c-shape'); if (c) dirty.add(c); r.addedNodes.forEach(a => { if (a.nodeType !== 1) return; if (a.matches('.block-c-shape')) dirty.add(a); a.querySelectorAll?.('.block-c-shape').forEach(x => dirty.add(x)); }); } // 15 Dec 2026 (owner): later() with no changes no longer throws "recs is not iterable" when the Scratch look is on at start (the Customization ways turn it on)
       clearTimeout(t); t = setTimeout(() => { const l = [...dirty]; dirty.clear(); l.forEach(c => { if (c.isConnected) fit(c); }); }, 60); };
     [pc, ws].forEach(el => new MutationObserver(later).observe(el, { childList: true, subtree: true }));
     if (look()) { fitAll(pc); fitAll(ws); }
@@ -23477,15 +23477,23 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
   function add(n = 0) {
     const anchor = by('gw9AdvancedBtn'); if (!anchor || !window.GW_SCRATCH_LOOK) return (window.GW_TRY||((a,b)=>a<b))(n, 80) && setTimeout(() => add(n + 1), 300);
     if (by('gw44LookBtn')) return;
-    const b = anchor.cloneNode(false); b.id = 'gw44LookBtn'; b.classList.add('gw8-dev-toggle'); b.setAttribute('role', 'menuitemcheckbox'); b.title = 'Make blocks look like Scratch (solid C-blocks, white text). ZapWarp works the same either way.';
-    const paint = () => { const on = window.GW_SCRATCH_LOOK.on; b.setAttribute('aria-checked', String(on)); b.innerHTML = `<i class="fa-solid fa-palette"></i><span>Look like Scratch</span><span class="gw8-state">${on ? 'On' : 'Off'}</span>`; };
-    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); window.GW_SCRATCH_LOOK.set(!window.GW_SCRATCH_LOOK.on); paint(); });
+    const b = anchor.cloneNode(false); b.id = 'gw44LookBtn'; b.setAttribute('role', 'menuitem'); b.title = 'Change how ZapWarp looks: light theme, the Scratch look and more. Your projects work the same.'; // 15 Dec 2026 (owner): "Look like Scratch" is now "Customization" (its Scratch look is the "Scratch way" there)
+    const paint = () => { b.innerHTML = '<i class="fa-solid fa-palette"></i><span>Customization…</span>'; };
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); by('extra-apps-dropdown')?.classList.add('hidden'); window.GW_CUSTOMIZE_OPEN?.(); });
     paint(); anchor.after(b);
     const keep = () => { const a = by('gw9AdvancedBtn'); if (a && a.nextElementSibling !== b) a.after(b); };
     by('extra-menu-trigger')?.addEventListener('click', keep, true); let k = 0; const t = setInterval(() => { keep(); if (++k > 20) clearInterval(t); }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => add()); else add();
 })();
+</script>
+<script id="gw-customize-boot">
+/* 15 Dec 2026 (owner): Customization panel. gw-customize.js (and each option in customize/) loads only when the panel is opened
+   or something in it is switched on, so with nothing switched on the app makes no extra request. Local file first, then GitHub. */
+(() => { let p = null; const v = () => (window.GW_BUILD && window.GW_BUILD.version) || '1';
+  const load = () => p || (p = new Promise((ok, no) => { const add = (u, next) => { const s = document.createElement('script'); s.src = u + '?v=' + v(); s.onload = ok; s.onerror = () => { s.remove(); if (next) add(next); else { p = null; no(new Error('gw-customize.js')); } }; document.head.appendChild(s); }; add('gw-customize.js', 'https://creapter1.github.io/zapwarp/gw-customize.js'); }));
+  window.GW_CUSTOMIZE_OPEN = cat => load().then(() => window.GW_CUSTOMIZE?.open?.(cat)).catch(() => window.GW?.toast?.('Customization could not load. Check the internet and try again.'));
+  try { const c = JSON.parse(localStorage.getItem('zw-customize') || 'null'); if (c && c.active) load(); } catch {} })();
 </script>
 <script id="gw-v4400-report">
 (() => { const V = s => `${s} (v15.44.0)`; const ADDED = [V('Owner’s rule: ZapWarp works like Scratch but keeps its OWN look. The electric C-blocks and ZapWarp colours are back as the default; the Scratch look is an option in More → Settings → “Look like Scratch”. The green flag / stop above the stage are gone again (they live in the top bar)')];
@@ -26244,6 +26252,7 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
       h('hr'),
       h('div', { class: 'gw16-sec', text: 'Play together' }),
       fileItem('fa-wifi', 'Host this project on Wi-Fi…', '', () => { if (window.GW?.openLanShareHost) window.GW.openLanShareHost(); else window.GW?.toast?.('Hosting on Wi-Fi does not work in a browser yet.'); }),
+      h('hr'), fileItem('fa-palette', 'Customization…', '', () => window.GW_CUSTOMIZE_OPEN?.()), // 15 Dec 2026 (owner): Customization panel
       ...(window.gwApp ? [h('hr'), fileItem('fa-power-off', 'Quit ZapWarp', '', () => window.gwApp?.quit?.())] : []));   // 10 Dec (ux): not in a browser
     document.body.appendChild(m); openMenus.push(m);
   }
@@ -26274,6 +26283,7 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
       h('label', { class: 'gw16-check' }, turbo, h('span', {}, h('b', { text: 'Turbo mode' }), h('small', { text: 'Runs scripts as fast as possible.' }))),
       h('div', { class: 'gw16-list-bar', style: 'margin-top:14px' },
         h('button', { type: 'button', onclick: () => { closeSettings(); window.GW_CLOUD?.openPanel?.(); } }, window.GW_I('fa-cloud'), ' Cloud variables…'), /* 9 Dec (polish): FA icon */
+        h('button', { type: 'button', onclick: () => { closeSettings(); window.GW_CUSTOMIZE_OPEN?.(); } }, window.GW_I('fa-palette'), ' Customization…'), // 15 Dec 2026 (owner): Customization panel
         h('button', { type: 'button', onclick: () => { closeSettings(); window.GW_V1590_SETTINGS?.openAdvanced?.(); } }, window.GW_I('fa-gear'), ' Advanced settings…')),
       storeBox ? storeBox.row : null,
       dk(h('div', { class: 'gw16-sec-title', text: 'Desktop' })),
