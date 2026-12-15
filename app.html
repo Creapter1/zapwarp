@@ -5072,7 +5072,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.13',label:'Beta v15.82.13',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.14',label:'Beta v15.82.14',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -15237,7 +15237,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     let host = 'this project'; try { host = new URL(url, location.href).host || 'this project'; } catch {}
     const key = kind + '|' + host; if (askedHosts.has(key)) return askedHosts.get(key);
     const words = { fetch: `connect to ${host}`, window: `open ${host} in a new tab`, redirect: `leave ZapWarp and go to ${host}`, embed: `show the website ${host} on the stage`, download: 'save a file to your computer', clipboard: 'read your clipboard', notify: 'show notifications', geolocate: 'know your location', audio: 'use your microphone', video: 'use your camera' }[kind] || kind;
-    const p = confirmBox('A project wants permission', `This project wants to ${words}. Only allow it if you trust this project.`, 'Allow', 'Deny');
+    /* 15 Dec 2026 (ultimate test): asked while an extension is starting -> the question names that extension, not "this project" */
+    let ext = ''; if (window.GW_EXT_LOADING) { try { ext = decodeURIComponent(new URL(window.GW_EXT_LOADING, location.href).pathname.split('/').pop().replace(/\.js$/i, '')).replace(/[-_]+/g, ' ').trim(); } catch {} ext = ext || 'being added'; }
+    const p = ext ? confirmBox('An extension wants permission', `The extension “${ext}” wants to ${words} while it starts. Only allow it if you trust this extension.`, 'Allow', 'Deny')
+      : confirmBox('A project wants permission', `This project wants to ${words}. Only allow it if you trust this project.`, 'Allow', 'Deny');
     askedHosts.set(key, p); return p;
   }
   const translate = (msg, args) => {
