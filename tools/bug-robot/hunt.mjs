@@ -1,5 +1,5 @@
-// G-Warp bug robot. Runs on GitHub's own computers every hour (.github/workflows/bug-robot.yml), free on public repositories.
-// It opens random shared Scratch projects in G-Warp (this repository's own app.html), runs each for a few seconds, and files
+// ZapWarp bug robot (before 10 Dec 2026: G-Warp). Runs on GitHub's own computers every hour (.github/workflows/bug-robot.yml), free on public repositories.
+// It opens random shared Scratch projects in ZapWarp (this repository's own app.html), runs each for a few seconds, and files
 // ONE GitHub issue per new kind of problem (label "bug-robot"). The same problem again only updates that issue's count.
 // Only public Scratch projects are used; nothing private is ever opened or posted.
 //
@@ -15,7 +15,7 @@ const DRY = process.env.DRY === '1' || !TOKEN, IDS = (process.env.IDS || '').spl
 const MAX_NEW = 5, LOAD_MS = 90000, RUN_MS = 12000, LO = 1000000000, HI = 1200000000, LIVE = 'https://creapter1.github.io/zapwarp/app.html';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-// ---- the checkout as a small web server (G-Warp needs http, not file://)
+// ---- the checkout as a small web server (ZapWarp needs http, not file://)
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -72,7 +72,7 @@ async function runOne(browser, p) {
       if (!alive) add('Freeze', 'The page stopped answering while the project ran');
       else {
         const info = await page.evaluate(() => { const d = window.GW_HEALTH && GW_HEALTH.data; return { ev: (d && d.events || []).filter(e => /error|crash|fail/i.test(e.kind || '')).map(e => [e.kind, String(e.text || '')]), un: (d && d.import && d.import.unsupported) || [] }; }).catch(() => ({ ev: [], un: [] }));
-        for (const [k, t] of info.ev) add('G-Warp ' + k, t);
+        for (const [k, t] of info.ev) add('ZapWarp ' + k, t);
         for (const u of info.un) add('Unsupported block', typeof u === 'string' ? u : (u.opcode || u.type || JSON.stringify(u)));
       }
     }
@@ -89,7 +89,7 @@ async function gh(method, url, body) {
 }
 // 9 Dec (privacy): public issues show only the project number and links - no titles or Scratch usernames (many makers are children);
 // quiet() keeps an "@name" or "#12" in an error message from pinging a GitHub user or linking an issue
-const link = p => `[project ${p.id}](https://scratch.mit.edu/projects/${p.id}) - open it in G-Warp: ${LIVE}#scratch=${p.id}`;
+const link = p => `[project ${p.id}](https://scratch.mit.edu/projects/${p.id}) - open it in ZapWarp: ${LIVE}#scratch=${p.id}`;
 const quiet = s => String(s).replace(/@/g, '@\u200b').replace(/#(?=\d)/g, '#\u200b');
 
 const projects = await pick(); console.log(`testing ${projects.length} projects:`, projects.map(p => p.id).join(', '));
@@ -102,16 +102,16 @@ for (const r of results) for (const pr of r.problems) { const s = sigOf(pr); if 
 let made = 0, updated = 0;
 if (DRY) for (const f of found.values()) console.log(`\nWOULD FILE [robot] ${f.pr.type}: ${norm(f.pr.msg).slice(0, 90)}  (sig ${f.sig}, ${f.projects.length} project(s))`);
 else {
-  await gh('POST', `/repos/${REPO}/labels`, { name: 'bug-robot', color: 'd73a4a', description: 'Found by the G-Warp bug robot (random Scratch projects)' }).catch(() => {});
+  await gh('POST', `/repos/${REPO}/labels`, { name: 'bug-robot', color: 'd73a4a', description: 'Found by the ZapWarp bug robot (random Scratch projects)' }).catch(() => {});
   const known = new Map();
   for (let page = 1; page <= 5; page++) { const list = await gh('GET', `/repos/${REPO}/issues?labels=bug-robot&state=all&per_page=100&page=${page}`) || [];
     for (const is of list) { const m = /bug-robot sig:([0-9a-f]{12})/.exec(is.body || ''); if (m && !known.has(m[1])) known.set(m[1], is); } if (list.length < 100) break; }
   for (const f of found.values()) {
     const is = known.get(f.sig), now = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', v = f.projects[0].version;
     if (!is) { if (made >= MAX_NEW) continue; made++;
-      const body = `**What happened:** ${f.pr.type}: ${quiet(f.pr.msg)}\n\n**Seen in:** ${link(f.projects[0])}\n\n**G-Warp version:** ${v || 'unknown'}  -  first seen ${now}\n\n` +
+      const body = `**What happened:** ${f.pr.type}: ${quiet(f.pr.msg)}\n\n**Seen in:** ${link(f.projects[0])}\n\n**ZapWarp version:** ${v || 'unknown'}  -  first seen ${now}\n\n` +
         (f.pr.detail ? '**Details:**\n```\n' + f.pr.detail + '\n```\n\n' : '') + `**Seen 1 time** in ${f.projects.length} project(s) this run.\n\n` +
-        '**How to check a fix:** open the G-Warp link above, press the green flag, and watch the browser console (F12).\n\n' +
+        '**How to check a fix:** open the ZapWarp link above, press the green flag, and watch the browser console (F12).\n\n' +
         '_Filed by the bug robot. Fixers: back up before editing, make the smallest fix, test it, and write down what you did._\n\n' + `<!-- bug-robot sig:${f.sig} -->\n<!-- seen:1 -->`;
       await gh('POST', `/repos/${REPO}/issues`, { title: `[robot] ${f.pr.type}: ${quiet(norm(f.pr.msg).slice(0, 90))}`, body, labels: ['bug-robot'] });
     } else { updated++;
@@ -119,10 +119,10 @@ else {
       let body = (is.body || '').replace(/<!-- seen:\d+ -->/, `<!-- seen:${n} -->`).replace(/\*\*Seen \d+ times?\*\*/, `**Seen ${n} times**`);
       if (!body.includes(`/projects/${f.projects[0].id})`)) body = body.replace(/\n\n\*\*How to check a fix/, `\n- also: ${link(f.projects[0])} (${now}, v${v})\n\n**How to check a fix`);
       await gh('PATCH', `/repos/${REPO}/issues/${is.number}`, { body, ...(is.state === 'closed' ? { state: 'open' } : {}) });
-      if (is.state === 'closed') await gh('POST', `/repos/${REPO}/issues/${is.number}/comments`, { body: `Happened again after it was closed (G-Warp v${v}, ${now}): ${link(f.projects[0])}` });
+      if (is.state === 'closed') await gh('POST', `/repos/${REPO}/issues/${is.number}/comments`, { body: `Happened again after it was closed (ZapWarp v${v}, ${now}): ${link(f.projects[0])}` });
     }
   }
 }
-const sum = [`## G-Warp bug robot`, `${results.length} random Scratch projects, ${found.size} kind(s) of problem, ${made} new issue(s), ${updated} updated.`, '', '| Project | Opened | Problems |', '|---|---|---|',
+const sum = [`## ZapWarp bug robot`, `${results.length} random Scratch projects, ${found.size} kind(s) of problem, ${made} new issue(s), ${updated} updated.`, '', '| Project | Opened | Problems |', '|---|---|---|',
   ...results.map(r => `| [project ${r.id}](https://scratch.mit.edu/projects/${r.id}) | ${r.loaded ? (r.ms / 1000).toFixed(1) + ' s' : 'no'} | ${r.problems.map(x => x.type).join(', ') || 'none'} |`)].join('\n');
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, sum + '\n'); console.log('\n' + sum);
