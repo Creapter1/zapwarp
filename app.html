@@ -5071,7 +5071,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.0',label:'Beta v15.82.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.1',label:'Beta v15.82.1',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -25805,7 +25805,9 @@ body.gw-calm .gw-pl-w .core{animation:none}
     btn.title = 'Fewer moving effects: the electricity, the running-block dot and other block animations stand still. Off = full ZapWarp animations.';
     btn.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); setCalm(!document.body.classList.contains('gw-calm')); });
     paint(); anchor.after(btn);
-    const keep = () => { const a = by('gw464PowerBtn') || by('gw44LookBtn') || by('gw9AdvancedBtn'); if (a && btn && a.nextElementSibling !== btn) a.after(btn); };
+    // 15 Dec 2026 (owner: the More -> Settings items jumped up and down): put the switch back only if it left the anchor's list. Before, it
+    // moved itself to right after Power lines every half second, and so did the Song maker play line switch: they kept swapping places.
+    const keep = () => { const a = by('gw464PowerBtn') || by('gw44LookBtn') || by('gw9AdvancedBtn'); if (a && btn && btn.parentElement !== a.parentElement) a.after(btn); };
     by('extra-menu-trigger')?.addEventListener('click', () => setTimeout(keep, 0), true); let k = 0; const t = setInterval(() => { keep(); if (++k > 24) clearInterval(t); }, 500);
   }
   function start() { document.body.classList.toggle('gw-calm', isCalm()); addBtn(); requestAnimationFrame(frame); }
@@ -30649,7 +30651,8 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
  let btn=null;const paint=()=>{if(!btn)return;btn.setAttribute('aria-checked',String(!plain));btn.innerHTML=`<i class="fa-solid fa-bolt"></i><span>Song maker play line</span><span class="gw8-state">${plain?'Plain':'Electric'}</span>`;};
  const apply=()=>{if(document.body)document.body.classList.toggle('gw-song-plain',plain);paint();};
  const set=v=>{plain=!!v;try{localStorage.setItem(KEY,plain?'plain':'electric');}catch(e){}apply();};
- const keep=()=>{const a=by('gw464PowerBtn')||by('gw44LookBtn')||by('gw9AdvancedBtn');if(a&&btn&&a.nextElementSibling!==btn)a.after(btn);};
+ /* 15 Dec 2026 (owner: the More -> Settings items jumped up and down): back in place only if it left the anchor's list (it used to swap places with Calm motion every half second) */
+ const keep=()=>{const a=by('gw464PowerBtn')||by('gw44LookBtn')||by('gw9AdvancedBtn');if(a&&btn&&btn.parentElement!==a.parentElement)a.after(btn);};
  function add(n=0){const a=by('gw464PowerBtn')||by('gw44LookBtn')||by('gw9AdvancedBtn');if(!a)return n<80&&setTimeout(()=>add(n+1),300);if(by('gwSongLineBtn'))return;
   btn=a.cloneNode(false);btn.id='gwSongLineBtn';btn.classList.add('gw8-dev-toggle');btn.setAttribute('role','menuitemcheckbox');btn.removeAttribute('aria-pressed');
   btn.title='Song maker: the playing line is an electric beam between two little carts (Electric) or a plain red line (Plain).';
@@ -30788,6 +30791,39 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
   })();
 })();
 </script>
-<script src="gw-i18n.js?v=15790" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
+<script id="gw-hdr-fit">
+/* 15 Dec 2026 (bug hunt): in some languages the top bar's words are long (German "Share" = "Veröffentlichen"), and at a middle-sized
+   window the Share button slid under the project name. Now, whenever the left part of the top bar would touch the middle part (or the
+   middle part the right part), the bar first hides the version badge, then the button words (icons stay, like below 900 px wide).
+   It measures with everything shown each time, so it never flips back and forth. */
+(() => {
+  'use strict';
+  let raf = 0;
+  const hit = (a, b) => !!a && !!b && a.getClientRects().length && b.getClientRects().length && a.getBoundingClientRect().right > b.getBoundingClientRect().left - 8;
+  const check = () => {
+    raf = 0; const H = document.querySelector('.g-wrapper-header'); if (!H) return;
+    const L = H.querySelector('.header-left'), C = H.querySelector('.header-center'), R = H.querySelector('.header-right');
+    const rtl = getComputedStyle(H).direction === 'rtl';
+    const tight = () => rtl ? (hit(C, L) || hit(R, C)) : (hit(L, C) || hit(C, R));
+    H.classList.remove('gw-hdr-t1', 'gw-hdr-t2');
+    if (!tight()) return;
+    H.classList.add('gw-hdr-t1'); if (!tight()) return;
+    H.classList.add('gw-hdr-t2');
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(check); };
+  const css = document.createElement('style'); css.id = 'gw-hdr-fit-css';
+  css.textContent = '.g-wrapper-header.gw-hdr-t1 .app-version{display:none!important}' +
+    '.g-wrapper-header.gw-hdr-t2 .menu-label{display:none!important}' +
+    '.g-wrapper-header.gw-hdr-t2 #lanShareBtn{font-size:0!important;padding-left:8px!important;padding-right:8px!important}.g-wrapper-header.gw-hdr-t2 #lanShareBtn i{font-size:12px!important}';
+  document.head.append(css);
+  addEventListener('resize', ask);
+  const watch = () => { const H = document.querySelector('.g-wrapper-header'); if (!H) return setTimeout(watch, 300);
+    new MutationObserver(ask).observe(H, { childList: true, subtree: true, characterData: true });   // new words (language) or a new project name
+    new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+    ask(); setTimeout(ask, 1500); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+</script>
+<script src="gw-i18n.js?v=15830" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
 </body>
 </html>

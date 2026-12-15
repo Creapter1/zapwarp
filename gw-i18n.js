@@ -203,6 +203,8 @@
   /* ---------- turning a language on and off ---------- */
   const CSS = `
 html.gwi-rtl .gw8-dlg,html.gwi-rtl .gw16-menu,html.gwi-rtl #extra-apps-dropdown,html.gwi-rtl [role="menu"],html.gwi-rtl #toast,html.gwi-rtl #gw7Snack{direction:rtl;text-align:right}
+/* 15 Dec 2026 (bug hunt): sentences that are not translated yet stay English; in a right-to-left language their full stop showed at the start of the line. Each line now takes its direction from its own words. */
+html.gwi-rtl :is(.gw8-dlg,.gw16-menu,#extra-apps-dropdown,[role="menu"],#toast,#gw7Snack) :is(p,small,li,label,b,strong,em,span,h1,h2,h3,h4,td,th,button,a){unicode-bidi:plaintext}
 .gwi-pick input{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid #2b3253;background:#0d1223;color:#eef0fa;font:600 14px system-ui,sans-serif}
 .gwi-pick input:focus{outline:2px solid #6366f1;outline-offset:1px}
 .gwi-list{max-height:min(52vh,430px);overflow:auto;margin:10px 0 4px;display:flex;flex-direction:column;gap:4px;padding-right:2px}

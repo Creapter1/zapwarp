@@ -152,6 +152,9 @@
 
   /* ---------- the panel ---------- */
   const PANEL_CSS = `
+/* 15 Dec 2026 (bug hunt): in right-to-left languages (Arabic, Hebrew, Persian, Urdu) this panel's English sentences showed their full stop at the
+   start of the line (".them fit on small screens"). Each line of text now takes its direction from its own words. */
+#zwCustomize :is(.zwc-txt,.zwc-info,.zwc-note,.zwc-cap,.zwc-h,.zwc-legend,.zwc-way,.zwc-side,.zwc-nav button),#zwCustomize :is(.zwc-txt,.zwc-info,.zwc-note,.zwc-cap,.zwc-legend,.zwc-way,.zwc-side) :is(b,small,span,div,p,strong,em){unicode-bidi:plaintext}
 #zwCustomize .gw8-dlg{width:min(980px,100%);max-width:min(980px,100%);background:#1f1b33;border-color:#3a3360}
 #zwCustomize .gw8-dlg-head{background:#2a2446;border-bottom-color:#3a3360}
 #zwCustomize .gw8-dlg-body{padding:0;overflow:hidden;display:flex;min-height:0}
