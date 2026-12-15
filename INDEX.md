@@ -39,3 +39,4 @@
 | v15.79.0 | 2026-12-14 | 2149bba | v15.79.0: Fan Made extensions (Gandi IDE) and the extension list as its own file |
 | v15.80.0 | 2026-12-15 | 111b944 | v15.80.0: 70 more Fan Made extensions (SharkPool, Mistium, AstraEditor, 02Engine) and every extension tab in safety order |
 | v15.80.1 | 2026-12-15 | 96ea00a | v15.80.1: YouTube Operations and SoundCloud API load from SharkPool's own GitHub |
+| v15.81.0 | 2026-12-15 | e4cdfb3 | Changelog: sprite folder menu fix |
