@@ -46,3 +46,4 @@
 | v15.82.3 | 2026-12-15 | 8050b13 | v15.82.3: stage buttons and sprite boxes make room in small windows and with long words |
 | v15.82.4 | 2026-12-15 | 735d435 | v15.82.4: languages keep translating after many quick changes; costume buttons, block list names and Song maker fit small windows |
 | v15.82.5 | 2026-12-15 | bf27691 | v15.82.5: touching color sees pen drawings like Scratch; online Tiles tab marked Beta; Song maker tags fit |
+| v15.82.6 | 2026-12-15 | bbc5f6c | v15.82.6: costumes and backdrops by number like Scratch, switch backdrop and wait understands next/previous, when timer > runs, old hidden blocks open quietly |
