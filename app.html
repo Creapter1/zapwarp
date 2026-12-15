@@ -22206,12 +22206,17 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
   // decorate the tiles after every redraw of the sprite list
   function decorate() {
     const g = by('spritesGrid'); if (!g) return; const e = E();
-    [...g.children].forEach((card, i) => {
+    /* 15 Dec 2026: sprite folders add folder tiles and move the sprite tiles, so a tile's place in the grid is not its place in the
+       sprite list (right-clicking a folder, or a sprite after one, could delete another sprite). Find the sprite by its name instead. */
+    const idxOf = card => { if (card.classList.contains('gwc-folder')) return -1; const name = card.dataset.gwcFull || card.textContent.trim(), sp = E().sprites; const k = sp.findIndex(s => !s.isClone && s.name === name); return k >= 0 ? k : [...g.children].filter(c => !c.classList.contains('gwc-folder')).indexOf(card); };
+    [...g.children].forEach(card => {
+      if (card.classList.contains('gwc-folder')) return; // a folder tile is not a sprite
       if (card.dataset.gw28) return; card.dataset.gw28 = '1'; card.classList.add('gw28-tile');
-      card.addEventListener('contextmenu', ev => menu(ev, i));
-      if (i === e.activeSpriteIndex) {
+      card.addEventListener('contextmenu', ev => { const k = idxOf(card); if (k >= 0) menu(ev, k); });
+      const i = idxOf(card);
+      if (i >= 0 && i === e.activeSpriteIndex) {
         const x = document.createElement('button'); x.type = 'button'; x.className = 'gw28-del'; x.title = `Delete ${e.sprites[i]?.name || 'sprite'}`; x.setAttribute('aria-label', x.title); x.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-        x.addEventListener('click', ev => { ev.stopPropagation(); del(i); }); card.appendChild(x);
+        x.addEventListener('click', ev => { ev.stopPropagation(); const k = idxOf(card); if (k >= 0) del(k); }); card.appendChild(x);
       }
     });
   }
