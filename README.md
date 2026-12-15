@@ -1,8 +1,23 @@
 # ZapWarp
 
-ZapWarp (formerly G-Warp) is a free, fan-made block-coding and game-making app. Connect blocks to make games, animations and interactive stories, draw costumes, and create music – with ZapWarp's own dark electric look and the G-Spark mascot.
+**Make games, animations and music with blocks, right in your browser. Free, no account needed.**
 
-It works like Scratch/TurboWarp (same blocks, same project files), but it has its own style. It is in **beta**: keep a backup of important projects.
+### [Try it now](https://creapter1.github.io/zapwarp/app.html) · [Website](https://creapter1.github.io/zapwarp/) · [Docs](https://creapter1.github.io/zapwarp/docs/index.html)
+
+![ZapWarp tour: editor, Song maker, Effect maker, Spark Studio, big map](site/tour.gif)
+
+ZapWarp (formerly G-Warp) is a free, fan-made block-coding and game-making app. It works like Scratch/TurboWarp (same blocks, same `.sb3` project files), with its own dark electric look and the G-Spark mascot.
+
+## Why try it
+
+- **Opens your Scratch projects.** Load any `.sb3` file and keep working.
+- **Song maker.** Make a whole song in one click with Surprise me, then change styles, parts and volumes.
+- **Effect maker.** 20 realistic sound effects (zombie, sword swing, door creak, thunder...) plus Retro 8-bit sounds, shaped with sliders.
+- **Spark Studio.** A music studio with Simple and Advanced modes.
+- **Big map and fast running** for bigger games.
+- **Runs in the browser.** Nothing to install.
+
+It is in **beta**: keep a backup of important projects.
 
 ## Start here
 
