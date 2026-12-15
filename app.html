@@ -1913,6 +1913,7 @@ label.gw9-adv-row{justify-content:flex-start;cursor:pointer}
 .gw10-lib-tabs{display:flex;gap:6px;margin:8px 0}
 .gw10-lib-tab{border:1px solid #334155;background:#0f172a;color:#cbd5e1;border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;cursor:pointer}
 .gw10-lib-tab[aria-selected="true"]{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.gw10-lib-only{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.4)}
 .gw10-lib-search{width:100%;box-sizing:border-box;margin:2px 0 8px;padding:7px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#e2e8f0}
 .gw10-lib-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:min(56vh,520px);overflow:auto;padding-right:4px}
 .gw10-lib-card{display:flex;flex-direction:column;gap:5px;border:1px solid #273449;border-radius:10px;padding:9px;background:#0b1222}
@@ -20191,7 +20192,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     { key: 'box2d', name: 'Box2D Physics', description: 'Gravity, bouncing, pushing (TurboWarp extension by griffpatch; ZapWarp’s version uses planck.js, MIT).', by: 'ZapWarp version · original extension by griffpatch', license: 'ZapWarp’s own code; planck.js: MIT', builtin: true },
     { key: 'tilemap', name: 'Tilemap & Behaviors', description: 'ZapWarp’s own tile maps and ready-made behaviors.', by: 'ZapWarp', license: 'part of ZapWarp', builtin: true }
   ];
-  let tab = 'own', query = '';
+  let tab = 'own', query = '', only = null; // 15 Dec 2026 (owner, "Motion+"): only = { label, ids }: just the extensions that add to one category, from every tab
   // every extension gets its own G-Warp-made picture: an icon for what it does + colours and a pattern made from its name
   const ICONS = [
     [/box2d|physic|gravity|bounce/, 'fa-atom'], [/\b3d\b|simple3d|cube/, 'fa-cube'], [/pen|draw|paint|canvas|shader|webgl|clipping|blending/, 'fa-pen-nib'], [/camera|video|face/, 'fa-camera'],
@@ -20263,14 +20264,15 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const list = by('gw10LibList'); if (!list) return;
     list.innerHTML = '';
     const q = query.trim().toLowerCase();
-    const src = tab === 'own' ? OWN : tab === 'fan' ? GALLERY.filter(fanMade) : GALLERY.filter(e => e.src === (tab === 'tw' ? 'TurboWarp' : 'PenguinMod'));
+    const src = only ? [...OWN, ...GALLERY].filter((e, i, all) => only.ids.has(e.id) && all.findIndex(x => x.id === e.id) === i) : tab === 'own' ? OWN : tab === 'fan' ? GALLERY.filter(fanMade) : GALLERY.filter(e => e.src === (tab === 'tw' ? 'TurboWarp' : 'PenguinMod'));
     const RANK = { safe: 0, moderate: 1, danger: 2 }, rank = e => { try { return RANK[window.GW_EXT_DANGER?.level?.(e)?.lvl] ?? 3; } catch { return 3; } };
     const items = src.filter(e => !q || `${e.name} ${e.description} ${e.by}`.toLowerCase().includes(q)).map((e, i) => [e, rank(e), i]).sort((a, b) => (a[1] - b[1]) || (!!a[0].delisted - !!b[0].delisted) || (a[2] - b[2])).map(x => x[0]); // 9 Dec 2026: no longer listed / unverified ones last. 15 Dec 2026 (owner): every tab in safety order: Safe on top, then Moderate, then Dangerous, Unverified always last
+    if (only) list.appendChild(h('div', { class: 'gw10-lib-only', role: 'status' }, h('b', { text: `Extensions that add to ${only.label} (${items.length})` }), h('button', { type: 'button', class: 'gw7-btn', text: 'Show all extensions', onclick: () => { only = null; render(); } })));
     items.forEach(e => list.appendChild(card(e)));
-    const custom = tab === 'own' && (!q || 'custom extension your own url file code'.includes(q)); // 7 Dec 2026: the last tile, like TurboWarp
+    const custom = !only && tab === 'own' && (!q || 'custom extension your own url file code'.includes(q)); // 7 Dec 2026: the last tile, like TurboWarp
     if (custom) list.appendChild(customCard());
     if (!items.length && !custom) list.appendChild(h('p', { class: 'gw10-lib-empty', text: 'Nothing found.' }));
-    document.querySelectorAll('.gw10-lib-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    document.querySelectorAll('.gw10-lib-tab').forEach(b => b.setAttribute('aria-selected', String(!only && b.dataset.tab === tab)));
   }
   /* 7 Dec 2026 (owner: "Load Extension URL … should be an extension inside of Extensions, just like TurboWarp"): the last
      tile of the G-Warp tab is "Custom Extension" with a plus sign (it was "Load Extension URL" in the Developer menu). It loads your
@@ -20336,9 +20338,10 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
       finally { load.disabled = false; }
     }
   }
-  function open() {
+  function open(opts) {
+    only = opts && Array.isArray(opts.ids) ? { label: String(opts.label || ''), ids: new Set(opts.ids) } : null; if (only) query = '';
     const tabs = h('div', { class: 'gw10-lib-tabs', role: 'tablist' },
-      [['own', `ZapWarp (${OWN.length})`], ['tw', `TurboWarp (${GALLERY.filter(e => e.src === 'TurboWarp').length})`], ['pm', `PenguinMod (${GALLERY.filter(e => e.src === 'PenguinMod').length})`], ['fan', `Fan Made (${GALLERY.filter(fanMade).length})`]].map(([k, t]) => h('button', { type: 'button', role: 'tab', class: 'gw10-lib-tab', 'data-tab': k, text: t, onclick: () => { tab = k; render(); } })));
+      [['own', `ZapWarp (${OWN.length})`], ['tw', `TurboWarp (${GALLERY.filter(e => e.src === 'TurboWarp').length})`], ['pm', `PenguinMod (${GALLERY.filter(e => e.src === 'PenguinMod').length})`], ['fan', `Fan Made (${GALLERY.filter(fanMade).length})`]].map(([k, t]) => h('button', { type: 'button', role: 'tab', class: 'gw10-lib-tab', 'data-tab': k, text: t, onclick: () => { tab = k; only = null; render(); } })));
     // 9 Dec 2026: the galleries' current lists; new extensions appear marked Unverified (GW_EXT_VERIFY)
     window.GW_EXT_CATALOG?.load?.(); // 14 Dec 2026: the newest list from GitHub (the cards update when it comes)
     window.GW_EXT_VERIFY?.refreshLive?.();
