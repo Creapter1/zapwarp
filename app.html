@@ -5049,7 +5049,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.78.2',label:'Beta v15.78.2',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.78.3',label:'Beta v15.78.3',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -13368,9 +13368,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
   window.GW_HEALTH = health;
   // slow-running watch: if the stage runs under 20 frames per second for 5 seconds, note what was going on
-  let slowFor = 0, lastSlowLog = 0;
+  let slowFor = 0, lastSlowLog = 0, loadAt = -1e9;
   setInterval(() => {
-    if (!E.isRunning || E.isPaused || document.hidden) { slowFor = 0; return; }
+    // 14 Dec 2026 (owner: the Lag Monster trophy came while a project from the web was still loading): not while a project opens or its
+    // pictures are still being drawn, and not in the 5 seconds after that
+    const LC = window.GW_LAZY_COSTUMES; if (document.getElementById('gw8ImportBusy') || (LC && LC.total && !LC.ready)) loadAt = performance.now();
+    if (!E.isRunning || E.isPaused || document.hidden || performance.now() - loadAt < 5000) { slowFor = 0; return; }
     const fps = Number(E.actualFps) || 60, target = window.GW_SETTINGS?.targetFps?.() || 60;
     // 8 Dec 2026: not while a "run without screen refresh" block works on purpose (few frames, like in Scratch/TurboWarp)
     const wl = window.GW && GW.__warpLong, warpNow = !!(wl && wl.length && performance.now() - wl[wl.length - 1] < 1500);
@@ -16071,7 +16074,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   async function readZipJson(buf, name) { try { const z = await window.GW_V1580_SB3.unzip(buf); const t = await z.text(name); return t ? JSON.parse(t) : null; } catch { return null; } }
   async function openFile(file, handle, opts = {}) {
     const name = file.name || 'project.sb3';
-    try { await Restore.point('before opening ' + name, true); } catch {}
+    try { if (!Restore.starter()) await Restore.point('before opening ' + name, true); } catch {}
     try { Engine.tileMaps = null; } catch {}
     try { window.GW_CLOUD?.projectChanging?.(null); } catch {} // v15.15.0: leave the old project's cloud room
     let ok = false;
@@ -16316,6 +16319,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       return hash(window.GW_SIG_JSON ? window.GW_SIG_JSON(projection) : JSON.stringify(projection)); // 9 Dec (lag challenge): long texts by length past 8M letters (this crashed the tab)
     } catch { return lastSig || ''; } };
     function markClean() { lastSig = signature(); }
+    /* 14 Dec 2026 (owner: random projects from the web took long to open): the starter project the app opens with, untouched, needs no
+       restore point before another project opens (it saved one every time: 0.6 s on the owner's PC before a web project could load) */
+    let bootSig = null; function markBoot() { markClean(); bootSig = lastSig; } function starter() { return bootSig !== null && signature() === bootSig; }
     async function point(label, force) {
       if (busy || !window.GW_PROJECT_DATA || !('indexedDB' in window) || window.gwPlayer) return;   // a game app (player) never makes restore points
       const sig = signature(); if (!force && sig === lastSig) return; busy = true;
@@ -16371,7 +16377,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     /* 8 Nov (review #6): leaving the window (minimise, switch app) also saves a point if something changed - a crash while hidden no longer loses the last edits */
     document.addEventListener('visibilitychange', () => { if (document.hidden) { try { point('automatic', false); } catch (e) {} } });
     addEventListener('pagehide', () => { try { point('closing', false); } catch {} });
-    return { point, list, load, prune, markClean, signature, MAX };
+    return { point, list, load, prune, markClean, markBoot, starter, signature, MAX };
   })();
   window.GW_RESTORE = Restore;
   async function openRestore() {
@@ -16540,7 +16546,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   })();
 
   /* ================= boot ================= */
-  function boot(n = 0) { if (!buildMenu() && n < 60) return setTimeout(() => boot(n + 1), 300); Restore.markClean(); }
+  function boot(n = 0) { if (!buildMenu() && n < 60) return setTimeout(() => boot(n + 1), 300); Restore.markBoot(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 400), { once: true }); else setTimeout(boot, 400);
   window.GW_FILES = { FILE, projExt, openFromComputer, openFile, save, saveForQuit, buildSb3, openRestore, restoreTo, Restore, Web, loadFromWeb };
 })();
