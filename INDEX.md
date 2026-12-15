@@ -50,3 +50,4 @@
 | v15.82.7 | 2026-12-15 | 7dc3458 | v15.82.7: Customization gets 12 tools from other Scratch editors (accent colour, block colour sets, wallpaper, hide the menu bar, follow the computer, running script glow, bookmarks, green flag order, broadcast diagram, project checker, frame step, stage snapshot), all off by default |
 | v15.82.8 | 2026-12-15 | 7b80d0d | Bug robot: ZapWarp name in its issues and report, newer GitHub actions (checkout and setup-node v5) |
 | v15.82.9 | 2026-12-15 | 2ea09ad | v15.82.9: the Pinned blocks bar stays in view at the bottom of the block list (it was squeezed flat and scrolled away) |
+| v15.82.10 | 2026-12-15 | 48d4078 | v15.82.10: Customization's 16th tool, Scratch-only blocks (hides ZapWarp's own extra blocks so what you make also opens in Scratch) |
