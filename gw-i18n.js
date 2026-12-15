@@ -86,14 +86,18 @@
 
   /* ---------- text and attributes ---------- */
   const ATTRS = ['title', 'placeholder', 'aria-label'];
-  const orig = new WeakMap(), mine = new WeakMap(), fights = new WeakMap(); // English we replaced, what we wrote, app writes it back
+  const orig = new WeakMap(), mine = new WeakMap(); // English we replaced, what we wrote
+  let fights = new WeakMap(), tick = 0; // elements where the app writes its English back; tick = one scan or one batch of changes
   const aOrig = new WeakMap(), aMine = new WeakMap();
   let refs = new Set(); // weak references to everything changed, so going back to English finds them all
   const remember = x => { refs.add(new WeakRef(x)); if (refs.size > 30000) refs = new Set([...refs].filter(r => r.deref())); };
   function stubborn(el) { // the app keeps putting its English back into this element: let it, after a few rounds
-    const now = Date.now(), f = fights.get(el) || { c: 0, t: 0 };
+    // 15 Dec 2026 (bug hunt): counted once per scan or batch (an element with many words is not a fight), and the count starts
+    // again with every language change: after trying about 7 languages quickly, nothing was translated any more until a reload
+    const now = Date.now(), f = fights.get(el) || { c: 0, t: 0, k: -1 };
     if (f.c > 6) return true;
-    f.c = now - f.t < 2000 ? f.c + 1 : 0; f.t = now; fights.set(el, f);
+    if (f.k === tick) return false;
+    f.c = now - f.t < 2000 ? f.c + 1 : 0; f.t = now; f.k = tick; fights.set(el, f);
     return f.c > 6;
   }
   function doText(n) {
@@ -180,7 +184,7 @@
   const stats = { batches: 0, ms: 0, rests: 0 }; // how much work the watcher does (GW_I18N.stats)
   let burst = { t: 0, n: 0 };
   function onChange(list) {
-    const t0 = performance.now(); stats.batches++;
+    const t0 = performance.now(); stats.batches++; tick++;
     if (t0 - burst.t > 1000) burst = { t: t0, n: 0 };
     if (++burst.n > 400) { // something keeps undoing the words: rest 2 s instead of fighting (the page stays responsive)
       stats.rests++; mo.disconnect(); mo = null; setTimeout(() => { if (pack || hostSet.size) { watch(true); scan(document.body); } }, 2000); return;
@@ -227,7 +231,7 @@ html.gwi-rtl :is(.gw8-dlg,.gw16-menu,#extra-apps-dropdown,[role="menu"],#toast,#
     try { rtlSheet = rtlSheet || new CSSStyleSheet(); rtlSheet.replaceSync(':host{direction:rtl}'); } catch { rtlSheet = null; }
     document.documentElement.lang = p.code;
     document.documentElement.classList.toggle('gwi-rtl', p.dir === 'rtl');
-    scan(document.body); watch(true);
+    tick++; scan(document.body); watch(true);
   }
   function unapply() {
     if (!pack) return;
@@ -236,7 +240,7 @@ html.gwi-rtl :is(.gw8-dlg,.gw16-menu,#extra-apps-dropdown,[role="menu"],#toast,#
       if (x.nodeType === 3) { const o = orig.get(x); if (o != null && mine.get(x) === x.nodeValue) x.nodeValue = o; orig.delete(x); mine.delete(x); }
       else { const o = aOrig.get(x) || {}, m = aMine.get(x) || {}; for (const a of Object.keys(o)) if (x.getAttribute(a) === m[a]) x.setAttribute(a, o[a]); aOrig.delete(x); aMine.delete(x); }
     }
-    refs = new Set(); pack = null; ui = null; pats = null;
+    refs = new Set(); pack = null; ui = null; pats = null; fights = new WeakMap();
     undoBlocks();
     document.documentElement.lang = 'en'; document.documentElement.classList.remove('gwi-rtl');
     watch(false);

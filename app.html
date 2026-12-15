@@ -5071,7 +5071,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.3',label:'Beta v15.82.3',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.4',label:'Beta v15.82.4',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -30827,16 +30827,31 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
 <script id="gw-stage-fit">
 /* 15 Dec 2026 (bug hunt): in a narrow window (about 1100 px wide or less) or with long words (German), the stage buttons ran off
    the right edge and the sprite boxes (Visibility, Size, Direction) ran into each other. Both now make room by themselves: first
-   tighter spacing, then (sprite boxes) two per row. They measure at full size each time, so they never flip back and forth. */
+   tighter spacing, then (sprite boxes) two per row. They measure at full size each time, so they never flip back and forth.
+   Later the same day, the same idea for: the costume editor's Copy / Paste / Delete / Flip row (tighter, then icons only; the
+   names stay in the tooltips), a category name too wide for the block list on the left (German "Erweiterungen": a smaller font
+   for that word only), and the Song maker in a narrow window (CSS below). If even the icons do not fit, that row scrolls sideways. */
 (() => {
   'use strict';
-  const over = el => !!el && el.getClientRects().length > 0 && el.scrollWidth > el.clientWidth + 1;
-  const tight = el => over(el) || [...el.children].some(over);
-  const fit = (el, levels) => { if (!el) return; el.classList.remove(...levels); for (const c of levels) { if (!tight(el)) return; el.classList.add(c); } };
+  const LV = ['gw-fit-t1', 'gw-fit-t2'];
+  const shown = el => !!el && el.getClientRects().length > 0;
+  const over = el => el.scrollWidth > el.clientWidth + 1;
+  const wide = el => shown(el) && (over(el) || [...el.children].some(c => shown(c) && over(c)));
+  const tall = el => wide(el) || (shown(el) && [...el.children].some(c => shown(c) && c.scrollHeight > c.clientHeight + 1));
+  // boxes of one kind are measured together: one layout per level, not one per box
+  const fitAll = (els, isTight, lv = LV) => { els = els.filter(Boolean); for (const e of els) e.classList.remove(...lv); let todo = els;
+    for (const c of lv) { todo = todo.filter(isTight); if (!todo.length) return; for (const e of todo) e.classList.add(c); } };
+  const railFit = () => { const r = document.getElementById('gwCategoryRail'); if (!shown(r)) return; const room = r.clientWidth - 4, ls = [...r.querySelectorAll('button > span')];
+    for (const s of ls) for (const k of ['font-size', 'max-width', 'overflow-wrap']) s.style.removeProperty(k);
+    const w = ls.map(s => shown(s) ? s.getBoundingClientRect().width : 0);
+    ls.forEach((s, i) => { if (w[i] <= room) return; const px = parseFloat(getComputedStyle(s).fontSize) * room / w[i];
+      s.style.setProperty('font-size', Math.max(9, Math.floor(px * 10) / 10) + 'px', 'important');
+      if (px < 9) { s.style.setProperty('max-width', '100%'); s.style.setProperty('overflow-wrap', 'anywhere'); } }); };
   let raf = 0;
   const check = () => { raf = 0;
-    fit(document.getElementById('gw154StageToolbar'), ['gw-fit-t1', 'gw-fit-t2']);
-    fit(document.querySelector('#gwStageDock .gw154-sprite-info-grid'), ['gw-fit-t1', 'gw-fit-t2']); };
+    fitAll([document.getElementById('gw154StageToolbar'), document.querySelector('#gwStageDock .gw154-sprite-info-grid')], wide);
+    const M = document.getElementById('gwpeMode'); watchEl(M, true); fitAll([M], tall, [...LV, 'gw-fit-t3']);
+    railFit(); };
   const ask = () => { if (!raf) raf = requestAnimationFrame(check); };
   const css = document.createElement('style'); css.id = 'gw-stage-fit-css';
   css.textContent = '#gwStageDock #gw154StageToolbar.gw-fit-t1{gap:4px!important;padding-left:4px!important;padding-right:4px!important}' +
@@ -30844,18 +30859,33 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
     '#gwStageDock #gw154StageToolbar.gw-fit-t1 .gw154-stage-btn{padding-left:5px!important;padding-right:5px!important}' +
     '#gwStageDock #gw154StageToolbar.gw-fit-t2 .gw154-stage-btn{padding-left:3px!important;padding-right:3px!important;letter-spacing:0!important}' +
     '#gwStageDock .gw154-sprite-info-grid.gw-fit-t1 label{letter-spacing:0!important}' +
-    '#gwStageDock .gw154-sprite-info-grid.gw-fit-t2 > *{grid-column:span 6!important}';
+    '#gwStageDock .gw154-sprite-info-grid.gw-fit-t2 > *{grid-column:span 6!important}' +
+    '#gwpeMode.gw-fit-t1{gap:2px!important;padding-left:3px!important;padding-right:3px!important}' +
+    '#gwpeMode.gw-fit-t1 .gwpe-lb{min-width:0!important;padding-left:3px!important;padding-right:3px!important;letter-spacing:-.2px}' +
+    '#gwpeMode.gw-fit-t2 .gwpe-lb > span:not(.gwpe-ico){display:none!important}#gwpeMode.gw-fit-t2 .gwpe-lb{flex:0 0 26px!important;width:26px!important;min-width:26px!important;padding:0!important}' +
+    '#gwpeMode.gw-fit-t2 .gwpe-sep{margin-left:1px!important;margin-right:1px!important}#gwpeMode.gw-fit-t2 select{min-width:0!important;max-width:120px}#gwpeMode.gw-fit-t3{overflow-x:auto!important;scrollbar-width:thin}' +
+    // Song maker in a narrow window: each part keeps room for its time (0:00) and the grid scrolls sideways instead of squeezing,
+    // the Start / End tags end in "..." instead of being cut, and the Style "Edit" button shrinks instead of going under the DJ
+    '#gwSndPane-song #gwArrGrid{min-width:max(calc(var(--lab) + 4px + (100% - var(--lab) - 4px) * var(--n) / 10),calc(var(--lab) + 4px + var(--n) * 28px))!important}' +
+    '#gwSndPane-song .gwarr-mtag{flex:0 1 auto!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#gwSndPane-song #gwArrSecBtn{display:block!important;flex:0 1 auto!important;min-width:28px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:20px}';
   document.head.append(css);
+  // only these boxes are watched (not the stage or the Song maker: they change many times a second while something plays)
+  const seen = new WeakSet();
+  function watchEl(el, cls) { if (!el || seen.has(el)) return; seen.add(el);
+    try { new ResizeObserver(ask).observe(el); } catch (e) {}
+    const o = { childList: true, subtree: true, characterData: true }; if (cls) { o.attributes = true; o.attributeFilter = ['class']; }
+    new MutationObserver(recs => { if (recs.some(r => r.type !== 'attributes' || r.target !== el)) ask(); }).observe(el, o); }
   addEventListener('resize', ask);
+  document.addEventListener('click', e => { if (e.target.closest?.('.gw-main-tab')) ask(); }, true);   // the costume editor's row is first seen here
   const watch = (n = 0) => { const T = document.getElementById('gw154StageToolbar'), G = document.querySelector('#gwStageDock .gw154-sprite-info-grid');
     if (!T || !G) return n < 60 && setTimeout(() => watch(n + 1), 500);
-    // only these two boxes are watched (not the stage: its monitors change many times a second while a project runs)
-    for (const el of [T, G]) { try { new ResizeObserver(ask).observe(el); } catch (e) {} new MutationObserver(ask).observe(el, { childList: true, subtree: true, characterData: true }); }
+    watchEl(T); watchEl(G); watchEl(document.getElementById('gwCategoryRail'));
     new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
     ask(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => watch()); else watch();
 })();
 </script>
-<script src="gw-i18n.js?v=15830" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
+<script src="gw-i18n.js?v=15840" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
 </body>
 </html>
