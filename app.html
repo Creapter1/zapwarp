@@ -5071,7 +5071,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.7',label:'Beta v15.82.7',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.8',label:'Beta v15.82.8',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -16069,9 +16069,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
   // ---------- looks ----------
   const looks = {
-    getInfo: () => ({ id: 'looks', color1: '#9966FF', name: 'Looks (PenguinMod)', blocks: blocks([['hideallsprites', 'command', { text: 'hide all sprites', hideFromPalette: true }], ['setstretchto', 'command', { text: 'set stretch to x: [X] y: [Y]' }], ['previouscostume', 'command', { text: 'previous costume' }], ['previousbackdrop', 'command', { text: 'previous backdrop' }], ['stoptalking', 'command', { text: 'stop talking' }], ['getinputofcostume', 'reporter']]) }),
+    getInfo: () => ({ id: 'looks', color1: '#9966FF', name: 'Looks (PenguinMod)', blocks: blocks([['hideallsprites', 'command', { text: 'hide all sprites', hideFromPalette: true }], ['changestretchby', 'command', { text: 'change stretch by [CHANGE]', hideFromPalette: true }], ['setstretchto', 'command', { text: 'set stretch to x: [X] y: [Y]' }], ['previouscostume', 'command', { text: 'previous costume' }], ['previousbackdrop', 'command', { text: 'previous backdrop' }], ['stoptalking', 'command', { text: 'stop talking' }], ['getinputofcostume', 'reporter']]) }),
     hideallsprites() {}, // 15 Dec 2026 (bug hunt): an old hidden Scratch block that does nothing in Scratch 3 either
-    setstretchto(a, u) { const s = sprite(u); if (s) s.__stretch = { x: C.toNumber(a.X), y: C.toNumber(a.Y) }; },
+    changestretchby() {}, // 15 Dec 2026 (bug robot): Scratch 2's old "change stretch by" does nothing in Scratch 3 either
+    setstretchto(a, u) { if (a.X === undefined && a.Y === undefined) return; /* 15 Dec 2026 (bug robot): Scratch 2's old "set stretch to (STRETCH)" has no x / y and does nothing in Scratch 3; it made the sprite vanish (stretch 0 x 0) */ const s = sprite(u); if (s) s.__stretch = { x: C.toNumber(a.X), y: C.toNumber(a.Y) }; },
     previouscostume(a, u) { const s = sprite(u), n = s?.costumes?.length || 0; if (n) s.activeCostume = ((s.activeCostume || 0) - 1 + n) % n; },
     previousbackdrop() { const n = (E.backdrops || []).length; if (n) E.activeBackdrop = ((E.activeBackdrop || 0) - 1 + n) % n; },
     stoptalking(a, u) { const s = sprite(u); if (s) { s.sayText = ''; s.sayUntil = 0; } },
