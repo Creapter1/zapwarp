@@ -5072,7 +5072,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.14',label:'Beta v15.82.14',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.15',label:'Beta v15.82.15',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -15118,7 +15118,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const SECURITY = { canLoadExtensionFromProject: async () => true, getSandboxMode: async () => 'unsandboxed' };
   const extensionManager = {
     _loadedExtensions: new Map(), workerURLs: [], isExtensionLoaded: id => registry.has(id) || NATIVE.has(id), isBuiltinExtension: id => BUILTIN_IDS.has(id),
-    loadExtensionURL: url => loadExtension(url, { ask: true }), loadExtensionIdSync: id => { if (BUILTIN[id]) registerBuiltin(id); }, refreshBlocks: () => { Library.refreshPalette(); return Promise.resolve(); }, refreshDynamicCategorys: () => { Library.refreshPalette(); }, refreshDynamicCategories: () => { Library.refreshPalette(); },
+    loadExtensionURL: url => { let name = null; const by = window.GW_EXT_LOADING; /* 15 Dec 2026 (ultimate test): a helper extension asked for by another one while it starts: the question says which one needs it */
+      if (by) { try { const file = u => decodeURIComponent(new URL(u, location.href).pathname.split('/').pop().replace(/\.js$/i, '')); name = `${file(url)} (needed by ${window.GW_EXT_LOADING_NAME || file(by)})`; } catch {} }
+      return loadExtension(url, { ask: true, name }); }, loadExtensionIdSync: id => { if (BUILTIN[id]) registerBuiltin(id); }, refreshBlocks: () => { Library.refreshPalette(); return Promise.resolve(); }, refreshDynamicCategorys: () => { Library.refreshPalette(); }, refreshDynamicCategories: () => { Library.refreshPalette(); },
     getExtensionURLs: () => Object.fromEntries([...registry.values()].filter(x => x.url).map(x => [x.id, x.url])), allAsyncExtensionsLoaded: () => Promise.resolve(), securityManager: SECURITY
   };
   runtime.extensionManager = extensionManager;
@@ -15238,7 +15240,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const key = kind + '|' + host; if (askedHosts.has(key)) return askedHosts.get(key);
     const words = { fetch: `connect to ${host}`, window: `open ${host} in a new tab`, redirect: `leave ZapWarp and go to ${host}`, embed: `show the website ${host} on the stage`, download: 'save a file to your computer', clipboard: 'read your clipboard', notify: 'show notifications', geolocate: 'know your location', audio: 'use your microphone', video: 'use your camera' }[kind] || kind;
     /* 15 Dec 2026 (ultimate test): asked while an extension is starting -> the question names that extension, not "this project" */
-    let ext = ''; if (window.GW_EXT_LOADING) { try { ext = decodeURIComponent(new URL(window.GW_EXT_LOADING, location.href).pathname.split('/').pop().replace(/\.js$/i, '')).replace(/[-_]+/g, ' ').trim(); } catch {} ext = ext || 'being added'; }
+    let ext = ''; if (window.GW_EXT_LOADING) { try { ext = decodeURIComponent(new URL(window.GW_EXT_LOADING, location.href).pathname.split('/').pop().replace(/\.js$/i, '')).replace(/[-_]+/g, ' ').trim(); } catch {} ext = window.GW_EXT_LOADING_NAME && !/[\/:]/.test(window.GW_EXT_LOADING_NAME) ? window.GW_EXT_LOADING_NAME : ext || 'being added'; }
     const p = ext ? confirmBox('An extension wants permission', `The extension “${ext}” wants to ${words} while it starts. Only allow it if you trust this extension.`, 'Allow', 'Deny')
       : confirmBox('A project wants permission', `This project wants to ${words}. Only allow it if you trust this project.`, 'Allow', 'Deny');
     askedHosts.set(key, p); return p;
@@ -15350,7 +15352,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         let done = false; const finish = (fn, v) => { if (done) return; done = true; fn(v); };
         pendingLoad = { url, resolve: r => finish(resolve, r) };
         /* 9 Nov: the guard in <head> calls this when THIS extension crashes while starting - stop waiting at once, explain why */
-        window.GW_EXT_LOADING = url;
+        window.GW_EXT_LOADING = url; window.GW_EXT_LOADING_NAME = label;
         window.GW_EXT_LOAD_FAIL = (f, m) => { if (String(f).split('?')[0] !== String(url).split('?')[0]) return; pendingLoad = null; finish(reject, new Error(`“${label}” doesn't work in ZapWarp yet: ${window.GW_EXT_BROKEN?.why?.(m) || 'it crashed while starting'}. Nothing was added, and ZapWarp is fine.`)); };
         banner.onSkip = () => { pendingLoad = null; finish(resolve, null); };
         const sc = document.createElement('script'); sc.src = url; sc.async = true; sc.dataset.gwExtension = id || '';
@@ -15370,7 +15372,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     } catch (e) {
       if (/doesn't work in (?:G-Warp|ZapWarp) yet/.test(e.message)) { health()?.note?.('ext-unsupported:' + String(url).slice(0, 80), e.message); toast(e.message); return null; } // 9 Nov: their crash, not a G-Warp error (no bug report)
       health()?.event?.('error', `Extension “${label}”: ${e.message}`); toast(e.message); throw e;
-    } finally { banner.close(); window.GW_EXT_TRUSTED = prevTrusted; window.GW_EXT_LOAD_FAIL = null; window.GW_EXT_LOADING = null; if (window.alert !== oldAlert) window.alert = oldAlert; }
+    } finally { banner.close(); window.GW_EXT_TRUSTED = prevTrusted; window.GW_EXT_LOAD_FAIL = null; window.GW_EXT_LOADING = null; window.GW_EXT_LOADING_NAME = null; if (window.alert !== oldAlert) window.alert = oldAlert; }
   }
   function showWaiting(label) {
     const frame = by('gw154StageFrame') || document.body;
