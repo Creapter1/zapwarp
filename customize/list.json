@@ -1,0 +1,26 @@
+{
+  "about": "15 Dec 2026 (owner): ZapWarp's Customization panel. Every option is customize/<id>.js and is loaded only when it is switched on. kind \"app\" = a switch ZapWarp already has (no file).",
+  "version": 1,
+  "updated": "2026-12-15",
+  "ways": [
+    { "id": "zapwarp", "name": "ZapWarp way", "text": "ZapWarp’s own electric look. The default.", "scratch-blocks": false, "extras": [] },
+    { "id": "scratch", "name": "Scratch way", "text": "Scratch’s blue top bar and Scratch-style blocks. No extras, just like Scratch.", "color": "#4c97ff", "scratch-blocks": true, "extras": [] },
+    { "id": "turbowarp", "name": "TurboWarp way", "text": "TurboWarp’s red top bar, Scratch-style blocks and a few TurboWarp helpers.", "color": "#ff4c4c", "scratch-blocks": true, "extras": ["hide-stage", "arrow-numbers", "confirm-delete"] },
+    { "id": "penguinmod", "name": "PenguinMod way", "text": "PenguinMod’s light blue top bar, Scratch-style blocks and the most helpers.", "color": "#009ccc", "scratch-blocks": true, "extras": ["hide-stage", "arrow-numbers", "confirm-delete", "fade-loose", "snap-grid"] }
+  ],
+  "options": [
+    { "id": "scratch-blocks", "kind": "app", "category": "look", "icon": "fa-puzzle-piece", "name": "Scratch-style blocks", "text": "Solid C-blocks with white text, like Scratch. (This was “Look like Scratch”.)" },
+    { "id": "compact", "category": "look", "icon": "fa-compress", "name": "Compact editor", "text": "A thinner top bar and tighter buttons, so the code area gets more room." },
+    { "id": "square-stage", "category": "look", "icon": "fa-square", "name": "Square stage corners", "text": "The stage gets sharp corners instead of round ones." },
+    { "id": "two-columns", "category": "look", "icon": "fa-table-columns", "name": "Two-column categories", "text": "The block categories on the left sit in two columns, so all of them fit on small screens." },
+    { "id": "square-inputs", "category": "look", "icon": "fa-i-cursor", "name": "Square block inputs", "text": "The white number and text boxes in blocks get square corners." },
+    { "id": "stage-left", "category": "extras", "icon": "fa-arrow-right-arrow-left", "name": "Stage on the left", "text": "The stage and your sprites move to the left side, the code to the right." },
+    { "id": "hide-stage", "category": "extras", "icon": "fa-eye-slash", "name": "Hide stage button", "text": "A button above the stage hides the stage and sprites, so the code area gets the whole width." },
+    { "id": "hide-delete", "category": "extras", "icon": "fa-trash", "name": "Hide the delete buttons", "text": "No small × on the selected sprite. Right-click a sprite to delete it." },
+    { "id": "fade-loose", "category": "extras", "icon": "fa-ghost", "name": "Fade loose blocks", "text": "Scripts without a hat block on top never run, so they look see-through." },
+    { "id": "confirm-delete", "category": "advanced", "icon": "fa-circle-question", "name": "Ask before deleting a sprite", "text": "Deleting a sprite asks “Are you sure?” first." },
+    { "id": "snap-grid", "category": "advanced", "icon": "fa-border-all", "name": "Snap scripts to grid", "text": "A script you drop in the code area lines up on an invisible grid, so scripts stay neat." },
+    { "id": "arrow-numbers", "category": "advanced", "icon": "fa-arrows-up-down", "name": "Arrow keys change numbers", "text": "In a number box of a block, Up and Down add or take away 1 (Shift: 10, Alt: 0.1)." },
+    { "id": "save-picture", "category": "advanced", "icon": "fa-image", "name": "Save a script as a picture", "text": "Right-click a script and pick “Save as picture” to get a PNG of it." }
+  ]
+}
