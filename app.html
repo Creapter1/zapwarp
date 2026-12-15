@@ -18430,6 +18430,11 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
 #gwCosTabs .gw-costab:hover:not(:disabled){background:#1b1d33;color:#fff}
 #gwCosTabs .gw-costab.active{background:var(--gw7-looks,#8b5cf6);color:#fff;border-color:rgba(255,255,255,.12);box-shadow:0 2px 10px rgba(139,92,246,.35)}
 #gwCosTabs .gw-costab:disabled{opacity:.38;cursor:not-allowed}
+/* 15 Dec 2026 (owner): online, Tiles is still being tested - no "not allowed" sign on hover, a Beta tag and a plain message instead */
+#gwCosTabs .gw-costab.gw-costab-beta:disabled{opacity:.6;cursor:help}
+#gwCosTabs .gw-costab-betatag{display:none;margin-left:2px;padding:1px 6px;border-radius:999px;border:1px solid #b45309;background:rgba(245,158,11,.14);color:#fbbf24;font-size:10px;font-weight:800;letter-spacing:.3px;line-height:14px}
+#gwCosTabs .gw-costab.gw-costab-beta .gw-costab-betatag{display:inline-block}
+html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;background:#fef3c7}
 #gwCosTabs .gw-costab:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
 .gw7-cos-folder{display:flex;align-items:center;gap:6px;padding:6px 7px;margin:2px 0;border:1px solid #2b2f55;border-radius:10px;background:#14162a;color:#e5e7eb;font-size:11px;font-weight:800;cursor:pointer}
 .gw7-cos-folder:hover{background:#1b1d33}.gw7-cos-folder.open{border-color:#8b5cf6}
@@ -18464,7 +18469,7 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     css();
     const bar = document.createElement('div'); bar.id = 'gwCosTabs'; bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Costume tools');
     bar.innerHTML = [['costumes', 'fa-shirt', 'Costumes'], ['tiles', 'fa-border-all', 'Tiles'], ['animation', 'fa-bone', 'Animation']]
-      .map(([k, i, t]) => `<button type="button" role="tab" class="gw-costab" data-tab="${k}" id="gwCosTab-${k}" aria-selected="false"><i class="fa-solid ${i}" aria-hidden="true"></i>${t}</button>`).join('')
+      .map(([k, i, t]) => `<button type="button" role="tab" class="gw-costab" data-tab="${k}" id="gwCosTab-${k}" aria-selected="false"><i class="fa-solid ${i}" aria-hidden="true"></i>${t}${k === 'tiles' ? '<span class="gw-costab-betatag">Beta</span>' : ''}</button>`).join('')
       + '<span class="gw-costab-note" id="gwCosTabNote"></span>';
     studio.parentElement.insertBefore(bar, studio);
     bar.addEventListener('click', e => { const b = e.target.closest('.gw-costab'); if (b && !b.disabled) choose(b.dataset.tab); });
@@ -18548,10 +18553,12 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     if (!tile && tab === 'tiles' && !canT) tab = 'costumes';
     const set = (k, dis, title) => { const b = by('gwCosTab-' + k); if (!b) return; b.disabled = !!dis; b.title = title; const on = tab === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); };
     set('costumes', tile && !T, tile && !T ? 'This sprite is a tile sprite, so it has no costumes' : 'Draw and edit costumes');
-    set('tiles', !canT, tile ? 'The map this tile sprite shows' : canT ? 'Tiles: turn this sprite into a tile sprite' : 'Tiles: only for an empty sprite (no costumes)');
+    set('tiles', !canT, tile ? 'The map this tile sprite shows' : canT ? (T ? 'Tiles: turn this sprite into a tile sprite' : 'Tiles (beta, still being tested): turn this empty sprite into a tile sprite') :
+      (T ? 'Tiles: only for an empty sprite (no costumes)' : 'Tiles is still being tested (beta) and can break a project. For now it only works on an empty sprite (no costumes).'));
+    by('gwCosTab-tiles')?.classList.toggle('gw-costab-beta', !T);   // 15 Dec 2026 (owner): online = beta; the desktop's full Tiles is not marked
     set('animation', tile || !hasAnim, tile ? 'This sprite is a tile sprite' : 'Animation: bones and frames for a vector costume');
     bar.classList.toggle('gwt-tile', !!(T && tile));
-    by('gwCosTabNote').textContent = tile ? (T ? 'Tile sprite (beta)' : 'Tile sprite') : (canT ? '' : 'Tiles needs an empty sprite');
+    by('gwCosTabNote').textContent = tile ? (T ? 'Tile sprite (beta)' : 'Tile sprite') : (canT ? '' : T ? 'Tiles needs an empty sprite' : 'Tiles: still being tested (beta)');
     studio.style.display = tab === 'costumes' ? '' : 'none';
     tp.hidden = tab !== 'tiles';
     const ap = by('gwAnimPane'); if (ap) ap.hidden = tab !== 'animation';
@@ -30868,7 +30875,11 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
     // the Start / End tags end in "..." instead of being cut, and the Style "Edit" button shrinks instead of going under the DJ
     '#gwSndPane-song #gwArrGrid{min-width:max(calc(var(--lab) + 4px + (100% - var(--lab) - 4px) * var(--n) / 10),calc(var(--lab) + 4px + var(--n) * 28px))!important}' +
     '#gwSndPane-song .gwarr-mtag{flex:0 1 auto!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '#gwSndPane-song #gwArrSecBtn{display:block!important;flex:0 1 auto!important;min-width:28px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:20px}';
+    '#gwSndPane-song #gwArrSecBtn{display:block!important;flex:0 1 auto!important;min-width:28px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:20px}' +
+    // the little tags next to the Song maker's name (0:43, style, mood): with a long name (Portuguese, Italian, Russian) the time tag was cut;
+    // now a tag ends in "..." when short of room, and the tags hide when there is no room at all
+    '#gwSndPane-song .gwarr-head .gwarr-meta{container-type:inline-size}#gwSndPane-song .gwarr-meta span{flex:0 1 auto!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}' +
+    '@container (max-width:52px){#gwSndPane-song .gwarr-meta span{visibility:hidden}}';
   document.head.append(css);
   // only these boxes are watched (not the stage or the Song maker: they change many times a second while something plays)
   const seen = new WeakSet();
