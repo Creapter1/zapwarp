@@ -5049,7 +5049,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.79.0',label:'Beta v15.79.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.80.0',label:'Beta v15.80.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -11977,6 +11977,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         'Be kind. Don’t use ZapWarp to make things that hurt, scare or bully people, or that break the law.',
         'Only use pictures, sounds and music you made yourself or have permission to use.',
         'Projects that use extensions or ZapWarp-only blocks may not open in Scratch. ZapWarp warns you before you add one.',
+        'Extensions made by other people belong to their makers and keep their own licences (each card shows them). ZapWarp labels each one Safe, Moderate or Dangerous; if you load a Dangerous or Unverified one, it is your own risk.', // 15 Dec 2026 (owner): the agreement says how other makers' extensions work
         'If you connect an AI service in Developer mode, you’re responsible for your key and for that service’s rules and costs.',
         'ZapWarp is given “as is”, without any warranty. Save copies of projects you care about.',
         'This agreement may change in future versions. A full license will replace it.'
@@ -15330,9 +15331,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     Object.keys(defs).forEach(k => { const t = kind(defs[k]?.type); if (t === 'boolean' && (k in args) && typeof args[k] !== 'boolean') args[k] = Cast.toBoolean(args[k] === '' ? false : args[k]); });
     return args;
   }
+  const bidOf = x => x?.dataset ? (x.dataset.gwBid || (x.dataset.gwBid = 'gwb' + Math.random().toString(36).slice(2))) : (x?.id ?? null); // a block's id for extensions
   function makeUtil(th, b) {
     const frames = th.__extFrames || (th.__extFrames = new Map());
-    let frame = frames.get(b); if (!frame) { frame = {}; frames.set(b, frame); }
+    let frame = frames.get(b); if (!frame) { frame = {}; frames.set(b, frame); try { Object.defineProperty(frame, 'op', { configurable: true, get: () => ({ id: bidOf(b), opcode: b?.dataset?.opcode || '' }) }); } catch (e) {} } // 15 Dec 2026: frame.op.id, like Scratch's frames (SharkPool)
     const u = {
       target: targetOfSprite(th.sprite), runtime, thread: th, stackFrame: frame, sequencer: runtime.sequencer, __yield: 0, __branch: null, gwBlock: b, // compat 10 Dec: the block itself (th.__gwPeek changes when an input runs other blocks)
       yield() { this.__yield = 1; }, yieldTick() { this.__yield = 1; }, startBranch(n, loop) { this.__branch = { n: Number(n) || 1, loop: !!loop }; },
@@ -15343,9 +15345,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       stackTimerFinished() { const t = this.stackFrame.timer; return !t || t.timeElapsed() >= this.stackFrame.duration; },
       get nowObj() { return { timeElapsed: () => performance.now() }; }
     };
-    if (th) { th.__gwPeek = b; if (!th.peekStack) th.peekStack = () => { const x = th.__gwPeek; return x?.dataset ? (x.dataset.gwBid || (x.dataset.gwBid = 'gwb' + Math.random().toString(36).slice(2))) : (x?.id ?? null); }; } // 9 Dec 2026: thread.peekStack (More Types)
-    if (th && !th.stackFrames) th.stackFrames = []; // 14 Dec 2026 (Scope Variables, Gandi): no block frames here, so its variables belong to the whole script
-    if (th && !th.peekStackFrame) th.peekStackFrame = () => frame; // 22 Nov: some extensions read the thread's frame
+    if (th) { th.__gwPeek = b; if (!th.peekStack) th.peekStack = () => bidOf(th.__gwPeek); } // 9 Dec 2026: thread.peekStack (More Types)
+    if (th && !th.stackFrames) th.stackFrames = [{}]; // 14 Dec 2026 (Scope Variables, Gandi): no block frames here, so its variables belong to the whole script. 15 Dec: one frame for the whole script, stackFrames[0], where SharkPool's loops keep their values
+    if (th && !th.peekStackFrame) th.peekStackFrame = () => frames.get(th.__gwPeek) || frame; // 22 Nov: some extensions read the thread's frame (15 Dec: the running block's own frame)
     if (th && !th.stopThisScript) th.stopThisScript = () => { th.finished = true; };
     if (th && !th.target) { try { Object.defineProperty(th, 'target', { configurable: true, get: () => targetOfSprite(th.sprite) }); } catch (e) {} }
     return u;
@@ -19202,8 +19204,8 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
   ]);
   const gal = () => window.GW_EXT_GALLERY || [];
   const keyOf = e => window.GW_EXT_PICS?.keyOf?.(e) || (e?.src === 'TurboWarp' ? 'tw:' + e.slug : e?.src === 'PenguinMod' ? 'pm:' + e.slug : '');
-  function forEntry(e) { const k = keyOf(e), why = LIST[k]; return why ? { key: k, why, name: e.name, entry: e } : null; }
-  function level(e) { if (e && e.unverified) return { lvl: 'unverified', why: [] }; /* 9 Dec 2026: not checked by G-Warp */ if (e && e.level === 'moderate' && e.levelWhy) return { lvl: 'moderate', why: [e.levelWhy] }; if (e && e.checked && e.src === 'Gandi IDE') return { lvl: 'safe', why: [] }; /* 14 Dec 2026: Fan Made entries say their own level */ const k = keyOf(e); if (LIST[k]) return { lvl: 'danger', why: LIST[k] }; if (MODERATE[k]) return { lvl: 'moderate', why: [MODERATE[k]] }; if (e && (e.src === 'TurboWarp' || e.src === 'PenguinMod' || e.native || e.builtin || e.key)) return { lvl: 'safe', why: [] }; return { lvl: 'unknown', why: [] }; }
+  function forEntry(e) { const k = keyOf(e), why = LIST[k]; if (!why && e && e.level === 'danger' && e.levelWhy) return { key: k || e.slug, why: [e.levelWhy], name: e.name, entry: e, own: true }; /* 15 Dec 2026: Fan Made extensions marked Dangerous in the list warn too */ return why ? { key: k, why, name: e.name, entry: e } : null; }
+  function level(e) { if (e && e.unverified) return { lvl: 'unverified', why: [] }; /* 9 Dec 2026: not checked by G-Warp */ if (e && (e.level === 'moderate' || e.level === 'danger') && e.levelWhy) return { lvl: e.level, why: [e.levelWhy], own: true }; if (e && e.checked && e.src && e.src !== 'TurboWarp' && e.src !== 'PenguinMod' && !e.key && !e.native && !e.builtin) return { lvl: 'safe', why: [] }; /* 14 Dec 2026: Fan Made entries say their own level. 15 Dec: also Dangerous, and every checked Fan Made gallery (SharkPool, Mistium, 02Engine, AstraEditor), not only Gandi IDE */ const k = keyOf(e); if (LIST[k]) return { lvl: 'danger', why: LIST[k] }; if (MODERATE[k]) return { lvl: 'moderate', why: [MODERATE[k]] }; if (e && (e.src === 'TurboWarp' || e.src === 'PenguinMod' || e.native || e.builtin || e.key)) return { lvl: 'safe', why: [] }; return { lvl: 'unknown', why: [] }; }
   const norm = u => String(u || '').replace('https://penguinmod.site/', 'https://penguinmod.com/').split(/[?#]/)[0];
   function match(url, id) {
     const u = norm(url); const e = gal().find(g => norm(g.url) === u) || (id && gal().find(g => g.id && g.id === id));
@@ -19215,9 +19217,9 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
       const tick = h('input', { type: 'checkbox', id: 'gw12DangerTick' });
       const body = h('div', { class: 'gw12-danger' },
         h('div', { class: 'gw12-danger-top' }, h('span', { class: 'gw12-danger-hand', 'aria-hidden': 'true' }, h('i', { class: 'fa-solid fa-hand' })), // 9 Dec 2026: an icon, not an emoji
-          h('div', {}, h('b', { text: `“${d.name || label}” is a dangerous extension.` }), h('p', { text: 'It can read personal information:' }),
+          h('div', {}, h('b', { text: `“${d.name || label}” is a dangerous extension.` }), h('p', { text: d.own ? 'Why:' : 'It can read personal information:' }), // 15 Dec 2026: Fan Made reasons are whole sentences (for example, it runs code)
             h('ul', {}, d.why.map(w => h('li', { text: w }))))),
-        h('p', { class: 'gw12-danger-rule', text: 'ZapWarp never supports spying on anyone, or finding or sharing anyone’s IP address, location, accounts or screen — no exceptions. That can put you or other people in danger.' }),
+        d.own ? h('p', { class: 'gw12-danger-rule', text: 'It can do anything ZapWarp can do on this page. Only use it in projects you trust, and never paste code you do not understand.' }) : h('p', { class: 'gw12-danger-rule', text: 'ZapWarp never supports spying on anyone, or finding or sharing anyone’s IP address, location, accounts or screen — no exceptions. That can put you or other people in danger.' }),
         h('p', { text: 'If you load it anyway, it is your own choice and your own risk. Never share what it finds about anyone. Kids: ask a parent first.' }),
         h('label', { class: 'gw12-danger-ok' }, tick, ' I understand. I will not use it to find or share anyone’s personal information.'));
       window.GW_DIALOG({ id: 'gw12DangerDlg', title: '⚠ Dangerous extension', body, buttons: [{ text: 'Don’t load it', value: false, cls: 'ai primary' }, { text: 'Load it anyway (my own risk)', value: true }] }).then(v => resolve(!!v && tick.checked));
@@ -19237,9 +19239,9 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     const L = level(e); if (L.lvl === 'unknown' || card.querySelector('.gw12-lvl')) return;
     card.classList.add('gw12-card-' + L.lvl); if (L.lvl === 'danger') card.classList.add('gw12-is-danger');
     card.querySelector('.gw10-lib-pic')?.appendChild(lvlBadge(L.lvl, L.why));
-    if (L.lvl === 'danger') (card.querySelector('.gw12-credits') || card.querySelector('p'))?.before(h('small', { class: 'gw12-danger-note' }, window.GW_I('fa-triangle-exclamation'), ` Dangerous — can read ${L.why.join(', ')}. You will be warned first; use it at your own risk.`) /* 9 Dec (polish): FA icon */);
+    if (L.lvl === 'danger') (card.querySelector('.gw12-credits') || card.querySelector('p'))?.before(h('small', { class: 'gw12-danger-note' }, window.GW_I('fa-triangle-exclamation'), L.own ? ` Dangerous — ${L.why[0]}. You will be warned first; use it at your own risk.` : ` Dangerous — can read ${L.why.join(', ')}. You will be warned first; use it at your own risk.`) /* 9 Dec (polish): FA icon */);
     if (L.lvl === 'unverified') (card.querySelector('.gw12-credits') || card.querySelector('p'))?.before(h('small', { class: 'gw12-unverified-note', text: 'Unverified: ZapWarp has not checked this extension yet. Use it at your own risk. It is new in the gallery, so you will be asked first.' }));
-    if (L.lvl === 'moderate') (card.querySelector('.gw12-credits') || card.querySelector('p'))?.before(h('small', { class: 'gw12-moderate-note', text: `● Moderate — uses the internet (${L.why[0]}). Don’t send personal information through it.` }));
+    if (L.lvl === 'moderate') (card.querySelector('.gw12-credits') || card.querySelector('p'))?.before(h('small', { class: 'gw12-moderate-note', text: L.own ? `● Moderate — ${L.why[0]}. Don’t send personal information through it.` : `● Moderate — uses the internet (${L.why[0]}). Don’t send personal information through it.` })); // 15 Dec 2026: Fan Made reasons are not always the internet (camera, microphone, USB)
   }
   // the library: a safety filter and what the levels mean, above the cards
   function addFilter() {
@@ -19933,6 +19935,11 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
   const GALLERY_INFO = {
     TurboWarp: { home: 'https://extensions.turbowarp.org/', repo: 'https://github.com/TurboWarp/extensions', note: 'TurboWarp gallery: each extension’s code has its own license (written at the top of its file); the gallery website and its pictures are GPL-3.0.' },
     PenguinMod: { home: 'https://extensions.penguinmod.com/', repo: 'https://github.com/PenguinMod/PenguinMod-ExtensionsGallery', note: 'PenguinMod gallery: extension code is MIT or LGPL-3.0 (MIT when a file names none); the gallery website, pictures and docs are MIT.' },
+    /* 15 Dec 2026 (owner): more Fan Made galleries. ZapWarp keeps a copy of each extension (unchanged, with its license) on its own website */
+    SharkPool: { home: 'https://sharkpools-extensions.vercel.app/', repo: 'https://github.com/SharkPool-SP/SharkPools-Extensions', note: 'SharkPool’s extensions: each file names its license at the top; a file that names none is MIT or LGPL-3.0 (your choice). ZapWarp keeps an unchanged copy of each one on its own website, with its license and a link to the original.' },
+    Mistium: { home: 'https://extensions.mistium.com/', repo: 'https://github.com/Mistium/extensions.mistium', note: 'Mistium’s extensions: each file names its license at the top (most are MPL-2.0). ZapWarp keeps an unchanged copy of each one on its own website, with its license and a link to the original.' },
+    '02Engine': { home: 'https://editor.02engine.org/', repo: 'https://github.com/02engine/02engine-extensions', note: '02Engine’s extension gallery: each file names its license at the top. ZapWarp keeps an unchanged copy on its own website, with its license and a link to the original.' },
+    AstraEditor: { home: 'https://editors.astras.top/extensions/', repo: 'https://github.com/AstraEditor/extensions', note: 'AstraEditor’s extension gallery: each file names its license at the top (the gallery website and pictures are GPL-3.0). ZapWarp keeps an unchanged copy of each one on its own website, with its license and a link to the original.' },
     'Gandi IDE': { home: 'https://www.cocrea.world/gandi', repo: 'https://github.com/Gandi-IDE/custom-extension', note: 'Gandi IDE community extensions (github.com/Gandi-IDE/custom-extension): LGPL-2.1 unless a file says otherwise. ZapWarp keeps a copy of each one on its own website (put together into one file, nothing else changed), with its license and a link to the original.' }
   };
   // G-Warp's own extensions: what they are based on
@@ -19952,7 +19959,8 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
   const people = list => { const f = document.createDocumentFragment(); (list || []).forEach((p, i) => { if (i) f.appendChild(document.createTextNode(', ')); f.appendChild(out(p.link, p.name, 'gw12-link gw12-person', p.link ? `${p.name} — opens their page` : p.name)); }); return f; };
   function info(e) {
     if (!e) return null;
-    if (e.src === 'TurboWarp' || e.src === 'PenguinMod' || GALLERY_INFO[e.src]) return { theirs: true, src: e.src, name: e.name, byLinks: e.byLinks?.length ? e.byLinks : [{ name: e.by || 'unknown', link: '' }], originalLinks: e.originalLinks || [], license: e.license || 'see the source', docs: e.docs || '', code: e.code || '', home: e.home || GALLERY_INFO[e.src].home, notes: e.notes || '', url: e.url };
+    const gi = GALLERY_INFO[e.src] || (window.GW_EXT_SOURCES || {})[e.src]; // 15 Dec 2026: a gallery the extension list itself names
+    if (e.src === 'TurboWarp' || e.src === 'PenguinMod' || gi) return { theirs: true, src: e.src, name: e.name, byLinks: e.byLinks?.length ? e.byLinks : [{ name: e.by || 'unknown', link: '' }], originalLinks: e.originalLinks || [], license: e.license || 'see the source', docs: e.docs || '', code: e.code || '', home: e.home || gi?.home || '', notes: e.notes || '', url: e.url };
     if (!e.key && !e.native && !e.builtin && e.url) { // an extension from some other website (a project's own link): not ours, creator unknown
       let home = ''; try { home = new URL(e.url).origin + '/'; } catch {}
       return { theirs: true, src: 'its own website', name: e.name || e.id, byLinks: [{ name: 'unknown (see its website)', link: '' }], originalLinks: [], license: 'unknown — check its website', docs: '', code: e.url, home, notes: '', url: e.url };
@@ -20007,7 +20015,7 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     const d = h('details', { class: 'gw12-legal', id: 'gw12Legal' }, h('summary', { text: 'Credits & licenses — who made what' }));
     const ul = h('ul');
     ul.appendChild(h('li', { text: 'Gallery extensions are made by other people. Each card shows its creator (linked to their page), its license, its docs and its source code. Use those links to learn the blocks and to see the license.' }));
-    ul.appendChild(h('li', { text: 'ZapWarp does not copy their code into ZapWarp: an extension is downloaded from its own gallery website when you add it or when a project needs it, and keeps its own license. Projects that use it get a credit line in the project health report.' }));
+    ul.appendChild(h('li', { text: 'TurboWarp and PenguinMod extensions are downloaded from their own gallery website when you add one or when a project needs it. Fan Made extensions are unchanged copies kept on ZapWarp’s website (the makers’ licenses allow this), downloaded only when you add one. Every extension keeps its own license, and projects that use one get a credit line in the project health report.' })); // 15 Dec 2026: Fan Made copies
     Object.entries(GALLERY_INFO).forEach(([k, v]) => ul.appendChild(h('li', {}, `${v.note} `, out(v.home, `${k} gallery`), ' · ', out(v.repo, 'GitHub'))));
     ul.appendChild(h('li', { text: 'Names and descriptions on the cards come from the galleries and belong to the creators. The pictures on the cards are drawn by ZapWarp (not the creators’ pictures). “Show the galleries’ own pictures” loads theirs from their websites (TurboWarp’s are GPL-3.0, PenguinMod’s are MIT).' }));
     ul.appendChild(h('li', { text: 'ZapWarp’s own extensions, the library and the pictures are made for ZapWarp. ZapWarp is not made by or endorsed by Scratch, TurboWarp or PenguinMod.' }));
@@ -20048,11 +20056,11 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     const keyOf = g => g.src + '|' + (g.slug || g.url);
     const use = (list, base) => { const seen = new Set(), keep = GALLERY.filter(g => g.unverified); GALLERY.length = 0;
       for (const g of [...list, ...keep]) { if (!g || typeof g !== 'object') continue; const e = Object.assign({}, g); if (e.url && base && !/^(https?:|data:|blob:)/i.test(e.url)) { try { e.url = new URL(e.url, base).href; } catch {} } const k = keyOf(e); if (seen.has(k)) continue; seen.add(k); GALLERY.push(e); } };
-    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Array.isArray(c.extensions)) use(c.extensions, c.base); } catch {}
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Array.isArray(c.extensions)) use(c.extensions, c.base); if (c && c.sources) window.GW_EXT_SOURCES = Object.assign(window.GW_EXT_SOURCES || {}, c.sources); } catch {}
     let p = null;
     const load = force => { if (p && !force) return p; p = (async () => {
       for (const u of places()) { try { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) continue; const j = await r.json(); if (!Array.isArray(j && j.extensions)) continue;
-        use(j.extensions, u); try { localStorage.setItem(KEY, JSON.stringify({ base: u, updated: j.updated, extensions: j.extensions })); } catch {}
+        use(j.extensions, u); if (j.sources && typeof j.sources === 'object') window.GW_EXT_SOURCES = Object.assign(window.GW_EXT_SOURCES || {}, j.sources); /* 15 Dec 2026: galleries named by the list */ try { localStorage.setItem(KEY, JSON.stringify({ base: u, updated: j.updated, extensions: j.extensions, sources: j.sources || null })); } catch {}
         window.dispatchEvent(new CustomEvent('gwarp-ext-gallery-updated', { detail: { catalog: true } })); return true; } catch {} }
       p = null; return GALLERY.length > 0; })(); return p; };
     const ready = () => Promise.race([load(), new Promise(r => setTimeout(() => r(GALLERY.length > 0), 6000))]);
@@ -20150,7 +20158,8 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     list.innerHTML = '';
     const q = query.trim().toLowerCase();
     const src = tab === 'own' ? OWN : tab === 'fan' ? GALLERY.filter(fanMade) : GALLERY.filter(e => e.src === (tab === 'tw' ? 'TurboWarp' : 'PenguinMod'));
-    const items = src.filter(e => !q || `${e.name} ${e.description} ${e.by}`.toLowerCase().includes(q)).sort((a, b) => (!!a.delisted - !!b.delisted) || (!!a.unverified - !!b.unverified)); // 9 Dec 2026: no longer listed / unverified ones last
+    const RANK = { safe: 0, moderate: 1, danger: 2 }, rank = e => { try { return RANK[window.GW_EXT_DANGER?.level?.(e)?.lvl] ?? 3; } catch { return 3; } };
+    const items = src.filter(e => !q || `${e.name} ${e.description} ${e.by}`.toLowerCase().includes(q)).map((e, i) => [e, rank(e), i]).sort((a, b) => (a[1] - b[1]) || (!!a[0].delisted - !!b[0].delisted) || (a[2] - b[2])).map(x => x[0]); // 9 Dec 2026: no longer listed / unverified ones last. 15 Dec 2026 (owner): every tab in safety order: Safe on top, then Moderate, then Dangerous, Unverified always last
     items.forEach(e => list.appendChild(card(e)));
     const custom = tab === 'own' && (!q || 'custom extension your own url file code'.includes(q)); // 7 Dec 2026: the last tile, like TurboWarp
     if (custom) list.appendChild(customCard());
