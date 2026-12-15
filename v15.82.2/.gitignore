@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+__pycache__/
+
+# 15 Dec 2026: translation sources downloaded by tools/i18n/fetch-sources.sh
+tools/i18n/.cache/
+
+# 15 Dec 2026: lists of words still to translate, made by tools/i18n/missing.py --todo
+tools/i18n/todo/
