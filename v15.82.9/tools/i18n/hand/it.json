@@ -1,0 +1,519 @@
+{
+"blocks": {
+"angle_costume": [
+"passa %1 al più vicino %2 usando gli angoli %3"
+],
+"behavior_change_attr": [
+"cambia attributo di comportamento %1 di %2"
+],
+"behavior_event_actor_name": [
+"nome dell’attore urtato"
+],
+"behavior_event_tile": [
+"id della tessera urtata"
+],
+"behavior_get_attr": [
+"attributo di comportamento %1"
+],
+"behavior_set_attr": [
+"porta attributo di comportamento %1 a %2"
+],
+"cam_change_x": [
+"cambia x della telecamera di %1"
+],
+"cam_change_y": [
+"cambia y della telecamera di %1"
+],
+"cam_change_zoom": [
+"cambia zoom della telecamera di %1"
+],
+"cam_dir": [
+"direzione della telecamera"
+],
+"cam_goto": [
+"sposta la telecamera a %1"
+],
+"cam_move": [
+"sposta la telecamera di %1 passi"
+],
+"cam_set_col": [
+"porta il colore di fondo a %1"
+],
+"cam_set_dir": [
+"porta la direzione della telecamera a %1"
+],
+"cam_set_x": [
+"porta x della telecamera a %1"
+],
+"cam_set_xy": [
+"porta la telecamera a x: %1 y: %2"
+],
+"cam_set_y": [
+"porta y della telecamera a %1"
+],
+"cam_set_zoom": [
+"porta lo zoom della telecamera a %1 %"
+],
+"cam_turn_ccw": [
+"ruota la telecamera ↺ di %1 gradi"
+],
+"cam_turn_cw": [
+"ruota la telecamera ↻ di %1 gradi"
+],
+"cam_x": [
+"x della telecamera"
+],
+"cam_y": [
+"y della telecamera"
+],
+"cam_zoom": [
+"zoom della telecamera"
+],
+"change_backdrop_color": [
+"porta il colore dello sfondo a %1"
+],
+"current_time": [
+"ora attuale"
+],
+"ext_set_layer": [
+"porta il livello di %1 a %2"
+],
+"key_sim": [
+"premi il tasto %1 per %2 secondi %3"
+],
+"phys_bounce": [
+"imposta rimbalzo %1"
+],
+"phys_bounce_n": [
+"porta rimbalzo a %1"
+],
+"phys_change_scroll": [
+"cambia scorrimento di x: %1 y: %2"
+],
+"phys_change_vel": [
+"cambia velocità di sx: %1 sy: %2"
+],
+"phys_density": [
+"imposta densità %1"
+],
+"phys_density_n": [
+"porta densità a %1"
+],
+"phys_disable": [
+"disattiva la fisica per questo sprite"
+],
+"phys_enable": [
+"attiva per %1 modalità %2"
+],
+"phys_friction": [
+"imposta attrito %1"
+],
+"phys_friction_n": [
+"porta attrito a %1"
+],
+"phys_props": [
+"imposta densità %1 ruvidità %2 rimbalzo %3"
+],
+"phys_push": [
+"spingi con forza %1 in direzione %2"
+],
+"phys_set_fixed": [
+"imposta fisso %1"
+],
+"phys_set_gravity": [
+"porta gravità a x: %1 y: %2"
+],
+"phys_set_pos": [
+"vai a x: %1 y: %2 %3"
+],
+"phys_set_scroll": [
+"porta scorrimento a x: %1 y: %2"
+],
+"phys_set_spin": [
+"porta velocità angolare a %1"
+],
+"phys_set_stage": [
+"prepara lo stage %1"
+],
+"phys_set_tickrate": [
+"porta la frequenza di simulazione a %1 /s"
+],
+"phys_set_vel": [
+"porta velocità a sx: %1 sy: %2"
+],
+"phys_spin": [
+"fai girare con forza %1"
+],
+"phys_tick": [
+"avanza la simulazione"
+],
+"rt_set_fps": [
+"porta la frequenza dei fotogrammi a %1"
+],
+"rt_set_size": [
+"porta la dimensione dello stage a larghezza: %1 altezza: %2"
+],
+"snd_loop": [
+"ripeti %1 in loop da %2 s"
+],
+"snd_stop_one": [
+"ferma il suono %1"
+],
+"snd_unloop": [
+"termina il loop di %1"
+],
+"tile_at": [
+"tessera alla riga %1 colonna %2 %3"
+],
+"tile_clear_layer": [
+"cancella il livello della mappa di tessere %1"
+],
+"tile_is_solid": [
+"tessera alla riga %1 colonna %2 solida? %3"
+],
+"tile_set": [
+"metti alla riga %1 colonna %2 la tessera %3 %4"
+],
+"touching_tile": [
+"tocca una tessera?"
+]
+},
+"ui": {
+"+ New List": "+ Nuova lista",
+"+ New Variable": "+ Nuova variabile",
+"+ add": "+ aggiungi",
+"30 FPS (like Scratch)": "30 FPS (come Scratch)",
+"60 FPS (ZapWarp default)": "60 FPS (predefinito di ZapWarp)",
+": tap squares.": ": tocca i quadratini.",
+": tracks, a piano roll and a mixer.": ": tracce, un piano roll e un mixer.",
+"</> Source & license": "</> Codice sorgente e licenza",
+"= highest number": "= numero più alto",
+"??? Still hidden": "??? Ancora nascosto",
+"About": "Informazioni",
+"About ZapWarp": "Informazioni su ZapWarp",
+"About ZapWarp and the User Agreement": "Informazioni su ZapWarp e l’Accordo d’uso",
+"About gallery extensions, pictures and licenses": "Informazioni su estensioni della galleria, immagini e licenze",
+"Add a backdrop: hover for Paint / Upload": "Aggiungi uno sfondo: passa sopra per Disegna / Carica",
+"Add a sprite: hover for Paint / Upload": "Aggiungi uno sprite: passa sopra per Disegna / Carica",
+"Add another instrument that plays the same notes": "Aggiungi un altro strumento che suona le stesse note",
+"Addons": "Componenti aggiuntivi",
+"Addons…": "Componenti aggiuntivi…",
+"Advanced": "Avanzate",
+"Advanced settings": "Impostazioni avanzate",
+"Advanced settings…": "Impostazioni avanzate…",
+"All parts": "Tutte le parti",
+"All safety levels": "Tutti i livelli di sicurezza",
+"Animation: bones and frames for a vector costume": "Animazione: ossa e fotogrammi per un costume vettoriale",
+"Answer clicks and keys at once": "Rispondere a clic e tasti insieme",
+"Anthem": "Inno",
+"Anti-freeze for no-refresh blocks (warp timer)": "Antiblocco per i blocchi senza aggiornamento schermo (warp timer)",
+"As fast as the screen": "Veloce come lo schermo",
+"As fast as the screen (no limit)": "Veloce come lo schermo (senza limite)",
+"Back": "Indietro",
+"Backing": "Accompagnamento",
+"Backward": "Indietro di un livello",
+"Basics: how ZapWarp works (1/5)": "Le basi: come funziona ZapWarp (1/5)",
+"Bass": "Basso",
+"Bassoon": "Fagotto",
+"Big map": "Mappa grande",
+"Block Palette": "Tavolozza dei blocchi",
+"Block counter": "Contatore di blocchi",
+"Bounce": "Rimbalzo",
+"Brush (B)": "Pennello (B)",
+"Bug Hunter trophies": "Trofei del cacciatore di bug",
+"Calm motion": "Movimento calmo",
+"Cello": "Violoncello",
+"Centre": "Centro",
+"Choir": "Coro",
+"Circle (C)": "Cerchio (C)",
+"Clarinet": "Clarinetto",
+"Clean Up": "Riordina",
+"Clean up: put all scripts in a neat column": "Riordina: metti tutti gli script in una colonna ordinata",
+"Clear": "Cancella",
+"Clear workspace": "Svuota l’area del codice",
+"Clear: remove all notes of your melody": "Cancella: togli tutte le note della tua melodia",
+"Click a sound to edit it.": "Clicca su un suono per modificarlo.",
+"Click the G for File: new, open, save…": "Clicca sulla G per File: nuovo, apri, salva…",
+"Climb": "Arrampicata",
+"Clone counter": "Contatore di cloni",
+"Cloud variables": "Variabili cloud",
+"Cloud variables: not connected (press Start)": "Variabili cloud: non connesse (premi Avvia)",
+"Cloud variables…": "Variabili cloud…",
+"Code editor": "Editor del codice",
+"Colours and tool options": "Colori e opzioni dello strumento",
+"Connect now": "Connetti ora",
+"Copy (Ctrl+C)": "Copia (Ctrl+C)",
+"Copy ZapWarp’s web address": "Copia l’indirizzo web di ZapWarp",
+"Copy text": "Copia il testo",
+"Costume editor": "Editor dei costumi",
+"Costume tools": "Strumenti dei costumi",
+"Costumes for this sprite": "Costumi di questo sprite",
+"Credits & licenses — who made what": "Riconoscimenti e licenze: chi ha fatto cosa",
+"Custom…": "Personalizzato…",
+"Dangerous": "Pericolosa",
+"Dark bounce": "Rimbalzo scuro",
+"Delete (Delete key)": "Elimina (tasto Canc)",
+"Docs": "Documentazione",
+"Download the project file": "Scarica il file del progetto",
+"Draw and edit costumes": "Disegna e modifica i costumi",
+"Drawing tools": "Strumenti di disegno",
+"Drop Here To Delete": "Rilascia qui per eliminare",
+"Drop or choose a newer ZapWarp HTML file": "Rilascia o scegli un file HTML di ZapWarp più recente",
+"Drop the new ZapWarp .html file here": "Rilascia qui il nuovo file .html di ZapWarp",
+"Drums": "Batteria",
+"Edit a sound: cut, trim, louder/softer, effects": "Modifica un suono: taglia, accorcia, più forte/più piano, effetti",
+"Edit sound": "Modifica suono",
+"Effect maker": "Creatore di effetti",
+"Electric": "Elettrica",
+"Electric Guitar": "Chitarra elettrica",
+"Electric Piano": "Piano elettrico",
+"Eraser (E)": "Gomma (E)",
+"Extension library": "Libreria delle estensioni",
+"Extensions": "Estensioni",
+"Falling star": "Stella cadente",
+"Fanfare": "Fanfara",
+"Fast": "Veloce",
+"File menu": "Menu File",
+"Fill (F)": "Riempimento (F)",
+"Fill colour": "Colore di riempimento",
+"Fills": "Fill",
+"Find in scripts": "Cerca negli script",
+"Fit": "Adatta",
+"Fit the stage to the space it has": "Adatta lo stage allo spazio disponibile",
+"Flute": "Flauto",
+"Forward": "Avanti di un livello",
+"Frame rate": "Frequenza dei fotogrammi",
+"Front": "In primo piano",
+"Full screen": "Schermo intero",
+"G-Spark AI: type what you want to make": "G-Spark AI: scrivi cosa vuoi creare",
+"G-Spark’s sounds": "Suoni di G-Spark",
+"Game volume": "Volume del gioco",
+"Game volume: 100%. Click to turn the sound off": "Volume del gioco: 100%. Clicca per togliere l’audio",
+"Gamepad": "Gamepad",
+"Gandi IDE gallery": "Galleria Gandi IDE",
+"Graffy - click to say hi": "Graffy: clicca per salutare",
+"Group (Ctrl+G)": "Raggruppa (Ctrl+G)",
+"Guitar": "Chitarra",
+"Help & info": "Aiuto e informazioni",
+"Hide": "Nascondi",
+"Hide the block list until I click a category": "Nascondi l’elenco dei blocchi finché non clicco una categoria",
+"Hide the sprite": "Nascondi lo sprite",
+"Hint: Break ZapWarp itself, not just your game.": "Suggerimento: rompi ZapWarp stesso, non solo il tuo gioco.",
+"Hint: Find a game that keeps hiccuping.": "Suggerimento: trova un gioco che continua a scattare.",
+"Hint: Make ZapWarp stop answering for a second.": "Suggerimento: fai smettere ZapWarp di rispondere per un secondo.",
+"Hint: Make a project crawl.": "Suggerimento: fai andare un progetto lentissimo.",
+"Hint: Make saving go wrong.": "Suggerimento: fai andare storto il salvataggio.",
+"Hold notes": "Tieni le note",
+"Host this project on Wi-Fi…": "Ospita questo progetto sul Wi-Fi…",
+"Infinite clones": "Cloni infiniti",
+"Instruments (up to 3):": "Strumenti (fino a 3):",
+"Keep on this computer": "Tieni su questo computer",
+"Large": "Grande",
+"Large stage": "Stage grande",
+"Late night": "Notte fonda",
+"Layout": "Livelli",
+"Limits & safety": "Limiti e sicurezza",
+"Line (L)": "Linea (L)",
+"Line up": "Allinea",
+"Lists": "Liste",
+"Load": "Carica",
+"Load a project from the web": "Carica un progetto dal web",
+"Load from Scratch…": "Carica da Scratch…",
+"Load from your computer…": "Carica dal tuo computer…",
+"Look like Scratch": "Aspetto come Scratch",
+"Loop": "Ciclo",
+"Loop maker": "Creatore di loop",
+"Loop: play your melody again and again": "Ciclo: suona la tua melodia ancora e ancora",
+"Lullaby": "Ninna nanna",
+"Main instrument": "Strumento principale",
+"Marimba": "Marimba",
+"Max quality render (HQ)": "Qualità massima (HQ)",
+"Melody": "Melodia",
+"Melody grid: 8 notes by 16 steps": "Griglia della melodia: 8 note per 16 passi",
+"Moderate": "Moderata",
+"More tools": "Altri strumenti",
+"More: Instrument Playground": "Altro: Parco giochi degli strumenti",
+"Mouse position": "Posizione del mouse",
+"Music Box": "Carillon",
+"Mute and project volume": "Muto e volume del progetto",
+"Never use the cloud server (all projects)": "Non usare mai il server cloud (tutti i progetti)",
+"New project": "Nuovo progetto",
+"New window": "Nuova finestra",
+"Next": "Avanti",
+"No sounds yet": "Ancora nessun suono",
+"Normal": "Normale",
+"Normal stage size": "Dimensione normale dello stage",
+"Number keys pick a sprite": "I tasti numerici scelgono uno sprite",
+"Off": "Spento",
+"On": "Acceso",
+"Onion skin": "Carta velina",
+"Open GitHub to send": "Apri GitHub per inviare",
+"Organ": "Organo",
+"Outline colour": "Colore del contorno",
+"Outline thickness in pixels": "Spessore del contorno in pixel",
+"Outline width": "Larghezza del contorno",
+"Parts": "Parti",
+"Paste (Ctrl+V)": "Incolla (Ctrl+V)",
+"Pause": "Pausa",
+"Pause / Resume": "Pausa / Riprendi",
+"PenguinMod gallery": "Galleria PenguinMod",
+"Performance": "Prestazioni",
+"Piano": "Pianoforte",
+"Picture & helpers": "Immagine e aiutanti",
+"Pizzicato": "Pizzicato",
+"Play them all": "Suonali tutti",
+"Play together": "Giocare insieme",
+"Play your melody": "Suona la tua melodia",
+"Pop hook": "Ritornello pop",
+"Power lines": "Linee di energia",
+"Press P to pause": "Premi P per mettere in pausa",
+"Preview": "Anteprima",
+"Private display name": "Nome visualizzato privato",
+"Project link or number": "Link o numero del progetto",
+"Project title": "Titolo del progetto",
+"Project volume": "Volume del progetto",
+"Question & answer": "Domanda e risposta",
+"Recommended settings": "Impostazioni consigliate",
+"Rectangle (R)": "Rettangolo (R)",
+"Redo (Ctrl+Shift+Z)": "Ripeti (Ctrl+Shift+Z)",
+"Remove fencing": "Togli il limite ai bordi",
+"Remove miscellaneous limits": "Togli gli altri limiti",
+"Report a bug": "Segnala un bug",
+"Report a bug…": "Segnala un bug…",
+"Report a problem…": "Segnala un problema…",
+"Reset to recommended": "Torna a quelle consigliate",
+"Reset zoom": "Reimposta lo zoom",
+"Reset zoom to 100%": "Reimposta lo zoom al 100%",
+"Reshape (A)": "Rimodella (A)",
+"Restore a previous version": "Ripristina una versione precedente",
+"Restore a previous version…": "Ripristina una versione precedente…",
+"Riff": "Riff",
+"Runs scripts as fast as possible.": "Esegue gli script il più velocemente possibile.",
+"Safe": "Sicura",
+"Save as…": "Salva con nome…",
+"Save melody": "Salva la melodia",
+"Save the melody as a sound of this sprite": "Salva la melodia come suono di questo sprite",
+"Saved": "Salvato",
+"Saxophone": "Sassofono",
+"Search blocks to add here": "Cerca blocchi da aggiungere qui",
+"Search blocks to add…": "Cerca blocchi da aggiungere…",
+"Search blocks…": "Cerca blocchi…",
+"Search extensions": "Cerca estensioni",
+"Search extensions…": "Cerca estensioni…",
+"Search sprites": "Cerca sprite",
+"Search sprites…": "Cerca sprite…",
+"See exactly what will be shared": "Guarda esattamente cosa verrà condiviso",
+"Select (S)": "Seleziona (S)",
+"Settings": "Impostazioni",
+"Share this project": "Condividi questo progetto",
+"Share your project": "Condividi il tuo progetto",
+"Show FPS on the stage": "Mostra gli FPS sullo stage",
+"Show a grid": "Mostra una griglia",
+"Show extensions by safety level": "Mostra le estensioni per livello di sicurezza",
+"Show only drums instruments": "Mostra solo gli strumenti a percussione",
+"Show the sprite": "Mostra lo sprite",
+"Show this variable on the stage": "Mostra questa variabile sullo stage",
+"Show “answer” on the stage": "Mostra «risposta» sullo stage",
+"Show “backdrop #” on the stage": "Mostra «numero sfondo» sullo stage",
+"Show “backdrop name” on the stage": "Mostra «nome sfondo» sullo stage",
+"Show “costume #” on the stage": "Mostra «numero costume» sullo stage",
+"Show “costume name” on the stage": "Mostra «nome costume» sullo stage",
+"Show “current” on the stage": "Mostra «attuale» sullo stage",
+"Show “days since 2000” on the stage": "Mostra «giorni dal 2000» sullo stage",
+"Show “direction” on the stage": "Mostra «direzione» sullo stage",
+"Show “mouse x” on the stage": "Mostra «x del mouse» sullo stage",
+"Show “mouse y” on the stage": "Mostra «y del mouse» sullo stage",
+"Show “size” on the stage": "Mostra «dimensione» sullo stage",
+"Show “timer” on the stage": "Mostra «cronometro» sullo stage",
+"Show “username” on the stage": "Mostra «nome utente» sullo stage",
+"Show “volume” on the stage": "Mostra «volume» sullo stage",
+"Show “x position” on the stage": "Mostra «posizione x» sullo stage",
+"Show “y position” on the stage": "Mostra «posizione y» sullo stage",
+"Simple": "Semplice",
+"Size in % (100 = normal size)": "Dimensione in % (100 = dimensione normale)",
+"Slow": "Lento",
+"Small stage (more room for code)": "Stage piccolo (più spazio per il codice)",
+"Smooth motion": "Movimento fluido",
+"Snap shapes to the grid": "Aggancia le forme alla griglia",
+"Song maker": "Creatore di canzoni",
+"Song maker play line": "Linea di riproduzione del creatore di canzoni",
+"Sound editor": "Editor dei suoni",
+"Sound tools": "Strumenti del suono",
+"Sounds for this sprite": "Suoni di questo sprite",
+"Spark Studio - Melody": "Spark Studio - Melodia",
+"Spark Studio help": "Aiuto di Spark Studio",
+"Spark Studio mode": "Modalità di Spark Studio",
+"Speed": "Velocità",
+"Speed of your melody": "Velocità della tua melodia",
+"Sprite sounds": "Suoni dello sprite",
+"Stage and Sprite panel": "Pannello dello stage e degli sprite",
+"Start": "Avvia",
+"Start (green flag)": "Avvia (bandiera verde)",
+"Start from": "Parti da",
+"Start from a ready tune idea, then change it": "Parti da un’idea di melodia pronta, poi cambiala",
+"Steel Drum": "Steel drum",
+"Stop All Scripts": "Ferma tutti gli script",
+"Stop them all": "Fermali tutti",
+"Store these settings in this project": "Salva queste impostazioni in questo progetto",
+"Synth Lead": "Synth solista",
+"Synth Pad": "Pad di synth",
+"Synth lead": "Synth solista",
+"Tap a square, or start from an idea.": "Tocca un quadratino o parti da un’idea.",
+"Text (T)": "Testo (T)",
+"Thanks": "Grazie",
+"The sprite name": "Il nome dello sprite",
+"This project": "Questo progetto",
+"Tiles": "Tessere",
+"Tiles needs an empty sprite": "Tessere ha bisogno di uno sprite vuoto",
+"Tiles: only for an empty sprite (no costumes)": "Tessere: solo per uno sprite vuoto (senza costumi)",
+"Tone test": "Prova del suono",
+"Tools": "Strumenti",
+"Trombone": "Trombone",
+"TurboWarp gallery": "Galleria TurboWarp",
+"Tutorial: make a song": "Tutorial: fai una canzone",
+"Tutorial: the basics": "Tutorial: le basi",
+"Tutorial: your first script": "Tutorial: il tuo primo script",
+"Type part of a sprite name to find it": "Scrivi parte del nome di uno sprite per trovarlo",
+"Undo (Ctrl+Z)": "Annulla (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "Separa (Ctrl+Shift+G)",
+"Unverified": "Non verificata",
+"Unverified only": "Solo non verificate",
+"Update ZapWarp": "Aggiorna ZapWarp",
+"Update ZapWarp…": "Aggiorna ZapWarp…",
+"Use all in Song maker": "Usa tutto nel creatore di canzoni",
+"User Agreement": "Accordo d’uso",
+"Variable manager": "Gestione variabili",
+"Vibraphone": "Vibrafono",
+"Voice": "Voce",
+"Wave": "Onda",
+"Welcome": "Benvenuto",
+"What can it do?": "Cosa sa fare?",
+"What is ZapWarp?": "Che cos’è ZapWarp?",
+"Why we made it": "Perché l’abbiamo fatto",
+"Wooden Flute": "Flauto di legno",
+"Write your own music for the Song maker.": "Scrivi la tua musica per il creatore di canzoni.",
+"Your project name - click to rename it": "Il nome del tuo progetto: clicca per rinominarlo",
+"Your sprites": "I tuoi sprite",
+"Zoom": "Zoom",
+"Zoom in": "Ingrandisci",
+"Zoom out": "Riduci",
+"Zoom the code area": "Zoom dell’area del codice",
+"an idea…": "un’idea…",
+"can read personal information": "può leggere informazioni personali",
+"drag to change": "trascina per cambiare",
+"find on stage": "trova sullo stage",
+"for G-Spark": "per G-Spark",
+"new folder…": "nuova cartella…",
+"not checked by ZapWarp yet": "non ancora controllata da ZapWarp",
+"or click to choose it": "o clicca per sceglierlo",
+"uses the internet": "usa internet",
+"works by itself": "funziona da sola",
+"x position (left - right)": "posizione x (sinistra - destra)",
+"x: left (-240) to right (240). 0 is the middle": "x: da sinistra (-240) a destra (240). 0 è il centro",
+"y position (down - up)": "posizione y (giù - su)",
+"y: bottom (-180) to top (180). 0 is the middle": "y: dal basso (-180) all’alto (180). 0 è il centro",
+"● Moderate only": "● Solo moderate",
+"⚠ Dangerous only": "⚠ Solo pericolose",
+"✓ Safe only": "✓ Solo sicure"
+}
+}
