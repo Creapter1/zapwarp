@@ -47,3 +47,4 @@
 | v15.82.4 | 2026-12-15 | 735d435 | v15.82.4: languages keep translating after many quick changes; costume buttons, block list names and Song maker fit small windows |
 | v15.82.5 | 2026-12-15 | bf27691 | v15.82.5: touching color sees pen drawings like Scratch; online Tiles tab marked Beta; Song maker tags fit |
 | v15.82.6 | 2026-12-15 | bbc5f6c | v15.82.6: costumes and backdrops by number like Scratch, switch backdrop and wait understands next/previous, when timer > runs, old hidden blocks open quietly |
+| v15.82.7 | 2026-12-15 | 7dc3458 | v15.82.7: Customization gets 12 tools from other Scratch editors (accent colour, block colour sets, wallpaper, hide the menu bar, follow the computer, running script glow, bookmarks, green flag order, broadcast diagram, project checker, frame step, stage snapshot), all off by default |
