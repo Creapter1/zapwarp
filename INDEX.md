@@ -53,3 +53,4 @@
 | v15.82.10 | 2026-12-15 | 48d4078 | v15.82.10: Customization's 16th tool, Scratch-only blocks (hides ZapWarp's own extra blocks so what you make also opens in Scratch) |
 | v15.82.11 | 2026-12-15 | 504701c | v15.82.11: Customization can be saved as a file (ZapWarp custom.cb3) and opened again, also with the G menu's Open; the desktop app keeps it after Done |
 | v15.82.12 | 2026-12-15 | 6ef5900 | v15.82.12: moving editor wallpapers (G logo rain, G-Spark sparks, electric lines) that stop by themselves while a project runs slowly |
+| v15.82.13 | 2026-12-15 | f3ba1b2 | Version 15.82.13: Category + buttons in this week's list |
