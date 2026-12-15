@@ -7,7 +7,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
 <h1>Changelog</h1>
 <p>What changed in ZapWarp, newest first. It's a summary, not every single change. What's planned is on the <a href="roadmap.html">Roadmap</a>.</p>
 
-<!-- 15 Dec 2026: version 15.82.5 is the newest entry, so it comes first. -->
+<!-- 15 Dec 2026: version 15.82.6 is the newest entry, so it comes first. -->
+<h2 id="fixes-15826">More like Scratch: costumes by number, &ldquo;when timer &gt;&rdquo;</h2>
+<ul>
+<li><b>15 Dec 2026:</b> &ldquo;switch costume to&rdquo; / &ldquo;switch backdrop to&rdquo; with a number from maths now picks by position, like Scratch, even when a costume is named &ldquo;1&rdquo;. Before, it looked for the name first, so projects with costumes named &ldquo;0&rdquo; to &ldquo;9&rdquo; (for example score digits) could show the wrong one. Text still looks for the name first, as in Scratch.</li>
+<li><b>15 Dec 2026:</b> &ldquo;switch backdrop to &hellip; and wait&rdquo; now also understands next / previous / random backdrop and numbers (it only knew exact backdrop names).</li>
+<li><b>15 Dec 2026:</b> Scratch&rsquo;s &ldquo;when timer &gt; (10)&rdquo; block now runs (it was not known, so its scripts never started). &ldquo;loudness&rdquo; is -1, like Scratch without a microphone.</li>
+<li><b>15 Dec 2026:</b> Old projects: Scratch&rsquo;s hidden old blocks (scroll, align scene, hide all sprites, loud?, user id) open without warnings and do nothing, as in Scratch 3.</li>
+</ul>
+
+<!-- 15 Dec 2026: version 15.82.5 came before 15.82.6. -->
 <h2 id="fixes-15825">Fixes: touching a pen colour, the Tiles tab, Song maker tags</h2>
 <ul>
 <li><b>15 Dec 2026:</b> &ldquo;touching color&rdquo; now sees pen drawings, like Scratch. Before, a game that draws its level with the pen and checks &ldquo;touching color&rdquo; for walls went straight through them. See-through pen lines count with the colour they really show, and &ldquo;erase all&rdquo; removes them right away.</li>
