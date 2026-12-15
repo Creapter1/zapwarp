@@ -32,3 +32,4 @@
 | v15.77.6 | 2026-12-14 | 464f484 | v15.77.6: Song maker - Download no longer freezes the browser; part volumes for Melody, Backing, Bass, Drums and Fills |
 | v15.77.7 | 2026-12-14 | 85e236b | v15.77.7: Song maker styles - every style change is its own style with its own instruments and Spark Studio parts |
 | v15.77.8 | 2026-12-14 | d413fe0 | v15.77.8: Spark Studio help - the ? explains everything, Simple and Advanced |
+| v15.78.0 | 2026-12-14 | 835c157 | README: Try it now link, feature list and tour GIF |
