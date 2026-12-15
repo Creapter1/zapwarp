@@ -52,3 +52,4 @@
 | v15.82.9 | 2026-12-15 | 2ea09ad | v15.82.9: the Pinned blocks bar stays in view at the bottom of the block list (it was squeezed flat and scrolled away) |
 | v15.82.10 | 2026-12-15 | 48d4078 | v15.82.10: Customization's 16th tool, Scratch-only blocks (hides ZapWarp's own extra blocks so what you make also opens in Scratch) |
 | v15.82.11 | 2026-12-15 | 504701c | v15.82.11: Customization can be saved as a file (ZapWarp custom.cb3) and opened again, also with the G menu's Open; the desktop app keeps it after Done |
+| v15.82.12 | 2026-12-15 | 6ef5900 | v15.82.12: moving editor wallpapers (G logo rain, G-Spark sparks, electric lines) that stop by themselves while a project runs slowly |
