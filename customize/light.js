@@ -161,5 +161,41 @@ html.zwc-light .gw16-sec-title{color:#6b6394!important;border-top-color:#e4dfff!
 html.zwc-light .gw9-adv-row{background:#f8f6ff!important;border-color:#e4dfff!important;color:#2c2360!important}
 html.zwc-light .gw9-adv-row small{color:#6b6394!important}
 html.zwc-light #toast{background:#ffffff!important;color:#2c2360!important;border-color:#d8d2ff!important;box-shadow:0 10px 30px rgba(60,52,137,.2)!important}
+/* 15 Dec 2026 (bug hunt, Light theme readability check): parts that kept dark colours or got dark words on a dark chip */
+html.zwc-light #gw9AdvFpsNow{background:#ccfbf1!important;color:#115e59!important}
+html.zwc-light .gw-prev-tag{color:#92400e!important;background:#fef3c7!important;border-color:#f59e0b!important}
+html.zwc-light #gwCreateMelody .gwcm-status{color:#a16207!important}
+html.zwc-light #gwCreateMelody .gwcm-title{filter:brightness(.62) saturate(1.4)}
+html.zwc-light{--gw7-ok:#047857;--gw7-warn:#b45309;--gw7-bad:#b91c1c}
+html.zwc-light .gw-ai-window{background:#ffffff!important;border-color:#d8d2ff!important;box-shadow:0 20px 60px rgba(60,52,137,.25)!important;color:#2c2360!important}
+html.zwc-light .gw-ai-window-head{background:#f6f4ff!important;border-bottom-color:#e4dfff!important}
+html.zwc-light .gw-ai-card{background:#f8f6ff!important;border-color:#e0daff!important;color:#2c2360!important}
+html.zwc-light .gw-ai-card h4,html.zwc-light .gw-ai-window .text-violet-300{color:#5b3fd0!important}
+html.zwc-light .gw-ai-window .text-violet-200,html.zwc-light .gw-ai-window code{color:#3b2f80!important}
+html.zwc-light .gw-ai-window .bg-violet-700{color:#ffffff!important}
+html.zwc-light .gw-ai-pass{background:#d1fae5!important;color:#065f46!important}
+html.zwc-light .gw-ai-warn{background:#fef3c7!important;color:#92400e!important}
+html.zwc-light .gw-ai-fail{background:#fee2e2!important;color:#991b1b!important}
+html.zwc-light .gw8-about h3{color:#2c2360!important}
+html.zwc-light .gw8-about p,html.zwc-light .gw8-about ul,html.zwc-light .gw8-about ol{color:#4a4180!important}
+html.zwc-light .gw8-about-hero small{color:#6b6394!important}
+html.zwc-light .gw31-name{color:#2c2360!important}
+html.zwc-light .gw31-kicker{color:#5b3fd0!important}
+html.zwc-light .gw31-what,html.zwc-light #gw31Panel b{color:#4a4180!important}
+html.zwc-light .gw31-line{color:#92400e!important}
+html.zwc-light .gw31-taunt{color:#a21caf!important}
+html.zwc-light .gw31-x{color:#6b6394!important}
+html.zwc-light .gw31-btns button:not(.gw31-go){background:#f6f4ff!important;border-color:#d8d2ff!important;color:#2c2360!important}
+html.zwc-light .gw46-bug p,html.zwc-light .gw46-bug-row{color:#4a4180!important}
+html.zwc-light .gw46-bug details,html.zwc-light .gw8-dlg .gw46-bug-small{color:#6b6394!important}
+html.zwc-light .gw46-bug-text,html.zwc-light .gw46-bug-prev{background:#f8f6ff!important;border-color:#e0daff!important;color:#2c2360!important}
+html.zwc-light .gw10-lib-card{background:#ffffff!important;border-color:#e0daff!important}
+html.zwc-light .gw10-lib-card b{color:#2c2360!important}
+html.zwc-light .gw10-lib-card p{color:#4a4180!important}
+html.zwc-light .gw10-lib-card small,html.zwc-light .gw10-lib-empty{color:#6b6394!important}
+html.zwc-light .gw10-lib-src{color:#6d4bd3!important}
+html.zwc-light .gw10-lib-tab:not([aria-selected="true"]){background:#f6f4ff!important;border-color:#e0daff!important;color:#4a4180!important}
+html.zwc-light .gw10-lib-search{background:#ffffff!important;border-color:#e0daff!important;color:#2c2360!important}
+html.zwc-light .gw10-lib-card a,html.zwc-light .gw10-lib-card .gw12-link{color:#4338ca!important}
 `
 });
