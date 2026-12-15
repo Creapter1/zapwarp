@@ -30141,12 +30141,12 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   }
   /* 15 Dec 2026 (web player, app.html?play): green flag, stop and full screen. The buttons press the editor's own (hidden) green flag and
      stop, so a project starts and stops exactly as in the editor; the focus leaves the button, so keys go to the project */
-  function webBar(info) {
+  function webBar(info, name) {
     if (by('gwPlayBar')) return;
     const bar = document.createElement('div'); bar.id = 'gwPlayBar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Player');
     const btn = (id, icon, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
       b.addEventListener('click', e => { fn(); try { e.currentTarget.blur(); window.focus(); } catch {} }); return b; };
-    const t = document.createElement('span'); t.className = 'gwpb-title'; t.textContent = document.title || info?.title || '';
+    const t = document.createElement('span'); t.className = 'gwpb-title'; t.textContent = name || info?.title || document.title || '';   // 15 Dec 2026: the project's own name (was the page title, "ZapWarp Beta")
     bar.append(btn('gwPlayFlag', 'fa-flag', 'Green flag', () => by('greenFlagBtn')?.click()), btn('gwPlayStop', 'fa-stop', 'Stop', () => by('stopBtn')?.click()), t,
       btn('gwPlayFull', 'fa-expand', 'Full screen', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch {} }));
     document.body.appendChild(bar);
@@ -30168,7 +30168,8 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       if (['local', 'online'].includes(info?.options?.cloud)) window.GW_CLOUD_PRESET = info.options.cloud;   // cloud variables: chosen in G Packager (else the player is asked)
       const pj = await P.project();
       if (!pj?.bytes) throw new Error('the game file is missing.');
-      const ok = await window.GW_OPEN_FILE(new File([pj.bytes], pj.name || 'project.sb3'), null, { title: info?.title });
+      const pjName = P.web ? String(pj.name || '').replace(/\.(sb3|sb2|gb3|pmp|zip|json)$/i, '') : '';   // 15 Dec 2026: the web player names the project after its file
+      const ok = await window.GW_OPEN_FILE(new File([pj.bytes], pj.name || 'project.sb3'), null, { title: pjName || info?.title });
       if (!ok) throw new Error('the game file could not be opened.');
       if (!P.web) applyOptions(info?.options);   // 15 Dec 2026: the web player keeps the project's own settings
       for (const t1 = Date.now(); Date.now() - t1 < 60000;) {
@@ -30178,7 +30179,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       pct(100);
       fit(); sharp(); document.documentElement.classList.add('gw-player-ready');
       try { document.activeElement?.blur?.(); window.focus(); } catch {}
-      if (P.web) webBar(info); else by('greenFlagBtn')?.click();   // 15 Dec 2026: the web player waits for its green flag
+      if (P.web) webBar(info, pjName); else by('greenFlagBtn')?.click();   // 15 Dec 2026: the web player waits for its green flag
       if (info?.options?.closeWhenStopped !== false) closeWhenStopped();
       await wait(150);
       if (load) { load.style.opacity = '0'; setTimeout(() => { try { window.GW_LOADER?.stop?.(load); } catch {} load.remove(); }, 260); } else L.hide();
