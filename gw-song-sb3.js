@@ -392,9 +392,20 @@
     if (!G || typeof G.importSB3 !== 'function') return false;
     if (G.importSB3.__gwSongSb3) { state.importWrapped = true; return true; }
     const original = G.importSB3;
+    /* 15 Dec 2026 (owner: open projects faster than TurboWarp): most projects have no song comments, so their file was read a second
+       time with JSZip for nothing (about 100 ms for 4 MB). Now project.json is read first with the app's own fast zip reader; only when it
+       has a song comment (or cannot be read that way) does the full JSZip pass below run, exactly as before. */
+    const noRecipes = async (file, R) => {
+      try {
+        const U = root.GW_V1580_SB3 && root.GW_V1580_SB3.unzip; if (!U || !R || !file || typeof file.arrayBuffer !== 'function') return false;
+        const z = await U(await file.arrayBuffer()), txt = await z.text('project.json'); if (typeof txt !== 'string') return false;
+        const project = JSON.parse(txt); if (!isObject(project) || !Array.isArray(project.targets)) return false;
+        return project.targets.every(t => !t || !isObject(t.comments) || Object.keys(t.comments).every(k => { const cm = t.comments[k]; return !(cm && R.isRecipe(cm.text)); }));
+      } catch (e) { return false; }
+    };
     const next = async function (file) {
       let prep = null;
-      try { prep = await prepareImport(file, root.JSZip, getR()); }
+      try { if (!(await noRecipes(file, getR()))) prep = await prepareImport(file, root.JSZip, getR()); }
       catch (e) { note(e); }
       let result;
       if (prep && prep.cleaned) result = await original.call(this, prep.file);

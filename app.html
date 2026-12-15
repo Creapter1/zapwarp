@@ -11094,7 +11094,7 @@ window.GW_SONG_HOST = {
         const f = find(name); if (!f) return null;
         const l = f.lho, data = new Uint8Array(buf, l + 30 + dv.getUint16(l + 26, true) + dv.getUint16(l + 28, true), f.csize);
         if (f.method === 0) return data.slice();
-        if (f.method === 8) return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+        if (f.method === 8) { const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(data).catch(() => {}); w.close().catch(() => {}); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }   // 15 Dec 2026 (owner: open projects faster): the bytes go straight into the unzipper, not through a Blob first (146 files: 31 ms instead of 80)
         throw new Error('Unsupported zip compression ' + f.method);
       },
       async text(name) { const b = await this.bytes(name); return b ? new TextDecoder().decode(b) : null; }
@@ -11103,6 +11103,12 @@ window.GW_SONG_HOST = {
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
   const MIME = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg' };
   const loadImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  /* 15 Dec 2026 (owner: open projects faster than TurboWarp): an SVG costume is read from a data: address and decoded with img.decode()
+     instead of a blob: address and its load event (72 costumes of the test project: about 15 ms instead of 300; every blob address is a
+     trip to the browser's main process). The same pixels (checked on every costume of the test projects and on text in all 7 Scratch fonts).
+     null = not possible here: the old way below is used. */
+  const svgImg = async svg => { if (typeof Image !== 'function' || !('decode' in Image.prototype)) return null; const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const r = await Promise.race([im.decode().then(() => 1, () => 0), new Promise(res => setTimeout(() => res(2), 4000))]); return r === 1 || (r === 2 && im.complete && im.naturalWidth) ? im : null; };
   /* v15.22.0: LAZY VECTOR COSTUMES. Measured on “The worst day”: 8 of its 10.5 s of loading went into the browser
      drawing 499 SVG costumes. Now the size is read from the SVG text, each sprite's SHOWN costume is drawn before the
      project opens, and the rest are drawn in the background (the costume a sprite switches to goes first). A costume's
@@ -11116,14 +11122,14 @@ window.GW_SONG_HOST = {
   async function lazyDraw(k) {
     const src = k.__gwLoad; if (!src) return; delete k.__gwLoad; if (k.svg !== src) return; // edited meanwhile: keep the edit
     const sf = await window.GW_FONTS.svg(src); // 3 Dec: with the Scratch fonts its text uses
-    let im = null; { const u = URL.createObjectURL(new Blob([sf], { type: 'image/svg+xml' })); im = await loadImg(u); URL.revokeObjectURL(u); } if (!im) im = await loadImg('data:image/svg+xml;base64,' + b64(new TextEncoder().encode(sf)));
+    let im = await svgImg(sf); if (!im) { const u = URL.createObjectURL(new Blob([sf], { type: 'image/svg+xml' })); im = await loadImg(u); URL.revokeObjectURL(u); } if (!im) im = await loadImg('data:image/svg+xml;base64,' + b64(new TextEncoder().encode(sf)));
     if (!im || k.svg !== src) return; const cv = document.createElement('canvas'); cv.width = k.canvas.width; cv.height = k.canvas.height; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); k.canvas = cv; k.__gwHQ = null;
   }
-  function bgDraw(list) {
+  function bgDraw(list, quiet) {   // 15 Dec 2026: quiet = the caller draws the sprite list itself right after (importSB3)
     const tok = (bgDraw.tok = {}), st = window.GW_LAZY_COSTUMES = { total: list.length, done: 0, ready: false }; let i = 0;
     const pick = () => { for (const s of Engine.sprites || []) { const k = s.costumes?.[s.activeCostume]; if (k?.__gwLoad) return k; } while (i < list.length && !list[i].__gwLoad) i++; return list[i++] || null; };
     const worker = async () => { for (let k; bgDraw.tok === tok && (k = pick());) { try { await lazyDraw(k); } catch {} st.done++; } };
-    Promise.all([0, 1, 2, 3, 4, 5].map(worker)).then(() => { if (bgDraw.tok !== tok) return; st.ready = true; try { renderSpritesGrid(); } catch {} try { dispatchEvent(new CustomEvent('gwarp-costumes-ready')); } catch {} });
+    return Promise.all([0, 1, 2, 3, 4, 5].map(worker)).then(() => { if (bgDraw.tok !== tok) return; st.ready = true; if (!quiet) try { renderSpritesGrid(); } catch {} try { dispatchEvent(new CustomEvent('gwarp-costumes-ready')); } catch {} });   // 15 Dec 2026: returns when they are all drawn (importSB3 waits for it)
   }
   // v15.51.0: Scratch measures an SVG costume's rotation centre from the SVG's own (0, 0), not from the top-left of its
   // viewBox; G-Warp measures from the top-left. Costumes whose viewBox does not start at 0 0 were moved on import / export.
@@ -11158,7 +11164,7 @@ window.GW_SONG_HOST = {
       if (sz) { const w = Math.max(1, Math.round(sz[0])), hgt = Math.max(1, Math.round(sz[1])), R = Math.min(4096 / Math.max(w, hgt), Math.max(0.25, Math.min(w * hgt > 1.5e6 ? 1 : 2, 4096 / Math.max(w, hgt)))); /* 9 Dec 2026: never more than 4096 px a side (a 100000 px SVG made a 25000 x 25000 canvas, 2.5 GB) */ cv.width = Math.ceil(w * R); cv.height = Math.ceil(hgt * R);
         const o = svgOrigin(svg); return { name: c.name, canvas: cv, rc: { x: (Number(c.rotationCenterX) || 0) - o[0], y: (Number(c.rotationCenterY) || 0) - o[1] }, res: R, natural: true, dataFormat: 'svg', svg, __gwLoad: svg }; } // drawn later (v15.22.0)
       const sf = await window.GW_FONTS.svg(svg); // 3 Dec: with the Scratch fonts its text uses
-      let im = null; { const u = URL.createObjectURL(new Blob([sf], { type: 'image/svg+xml' })); im = await loadImg(u); URL.revokeObjectURL(u); } if (!im) im = await loadImg('data:image/svg+xml;base64,' + b64(new TextEncoder().encode(sf))); // v15.17.5: no base64 step
+      let im = await svgImg(sf); if (!im) { const u = URL.createObjectURL(new Blob([sf], { type: 'image/svg+xml' })); im = await loadImg(u); URL.revokeObjectURL(u); } if (!im) im = await loadImg('data:image/svg+xml;base64,' + b64(new TextEncoder().encode(sf))); // v15.17.5: no base64 step
       const w = Math.max(1, im?.naturalWidth || 1), hgt = Math.max(1, im?.naturalHeight || 1), R = Math.min(4096 / Math.max(w, hgt), Math.max(0.25, Math.min(w * hgt > 1.5e6 ? 1 : 2, 4096 / Math.max(w, hgt)))); /* 9 Dec 2026: never more than 4096 px a side (a 100000 px SVG made a 25000 x 25000 canvas, 2.5 GB) */
       cv.width = Math.ceil(w * R); cv.height = Math.ceil(hgt * R);
       if (im) cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); else warn.push(`Costume “${c.name}” SVG could not be drawn`);
@@ -11532,7 +11538,13 @@ window.GW_SONG_HOST = {
       lap('sprites + costumes + sounds');
       if (LAZY) { // v15.22.0: the costumes you see first are drawn now, the rest in the background
         const first = Engine.sprites.map(s2 => s2.costumes?.[s2.activeCostume]).filter(k => k?.__gwLoad); await Promise.all(first.map(k => run(() => lazyDraw(k))));
-        const rest = []; Engine.sprites.forEach(s2 => (s2.costumes || []).forEach(k => { if (k.__gwLoad) rest.push(k); })); if (rest.length) bgDraw(rest); else window.GW_LAZY_COSTUMES = { total: 0, done: 0, ready: true };
+        const rest = []; Engine.sprites.forEach(s2 => (s2.costumes || []).forEach(k => { if (k.__gwLoad) rest.push(k); }));
+        /* 15 Dec 2026 (owner: open projects faster than TurboWarp): the loading screen waits for every costume anyway; since a decoded SVG
+           takes well under a millisecond, the rest are drawn now (same order, shown costumes first) instead of after the scripts, so the
+           project is ready when this function ends, with no wait behind it. The screen shows how many are done, as before. */
+        if (rest.length) { const bz = by('gw8ImportBusy')?.querySelector('b'), lz = window.GW_LAZY_COSTUMES, iv = bz ? setInterval(() => { const s2 = window.GW_LAZY_COSTUMES; if (s2 && s2.total) bz.textContent = `Loading pictures… ${Math.min(100, Math.round(s2.done / s2.total * 100))}% (${s2.done}/${s2.total})`; }, 100) : 0;
+          try { await bgDraw(rest, true); } finally { clearInterval(iv); if (bz) bz.textContent = 'Opening Scratch project…'; } void lz; }
+        else window.GW_LAZY_COSTUMES = { total: 0, done: 0, ready: true };
         lap('first costumes');
       }
       const hasStageScripts = Object.values(stage.blocks || {}).some(b => b && b.topLevel && !b.shadow);
