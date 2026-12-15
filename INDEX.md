@@ -40,3 +40,4 @@
 | v15.80.0 | 2026-12-15 | 111b944 | v15.80.0: 70 more Fan Made extensions (SharkPool, Mistium, AstraEditor, 02Engine) and every extension tab in safety order |
 | v15.80.1 | 2026-12-15 | 96ea00a | v15.80.1: YouTube Operations and SoundCloud API load from SharkPool's own GitHub |
 | v15.81.0 | 2026-12-15 | e4cdfb3 | Changelog: sprite folder menu fix |
+| v15.82.0 | 2026-12-15 | 62ed7b7 | v15.82.0: browsers load the new gw-fast.js, gw-warp.js and gw-song-sb3.js (new version numbers in their addresses) |
