@@ -10,7 +10,7 @@
      comments, My Blocks, and extensions made by other people.
    - Block text is drawn in the language on top of each block (a shadow root); the block itself keeps its English words,
      so running, saving and sharing projects work exactly as before.
-   window.GW_I18N = { current(), name(), set(code), openPicker(), t(text), ready } */
+   window.GW_I18N = { current(), name(), set(code), openPicker(), t(text), orig(element, attribute), ready } */
 (() => {
   'use strict';
   if (window.GW_I18N) return;
@@ -301,5 +301,7 @@ html.gwi-rtl .gw8-dlg,html.gwi-rtl .gw16-menu,html.gwi-rtl #extra-apps-dropdown,
 
   /* ---------- start ---------- */
   const ready = code === 'en' ? Promise.resolve(true) : set(code);
-  window.GW_I18N = { current: () => code, name, set, openPicker, t, ready, version: PACKS, pack: () => pack, stats };
+  // 15 Dec 2026: the English a title / placeholder / aria-label had before it was translated, for code that looks a button up by it
+  const englishOf = (el, a) => { const v = el?.getAttribute?.(a), m = aMine.get(el), o = aOrig.get(el); return m && o && m[a] === v && o[a] != null ? o[a] : v; };
+  window.GW_I18N = { current: () => code, name, set, openPicker, t, ready, version: PACKS, pack: () => pack, stats, orig: englishOf };
 })();

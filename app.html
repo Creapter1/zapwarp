@@ -24703,7 +24703,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
   const ACTIONS = [[/^Group \(/, group], [/^Ungroup/, ungroup], [/^Delete/, removeSel], [/^Flip Horizontal/, () => flip(true)], [/^Flip Vertical/, () => flip(false)]];
   document.addEventListener('click', e => {
     const b = e.target.closest?.('button'); if (!b || mode() !== 'vector' || !T.sel.length || !b.closest('#gwCostumeEditorV15, #gwCosHead, #gwCosStudio, #gwCostumeStudio')) return;
-    const t = b.title || b.getAttribute('aria-label') || ''; const a = ACTIONS.find(([re]) => re.test(t)); if (!a) return;
+    const en = a => (window.GW_I18N?.orig ? window.GW_I18N.orig(b, a) : b.getAttribute(a)); const t = en('title') || en('aria-label') || ''; const a = ACTIONS.find(([re]) => re.test(t)); if (!a) return; // 15 Dec 2026: the English title (a language translates it, and then Flip, Group and Delete only did one shape)
     if (a[1]()) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   T.group = group; T.ungroup = ungroup; T.flip = flip;
