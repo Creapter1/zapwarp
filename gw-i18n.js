@@ -73,7 +73,8 @@
   const SKIP = ['script', 'style', 'noscript', 'textarea', 'code', 'pre', 'svg', 'canvas', '[contenteditable="true"]', '[contenteditable=""]', '[translate="no"]', '.notranslate',
     '.scratch-block', '.block-stack', '#workspaceCanvas', '#sayBubble', '[data-var-monitor]', '[data-list-monitor]', '.gw-remote-cursor', '#gwRemoteCursors',
     '#dynamicAiExtensionDock', '#gw10LibDlg', '#gw30AddMenu', '#projectTitle', '.gw154-project-pill', '#gw28Notice', '.gw38-comment',
-    '#gw154StageFrame', '#spritesGrid', '#gw154BackdropList', '.gw7-cos-name', '.gw7-snd-name'].join(',');
+    '#gw154StageFrame', '#spritesGrid', '#gw154BackdropList', '.gw7-cos-name', '.gw7-snd-name',
+    'option:not([value])'].join(','); // 15 Dec 2026: an option with no value uses its text as its value (the Song maker's instrument pickers); translating it changed what was picked
   // words other parts of the app look for by their English text: changing them would break those parts, so they stay English
   const KEEP = [
     ['#gwStageDock', /^(Small|Normal|Large|Stage)$/], ['.gw154-section-label', /^Stage$/], ['#panelSprites', /^your sprites$/i],
