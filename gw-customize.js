@@ -31,7 +31,7 @@
   const S = (() => { let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
     s = (s && typeof s === 'object') ? s : {};
     return { theme: s.theme === 'light' ? 'light' : 'dark', way: typeof s.way === 'string' ? s.way : 'zapwarp', wayLook: s.wayLook || null,
-      on: (s.on && typeof s.on === 'object') ? s.on : {}, lock: (s.lock && typeof s.lock === 'object') ? s.lock : {} }; })();
+      on: (s.on && typeof s.on === 'object') ? s.on : {}, lock: (s.lock && typeof s.lock === 'object') ? s.lock : {}, pick: (s.pick && typeof s.pick === 'object') ? s.pick : {} }; })();
   const anyOn = () => S.theme !== 'dark' || S.way !== 'zapwarp' || Object.values(S.on).some(Boolean);
   function save() { for (const k of Object.keys(S.on)) if (!S.on[k]) delete S.on[k]; for (const k of Object.keys(S.lock)) if (!S.lock[k]) delete S.lock[k];
     try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, { active: anyOn() }))); } catch {} }
@@ -54,6 +54,48 @@
       next();
     }));
   }
+  /* 15 Dec 2026 (owner: Customization ideas A, B and C): helpers the Code helpers and Project tools share.
+     jumpTo(script): picks the script's sprite, opens the Code tab, scrolls the script into view and flashes it.
+     The Tools button: one button in the code area's toolbar with a small menu; each tool adds its own line and takes it away
+     again when it is switched off (the button goes away with the last line). */
+  function jumpTo(st) {
+    const E = window.Engine; if (!E || !st || !st.isConnected) return;
+    const i = Number(st.dataset.owner);
+    if (Number.isInteger(i) && E.sprites[i] && i !== E.activeSpriteIndex) { E.activeSpriteIndex = i; try { window.renderSpritesGrid?.(); window.updatePropertyInputs?.(); window.GW?.showSpriteScripts?.(i); } catch {} }
+    by('gwMainTabCode')?.click();
+    requestAnimationFrame(() => { const ws = by('workspace'); if (!ws || !st.isConnected) return;
+      const r = st.getBoundingClientRect(), w = ws.getBoundingClientRect();
+      ws.scrollTo({ left: ws.scrollLeft + r.left - w.left - Math.max(24, (w.width - r.width) / 2), top: ws.scrollTop + r.top - w.top - Math.max(24, (w.height - r.height) / 3), behavior: 'smooth' });
+      st.classList.remove('zwc-flash'); void st.offsetWidth; st.classList.add('zwc-flash'); setTimeout(() => st.classList.remove('zwc-flash'), 1800); });
+  }
+  let TOOLS = null;
+  const TOOLS_CSS = `#zwcToolsMenu{position:fixed;z-index:9000;min-width:210px;padding:6px;border-radius:10px;background:#141a2e;border:1px solid #33406a;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px}
+#zwcToolsMenu[hidden]{display:none}
+#zwcToolsMenu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:7px;background:none;color:#e5e7eb;font:600 13px/1.2 system-ui,sans-serif;text-align:left;cursor:pointer}
+#zwcToolsMenu button:hover,#zwcToolsMenu button:focus-visible{background:#26305a;outline:none}
+#zwcToolsMenu i{width:16px;text-align:center;color:#a78bfa}
+html.zwc-light #zwcToolsMenu{background:#fff;border-color:#d8d2ff;box-shadow:0 12px 30px rgba(44,35,96,.18)}
+html.zwc-light #zwcToolsMenu button{color:#2c2360}
+html.zwc-light #zwcToolsMenu button:hover,html.zwc-light #zwcToolsMenu button:focus-visible{background:#ece8ff}
+html.zwc-light #zwcToolsMenu i{color:#6d4aff}
+#workspaceCanvas > .block-stack.zwc-flash{animation:zwcFlash 1.7s ease-out}
+@keyframes zwcFlash{0%,45%{filter:drop-shadow(0 0 3px #ffd400) drop-shadow(0 0 9px #ffd400)}100%{filter:none}}`;
+  function toolMenu() {
+    if (TOOLS && TOOLS.btn.isConnected) return TOOLS;
+    const bar = by('gwCodeWorkspaceTools'); if (!bar) return null;
+    const css = h('style', { id: 'zwcToolsCss' }); css.textContent = TOOLS_CSS; document.head.appendChild(css);
+    const menu = h('div', { id: 'zwcToolsMenu', role: 'menu', 'aria-label': 'Tools', hidden: '' });
+    const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    const btn = h('button', { type: 'button', id: 'zwcToolsBtn', class: 'gw-ui-tool-btn gw154-compact', title: 'Tools (from Customization)', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: e => { e.stopPropagation(); if (!menu.hidden) return close(); const r = btn.getBoundingClientRect();
+        menu.hidden = false; menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px'; menu.style.top = (r.bottom + 6) + 'px';
+        btn.setAttribute('aria-expanded', 'true'); menu.querySelector('button')?.focus(); } }, icon('fa-toolbox'), ' Tools');
+    const out = e => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) close(); };
+    const key = e => { if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); close(); btn.focus(); } };
+    document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key, true);
+    bar.appendChild(btn); document.body.appendChild(menu);
+    return (TOOLS = { btn, menu, close, gone() { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key, true); btn.remove(); menu.remove(); css.remove(); if (TOOLS && TOOLS.btn === btn) TOOLS = null; } });
+  }
   // the kit an option gets: whatever it adds through it is written down and undone, newest first, when it is switched off
   function kit(id) {
     const undo = [];
@@ -66,6 +108,12 @@
       later(fn, ms) { const t = setTimeout(fn, ms); undo.push(() => clearTimeout(t)); return t; },
       watch(t, fn, opt) { const mo = new MutationObserver(fn); mo.observe(t, opt); undo.push(() => mo.disconnect()); return mo; },
       undo(fn) { undo.push(fn); },
+      jump: jumpTo,
+      pick: d => (typeof S.pick[id] === 'string' ? S.pick[id] : d),   // the choice made in the panel for this option (accent colour, wallpaper, ...)
+      tool(text, ic, fn, n = 0) {   // a line in the shared Tools menu (tried again for a few seconds while the toolbar is not there yet)
+        const T = toolMenu(); if (!T) { if (n < 40) this.later(() => this.tool(text, ic, fn, n + 1), 250); return null; }
+        const b = h('button', { type: 'button', role: 'menuitem', onclick: () => { T.close(); fn(); } }, icon(ic), h('span', { text }));
+        T.menu.appendChild(b); undo.push(() => { b.remove(); if (!T.menu.children.length) T.gone(); }); return b; },
       done() { while (undo.length) { try { undo.pop()(); } catch (e) { console.warn('[customize]', id, e); } } } };
   }
   const wanted = id => id === 'light' ? S.theme === 'light' : id === 'ways' ? S.way !== 'zapwarp' : !!S.on[id];
@@ -98,6 +146,25 @@
     busy.add(o.id); paint();
     try { await start(o.id); } catch { delete S.on[o.id]; save(); if (!quiet) toast(`“${o.name}” could not load. Check the internet and try again.`); }
     busy.delete(o.id); paint();
+  }
+  /* 15 Dec 2026: an option with "choices" (list.json) shows a picker; the choice is kept in S.pick and the option is started again
+     with it. A choice with "file": "image" asks for a picture first (a copy, at most 1920 px, is kept in localStorage 'zwc-file-<id>'). */
+  const pickOf = o => { const c = Array.isArray(o.choices) ? o.choices : [], v = S.pick[o.id]; return c.some(x => x && x.id === v) ? v : (o.choice || c[0]?.id || ''); };
+  function askImage(id) {
+    return new Promise(ok => { const inp = h('input', { type: 'file', accept: 'image/*' }); let done = false; const end = v => { if (!done) { done = true; ok(v); } };
+      inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return end(false); const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = () => { try { const sc = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight)), c = h('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * sc)); c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); localStorage.setItem('zwc-file-' + id, c.toDataURL('image/jpeg', 0.85)); end(true); } catch { toast('That picture could not be kept (too big?). Try a smaller one.'); end(false); } finally { URL.revokeObjectURL(url); } };
+        img.onerror = () => { URL.revokeObjectURL(url); toast('That file is not a picture ZapWarp can open.'); end(false); }; img.src = url; });
+      addEventListener('focus', () => setTimeout(() => { if (!inp.files || !inp.files.length) end(false); }, 1500), { once: true });
+      inp.click(); });
+  }
+  async function setPick(o, v, sel) {
+    const c = (o.choices || []).find(x => x && x.id === v); if (!c) return;
+    if (c.file === 'image' && !(await askImage(o.id))) { if (sel) sel.value = pickOf(o); return; }
+    S.pick[o.id] = v; save();
+    if (isOn(o)) { stop(o.id); busy.add(o.id); paint(); try { await start(o.id); } catch { toast(`“${o.name}” could not load. Check the internet and try again.`); } busy.delete(o.id); paint(); }
+    else await setOn(o, true);
   }
   async function setTheme(t) {
     S.theme = t === 'light' ? 'light' : 'dark'; save();
@@ -148,7 +215,8 @@
     try { const c = JSON.parse(localStorage.getItem(KEY + '-list') || 'null'); if (c && Array.isArray(c.options)) return (LIST = c); } catch {}
     return { offline: true, options: [], ways: [{ id: 'zapwarp', name: 'ZapWarp way', text: 'ZapWarp’s own electric look.' }] };   // not kept, so the next open tries again
   }
-  const CATS = [['look', 'Look', 'fa-palette'], ['ways', 'Ways', 'fa-shuffle'], ['extras', 'Editor extras', 'fa-puzzle-piece'], ['advanced', 'Advanced', 'fa-sliders'], ['kept', 'Kept on / off', 'fa-toggle-on']];
+  // 15 Dec 2026 (owner picked all three ideas A, B and C): two new groups, Code helpers and Project tools
+  const CATS = [['look', 'Look', 'fa-palette'], ['ways', 'Ways', 'fa-shuffle'], ['extras', 'Editor extras', 'fa-puzzle-piece'], ['helpers', 'Code helpers', 'fa-code'], ['project', 'Project tools', 'fa-toolbox'], ['advanced', 'Advanced', 'fa-sliders'], ['kept', 'Kept on / off', 'fa-toggle-on']];
 
   /* ---------- the panel ---------- */
   const PANEL_CSS = `
@@ -179,6 +247,8 @@
 .zwc-txt{flex:1;min-width:0}
 .zwc-txt b{display:block;font-size:13px;font-weight:600;color:#f1eeff}
 .zwc-txt small{display:block;margin-top:1px;font-size:11.5px;line-height:1.35;color:#b9b1e8}
+.zwc-pick{display:block;margin-top:6px;max-width:100%;padding:4px 8px;border-radius:7px;border:1px solid #4a4466;background:#1d1838;color:#f1eeff;font:600 12px/1.3 system-ui,sans-serif;cursor:pointer}
+html.zwc-light .zwc-pick{background:#fff;border-color:#d8d2ff;color:#2c2360}
 .zwc-sw{position:relative;flex:none;width:36px;height:20px;padding:0;border:0;border-radius:999px;background:#4a4466;cursor:pointer}
 .zwc-sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
 .zwc-sw[aria-checked="true"]{background:#7c5cff}
@@ -271,6 +341,9 @@ html.zwc-light .zwc-legend{color:#a36d00}
 .zwc-pv .pv-x{position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:#7c5cff;color:#fff;display:grid;place-items:center;font-size:7px}
 .zwc-pv.hide-delete .pv-x{display:none}
 .zwc-pv.compact .pv-top{height:18px}
+.zwc-pv.hide-menubar .pv-top{height:4px;overflow:hidden}
+.zwc-pv.run-glow .pv-ws > .pv-b.hat,.zwc-pv.run-glow .pv-c{filter:drop-shadow(0 0 2px #ffd400) drop-shadow(0 0 4px rgba(255,212,0,.6))}
+.zwc-pv.flag-order .pv-ws > .pv-b.hat::before{content:'1';position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#16a34a;color:#fff;border:1px solid #fff;font:800 6px/10px system-ui,sans-serif;text-align:center}
 .zwc-pv.compact .pv-main{padding:2px;gap:2px}
 .zwc-pv.compact .pv-rail{gap:3px;padding:3px 0}
 .zwc-pv.compact .pv-sprites{padding:3px;gap:3px}
@@ -310,8 +383,10 @@ html.zwc-light .zwc-legend{color:#a36d00}
   function row(o) {
     const sw = h('button', { type: 'button', class: 'zwc-sw', role: 'switch', 'aria-label': o.name, onclick: () => { if (!busy.has(o.id)) setOn(o, !isOn(o)); } });
     const lk = h('button', { type: 'button', class: 'zwc-lock', title: 'Lock: keep it this way always', 'aria-label': 'Lock ' + o.name, onclick: () => setLock(o, !S.lock[lockKey(o)]) }, icon('fa-lock-open'));
-    const r = h('div', { class: 'zwc-row', 'data-id': lockKey(o) }, icon(o.icon || 'fa-toggle-on'), h('div', { class: 'zwc-txt' }, h('b', { text: o.name }), o.text ? h('small', { text: o.text }) : null), sw, h('span', { class: 'zwc-spin' }, icon('fa-spinner', 'fa-spin')), lk);
-    r.__paint = () => { sw.setAttribute('aria-checked', String(isOn(o))); sw.setAttribute('aria-busy', String(busy.has(o.id))); const L = !!S.lock[lockKey(o)];
+    const choices = Array.isArray(o.choices) ? o.choices.filter(c => c && okId(c.id)) : [];
+    const pk = choices.length ? h('select', { class: 'zwc-pick', 'aria-label': o.name + ': pick one', onchange: e => setPick(o, e.target.value, e.target) }, choices.map(c => h('option', { value: c.id, text: c.name }))) : null;
+    const r = h('div', { class: 'zwc-row', 'data-id': lockKey(o) }, icon(o.icon || 'fa-toggle-on'), h('div', { class: 'zwc-txt' }, h('b', { text: o.name }), o.text ? h('small', { text: o.text }) : null, pk), sw, h('span', { class: 'zwc-spin' }, icon('fa-spinner', 'fa-spin')), lk);
+    r.__paint = () => { if (pk) pk.value = pickOf(o); sw.setAttribute('aria-checked', String(isOn(o))); sw.setAttribute('aria-busy', String(busy.has(o.id))); const L = !!S.lock[lockKey(o)];
       lk.setAttribute('aria-pressed', String(L)); lk.firstChild.className = 'fa-solid ' + (L ? 'fa-lock' : 'fa-lock-open'); lk.title = L ? 'Locked: Ways and Reset leave it as it is. Click to unlock.' : 'Lock: keep it this way always'; };
     return r;
   }
