@@ -30,7 +30,7 @@ ZapWarp tested each one before adding it: it loads, and each of its blocks was r
 | Seeds (`Seeds.js`) | SharkPool | MIT | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Seeds.js) |
 | Since 2000 (`Since-2000.js`) | Ammunimium, 0znzw | MIT OR LGPL-3.0 | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Since-2000.js) |
 | Sound Waves (`Sound-Waves.js`) | SharkPool | MIT | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Sound-Waves.js) |
-| SoundCloud API (`SoundCloud-API.js`) | SharkPool | MIT | Moderate - gets songs and details from SoundCloud | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/SoundCloud-API.js) |
+| SoundCloud API (not copied here: loads from SharkPool's GitHub through jsDelivr, because its code has SharkPool's own service key inside) | SharkPool | MIT | Moderate - gets songs and details from SoundCloud | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/SoundCloud-API.js) |
 | Speech Bubbles (`Speech-Bubbles.js`) | SharkPool | MIT OR LGPL-3.0 | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Speech-Bubbles.js) |
 | Spotify API (`Spotify.js`) | SharkPool | MIT OR LGPL-3.0 | Moderate - gets songs and details from Spotify | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Spotify.js) |
 | Sprite Parenting (`Sprite-Parenting.js`) | SharkPool | MIT OR LGPL-3.0 | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Sprite-Parenting.js) |
@@ -38,6 +38,6 @@ ZapWarp tested each one before adding it: it loads, and each of its blocks was r
 | Tile Grids (`Tile-Grids.js`) | SharkPool | MIT OR LGPL-3.0 | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Tile-Grids.js) |
 | Time Calculation (`Time-Calculation.js`) | SharkPool | MIT OR LGPL-3.0 | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Time-Calculation.js) |
 | Timezones (`Timezones.js`) | Ammunimium | MIT | Safe | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/Timezones.js) |
-| YouTube Operations (`YouTube-Operations.js`) | SharkPool | MIT | Moderate - gets videos and statistics from YouTube | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/YouTube-Operations.js) |
+| YouTube Operations (not copied here: loads from SharkPool's GitHub through jsDelivr, because its code has SharkPool's own service key inside) | SharkPool | MIT | Moderate - gets videos and statistics from YouTube | [code](https://github.com/SharkPool-SP/SharkPools-Extensions/blob/aa0a1a8/extension-code/YouTube-Operations.js) |
 
 Their own websites: https://sharkpools-extensions.vercel.app/
