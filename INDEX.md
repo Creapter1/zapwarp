@@ -37,3 +37,4 @@
 | v15.78.2 | 2026-12-14 | aa7feeb | v15.78.2: random projects open faster |
 | v15.78.3 | 2026-12-14 | d92e0e6 | v15.78.3: no restore point for the untouched starting project; Lag Monster not while a project loads |
 | v15.79.0 | 2026-12-14 | 2149bba | v15.79.0: Fan Made extensions (Gandi IDE) and the extension list as its own file |
+| v15.80.0 | 2026-12-15 | 111b944 | v15.80.0: 70 more Fan Made extensions (SharkPool, Mistium, AstraEditor, 02Engine) and every extension tab in safety order |
