@@ -34,3 +34,4 @@
 | v15.77.8 | 2026-12-14 | d413fe0 | v15.77.8: Spark Studio help - the ? explains everything, Simple and Advanced |
 | v15.78.0 | 2026-12-14 | 835c157 | README: Try it now link, feature list and tour GIF |
 | v15.78.1 | 2026-12-14 | 89e2631 | v15.78.1: Song maker - steady sound on every headset; the if-else "else" bar fits its plug |
+| v15.78.2 | 2026-12-14 | aa7feeb | v15.78.2: random projects open faster |
