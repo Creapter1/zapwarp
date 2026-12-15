@@ -5071,7 +5071,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.4',label:'Beta v15.82.4',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.5',label:'Beta v15.82.5',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -14681,7 +14681,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   GW.hitTest = GW.spritesTouch;
   // v15.50.8: "touching color ?" and "color () is touching ()?" - like Scratch, colours match on their top 5/5/4 bits
   // (red/green/blue), and the sprite's own pixels are compared with what is under them: other sprites (top layer first), then the backdrop.
-  // Not checked: the pen layer and colour effects.
+  // Not checked: colour effects. 15 Dec 2026 (bug hunt): the pen layer IS checked now, like Scratch (it sits between the backdrop and the
+  // sprites): games that draw their level with the pen and test "touching color" went straight through every wall.
   const rgbaCache = new WeakMap();
   function rgbaOf(cv) { const now = window.GW_ASSET_EDIT_EPOCH || 0; let e = rgbaCache.get(cv); if (!e || e.w !== cv.width || e.h !== cv.height || e.t !== now) { /* Dec 7: re-read only after an edit, not every second */ let d = null; try { d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cv.width, cv.height).data; } catch {} e = { t: now, w: cv.width, h: cv.height, d }; rgbaCache.set(cv, e); } return e; }
   function colAt(P, x, y) {
@@ -14691,6 +14692,29 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if (px < 0 || py < 0 || px >= cv.width || py >= cv.height) return -1;
     const R = rgbaOf(cv); if (!R.d) return -1; const i = (py * R.w + px) * 4; if (R.d[i + 3] <= 8) return -1;
     return (R.d[i] << 16) | (R.d[i + 1] << 8) | R.d[i + 2];
+  }
+  // the pen picture, read at 480 x 360 at most once per pen change (and again after half a second, for older pen blocks that draw directly)
+  const PN = { cv: null, d: null, ver: -1, t: 0, on: false };
+  function penPrep() { // once per check: draw what the pen still has waiting, and read the pen picture again if it changed
+    PN.on = false; if (!GW.__penUsed) return;
+    const pc = document.getElementById('penCanvas'); if (!pc || !pc.width || !pc.height) return;
+    try { GW.__penObj?.flush?.(); } catch {}
+    const ver = GW.__penVer || 0, now = performance.now();
+    if (!PN.d || PN.ver !== ver || now - PN.t > 500) {
+      if (!PN.cv) { PN.cv = document.createElement('canvas'); PN.cv.width = 480; PN.cv.height = 360; }
+      const c = PN.cv.getContext('2d', { willReadFrequently: true }); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'copy'; c.imageSmoothingEnabled = false;
+      try { c.drawImage(pc, 0, 0, 480, 360); PN.d = c.getImageData(0, 0, 480, 360).data; } catch { PN.d = null; }
+      c.globalCompositeOperation = 'source-over'; PN.ver = ver; PN.t = now;
+    }
+    PN.on = !!PN.d;
+  }
+  function penOver(x, y) { // the colour seen at (x, y) on the pen layer over the backdrop, or -1 where the pen left nothing
+    if (!PN.on) return -1;
+    const X = Math.floor(x + 240), Y = Math.floor(180 - y); if (X < 0 || Y < 0 || X >= 480 || Y >= 360) return -1;
+    const i = (Y * 480 + X) * 4, a = PN.d[i + 3]; if (a <= 8) return -1;
+    const r = PN.d[i], g = PN.d[i + 1], b = PN.d[i + 2]; if (a >= 247) return (r << 16) | (g << 8) | b;
+    const bd = backdropAt(x, y), k = a / 255, m = (v, w) => Math.round(v * k + w * (1 - k)); // see-through pen: mixed with the backdrop, as drawn
+    return (m(r, (bd >> 16) & 255) << 16) | (m(g, (bd >> 8) & 255) << 8) | m(b, bd & 255);
   }
   const BD = { cv: null, key: '', t: 0 };
   function backdropAt(x, y) {
@@ -14710,6 +14734,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const MASK = 0xf8f8f0, same = (a, b) => (a & MASK) === (b & MASK);
   function colourTouch(s, want, mine) {
     const PA = prep(s); if (!PA) return false;
+    penPrep();
     const l = Math.max(-240, PA.l), r = Math.min(240, PA.r), bo = Math.max(-180, PA.bo), t = Math.min(180, PA.t); if (l > r || bo > t) return false;
     const others = []; (E.sprites || []).forEach((o, i) => { if (o === s || !o.visible || (Number(o.ghost) || 0) >= 100) return; /* compat 10 Dec: Scratch mixes the colours with the ghost effect, so a fully ghosted sprite is not seen */ const P = prep(o); if (P && !(P.l > r || P.r < l || P.bo > t || P.t < bo)) others.push([o.layer ?? i, i, P]); });
     others.sort((a, b) => (b[0] - a[0]) || (b[1] - a[1]));
@@ -14717,7 +14742,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     for (let y = bo + step / 2; y <= t; y += step) for (let x = l + step / 2; x <= r; x += step) {
       if (mine == null) { if (!has(PA, x, y)) continue; } else { const c = colAt(PA, x, y); if (c < 0 || !same(c, mine)) continue; }
       let under = -1; for (let k = 0; k < others.length; k++) { const c = colAt(others[k][2], x, y); if (c >= 0) { under = c; break; } }
-      if (under < 0) under = backdropAt(x, y);
+      if (under < 0) { under = penOver(x, y); if (under < 0) under = backdropAt(x, y); }
       if (same(under, want)) return true;
     }
     return false;
@@ -15619,6 +15644,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
   };
   GW.__penObj = Pen;
+  /* 15 Dec 2026 (bug hunt): a counter that goes up whenever the pen picture may change, so "touching color" (which now sees the pen
+     layer, like Scratch) reads the pen picture again only when it really changed */
+  GW.__penVer = 0;
+  { const seg = Pen.seg, pxl = Pen.pxLine, line = Pen.line, st = Pen.stamp, cl = Pen.clear, pc = Pen.pxCommit, fl = Pen.flush; // plain calls (no "arguments"): seg and pxLine run thousands of times a frame
+    Pen.seg = function (g, css, size, x0, y0, x1, y1) { GW.__penVer++; return seg.call(this, g, css, size, x0, y0, x1, y1); };
+    Pen.pxLine = function (g, col, size, x0, y0, x1) { GW.__penVer++; return pxl.call(this, g, col, size, x0, y0, x1); };
+    Pen.line = function (c4, d, x0, y0, x1, y1) { GW.__penVer++; return line.call(this, c4, d, x0, y0, x1, y1); };
+    Pen.stamp = function (s) { GW.__penVer++; return st.call(this, s); };
+    Pen.clear = function () { GW.__penVer++; return cl.call(this); };
+    Pen.pxCommit = function () { GW.__penVer++; return pc.call(this); };
+    Pen.flush = function () { if (this.pend || (this.pxl && this.pxl.dirty)) GW.__penVer++; return fl.call(this); }; }
   GW.__penFlush = () => { try { Pen.flush(); } catch (e) {} if (Pen.pxN === 0) { if (++Pen.pxZ > 120) Pen.pxOn = false; } else { Pen.pxZ = 0; Pen.pxOn = Pen.pxN >= 600 ? true : Pen.pxN < 150 ? false : Pen.pxOn; } Pen.pxN = 0; /* a pass with no lines at all (G-Warp flushes twice in some frames) keeps the mode */ Pen.__cv = null; Pen.__kx = 0; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   /* v15.60.1 (bug hunt P1 + P2): G-Warp has two pen block sets and they used to disagree.
