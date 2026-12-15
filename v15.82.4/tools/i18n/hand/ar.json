@@ -1,0 +1,519 @@
+{
+"blocks": {
+"angle_costume": [
+"بدّل %1 إلى أقرب %2 باستخدام الزوايا %3"
+],
+"behavior_change_attr": [
+"غيّر خاصية السلوك %1 بمقدار %2"
+],
+"behavior_event_actor_name": [
+"اسم الممثل المصطدم"
+],
+"behavior_event_tile": [
+"رقم البلاطة المصطدمة"
+],
+"behavior_get_attr": [
+"خاصية السلوك %1"
+],
+"behavior_set_attr": [
+"اجعل خاصية السلوك %1 مساوية %2"
+],
+"cam_change_x": [
+"غيّر x للكاميرا بمقدار %1"
+],
+"cam_change_y": [
+"غيّر y للكاميرا بمقدار %1"
+],
+"cam_change_zoom": [
+"غيّر تكبير الكاميرا بمقدار %1"
+],
+"cam_dir": [
+"اتجاه الكاميرا"
+],
+"cam_goto": [
+"حرّك الكاميرا إلى %1"
+],
+"cam_move": [
+"حرّك الكاميرا %1 خطوة"
+],
+"cam_set_col": [
+"اجعل لون الخلفية %1"
+],
+"cam_set_dir": [
+"اجعل اتجاه الكاميرا %1"
+],
+"cam_set_x": [
+"اجعل x للكاميرا %1"
+],
+"cam_set_xy": [
+"اجعل الكاميرا عند x: %1 y: %2"
+],
+"cam_set_y": [
+"اجعل y للكاميرا %1"
+],
+"cam_set_zoom": [
+"اجعل تكبير الكاميرا %1 %"
+],
+"cam_turn_ccw": [
+"استدر بالكاميرا ↺ %1 درجة"
+],
+"cam_turn_cw": [
+"استدر بالكاميرا ↻ %1 درجة"
+],
+"cam_x": [
+"x للكاميرا"
+],
+"cam_y": [
+"y للكاميرا"
+],
+"cam_zoom": [
+"تكبير الكاميرا"
+],
+"change_backdrop_color": [
+"اجعل لون خلفية المنصة %1"
+],
+"current_time": [
+"الوقت الحالي"
+],
+"ext_set_layer": [
+"اجعل طبقة %1 مساوية %2"
+],
+"key_sim": [
+"اضغط المفتاح %1 لمدة %2 ثانية %3"
+],
+"phys_bounce": [
+"اجعل الارتداد %1"
+],
+"phys_bounce_n": [
+"اجعل الارتداد %1"
+],
+"phys_change_scroll": [
+"غيّر التمرير بمقدار x: %1 y: %2"
+],
+"phys_change_vel": [
+"غيّر السرعة بمقدار sx: %1 sy: %2"
+],
+"phys_density": [
+"اجعل الكثافة %1"
+],
+"phys_density_n": [
+"اجعل الكثافة %1"
+],
+"phys_disable": [
+"أوقف الفيزياء لهذا الكائن"
+],
+"phys_enable": [
+"فعّل لـ %1 الوضع %2"
+],
+"phys_friction": [
+"اجعل الاحتكاك %1"
+],
+"phys_friction_n": [
+"اجعل الاحتكاك %1"
+],
+"phys_props": [
+"اجعل الكثافة %1 الخشونة %2 الارتداد %3"
+],
+"phys_push": [
+"ادفع بقوة %1 في الاتجاه %2"
+],
+"phys_set_fixed": [
+"اجعل التثبيت %1"
+],
+"phys_set_gravity": [
+"اجعل الجاذبية x: %1 y: %2"
+],
+"phys_set_pos": [
+"اذهب إلى x: %1 y: %2 %3"
+],
+"phys_set_scroll": [
+"اجعل التمرير x: %1 y: %2"
+],
+"phys_set_spin": [
+"اجعل السرعة الزاوية %1"
+],
+"phys_set_stage": [
+"جهّز المنصة %1"
+],
+"phys_set_tickrate": [
+"اجعل معدل المحاكاة %1 /ث"
+],
+"phys_set_vel": [
+"اجعل السرعة sx: %1 sy: %2"
+],
+"phys_spin": [
+"دوّر بقوة %1"
+],
+"phys_tick": [
+"خطوة محاكاة"
+],
+"rt_set_fps": [
+"اجعل معدل الإطارات %1"
+],
+"rt_set_size": [
+"اجعل حجم المنصة العرض: %1 الارتفاع: %2"
+],
+"snd_loop": [
+"شغّل %1 بتكرار من %2 ث"
+],
+"snd_stop_one": [
+"أوقف الصوت %1"
+],
+"snd_unloop": [
+"أنهِ تكرار %1"
+],
+"tile_at": [
+"البلاطة في الصف %1 العمود %2 %3"
+],
+"tile_clear_layer": [
+"امسح طبقة خريطة البلاطات %1"
+],
+"tile_is_solid": [
+"هل البلاطة في الصف %1 العمود %2 صلبة؟ %3"
+],
+"tile_set": [
+"ضع في الصف %1 العمود %2 البلاطة %3 %4"
+],
+"touching_tile": [
+"هل يلمس بلاطة؟"
+]
+},
+"ui": {
+"+ New List": "+ قائمة جديدة",
+"+ New Variable": "+ متغير جديد",
+"+ add": "+ إضافة",
+"30 FPS (like Scratch)": "30 إطارًا في الثانية (مثل Scratch)",
+"60 FPS (ZapWarp default)": "60 إطارًا في الثانية (الافتراضي في ZapWarp)",
+": tap squares.": ": انقر على المربعات.",
+": tracks, a piano roll and a mixer.": ": مسارات، ولفافة بيانو، وخلّاط صوت.",
+"</> Source & license": "</> الشيفرة والترخيص",
+"= highest number": "= أكبر رقم",
+"??? Still hidden": "??? ما زال مخفيًا",
+"About": "حول",
+"About ZapWarp": "حول ZapWarp",
+"About ZapWarp and the User Agreement": "حول ZapWarp واتفاقية الاستخدام",
+"About gallery extensions, pictures and licenses": "حول إضافات المعرض والصور والتراخيص",
+"Add a backdrop: hover for Paint / Upload": "أضف خلفية: مرّر المؤشر لـ رسم / تحميل",
+"Add a sprite: hover for Paint / Upload": "أضف كائنًا: مرّر المؤشر لـ رسم / تحميل",
+"Add another instrument that plays the same notes": "أضف آلة أخرى تعزف النغمات نفسها",
+"Addons": "إضافات صغيرة",
+"Addons…": "إضافات صغيرة…",
+"Advanced": "متقدم",
+"Advanced settings": "إعدادات متقدمة",
+"Advanced settings…": "إعدادات متقدمة…",
+"All parts": "كل الأجزاء",
+"All safety levels": "كل مستويات الأمان",
+"Animation: bones and frames for a vector costume": "تحريك: عظام وإطارات لمظهر متجهي",
+"Answer clicks and keys at once": "الاستجابة للنقرات والمفاتيح معًا",
+"Anthem": "نشيد",
+"Anti-freeze for no-refresh blocks (warp timer)": "منع التجمّد للبنات دون تحديث الشاشة (warp timer)",
+"As fast as the screen": "بسرعة الشاشة",
+"As fast as the screen (no limit)": "بسرعة الشاشة (دون حد)",
+"Back": "رجوع",
+"Backing": "مرافقة",
+"Backward": "إلى الخلف",
+"Basics: how ZapWarp works (1/5)": "الأساسيات: كيف يعمل ZapWarp (1/5)",
+"Bass": "باص",
+"Bassoon": "باسون",
+"Big map": "خريطة كبيرة",
+"Block Palette": "لوحة اللبنات",
+"Block counter": "عدّاد اللبنات",
+"Bounce": "ارتداد",
+"Brush (B)": "فرشاة (B)",
+"Bug Hunter trophies": "جوائز صيّاد الأخطاء",
+"Calm motion": "حركة هادئة",
+"Cello": "تشيلو",
+"Centre": "المركز",
+"Choir": "جوقة",
+"Circle (C)": "دائرة (C)",
+"Clarinet": "كلارينيت",
+"Clean Up": "ترتيب",
+"Clean up: put all scripts in a neat column": "ترتيب: ضع كل المقاطع البرمجية في عمود مرتب",
+"Clear": "مسح",
+"Clear workspace": "إفراغ منطقة البرمجة",
+"Clear: remove all notes of your melody": "مسح: يحذف كل نغمات لحنك",
+"Click a sound to edit it.": "انقر على صوت لتعديله.",
+"Click the G for File: new, open, save…": "انقر على G لقائمة الملف: جديد، فتح، حفظ…",
+"Climb": "تسلّق",
+"Clone counter": "عدّاد النسخ",
+"Cloud variables": "متغيرات سحابية",
+"Cloud variables: not connected (press Start)": "متغيرات سحابية: غير متصلة (اضغط ابدأ)",
+"Cloud variables…": "متغيرات سحابية…",
+"Code editor": "محرر البرمجة",
+"Colours and tool options": "الألوان وخيارات الأداة",
+"Connect now": "اتصل الآن",
+"Copy (Ctrl+C)": "نسخ (Ctrl+C)",
+"Copy ZapWarp’s web address": "نسخ عنوان ZapWarp على الويب",
+"Copy text": "نسخ النص",
+"Costume editor": "محرر المظاهر",
+"Costume tools": "أدوات المظاهر",
+"Costumes for this sprite": "مظاهر هذا الكائن",
+"Credits & licenses — who made what": "الشكر والتراخيص: من صنع ماذا",
+"Custom…": "مخصص…",
+"Dangerous": "خطِرة",
+"Dark bounce": "ارتداد داكن",
+"Delete (Delete key)": "حذف (مفتاح Delete)",
+"Docs": "التوثيق",
+"Download the project file": "تنزيل ملف المشروع",
+"Draw and edit costumes": "ارسم المظاهر وعدّلها",
+"Drawing tools": "أدوات الرسم",
+"Drop Here To Delete": "أفلت هنا للحذف",
+"Drop or choose a newer ZapWarp HTML file": "أفلت أو اختر ملف HTML أحدث من ZapWarp",
+"Drop the new ZapWarp .html file here": "أفلت ملف ZapWarp ‏.html الجديد هنا",
+"Drums": "طبول",
+"Edit a sound: cut, trim, louder/softer, effects": "عدّل صوتًا: قص، تقليم، أعلى/أخفض، مؤثرات",
+"Edit sound": "تعديل الصوت",
+"Effect maker": "صانع المؤثرات",
+"Electric": "كهربائي",
+"Electric Guitar": "غيتار كهربائي",
+"Electric Piano": "بيانو كهربائي",
+"Eraser (E)": "ممحاة (E)",
+"Extension library": "مكتبة الإضافات",
+"Extensions": "الإضافات",
+"Falling star": "نجمة ساقطة",
+"Fanfare": "فانفار",
+"Fast": "سريع",
+"File menu": "قائمة الملف",
+"Fill (F)": "تعبئة (F)",
+"Fill colour": "لون التعبئة",
+"Fills": "زخارف إيقاعية",
+"Find in scripts": "البحث في المقاطع البرمجية",
+"Fit": "ملاءمة",
+"Fit the stage to the space it has": "ملاءمة المنصة للمساحة المتاحة",
+"Flute": "فلوت",
+"Forward": "إلى الأمام",
+"Frame rate": "معدل الإطارات",
+"Front": "في المقدمة",
+"Full screen": "ملء الشاشة",
+"G-Spark AI: type what you want to make": "G-Spark AI: اكتب ما تريد صنعه",
+"G-Spark’s sounds": "أصوات G-Spark",
+"Game volume": "صوت اللعبة",
+"Game volume: 100%. Click to turn the sound off": "صوت اللعبة: 100%. انقر لإيقاف الصوت",
+"Gamepad": "ذراع التحكم",
+"Gandi IDE gallery": "معرض Gandi IDE",
+"Graffy - click to say hi": "Graffy: انقر لتقول مرحبًا",
+"Group (Ctrl+G)": "تجميع (Ctrl+G)",
+"Guitar": "غيتار",
+"Help & info": "المساعدة والمعلومات",
+"Hide": "إخفاء",
+"Hide the block list until I click a category": "أخفِ قائمة اللبنات حتى أنقر على فئة",
+"Hide the sprite": "إخفاء الكائن",
+"Hint: Break ZapWarp itself, not just your game.": "تلميح: اكسر ZapWarp نفسه، وليس لعبتك فقط.",
+"Hint: Find a game that keeps hiccuping.": "تلميح: جد لعبة تتقطع كل مرة.",
+"Hint: Make ZapWarp stop answering for a second.": "تلميح: اجعل ZapWarp يتوقف عن الاستجابة لثانية.",
+"Hint: Make a project crawl.": "تلميح: اجعل مشروعًا بطيئًا جدًا.",
+"Hint: Make saving go wrong.": "تلميح: اجعل الحفظ يفشل.",
+"Hold notes": "إطالة النغمات",
+"Host this project on Wi-Fi…": "استضف هذا المشروع على Wi-Fi…",
+"Infinite clones": "نسخ بلا حدود",
+"Instruments (up to 3):": "الآلات (حتى 3):",
+"Keep on this computer": "احتفظ به على هذا الحاسوب",
+"Large": "كبير",
+"Large stage": "منصة كبيرة",
+"Late night": "آخر الليل",
+"Layout": "ترتيب الطبقات",
+"Limits & safety": "الحدود والأمان",
+"Line (L)": "خط (L)",
+"Line up": "محاذاة",
+"Lists": "القوائم",
+"Load": "تحميل",
+"Load a project from the web": "تحميل مشروع من الويب",
+"Load from Scratch…": "تحميل من Scratch…",
+"Load from your computer…": "تحميل من حاسوبك…",
+"Look like Scratch": "مظهر مثل Scratch",
+"Loop": "تكرار",
+"Loop maker": "صانع التكرار",
+"Loop: play your melody again and again": "تكرار: شغّل لحنك مرة بعد مرة",
+"Lullaby": "تهويدة",
+"Main instrument": "الآلة الرئيسية",
+"Marimba": "ماريمبا",
+"Max quality render (HQ)": "أعلى جودة (HQ)",
+"Melody": "لحن",
+"Melody grid: 8 notes by 16 steps": "شبكة اللحن: 8 نغمات × 16 خطوة",
+"Moderate": "متوسطة",
+"More tools": "أدوات أخرى",
+"More: Instrument Playground": "المزيد: ملعب الآلات",
+"Mouse position": "موضع الفأرة",
+"Music Box": "صندوق موسيقى",
+"Mute and project volume": "كتم الصوت وصوت المشروع",
+"Never use the cloud server (all projects)": "لا تستخدم الخادم السحابي أبدًا (كل المشاريع)",
+"New project": "مشروع جديد",
+"New window": "نافذة جديدة",
+"Next": "التالي",
+"No sounds yet": "لا أصوات بعد",
+"Normal": "عادي",
+"Normal stage size": "حجم المنصة العادي",
+"Number keys pick a sprite": "مفاتيح الأرقام تختار كائنًا",
+"Off": "إيقاف",
+"On": "تشغيل",
+"Onion skin": "قشرة البصل",
+"Open GitHub to send": "افتح GitHub للإرسال",
+"Organ": "أرغن",
+"Outline colour": "لون الحدود",
+"Outline thickness in pixels": "سُمك الحدود بالبكسل",
+"Outline width": "عرض الحدود",
+"Parts": "الأجزاء",
+"Paste (Ctrl+V)": "لصق (Ctrl+V)",
+"Pause": "إيقاف مؤقت",
+"Pause / Resume": "إيقاف مؤقت / متابعة",
+"PenguinMod gallery": "معرض PenguinMod",
+"Performance": "الأداء",
+"Piano": "بيانو",
+"Picture & helpers": "الصورة والمساعدون",
+"Pizzicato": "بيتزيكاتو",
+"Play them all": "شغّلها كلها",
+"Play together": "العبوا معًا",
+"Play your melody": "شغّل لحنك",
+"Pop hook": "مقطع بوب",
+"Power lines": "خطوط الطاقة",
+"Press P to pause": "اضغط P للإيقاف المؤقت",
+"Preview": "معاينة",
+"Private display name": "الاسم المعروض الخاص",
+"Project link or number": "رابط المشروع أو رقمه",
+"Project title": "عنوان المشروع",
+"Project volume": "صوت المشروع",
+"Question & answer": "سؤال وجواب",
+"Recommended settings": "الإعدادات الموصى بها",
+"Rectangle (R)": "مستطيل (R)",
+"Redo (Ctrl+Shift+Z)": "إعادة (Ctrl+Shift+Z)",
+"Remove fencing": "إزالة حدود الحواف",
+"Remove miscellaneous limits": "إزالة الحدود الأخرى",
+"Report a bug": "الإبلاغ عن خطأ",
+"Report a bug…": "الإبلاغ عن خطأ…",
+"Report a problem…": "الإبلاغ عن مشكلة…",
+"Reset to recommended": "العودة إلى الموصى به",
+"Reset zoom": "إعادة ضبط التكبير",
+"Reset zoom to 100%": "إعادة التكبير إلى 100%",
+"Reshape (A)": "إعادة التشكيل (A)",
+"Restore a previous version": "استعادة نسخة سابقة",
+"Restore a previous version…": "استعادة نسخة سابقة…",
+"Riff": "ريف",
+"Runs scripts as fast as possible.": "يشغّل المقاطع البرمجية بأسرع ما يمكن.",
+"Safe": "آمنة",
+"Save as…": "حفظ باسم…",
+"Save melody": "حفظ اللحن",
+"Save the melody as a sound of this sprite": "احفظ اللحن صوتًا لهذا الكائن",
+"Saved": "تم الحفظ",
+"Saxophone": "ساكسفون",
+"Search blocks to add here": "ابحث عن لبنات لإضافتها هنا",
+"Search blocks to add…": "ابحث عن لبنات لإضافتها…",
+"Search blocks…": "ابحث عن لبنات…",
+"Search extensions": "البحث عن إضافات",
+"Search extensions…": "البحث عن إضافات…",
+"Search sprites": "البحث عن كائنات",
+"Search sprites…": "البحث عن كائنات…",
+"See exactly what will be shared": "شاهد بالضبط ما سيُشارك",
+"Select (S)": "تحديد (S)",
+"Settings": "الإعدادات",
+"Share this project": "شارك هذا المشروع",
+"Share your project": "شارك مشروعك",
+"Show FPS on the stage": "إظهار عدد الإطارات على المنصة",
+"Show a grid": "إظهار شبكة",
+"Show extensions by safety level": "إظهار الإضافات حسب مستوى الأمان",
+"Show only drums instruments": "إظهار آلات الطبول فقط",
+"Show the sprite": "إظهار الكائن",
+"Show this variable on the stage": "إظهار هذا المتغير على المنصة",
+"Show “answer” on the stage": "إظهار «الإجابة» على المنصة",
+"Show “backdrop #” on the stage": "إظهار «رقم الخلفية» على المنصة",
+"Show “backdrop name” on the stage": "إظهار «اسم الخلفية» على المنصة",
+"Show “costume #” on the stage": "إظهار «رقم المظهر» على المنصة",
+"Show “costume name” on the stage": "إظهار «اسم المظهر» على المنصة",
+"Show “current” on the stage": "إظهار «الحالي» على المنصة",
+"Show “days since 2000” on the stage": "إظهار «الأيام منذ 2000» على المنصة",
+"Show “direction” on the stage": "إظهار «الاتجاه» على المنصة",
+"Show “mouse x” on the stage": "إظهار «الموضع x للفأرة» على المنصة",
+"Show “mouse y” on the stage": "إظهار «الموضع y للفأرة» على المنصة",
+"Show “size” on the stage": "إظهار «الحجم» على المنصة",
+"Show “timer” on the stage": "إظهار «المؤقت» على المنصة",
+"Show “username” on the stage": "إظهار «اسم المستخدم» على المنصة",
+"Show “volume” on the stage": "إظهار «مستوى الصوت» على المنصة",
+"Show “x position” on the stage": "إظهار «الموضع x» على المنصة",
+"Show “y position” on the stage": "إظهار «الموضع y» على المنصة",
+"Simple": "بسيط",
+"Size in % (100 = normal size)": "الحجم % (100 = الحجم العادي)",
+"Slow": "بطيء",
+"Small stage (more room for code)": "منصة صغيرة (مساحة أكبر للبرمجة)",
+"Smooth motion": "حركة ناعمة",
+"Snap shapes to the grid": "محاذاة الأشكال إلى الشبكة",
+"Song maker": "صانع الأغاني",
+"Song maker play line": "خط التشغيل في صانع الأغاني",
+"Sound editor": "محرر الأصوات",
+"Sound tools": "أدوات الصوت",
+"Sounds for this sprite": "أصوات هذا الكائن",
+"Spark Studio - Melody": "Spark Studio - لحن",
+"Spark Studio help": "مساعدة Spark Studio",
+"Spark Studio mode": "وضع Spark Studio",
+"Speed": "السرعة",
+"Speed of your melody": "سرعة لحنك",
+"Sprite sounds": "أصوات الكائن",
+"Stage and Sprite panel": "لوحة المنصة والكائنات",
+"Start": "ابدأ",
+"Start (green flag)": "ابدأ (العلم الأخضر)",
+"Start from": "ابدأ من",
+"Start from a ready tune idea, then change it": "ابدأ بفكرة لحن جاهزة ثم غيّرها",
+"Steel Drum": "طبل فولاذي",
+"Stop All Scripts": "أوقف كل المقاطع البرمجية",
+"Stop them all": "أوقفها كلها",
+"Store these settings in this project": "احفظ هذه الإعدادات في هذا المشروع",
+"Synth Lead": "سنث رئيسي",
+"Synth Pad": "سنث خلفي",
+"Synth lead": "سنث رئيسي",
+"Tap a square, or start from an idea.": "انقر على مربع، أو ابدأ بفكرة.",
+"Text (T)": "نص (T)",
+"Thanks": "شكرًا",
+"The sprite name": "اسم الكائن",
+"This project": "هذا المشروع",
+"Tiles": "البلاطات",
+"Tiles needs an empty sprite": "البلاطات تحتاج كائنًا فارغًا",
+"Tiles: only for an empty sprite (no costumes)": "البلاطات: لكائن فارغ فقط (دون مظاهر)",
+"Tone test": "اختبار النغمة",
+"Tools": "أدوات",
+"Trombone": "ترومبون",
+"TurboWarp gallery": "معرض TurboWarp",
+"Tutorial: make a song": "درس: اصنع أغنية",
+"Tutorial: the basics": "درس: الأساسيات",
+"Tutorial: your first script": "درس: مقطعك البرمجي الأول",
+"Type part of a sprite name to find it": "اكتب جزءًا من اسم كائن للعثور عليه",
+"Undo (Ctrl+Z)": "تراجع (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "فك التجميع (Ctrl+Shift+G)",
+"Unverified": "غير متحقق منها",
+"Unverified only": "غير المتحقق منها فقط",
+"Update ZapWarp": "تحديث ZapWarp",
+"Update ZapWarp…": "تحديث ZapWarp…",
+"Use all in Song maker": "استخدم الكل في صانع الأغاني",
+"User Agreement": "اتفاقية الاستخدام",
+"Variable manager": "مدير المتغيرات",
+"Vibraphone": "فيبرافون",
+"Voice": "صوت بشري",
+"Wave": "موجة",
+"Welcome": "أهلًا بك",
+"What can it do?": "ماذا يستطيع أن يفعل؟",
+"What is ZapWarp?": "ما هو ZapWarp؟",
+"Why we made it": "لماذا صنعناه",
+"Wooden Flute": "فلوت خشبي",
+"Write your own music for the Song maker.": "اكتب موسيقاك الخاصة لصانع الأغاني.",
+"Your project name - click to rename it": "اسم مشروعك: انقر لإعادة تسميته",
+"Your sprites": "كائناتك",
+"Zoom": "تكبير/تصغير",
+"Zoom in": "تكبير",
+"Zoom out": "تصغير",
+"Zoom the code area": "تكبير منطقة البرمجة",
+"an idea…": "فكرة…",
+"can read personal information": "يمكنه قراءة معلومات شخصية",
+"drag to change": "اسحب للتغيير",
+"find on stage": "ابحث في المنصة",
+"for G-Spark": "لـ G-Spark",
+"new folder…": "مجلد جديد…",
+"not checked by ZapWarp yet": "لم يتحقق منها ZapWarp بعد",
+"or click to choose it": "أو انقر لاختياره",
+"uses the internet": "يستخدم الإنترنت",
+"works by itself": "يعمل وحده",
+"x position (left - right)": "الموضع x (يسار - يمين)",
+"x: left (-240) to right (240). 0 is the middle": "x: من اليسار (-240) إلى اليمين (240). 0 هو المنتصف",
+"y position (down - up)": "الموضع y (أسفل - أعلى)",
+"y: bottom (-180) to top (180). 0 is the middle": "y: من الأسفل (-180) إلى الأعلى (180). 0 هو المنتصف",
+"● Moderate only": "● المتوسطة فقط",
+"⚠ Dangerous only": "⚠ الخطرة فقط",
+"✓ Safe only": "✓ الآمنة فقط"
+}
+}

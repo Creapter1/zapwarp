@@ -44,3 +44,4 @@
 | v15.82.1 | 2026-12-15 | 7d7e6bc | v15.82.1: Settings menu switches stop swapping places, top bar makes room for long words, right-to-left text keeps its full stops in place |
 | v15.82.2 | 2026-12-15 | 8e5efea | v15.82.2: Light theme - extension list, About, trophies, bug report, extension builder and other labels are readable |
 | v15.82.3 | 2026-12-15 | 8050b13 | v15.82.3: stage buttons and sprite boxes make room in small windows and with long words |
+| v15.82.4 | 2026-12-15 | 735d435 | v15.82.4: languages keep translating after many quick changes; costume buttons, block list names and Song maker fit small windows |
