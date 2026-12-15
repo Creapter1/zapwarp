@@ -2,6 +2,28 @@
 
 <html lang="en">
 <head>
+<script id="gw-play-web">/* 15 Dec 2026 (owner: a play-only page, like TurboWarp's player): app.html?play shows only the stage with a green flag, stop
+   and full screen button, and none of the editor. It is G-Warp's own game player (gw-player-early, gw-player-mode) on the same engine,
+   opened in a browser: the project comes from ?play&project_url=ADDRESS, or from a file chosen on the page. Unlike a game app, nothing
+   starts by itself, the stage keeps its normal size (drawn at 480 x 360) until full screen, and the project's own settings are used.
+   Without ?play nothing here runs. */
+(function(){var q;try{q=new URLSearchParams(location.search);}catch(e){return;}if(window.gwPlayer||!q.has('play'))return;
+var url=q.get('project_url')||q.get('project')||'',file=(url.split('#')[0].split('?')[0].split('/').pop()||'project.sb3'),name=file;try{name=decodeURIComponent(file);}catch(e){}
+window.gwPlayer={web:true,
+ info:function(){return Promise.resolve({title:url?name.replace(/\.(sb3|sb2|gb3|pmp|zip|json)$/i,''):'ZapWarp',options:{closeWhenStopped:false},loading:{}});},
+ project:function(){if(url)return fetch(url).then(function(r){if(!r.ok)throw new Error('the project could not be loaded ('+r.status+').');return r.arrayBuffer();}).then(function(b){return{bytes:b,name:name};});
+  return new Promise(function(res){var go=function(){var host=document.getElementById('gwPlayerLoad')||document.body,lab=document.createElement('label'),inp=document.createElement('input');lab.id='gwPlayOpen';lab.innerHTML='<i class="fa-solid fa-folder-open" aria-hidden="true"></i> Open a project (.sb3)';
+   inp.type='file';inp.accept='.sb3,.gb3,.pmp,.zip';inp.hidden=true;lab.appendChild(inp);inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];if(!f)return;lab.remove();document.title=f.name.replace(/\.[^.]+$/,'');try{window.GW_PLAYER_LOAD.label('Loading '+document.title+'\u2026');}catch(e){}f.arrayBuffer().then(function(b){res({bytes:b,name:f.name});});});host.appendChild(lab);try{window.GW_PLAYER_LOAD.label('Choose a project to play');}catch(e){}};
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();});},
+ quit:function(){}};
+var st=document.createElement('style');st.id='gw-play-web-css';st.textContent=
+ 'html.gw-player body #gwPlayBar:is(#gwP,*),html.gw-player body #gwPlayBar *:is(#gwP,*){visibility:visible!important}'+
+ '#gwPlayBar{position:fixed;left:0;right:0;top:0;height:44px;z-index:99996;display:flex;align-items:center;gap:8px;padding:0 12px;background:#0b0e1c;border-bottom:1px solid #26215c;color:#eef0fa;font:600 14px system-ui,sans-serif}'+
+ '#gwPlayBar button{width:36px;height:32px;border-radius:8px;border:1px solid #3c3489;background:#151a33;color:#eef0fa;font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}'+
+ '#gwPlayBar button:hover{background:#26215c}#gwPlayBar button:focus-visible{outline:2px solid #fac775;outline-offset:1px}#gwPlayFlag{color:#4cbf56!important}#gwPlayStop{color:#ec5959!important}'+
+ '#gwPlayBar .gwpb-title{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+ '#gwPlayOpen{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;background:#3c3489;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer}#gwPlayOpen:hover{background:#534ab7}';
+document.head.appendChild(st);})();</script>
 <script id="gw-player-early">/* 6 Dec 2026 (owner: "make the project a full exe, not mini or sdk"): a game made with File → "Make a Windows app"
    opens this page with window.gwPlayer (from its preload). Then only the stage shows (gw-player-mode at the end of the page) and the
    editor's own shortcuts (Ctrl+S, Ctrl+O, Ctrl+Z…), dropped files and pastes can't reach the hidden editor. */
@@ -30078,19 +30100,20 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
     load.append(msg); document.body.appendChild(load);
   }
   const pct = p => { try { L?.set?.(p); } catch {} };
-  try { const FS = window.GW_FULLSCREEN; if (FS) FS.isOn = () => true; } catch {}   // the sharp-stage layer then draws a big stage at up to 2x, as in full screen
+  try { const FS = window.GW_FULLSCREEN; if (FS) FS.isOn = P.web ? () => !!document.fullscreenElement : () => true; } catch {}   // the sharp-stage layer then draws a big stage at up to 2x, as in full screen (15 Dec 2026: the web player only in full screen)
   /* the stage as big as the window: the stage's own box keeps its normal size (the editor's layout code, mouse and monitors stay
      right) and is moved + scaled with a transform, like the full screen button does */
   function fit() {
     const fr = by('gw154StageFrame'); if (!fr) return;
     fr.style.removeProperty('transform');
     const r = fr.getBoundingClientRect(), w0 = fr.offsetWidth, h0 = fr.offsetHeight, W = innerWidth, H = innerHeight; if (!w0 || !h0) return;
-    const s = Math.min(W / w0, H / h0), dx = (W - w0 * s) / 2 - r.left, dy = (H - h0 * s) / 2 - r.top;
+    /* 15 Dec 2026 (web player, app.html?play): below its bar (44 px), and at its normal size until full screen, like TurboWarp's player */
+    const top = P.web ? 44 : 0, s0 = Math.min(W / w0, (H - top) / h0), s = P.web && !document.fullscreenElement ? Math.min(1, s0) : s0, dx = (W - w0 * s) / 2 - r.left, dy = top + (H - top - h0 * s) / 2 - r.top;
     fr.style.setProperty('transform-origin', '0 0', 'important');
     fr.style.setProperty('transform', `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${s.toFixed(5)})`, 'important');
   }
-  const off = () => { const fr = by('gw154StageFrame'); if (!fr) return false; const r = fr.getBoundingClientRect(), s = Math.min(innerWidth / fr.offsetWidth, innerHeight / fr.offsetHeight);
-    return Math.abs(r.left - (innerWidth - fr.offsetWidth * s) / 2) > 1 || Math.abs(r.top - (innerHeight - fr.offsetHeight * s) / 2) > 1 || Math.abs(r.width - fr.offsetWidth * s) > 1; };
+  const off = () => { const fr = by('gw154StageFrame'); if (!fr) return false; const r = fr.getBoundingClientRect(), top = P.web ? 44 : 0, s0 = Math.min(innerWidth / fr.offsetWidth, (innerHeight - top) / fr.offsetHeight), s = P.web && !document.fullscreenElement ? Math.min(1, s0) : s0;
+    return Math.abs(r.left - (innerWidth - fr.offsetWidth * s) / 2) > 1 || Math.abs(r.top - top - (innerHeight - top - fr.offsetHeight * s) / 2) > 1 || Math.abs(r.width - fr.offsetWidth * s) > 1; };
   let hq = 0; const sharp = () => { clearTimeout(hq); hq = setTimeout(() => { try { window.GW_HQ?.apply?.(); } catch {} }, 300); };
   addEventListener('resize', () => { fit(); sharp(); });
   setInterval(() => { if (off()) { fit(); sharp(); } }, 1000);   // the hidden editor's layout can move the stage's box: put it back
@@ -30116,6 +30139,19 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       window.GW_USERNAME = name;
     } catch {}
   }
+  /* 15 Dec 2026 (web player, app.html?play): green flag, stop and full screen. The buttons press the editor's own (hidden) green flag and
+     stop, so a project starts and stops exactly as in the editor; the focus leaves the button, so keys go to the project */
+  function webBar(info) {
+    if (by('gwPlayBar')) return;
+    const bar = document.createElement('div'); bar.id = 'gwPlayBar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Player');
+    const btn = (id, icon, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
+      b.addEventListener('click', e => { fn(); try { e.currentTarget.blur(); window.focus(); } catch {} }); return b; };
+    const t = document.createElement('span'); t.className = 'gwpb-title'; t.textContent = document.title || info?.title || '';
+    bar.append(btn('gwPlayFlag', 'fa-flag', 'Green flag', () => by('greenFlagBtn')?.click()), btn('gwPlayStop', 'fa-stop', 'Stop', () => by('stopBtn')?.click()), t,
+      btn('gwPlayFull', 'fa-expand', 'Full screen', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch {} }));
+    document.body.appendChild(bar);
+    document.addEventListener('fullscreenchange', () => { const i = by('gwPlayFull')?.querySelector('i'); if (i) i.className = 'fa-solid ' + (document.fullscreenElement ? 'fa-compress' : 'fa-expand'); fit(); sharp(); });
+  }
   // "Close the window when the project stops" (on by default): a "stop all" block, or the project no longer running
   function closeWhenStopped() {
     let armed = false, quiet = 0;
@@ -30134,7 +30170,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       if (!pj?.bytes) throw new Error('the game file is missing.');
       const ok = await window.GW_OPEN_FILE(new File([pj.bytes], pj.name || 'project.sb3'), null, { title: info?.title });
       if (!ok) throw new Error('the game file could not be opened.');
-      applyOptions(info?.options);
+      if (!P.web) applyOptions(info?.options);   // 15 Dec 2026: the web player keeps the project's own settings
       for (const t1 = Date.now(); Date.now() - t1 < 60000;) {
         const C = window.GW_LAZY_COSTUMES; if (!C || C.ready || !C.total) break;
         pct(5 + 95 * C.done / C.total); if (msg) msg.textContent = `Drawing costumes… ${C.done} / ${C.total}`; await wait(100);
@@ -30142,7 +30178,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       pct(100);
       fit(); sharp(); document.documentElement.classList.add('gw-player-ready');
       try { document.activeElement?.blur?.(); window.focus(); } catch {}
-      by('greenFlagBtn')?.click();
+      if (P.web) webBar(info); else by('greenFlagBtn')?.click();   // 15 Dec 2026: the web player waits for its green flag
       if (info?.options?.closeWhenStopped !== false) closeWhenStopped();
       await wait(150);
       if (load) { load.style.opacity = '0'; setTimeout(() => { try { window.GW_LOADER?.stop?.(load); } catch {} load.remove(); }, 260); } else L.hide();
