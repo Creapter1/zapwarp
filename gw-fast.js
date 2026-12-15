@@ -109,13 +109,13 @@
     if (GW.__wsEpoch !== L.ep || GW.__typeEp !== L.te || held()) return false;
     sw(); if (!swLean) return false;
     GW.__act = (GW.__act | 0) + 1;   // like the step: this script ran in this pass (before the "alone" check, which may read it)
-    if (rt.solo1(th)) { GW.__act--; return false; }
+    if (!(swAlone && E.threads.length > 64) && swSolo && !!GW.__frameAt && !GW.__redraw && alone(th)) { GW.__act--; return false; }   // = rt.solo1(th) (sw() was just called)
     const prev = GW.__ctxSprite; GW.__ctxSprite = s; let r = false;
     try { r = L.f(th, rt, L); } catch (e) { console.warn('[G-Warp fast] script stopped by an error', e); stats.lastError = String(e && e.message || e); th.finished = true; r = true; }
     finally { GW.__ctxSprite = prev; }
     if (!r) { GW.__act--; return false; }
     if (rt.mv && mvAt !== GW.__frameAt) { mvAt = GW.__frameAt; rt.mv = 0; GW.refreshVariableMonitors?.(); }   // the monitors are told once a frame (they only queue a redraw)
-    if (s && s.__pen) { const pf = GW.__penFollow; if (pf) pf(s); }
+    if (s) { const st = s.__pen; if (st) { if (!st.down) { st.x = s.x; st.y = s.y; } else { const pf = GW.__penFollow; if (pf) pf(s); } } }   // = the pen wrapper's Pen.follow(s) (a pen that is up only notes where the sprite is)
     stats.leanTurns = (stats.leanTurns || 0) + 1;
     return true;
   };
