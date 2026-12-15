@@ -13985,7 +13985,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     setSmooth(on) { S.smooth = !!on; store.set('gwarp-smooth', on ? 'on' : null); }, setProjectSmooth(on) { S.projectSmooth = on == null ? null : !!on; }, smoothOn: () => (S.projectSmooth != null ? S.projectSmooth : S.smooth), stepMs: () => (target() ? 1000 / target() : 0),
     setShowFps(on) { S.showFps = !!on; store.set('gwarp-show-fps', on ? 'on' : null); placeFps(); },
     setNoFence(on) { S.noFence = !!on; store.set('gwarp-no-fence', on ? 'on' : null); },
-    setNoMiscLimits(on) { S.noMiscLimits = !!on; store.set('gwarp-no-misc-limits', on ? 'on' : null); }
+    setNoMiscLimits(on) { S.noMiscLimits = !!on; store.set('gwarp-no-misc-limits', on ? 'on' : null); },
+    language: () => window.GW_I18N?.current?.() || 'en', setLanguage: c => window.GW_I18N?.set?.(c) // 15 Dec 2026 (owner): language picker (gw-i18n.js keeps the value)
   };
   E.cloneLimit = S.infiniteClones ? Infinity : 300;
   GW.miscLimitsOff = () => GW.__projectMiscLimits === false || !!S.noMiscLimits; // the project's own TurboWarp setting, or yours
@@ -26250,6 +26251,8 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
       fileItem('fa-file-arrow-down', 'Save as…', 'Ctrl+Shift+S', () => { const b = by('gw10SaveAs'); b ? b.click() : window.GW_FILES?.save?.(true); }),
       fileItem('fa-clock-rotate-left', 'Restore a previous version…', '', () => { const b = by('gw10Restore'); b ? b.click() : window.GW_FILES?.openRestore?.(); }),
       h('hr'),
+      fileItem('fa-language', 'Language', window.GW_I18N?.name?.() || 'English', () => window.GW_I18N?.openPicker?.()), // 15 Dec 2026 (owner): language picker
+      h('hr'),
       h('div', { class: 'gw16-sec', text: 'Play together' }),
       fileItem('fa-wifi', 'Host this project on Wi-Fi…', '', () => { if (window.GW?.openLanShareHost) window.GW.openLanShareHost(); else window.GW?.toast?.('Hosting on Wi-Fi does not work in a browser yet.'); }),
       h('hr'), fileItem('fa-palette', 'Customization…', '', () => window.GW_CUSTOMIZE_OPEN?.()), // 15 Dec 2026 (owner): Customization panel
@@ -26276,6 +26279,8 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
     const storeBox = window.GW_PROJECT_SETTINGS?.row?.(); // Dec 7: store the settings in this project, like TurboWarp
     const dk = el => { if (!window.gwApp) el.style.display = 'none'; return el; };   // 10 Dec (ux): these rows do nothing in a web browser
     const body = h('div', { class: 'gw16-settings' },
+      h('div', { class: 'gw8-q-l' }, 'Language'), // 15 Dec 2026 (owner): language picker, the same value as the G menu's
+      h('div', { class: 'gw16-list-bar', style: 'margin:4px 0 14px' }, h('button', { type: 'button', onclick: () => { closeSettings(); window.GW_I18N?.openPicker?.(); } }, window.GW_I('fa-language'), ' ', h('span', { 'data-gwi-name': '', translate: 'no', text: window.GW_I18N?.name?.() || 'English' }), '…')),
       h('label', { class: 'gw8-q-l' }, 'Frame rate', fpsSel),
       h('p', { class: 'gw8-dlg-small', text: 'Scratch projects are made for 30 FPS. Higher rates make games smoother but can be faster than the game expects.' }),
       h('label', { class: 'gw8-q-l', style: 'margin-top:14px' }, 'Private display name', name),
@@ -30719,5 +30724,6 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
   })();
 })();
 </script>
+<script src="gw-i18n.js?v=15790" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
 </body>
 </html>
