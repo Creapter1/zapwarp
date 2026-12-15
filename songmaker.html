@@ -24,12 +24,14 @@
 <div id="gwSoundStudio"><section id="gwSndMain"><div id="gwSndPane-song" class="gw7-pane active"><div id="gwSongArrangerMount"></div></div></section></div>
 <div id="panelSounds" hidden></div><!-- the Instrument Studio builds its (unused, hidden) playground here -->
 <script>
+/* 14 Dec 2026: every sound output works at 48 kHz, the same as in the app (a 96 or 192 kHz headset made every sound 3 to 9 times the work). */
+window.gwAudioContext = o => { const A = window.AudioContext || window.webkitAudioContext, p = Object.assign({}, o); if (!p.sampleRate) p.sampleRate = 48000; try { return new A(p); } catch (e) { delete p.sampleRate; return new A(p); } };
 /* GW_SONG_HOST for the window: no project here, so "Save song to sprite" goes to the open app (GW_SONG_ARRANGER.sendToApp). */
 window.GW_SONG_HOST = (() => {
   let ctx = null, long = false;
   return {
     standalone: true,
-    audioCtx: () => ctx || (ctx = new (window.AudioContext || window.webkitAudioContext)()),
+    audioCtx: () => ctx || (ctx = window.gwAudioContext()),
     studio: () => window.GW_INSTRUMENT_STUDIO,
     notScratch: () => ({ get: () => long, set: on => { long = !!on; } }),
     confirm: (title, text) => window.confirm(title + '\n\n' + text),
@@ -48,9 +50,9 @@ window.GW_SONG_HOST = (() => {
   };
 })();
 </script>
-<script src="gw-instrument-studio.js"></script>
+<script src="gw-instrument-studio.js?v=15781"></script>
 <script src="gw-song-library.js"></script>
-<script src="gw-songmaker.js"></script>
+<script src="gw-songmaker.js?v=15781"></script>
 <script src="gw-song-recipe.js"></script>
 <script src="gw-song-identity.js"></script>
 <script src="gw-song-sb3.js"></script>

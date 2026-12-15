@@ -98,7 +98,7 @@
     const root=+by('gwInstRange').value, box=by('gwInstKeyboard');box.innerHTML='';state.low=root;
     for(let n=0;n<24;n++){const midi=root+n, pc=n%12, octave=Math.floor(midi/12)-1;const b=document.createElement('button');b.type='button';b.className='gw-inst-note'+([1,3,6,8,10].includes(pc)?' sharp':'');b.dataset.midi=String(midi);b.innerHTML=`${NOTES[pc]}${octave}<span>${Math.round(440*Math.pow(2,(midi-69)/12))} Hz</span>`;b.title=`Play ${NOTES[pc]}${octave}`;b.onclick=()=>{state.lastMidi=midi;playInstrumentNote(midi,.52,.92);};box.appendChild(b);}
   }
-  function getContext(){let ac=window.Engine?.audioCtx;if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();if(window.Engine)window.Engine.audioCtx=ac;}if(ac.state==='suspended')ac.resume().catch(()=>{});return ac;}
+  function getContext(){let ac=window.Engine?.audioCtx;if(!ac){ac=window.gwAudioContext?window.gwAudioContext():new (window.AudioContext||window.webkitAudioContext)();if(window.Engine)window.Engine.audioCtx=ac;}if(ac.state==='suspended')ac.resume().catch(()=>{});return ac;}
   function trackName(name){const el=by(name==='melody'?'gwTrackLead':name==='bass'?'gwTrackBass':'gwTrackChords');return el?.value|| (name==='bass'?'Bass':name==='melody'?'Synth Lead':'Electric Piano');}
   function connectEcho(ctx,source,destination,startAt,duration,release,amount){
     const echo=Math.max(0,Math.min(.5,Number(amount)||0));if(echo<=.005)return;

@@ -1238,8 +1238,30 @@
      the app's game-sound context, which asks for the smallest sound buffer (about 10 ms), so a busy moment could run late on some
      headsets. Songs are scheduled ahead anyway, so the Song maker now has its own context with the bigger "playback" buffer;
      game sounds and the instrument keys keep the quick one. */
+  /* 14 Dec, later (owner: still cutting in and out, then stopping, on the Razer only - "the hertz are way too high"): the sound
+     output works at the headset's own rate unless told otherwise, and that rate decides how much work every sound is. Measured on
+     this Song maker: 96 kHz is about 3 times the work of 48 kHz, 192 kHz about 9 times (in 3D / 8D more than a computer can do in
+     time), so the sound breaks up and then stops. Songs now always work at 48 kHz and the computer turns that into the headset's
+     rate, so a song is the same small amount of work on every headset. A sound output that stops anyway is woken up or made again
+     (see keepSound). */
   let songCtx = null;
-  function audio() { const a = songCtx || (songCtx = new AudioContext({ latencyHint: 'playback' })); if (a.state === 'suspended') a.resume().catch(() => {}); return a; }
+  function newSongCtx() {
+    let a; try { a = new AudioContext({ latencyHint: 'playback', sampleRate: 48000 }); } catch (e) { a = new AudioContext({ latencyHint: 'playback' }); }
+    a.onstatechange = () => { if (P.ctx === a && P.out && (a.state === 'suspended' || a.state === 'interrupted')) a.resume().catch(() => {}); }; return a;
+  }
+  function audio() { if (!songCtx || songCtx.state === 'closed') songCtx = newSongCtx(); const a = songCtx; if (a.state !== 'running') a.resume().catch(() => {}); return a; }
+  /* the song's clock must keep going: if it stands still for 2 seconds while a song plays (a headset that went to sleep or was
+     unplugged and plugged in again), the Song maker makes a new sound output and goes on from the part that was playing.
+     Three tries, then it stops and says so. */
+  function keepSound(ctx, now) {
+    const w = performance.now() / 1000, d = P.wd;
+    if (!d || now > d.c + 0.05) { P.wd = { c: now, w }; return false; }
+    if (w - d.w < 2) return false;
+    if (++P.tries > 3) { stop(true); setStatus('The sound stopped and did not come back. Check your headset, then press Play.'); return true; }
+    const part = Math.max(P.from, Math.min(S.parts - 1, P.from + Math.floor(Math.max(0, now - P.t0) / partSeconds())));
+    try { ctx.close(); } catch (e) {} if (songCtx === ctx) songCtx = null;
+    play(part, true); setStatus('The sound stopped, so the song started again from part ' + (part + 1) + '.'); return true;
+  }
   /* (2 Nov, to-do M3): every note of a scheduled part is remembered, so a change you make while the song plays
      (a square, an energy, an instrument) is heard right away: the notes not yet played are taken back and the part is
      scheduled again from "now" on. Notes already ringing keep ringing. */
@@ -1263,12 +1285,15 @@
     }
   }
   window.GW_SONG_LIVE = { now: () => { if (!P.out || !P.ctx) return null; const p = Math.max(0, Math.floor((P.ctx.currentTime - P.t0) / partSeconds()) + P.from); if (p >= S.parts) return null; return { part: p, energy: realEnergy(p) }; }, /* 2 Nov: Grapher the DJ reads this */ resched: reschedLive, info: () => { const n = P.ctx ? P.ctx.currentTime : 0, o = {}; Object.entries(P.rec || {}).forEach(([p, r]) => { o[p] = r.filter(x => x.w > n).length; }); return o; } };
-  function play(fromPart = 0) {
+  function play(fromPart = 0, again = false) {
     stop(true); stopPreview(); P.userLook = false; // 13 Dec: a new play follows the play line again
+    if (!again) P.tries = 0;
     const ctx = audio(), out = ctx.createGain(); out.connect(ctx.destination);
-    const t0 = ctx.currentTime + 0.1; Object.assign(P, { ctx, out, b: buses(ctx, out, t0 - fromPart * partSeconds()), t0, from: fromPart, next: fromPart, rec: {} });
+    const t0 = ctx.currentTime + 0.1; Object.assign(P, { ctx, out, b: buses(ctx, out, t0 - fromPart * partSeconds()), t0, from: fromPart, next: fromPart, rec: {}, wd: null });
     const pump = () => {
       const now = ctx.currentTime;
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
+      if (keepSound(ctx, now)) return;
       while (P.next < S.parts && P.t0 + (P.next - P.from) * partSeconds() < now + 1.2) { P.rec[P.next] = schedRec(ctx, P.b, P.next, P.t0 + (P.next - P.from) * partSeconds(), 0); P.next++; }
       if (P.next >= S.parts && now > P.t0 + (S.parts - P.from) * partSeconds() + 2.2) stop();
     };
