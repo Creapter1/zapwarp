@@ -866,8 +866,21 @@ button.at-btn:hover{border-color:#8b5cf6}
     const ask = async id => { for (const b of ['https://trampoline.turbowarp.org/api/projects/', 'https://trampoline.turbowarp.xyz/api/projects/']) {
         try { const r = await fetch(b + id); if (r.status === 404 || r.status === 451) return null; if (r.ok) return await r.json(); } catch (e) {} } throw new Error('offline'); };
     // 9 Dec 2026: 451 = a project Scratch took down. It is skipped like an unshared one (it used to count as "offline" and paused the strip for 10 s).
-    const find = async () => { for (let i = 0; i < 40; i++) { const id = LO + Math.floor(Math.random() * (HI - LO)), m = await ask(id);
-        if (m && m.author && m.author.username) return { id, t: String(m.title || 'Untitled'), u: String(m.author.username) }; } return null; };
+    // 14 Dec 2026 (owner: the random projects took forever): Scratch's helper answers one number in 1 to 4 seconds and only about
+    // 1 number in 7 is a shared project, so asking one number at a time took 10 to 25 seconds for each card. Now 6 numbers are asked
+    // at the same time, projects found on an earlier visit (last 6 hours) show at once, and a project's details go with the click,
+    // so ZapWarp opens it without asking Scratch again.
+    const SAVED = 'zw-rand-projects', META = 'zw-scratch-meta', hits = [], pool = new Set(), fresh = x => x && Date.now() - x.at < 216e5;
+    const remember = (h, m) => { try {
+        const s = JSON.parse(localStorage.getItem(SAVED) || '[]').filter(x => fresh(x) && x.id !== h.id); s.push({ ...h, at: Date.now() }); localStorage.setItem(SAVED, JSON.stringify(s.slice(-16)));
+        const all = JSON.parse(localStorage.getItem(META) || '{}'); Object.keys(all).forEach(k => { if (Date.now() - all[k].at > 3e5) delete all[k]; });
+        all[h.id] = { at: Date.now(), m: { id: h.id, title: m.title, author: { username: m.author.username }, project_token: m.project_token } }; localStorage.setItem(META, JSON.stringify(all)); } catch (e) {} };
+    try { JSON.parse(localStorage.getItem(SAVED) || '[]').filter(fresh).sort(() => Math.random() - 0.5).forEach(x => hits.push({ id: x.id, t: x.t, u: x.u })); } catch (e) {}
+    const probe = () => { const id = LO + Math.floor(Math.random() * (HI - LO)), p = ask(id).then(m => {
+        if (m && m.author && m.author.username) { const h = { id, t: String(m.title || 'Untitled'), u: String(m.author.username) }; hits.push(h); remember(h, m); } return true; }, () => false);
+      pool.add(p); p.finally(() => pool.delete(p)); };
+    const find = async () => { let bad = 0; for (let i = 0; i < 80 && !hits.length; i++) { while (pool.size < 6) probe();
+        if (await Promise.race(pool)) bad = 0; else if (++bad >= 8) throw new Error('offline'); } return hits.shift() || null; };
     const el = (tag, o) => Object.assign(document.createElement(tag), o);
     const card = p => { const d = el('div', { className: 'proj' }), a = el('a', { className: 'open', href: 'app.html#scratch=' + p.id, target: '_blank', rel: 'noopener', title: `Open “${p.t}” in ZapWarp` });
       a.append(el('img', { src: `https://cdn2.scratch.mit.edu/get_image/project/${p.id}_480x360.png`, alt: '', width: 184, height: 138, decoding: 'async' }), el('b', { textContent: p.t }));
