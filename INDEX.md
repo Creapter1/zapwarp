@@ -48,3 +48,4 @@
 | v15.82.5 | 2026-12-15 | bf27691 | v15.82.5: touching color sees pen drawings like Scratch; online Tiles tab marked Beta; Song maker tags fit |
 | v15.82.6 | 2026-12-15 | bbc5f6c | v15.82.6: costumes and backdrops by number like Scratch, switch backdrop and wait understands next/previous, when timer > runs, old hidden blocks open quietly |
 | v15.82.7 | 2026-12-15 | 7dc3458 | v15.82.7: Customization gets 12 tools from other Scratch editors (accent colour, block colour sets, wallpaper, hide the menu bar, follow the computer, running script glow, bookmarks, green flag order, broadcast diagram, project checker, frame step, stage snapshot), all off by default |
+| v15.82.8 | 2026-12-15 | 7b80d0d | Bug robot: ZapWarp name in its issues and report, newer GitHub actions (checkout and setup-node v5) |
