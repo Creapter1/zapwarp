@@ -5071,7 +5071,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.2',label:'Beta v15.82.2',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.3',label:'Beta v15.82.3',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -30822,6 +30822,38 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
     new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
     ask(); setTimeout(ask, 1500); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+</script>
+<script id="gw-stage-fit">
+/* 15 Dec 2026 (bug hunt): in a narrow window (about 1100 px wide or less) or with long words (German), the stage buttons ran off
+   the right edge and the sprite boxes (Visibility, Size, Direction) ran into each other. Both now make room by themselves: first
+   tighter spacing, then (sprite boxes) two per row. They measure at full size each time, so they never flip back and forth. */
+(() => {
+  'use strict';
+  const over = el => !!el && el.getClientRects().length > 0 && el.scrollWidth > el.clientWidth + 1;
+  const tight = el => over(el) || [...el.children].some(over);
+  const fit = (el, levels) => { if (!el) return; el.classList.remove(...levels); for (const c of levels) { if (!tight(el)) return; el.classList.add(c); } };
+  let raf = 0;
+  const check = () => { raf = 0;
+    fit(document.getElementById('gw154StageToolbar'), ['gw-fit-t1', 'gw-fit-t2']);
+    fit(document.querySelector('#gwStageDock .gw154-sprite-info-grid'), ['gw-fit-t1', 'gw-fit-t2']); };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(check); };
+  const css = document.createElement('style'); css.id = 'gw-stage-fit-css';
+  css.textContent = '#gwStageDock #gw154StageToolbar.gw-fit-t1{gap:4px!important;padding-left:4px!important;padding-right:4px!important}' +
+    '#gwStageDock #gw154StageToolbar.gw-fit-t1 .gw154-tool-group{gap:2px!important}' +
+    '#gwStageDock #gw154StageToolbar.gw-fit-t1 .gw154-stage-btn{padding-left:5px!important;padding-right:5px!important}' +
+    '#gwStageDock #gw154StageToolbar.gw-fit-t2 .gw154-stage-btn{padding-left:3px!important;padding-right:3px!important;letter-spacing:0!important}' +
+    '#gwStageDock .gw154-sprite-info-grid.gw-fit-t1 label{letter-spacing:0!important}' +
+    '#gwStageDock .gw154-sprite-info-grid.gw-fit-t2 > *{grid-column:span 6!important}';
+  document.head.append(css);
+  addEventListener('resize', ask);
+  const watch = (n = 0) => { const T = document.getElementById('gw154StageToolbar'), G = document.querySelector('#gwStageDock .gw154-sprite-info-grid');
+    if (!T || !G) return n < 60 && setTimeout(() => watch(n + 1), 500);
+    // only these two boxes are watched (not the stage: its monitors change many times a second while a project runs)
+    for (const el of [T, G]) { try { new ResizeObserver(ask).observe(el); } catch (e) {} new MutationObserver(ask).observe(el, { childList: true, subtree: true, characterData: true }); }
+    new MutationObserver(ask).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+    ask(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => watch()); else watch();
 })();
 </script>
 <script src="gw-i18n.js?v=15830" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
