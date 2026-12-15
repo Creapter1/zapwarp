@@ -701,6 +701,7 @@ onmessage = e => { const m = e.data;
     return true; };
   try { if (typeof ScriptThread === 'function' && !ScriptThread.prototype.__gwParHold) { const step0 = ScriptThread.prototype.step;
     ScriptThread.prototype.step = function () { const h = HOLD; if (h !== null && h.th !== this && holdOn()) return; return step0.apply(this, arguments); };
+    ScriptThread.prototype.step.__gwStd = 'hold'; ScriptThread.prototype.step.__gwStdIn = step0; GW.__parHold = () => HOLD !== null;   // 15 Dec 2026 (LEAN TURNS in gw-fast.js)
     ScriptThread.prototype.__gwParHold = 1; } } catch (e) {}
   // ...and no frame is drawn (nothing on the stage can change, and the call runs without screen refresh): on a two-core computer the
   // page's frames would take CPU time from the workers. The frame after the answer comes runs as usual.

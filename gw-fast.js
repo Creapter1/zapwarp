@@ -69,9 +69,12 @@
     rt.nx = Math.min(o < 50 ? 56 : ((o >> 3) + 1) << 3, R.LIMIT_OPS + 1) - 1; return false;
   };
   // no other script is running (or waiting): then a loop may go on inside this frame without the trip through the frame loop
+  // 15 Dec 2026 (speed): window.GW and window.Engine are always the same two objects; they are kept here instead of being looked up on window
+  // on every loop pass (a look-up through window costs more than the rest of these checks)
+  let EN = null; const ENG = () => EN || (EN = window.Engine);
   const alone = th => {
-    if (!swAlone) { const G = window.GW; return !(G.__act > 1 || G.__actPrev > 1); }
-    const T = window.Engine.threads, n = T.length; if (n === 1) return T[0] === th; if (n > 64) return false;
+    if (!swAlone) { const G = GW; return !(G.__act > 1 || G.__actPrev > 1); }
+    const T = ENG().threads, n = T.length; if (n === 1) return T[0] === th; if (n > 64) return false;
     for (let i = 0; i < n; i++) { const t = T[i]; if (t !== th && t && !t.finished) return false; } return true;
   };
   /* end of a loop pass: true = pause now.
@@ -80,11 +83,48 @@
      through the frame loop. Checks the clock every 64 passes. Off: window.GW_FAST_SOLO = false */
   /* 10 Dec (speed): the two off switches are read once per frame. Reading a window property nobody set is slow (the browser also
      looks for a page element of that name) and they were read on every pass of every looping script. More than 64 scripts: not alone. */
-  let swAt = -1, swSolo = true, swAlone = true;
-  const sw = () => { const t = window.GW.__frameAt; if (t !== swAt) { swAt = t; swSolo = window.GW_FAST_SOLO !== false; swAlone = window.GW_FAST_ALONE !== false; } };
+  let swAt = -1, swSolo = true, swAlone = true, swLean = true;
+  const sw = () => { const t = GW.__frameAt; if (t !== swAt) { swAt = t; swSolo = window.GW_FAST_SOLO !== false; swAlone = window.GW_FAST_ALONE !== false; swLean = window.GW_FAST_LEAN !== false; } };
   rt.pass = (th, W) => {
-    if (!W) { sw(); if (swAlone && window.Engine.threads.length > 64) return true; const G = window.GW; if (G.__redraw || !swSolo || !G.__frameAt || !alone(th)) return true; if ((++rt.solo & 63) === 0 && performance.now() - G.__frameAt > (G.__work || 12)) return true; return false; }
+    if (!W) { sw(); if (swAlone && ENG().threads.length > 64) return true; const G = GW; if (G.__redraw || !swSolo || !G.__frameAt || !alone(th)) return true; if ((++rt.solo & 63) === 0 && performance.now() - G.__frameAt > (G.__work || 12)) return true; return false; }
     if ((++rt.solo & 63) === 0 && performance.now() - rt.start > R.WARP_MS) { R.heavy(th, rt.start); return true; } return false;
+  };
+  /* 15 Dec 2026 (owner: "several scripts at once run as fast as one"): the frame loop's way to a LEAN TURN (see hotLoop). It does the
+     turn only when the script's step would do exactly this: the standard step (the runner's step with its 4 known wrappers: My Block
+     sprite, fence, pen and gw-warp.js's hold, nothing else), the project running, no wait / say / glide / behaviour, not inside a My
+     Block, the code area and typed values unchanged since the pause, no hold, and the script not alone (then it runs its fast loop).
+     Like the step: the script counts as active, its sprite is the "current sprite" while the pass runs, a pen that is down follows it.
+     GW.__turn also skips a script whose wait is not over (its step would only find that out). true = done here; false = call step(). */
+  let stdHead = null, stdOK = false, mvAt = -1;
+  const chainOK = h => { const seen = new Set(); let f = h, n = 0; while (f && f.__gwStdIn && n < 16) { seen.add(f.__gwStd); f = f.__gwStdIn; n++; }
+    return !!f && f.__gwStd === 'base' && seen.size === n && n === 4 && seen.has('ctx') && seen.has('fence') && seen.has('pen') && seen.has('hold'); };
+  const stdStep = () => { const h = typeof ScriptThread === 'function' ? ScriptThread.prototype.step : null; if (h !== stdHead) { stdHead = h; stdOK = !!h && chainOK(h); } return stdOK ? h : null; };
+  GW.__stdStep = stdStep;
+  const held = () => { const f = GW.__parHold; return f !== undefined && f(); };
+  rt.leanTurn = th => {
+    const L = th.__lp, E = ENG(), h = stdStep();
+    if (h === null || th.step !== h || L.g !== th.__gen || !E.isRunning || E.isPaused || th.finished) return false;
+    if (th.waitUntil || th.waitCondition || th.waitBroadcast || th.motionTween || th.behaviorRuntime || th.callStack.length !== 0) return false;
+    const s = th.sprite; if (s && s.sayUntil) return false;
+    if (GW.__wsEpoch !== L.ep || GW.__typeEp !== L.te || held()) return false;
+    sw(); if (!swLean) return false;
+    GW.__act = (GW.__act | 0) + 1;   // like the step: this script ran in this pass (before the "alone" check, which may read it)
+    if (rt.solo1(th)) { GW.__act--; return false; }
+    const prev = GW.__ctxSprite; GW.__ctxSprite = s; let r = false;
+    try { r = L.f(th, rt, L); } catch (e) { console.warn('[G-Warp fast] script stopped by an error', e); stats.lastError = String(e && e.message || e); th.finished = true; r = true; }
+    finally { GW.__ctxSprite = prev; }
+    if (!r) { GW.__act--; return false; }
+    if (rt.mv && mvAt !== GW.__frameAt) { mvAt = GW.__frameAt; rt.mv = 0; GW.refreshVariableMonitors?.(); }   // the monitors are told once a frame (they only queue a redraw)
+    if (s && s.__pen) { const pf = GW.__penFollow; if (pf) pf(s); }
+    stats.leanTurns = (stats.leanTurns || 0) + 1;
+    return true;
+  };
+  GW.__turn = th => {
+    if (th.__lp != null) return rt.leanTurn(th);
+    const w = th.waitUntil; if (!w || !(GW.__tNow < w) || GW.__tIn !== true) return false;
+    const h = stdStep(); if (h === null || th.step !== h || held()) return false;
+    const s = th.sprite; if (s && s.__pen) { const pf = GW.__penFollow; if (pf) pf(s); }   // the step's pen wrapper does this even for a waiting script
+    return true;
   };
   /* 7 Dec 2026 (owner: "forever turn 15 degrees, add another turn block - it should spin faster right away, like TurboWarp"):
      LIVE EDITS. Made code is written once, so a running loop kept the inside it had when it started. Now a forever loop looks, after
@@ -111,7 +151,7 @@
   GW.__warpMark = GW.__warpMark || (t => { const a = GW.__warpLong || (GW.__warpLong = []); a.push(t); if (a.length > 64) a.shift(); GW.__warpLongAt = t; });
   rt.hot = (ahead) => { const t = performance.now(); if (t + (ahead > 0 ? ahead : 0) - rt.start > R.WARP_MS) { GW.__warpMark(t); return true; } return false; };
   // not warp: may a loop go on inside this frame without a pause? (the same rules as rt.pass: no redraw asked, no other script running)
-  rt.solo1 = th => { sw(); if (swAlone && window.Engine.threads.length > 64) return false; const G = window.GW; return swSolo && !!G.__frameAt && !G.__redraw && alone(th); };
+  rt.solo1 = th => { sw(); if (swAlone && ENG().threads.length > 64) return false; const G = GW; return swSolo && !!G.__frameAt && !G.__redraw && alone(th); };
   // not warp: this frame's script time (or this turn's 10 ms) is used up
   rt.soloUp = () => { const t = performance.now(), G = window.GW; return t - G.__frameAt > (G.__work || 12) || t - rt.start > R.FRAME_MS; };
   // a hot loop stopped for time: pause now (warp: the same note as the block counter gives)
@@ -348,6 +388,15 @@
     const PASS = `if(th.finished)${RET}if(rt.pass(th,W))${Y}`;
     const condSrc = b => { const sl = GW.ownParts(b).bool, e = ref(b); const x = sl && !b.getAttribute('data-condition') ? slotEx(b, sl, 'boolean') : null; return x === null ? `(FL(),rt.cond(th,${e}))` : `(ok?(${B_(x)}?1:0):(FL(),rt.cond(th,${e})))`; };
     const COND = (v, src) => `for(;;){${v}=${src};if(${v}!==2)break;${Y}}`;
+    /* 15 Dec 2026 (LEAN TURNS, see hotLoop): an inside a lean turn can do: only set / change / if / if else, at most 50 blocks (so the
+       block counter of the normal path never pauses in the middle of one pass) */
+    const leanable = (c, n) => { for (const k of (c ? R.kids(c) : [])) { const t = k.dataset.type || ''; if (++n.k > 50) return false;
+      if (t === 'if' || t === 'if_else') { if (!leanable(R.thenBody(k), n) || (t === 'if_else' && !leanable(R.elseBody(k), n))) return false; }
+      else if (t !== 'set_var' && t !== 'change_var') return false; } return true; };
+    // the pause at the end of a pass of such a loop: the same pause, plus the note for the frame loop (only for a script that is not inside a
+    // My Block, while the made values are good, not in warp, and when every variable has its place)
+    const leanPass = (hr, v, rep) => { const L = 'LL' + hr.lean.i;
+      return `if(th.finished)${RET}if(rt.pass(th,W)){FL();if(okT&&!W&&${hr.cond}&&th.callStack.length===0){${hr.lean.regs}${L}.ep=e0;${L}.g=th.__gen;${rep ? `${L}.n=${v};` : ''}th.__lp=${L};yield;th.__lp=null;${rep ? `${v}=${L}.n;` : ''}}else yield;RS();}`; };
     let uid = 0;
     const VN = new Map(), LN = new Map(), PN = new Map();
     let CA = null;                                                         // name -> bit of the variables kept in locals (null: none)
@@ -532,12 +581,13 @@
       if (!isVar && !isList) return null;
       let m; try { m = madeVals(b, t, isVar); } catch (e) { if (window.GW_FAST_DEBUG) console.log('[hot] madeVals threw', String(e && e.stack || e).slice(0, 300)); throw e; } if (!m) { if (window.GW_FAST_DEBUG) console.log('[hot] madeVals null'); return null; } const { vals, nm } = m;
       if (isVar) { const k = REF.v(nm), B = CA.get(nm); if (!B) { if (window.GW_FAST_DEBUG) console.log('[hot] no bit', nm, [...CA.keys()].join('|')); return null; } const h = HOT.uv(nm, k, B, true), x = vals[0];
-        if (t === 'set_var') { HOT.w2(nm, x.t === 'n' || x.t === 'N' ? x.t : 'x'); return `${h}=${x.c};`; }
+        const gl = s => (HOT.gl ? `th.__gwLast=${ref(b)};${s}D${k.slice(1)}=1;` : s);   // 15 Dec 2026: a lean turn's inside (see LEAN TURNS) notes the block and the write, like the normal path
+        if (t === 'set_var') { HOT.w2(nm, x.t === 'n' || x.t === 'N' ? x.t : 'x'); return gl(`${h}=${x.c};`); }
         const c = x.k !== undefined && x.t === 'n' && !Object.is(numOf(x.k), -0) && Number.isFinite(numOf(x.k)), ty = HOT.ty && HOT.ty.get(nm);
         HOT.w2(nm, c ? 'n' : 'N');
         // change by: Scratch's number of the variable (text "Infinity" is Infinity, other text and NaN are 0). (+v||0) is the same number
         // when the amount is a plain number other than -0; a variable known to hold a number is used as it is (NaN still counts as 0)
-        return ty === 'n' ? `${h}=${h}+${N_(x)};` : ty === 'N' ? `${h}=(${h}===${h}?${h}:0)+${N_(x)};` : c && window.GW_CHANGE_INF !== false ? `${h}=(+${h}||0)+${N_(x)};` : `${h}=cn(${h})+${N_(x)};`; }
+        return gl(ty === 'n' ? `${h}=${h}+${N_(x)};` : ty === 'N' ? `${h}=(${h}===${h}?${h}:0)+${N_(x)};` : c && window.GW_CHANGE_INF !== false ? `${h}=(+${h}||0)+${N_(x)};` : `${h}=cn(${h})+${N_(x)};`); }
       const a = REF.lw(nm); if (!/^HA\d+$/.test(a)) return null; const e = ref(b), ix = x => (x.k !== undefined ? S_(x) : x.c);
       /* 30 Nov (speed): a worked-out number goes into the list as a number, like Scratch (was: always as text). Typed values and text stay text;
          Infinity, NaN and -0 stay text too, so saving and undo (JSON) keep them. Off: window.GW_LIST_NUM = false */
@@ -578,8 +628,10 @@
       HOT = hotNew(); let hb = null, hc = null, H = null;
       let hb2 = null, hc2 = null;
       const hcond = () => { const sl = GW.ownParts(b).bool, x = sl && !b.getAttribute('data-condition') ? slotEx(b, sl, 'boolean') : null; return x === null ? null : B_(x); };
+      let hbL = null;   // 15 Dec 2026: the inside of a lean turn (see LEAN TURNS below)
       try { hb = hbody(R.thenBody(b));
         if (hb !== null && kind === 'u') { hc = hcond(); if (hc === null) hb = null; }
+        if (hb !== null && leanable(R.thenBody(b), { k: 0 })) { HOT.gl = true; try { hbL = hbody(R.thenBody(b)); } finally { HOT.gl = false; } }
         /* from the 2nd pass on, a variable that every way through the inside sets or changes to a number holds a number: the fast passes
            use it as one (pass 1 runs the plain version, so the starting value can be anything). Off: window.GW_FAST_KINDS = false */
         if (hb !== null && window.GW_FAST_KINDS !== false) { const ty = new Map(); for (const n of defW(R.thenBody(b))) { const t = HOT.wt.get(n); if (t === 'n' || t === 'N') ty.set(n, t); }
@@ -594,6 +646,22 @@
         st.push(`a${k}:null`); cs.push(`HA${k}=o.a${k}`); put.push(`o.a${k}=${a};`); if (o.w) lw = true; }
       for (const m of H.x) { st.push(`${m}:null`); cs.push(`${m}=o.${m}`); put.push(`o.${m}=${m};`); }
       if (H.mv) cond.push('W');
+      /* 15 Dec 2026 (owner: "several scripts at once run as fast as one"; 4 scripts ran 7x slower than in TurboWarp): LEAN TURNS.
+         When other scripts run too, a loop pauses at the end of every pass, and the next pass went through the whole step of the script
+         (6 functions), the made code's pause and its checks. Now, when such a loop pauses (its inside is only set / change / if / if else on
+         variables kept in locals), the made code leaves a small note on the script (th.__lp): its variables' places and the code area it
+         was made for. The frame loop then does the script's next turn with LF (one pass of the same inside, exactly what the made code
+         would do: its condition first, then the pass, the same variables written, the same block noted) without waking the made code.
+         Anything else (the condition came true, the last pass of a repeat, the code area changed, a wait, warp, a My Block, the pen,
+         a sprite saying something, or the script is alone and would run its fast loop) goes the normal way. Off: window.GW_FAST_LEAN = false */
+      let lean = null;
+      if (hbL !== null && !H.mv && !H.l.size && !H.x.size && (kind === 'r' || !/\brnd\(/.test(hc))) {
+        const dl = [], svL = [], regs = [];
+        for (const [n, o] of H.v) { const k = o.k.slice(1); dl.push(`H${k}=(_v=L.${o.k}[${S(n)}])!==undefined?_v:vg(th,${S(n)})`);   /* = rd(), with the name written in */ regs.push(`LL${i}.${o.k}=${o.k};`); if (o.w) { dl.push(`D${k}=0`); svL.push(`if(D${k}!==0){L.${o.k}[${S(n)}]=H${k};w=1;}`); } }
+        HF.push(`const LF${i}=(function LF${i}(th,rt,L){${kind === 'r' ? 'if(L.n<2)return false;' : ''}let _t,_k,_v,w=0${dl.length ? ',' + dl.join(',') : ''};${kind === 'u' ? `if(${hc})return false;` : ''}${hbL}${svL.join('')}if(w!==0)rt.mv=1;${kind === 'r' ? 'L.n--;' : ''}return true;});`);
+        lean = { i, regs: regs.join(''), decl: `const LL${i}={f:LF${i},g:null,ep:-1,te:${TE},n:0${[...H.v.values()].map(o => ',' + o.k + ':null').join('')}};` };
+        stats.lean = (stats.lean || 0) + 1;
+      }
       const UP = 'if(o.w?rt.hot():rt.soloUp())break;';
       /* a counted loop that adds to a list once per pass, and touches that list nowhere else, makes room for all the passes first and
          writes by position (one big block instead of many growing ones); the length is put right on every way out. Off: window.GW_LIST_PRESIZE = false */
@@ -605,7 +673,7 @@
         : `${hb}if(${hc})r=1;else L:for(;;){for(let c=4096;c>0;c--){${hb2}if(${hc2}){r=1;break L;}}${UP}}`;
       HF.push(`const HO${i}={n:0,r:0,w:false${st.length ? ',' + st.join(',') : ''}};const HF${i}=(function HF${i}(th,rt,o){let n=o.n,r=2,_t,_k${ld.length ? ',' + ld.join(',') : ''};${cs.length ? 'const ' + cs.join(',') + ';' : ''}` +
         `${loop}o.n=n;o.r=r;${sv.join('')}});`);
-      return { cond: cond.length ? cond.join('&&') : 'true',
+      return { lean, cond: cond.length ? cond.join('&&') : 'true',
         code: `{th.__gwLast=${ref(kids[0])};${pre.join('')}const o=HO${i};o.n=${kind === 'r' ? v : 0};o.w=W;${put.join('')}HF${i}(th,rt,o);${v}=${kind === 'r' ? 'o.n' : 'o.r'};${get.join('')}${wb ? `dm|=${wb};` : ''}${wb2 ? `dn|=${wb2};` : ''}${lw ? 'rt.ml=1;' : ''}}` };
     }
     function stmt(b) {
@@ -619,10 +687,10 @@
           const hd = (k === null ? `let ${v};${get}` : `let ${v}=okT?${k}:null;if(${v}===null)${get}`) + TICK, hr = hotLoop(b, 'r', v);
           const LAST = `if(window.GW_REPEAT_LAST_YIELD!==false){${PASS}}`;
           const hot = hr ? `if(okT&&${hr.cond}&&(W||rt.solo1(th))){${hr.code}if(${v}<=0){${LAST}break;}if(th.finished)${RET}if(rt.pause(th,W))${Y}continue;}` : '';
-          return `${hd}if(${v}>0)for(;;){${hot}${body(R.thenBody(b))}\nif(--${v}<=0){${LAST}break;}${PASS}}`; }
+          return `${hd}${hr && hr.lean ? hr.lean.decl : ''}if(${v}>0)for(;;){${hot}${body(R.thenBody(b))}\nif(--${v}<=0){${LAST}break;}${hr && hr.lean ? leanPass(hr, v, true) : PASS}}`; }
         case 'repeat_until': { const c = condSrc(b); return window.GW_UNTIL_AFTER_YIELD === false ? `let ${v};${COND(v, c)}${TICK}if(!${v})for(;;){${body(R.thenBody(b))}\n${COND(v, c)}if(${v})break;${PASS}}`
           : (() => { const hr = hotLoop(b, 'u', v), hot = hr ? `if(okT&&${hr.cond}&&(W||rt.solo1(th))){${hr.code}if(${v}===1)break;if(th.finished)${RET}if(rt.pause(th,W))${Y}${COND(v, c)}if(${v})break;continue;}` : '';
-            return `let ${v};${COND(v, c)}${TICK}if(!${v})for(;;){${hot}${body(R.thenBody(b))}\n${PASS}${COND(v, c)}if(${v})break;}`; })(); }
+            return `let ${v};${hr && hr.lean ? hr.lean.decl : ''}${COND(v, c)}${TICK}if(!${v})for(;;){${hot}${body(R.thenBody(b))}\n${hr && hr.lean ? leanPass(hr, v, false) : PASS}${COND(v, c)}if(${v})break;}`; })(); }
         case 'if': return `let ${v};${COND(v, condSrc(b))}${TICK}if(${v}){${body(R.thenBody(b))}}`;
         case 'if_else': return `let ${v};${COND(v, condSrc(b))}${TICK}if(${v}){${body(R.thenBody(b))}}else{${body(R.elseBody(b))}}`;
         case 'call_custom': { const lf = leafCall(b), ca = callArgs(b), cl = ca === null ? `rt.call(th,${ref(b)})` : `(okT&&rt.cok(th,${ref(b)},${ca[0]})?rt.callA(th,${ref(b)}${ca[1]}):rt.call(th,${ref(b)}))`; const real = `let ${v},${v}d=th.callStack.length;${FLc}for(;;){${v}=${cl};if(${v}!==0)break;${Y}}${TICK}` + (REC ? `if(${v}!==1&&!W&&rt.rc(th)&&rt.pass(th,W))${Y}` : '') +
@@ -728,6 +796,7 @@
     const o = rt.ops, nx = rt.nx, s = rt.start; rt.ops = 0; rt.nx = 50; rt.start = start; let r;
     const w0 = !!(th.callStack && th.callStack.length && th.callStack.some(wf)), t0 = start;
     try { r = th.__gen.next(); } catch (e) { console.warn('[G-Warp fast] script stopped by an error', e); stats.lastError = String(e && e.message || e); th.finished = true; r = null; }
+    if (rt.ops > 55 && GW.__tIn === true) GW.__tNow = performance.now();   // 15 Dec 2026 (owner: several scripts at once): a long turn moves the frame loop's kept time on (see ScriptThread.step)
     rt.ops = o; rt.nx = nx; rt.start = s;
     // 8 Dec 2026: a long step inside a "run without screen refresh" block is long because the project asked for it (see rt.hot)
     if (w0 || (th.callStack && th.callStack.length)) { const t = performance.now(); if (t - t0 > 50 && (w0 || th.callStack.some(wf))) GW.__warpMark(t); }
@@ -758,7 +827,12 @@
   // written when the first script of the run starts (the click itself changes the code area once, which would make code written
   // during the click out of date)
   let premakeDue = false;
-  addEventListener('click', e => { try { if (e.target && e.target.closest && e.target.closest('#greenFlagBtn')) premakeDue = true; } catch (x) {} }, true);
+  /* 15 Dec 2026 (speed): Engine is kept by the browser in its slow "dictionary" form (its variables / lists became getters at start), so every
+     Engine.isRunning, Engine.threads, Engine.__clk ... was a table search (the timer block alone made 6 of them). Being the prototype of a
+     throw-away object makes the browser turn it back into its fast form. Nothing about Engine changes. At start and at every green flag. */
+  const fastE = () => { try { const o = Object.create(ENG()); for (let i = 0; i < 3; i++) void o.__gwNone; } catch (x) {} };
+  fastE();
+  addEventListener('click', e => { try { if (e.target && e.target.closest && e.target.closest('#greenFlagBtn')) { premakeDue = true; fastE(); } } catch (x) {} }, true);
   window.GW_FAST = { version: '3.1', start, drive, stats, on, expr, premake };
   /* 9 Dec 2026 (A3, freezes in GTA_ONLINE / Glitch Hunt / Factory 3D: the made code of a script or My Block was written at its first run,
      in the middle of the game). While the editor sleeps (project stopped, no input for 1.5 s, see GW_IDLE in gw-run-throttle.js) the code of
