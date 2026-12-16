@@ -5072,7 +5072,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.16',label:'Beta v15.82.16',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.17',label:'Beta v15.82.17',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -12740,7 +12740,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       let first = null, prev = null;
       for (const b of blocks) {
         let k;
-        if (window.GW_V1571 && (b.classList.contains('gw-reporter-block') || b.classList.contains('gw-boolean-block')) && !b.querySelector(':scope > .block-c-body')) { const node = window.GW_V1571.nodeFromBlock(b); k = node ? reporter(node, prev || parent) : null; }
+        if (window.GW_V1571 && (b.classList.contains('gw-reporter-block') || b.classList.contains('gw-boolean-block')) && !b.querySelector(':scope > .block-c-body')) { const node = window.GW_V1571.nodeFromBlock(b); k = node ? reporter(node, prev || parent) : null;
+          if (!k && b.dataset.extId && b.dataset.opcode) k = command(b, prev || parent); } // 16 Dec 2026 (all-extensions test): a loose reporter from an extension was left out of the saved file
         else k = command(b, prev || parent);
         if (!k) continue;
         b.__gwExpId = k; // 6 Dec: a comment on this block is saved as a Scratch block comment
@@ -15961,8 +15962,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const KNOWN_URL = slug => `https://extensions.turbowarp.org/${slug}.js`;
   function extIdsInWorkspace() { const ids = new Set(); document.querySelectorAll('#workspaceCanvas .scratch-block[data-ext-id]').forEach(b => ids.add(b.dataset.extId)); (window.GW_EXT_NODES || new Set()).forEach(x => ids.add(x)); return ids; }
   // extensions G-Warp runs itself (fully or partly): their few missing blocks stay marked instead of downloading the original
-  const OWN_RUN = new Set(['DTcameracontrols', 'lmsLooksPlus', 'lmsclonesplus', 'runtimeoptions', 'lmsSoundExpanded', 'cubesterKeySimulation', 'strings', 'tw', 'griffpatch', 'layerExplorer', 'customanglelist']);
+  /* 16 Dec 2026 (all-extensions save/reopen test): Looks Plus, Clones Plus, Runtime Options, Sound Expanded and Text came back with their blocks marked
+     as missing. A block still here as an extension block is one ZapWarp does not run itself, so the original is loaded again, as when it was added
+     from the gallery. Only the ones the gallery shows as "Built in" stay ZapWarp's own. */
+  const OWN_RUN = new Set(['DTcameracontrols', 'cubesterKeySimulation', 'tw', 'griffpatch', 'layerExplorer', 'customanglelist']);
   async function loadForProject(r) {
+    // 16 Dec 2026: a Scratch extension the project uses (micro:bit, Video Sensing...) gets its blocks section back, as the gallery's "Add blocks" does (Pen, Music and Text to Speech always have theirs)
+    [...extIdsInWorkspace()].filter(id => BUILTIN[id] && !['pen', 'music', 'text2speech'].includes(id) && !registry.has(id) && NATIVE.get(id)?.obj).forEach(id => { const pt = window.GW_EXT_TRUSTED; window.GW_EXT_TRUSTED = true; try { window.Scratch.extensions.register(NATIVE.get(id).obj); markWorkspace(id); } catch (e) { console.warn('[extension]', id, e); } finally { window.GW_EXT_TRUSTED = pt; } });
     const need = new Set([...extIdsInWorkspace()].filter(id => !NATIVE.has(id) && !registry.has(id) && !OWN_RUN.has(id)));
     [...extIdsInWorkspace()].filter(id => OWN_RUN.has(id)).forEach(id => health()?.note?.('ext-partial:' + id, `Some blocks of “${id}” are not in ZapWarp yet; ZapWarp runs the rest itself (see the list above). They are kept and marked.`));
     if (!need.size) return;
@@ -18697,14 +18703,15 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
        3. vector (SVG) costumes are drawn again from their vector data when they appear bigger
           than their stored picture, so they stay sharp when zoomed or made large.
      Scripts, coordinates, collisions and saving don't change: everything still works in the
-     480 × 360 stage space. Big projects may run slower, so it is off by default. */
+     480 × 360 stage space. Big projects may run slower.
+     16 Dec 2026 (owner: "HQ is supposed to be on by default"): on unless you switch it off (saved as 'off'; an old 'on' still means on). */
   const E = window.Engine, GW = window.GW;
   if (!E || !GW) { console.warn('[hq] G-Warp core missing'); return; }
   const by = id => document.getElementById(id);
   const toast = m => { try { GW.toast?.(m); } catch {} };
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} } };
   const KEY = 'gwarp-max-quality', CAP = 4;
-  const S = { user: store.get(KEY) === 'on', k: 1, pending: 0 };
+  const S = { user: store.get(KEY) !== 'off', k: 1, pending: 0 };
   const SF = { cap: CAP, low: 0, t: 0, n: 0, check: 0, before: 0, prevCap: CAP, done: false, told: false }; // "smooth first" (see below)
   const on = () => S.user || GW.__projectHQ === true;
 
@@ -18802,7 +18809,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
 
   function set(v) {
     SF.cap = CAP; SF.done = false; SF.check = 0; // the user chose: the stage is as sharp as asked again
-    S.user = !!v; store.set(KEY, S.user ? 'on' : null);
+    S.user = !!v; store.set(KEY, S.user ? null : 'off');
     if (!S.user && GW.__projectHQ === true) GW.__projectHQ = undefined; // turning it off wins over the project's setting
     apply(true);
     toast(on() ? `Max quality render on: the stage is drawn at ${Math.round(480 * S.k)} × ${Math.round(360 * S.k)}.` : 'Max quality render off: the stage is drawn at 480 × 360.');
