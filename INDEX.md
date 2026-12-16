@@ -55,3 +55,4 @@
 | v15.82.12 | 2026-12-15 | 6ef5900 | v15.82.12: moving editor wallpapers (G logo rain, G-Spark sparks, electric lines) that stop by themselves while a project runs slowly |
 | v15.82.13 | 2026-12-15 | f3ba1b2 | Version 15.82.13: Category + buttons in this week's list |
 | v15.82.14 | 2026-12-15 | 41905d4 | Version 15.82.14: a permission question asked while an extension starts names that extension |
+| v15.82.15 | 2026-12-15 | 5a070ba | Version 15.82.15: the Unverified question for a helper extension says which extension needs it |

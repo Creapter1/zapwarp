@@ -1,0 +1,43 @@
+{
+  "about": "15 Dec 2026 (owner): ZapWarp's Customization panel. Every option is customize/<id>.js and is loaded only when it is switched on. kind \"app\" = a switch ZapWarp already has (no file).",
+  "version": 1,
+  "updated": "2026-12-15",
+  "ways": [
+    { "id": "zapwarp", "name": "ZapWarp way", "text": "ZapWarp’s own electric look. The default.", "scratch-blocks": false, "extras": [] },
+    { "id": "scratch", "name": "Scratch way", "text": "Scratch’s blue top bar and Scratch-style blocks. No extras, just like Scratch.", "color": "#4c97ff", "scratch-blocks": true, "extras": [] },
+    { "id": "turbowarp", "name": "TurboWarp way", "text": "TurboWarp’s red top bar, Scratch-style blocks and a few TurboWarp helpers.", "color": "#ff4c4c", "scratch-blocks": true, "extras": ["hide-stage", "arrow-numbers", "confirm-delete"] },
+    { "id": "penguinmod", "name": "PenguinMod way", "text": "PenguinMod’s light blue top bar, Scratch-style blocks and the most helpers.", "color": "#009ccc", "scratch-blocks": true, "extras": ["hide-stage", "arrow-numbers", "confirm-delete", "fade-loose", "snap-grid"] }
+  ],
+  "options": [
+    { "id": "scratch-blocks", "kind": "app", "category": "look", "icon": "fa-puzzle-piece", "name": "Scratch-style blocks", "text": "Solid C-blocks with white text, like Scratch. (This was “Look like Scratch”.)" },
+    { "id": "compact", "category": "look", "icon": "fa-compress", "name": "Compact editor", "text": "A thinner top bar and tighter buttons, so the code area gets more room." },
+    { "id": "square-stage", "category": "look", "icon": "fa-square", "name": "Square stage corners", "text": "The stage gets sharp corners instead of round ones." },
+    { "id": "two-columns", "category": "look", "icon": "fa-table-columns", "name": "Two-column categories", "text": "The block categories on the left sit in two columns, so all of them fit on small screens." },
+    { "id": "square-inputs", "category": "look", "icon": "fa-i-cursor", "name": "Square block inputs", "text": "The white number and text boxes in blocks get square corners." },
+    { "id": "stage-left", "category": "extras", "icon": "fa-arrow-right-arrow-left", "name": "Stage on the left", "text": "The stage and your sprites move to the left side, the code to the right." },
+    { "id": "hide-stage", "category": "extras", "icon": "fa-eye-slash", "name": "Hide stage button", "text": "A button above the stage hides the stage and sprites, so the code area gets the whole width." },
+    { "id": "hide-delete", "category": "extras", "icon": "fa-trash", "name": "Hide the delete buttons", "text": "No small × on the selected sprite. Right-click a sprite to delete it." },
+    { "id": "fade-loose", "category": "extras", "icon": "fa-ghost", "name": "Fade loose blocks", "text": "Scripts without a hat block on top never run, so they look see-through." },
+    { "id": "confirm-delete", "category": "advanced", "icon": "fa-circle-question", "name": "Ask before deleting a sprite", "text": "Deleting a sprite asks “Are you sure?” first." },
+    { "id": "snap-grid", "category": "advanced", "icon": "fa-border-all", "name": "Snap scripts to grid", "text": "A script you drop in the code area lines up on an invisible grid, so scripts stay neat." },
+    { "id": "arrow-numbers", "category": "advanced", "icon": "fa-arrows-up-down", "name": "Arrow keys change numbers", "text": "In a number box of a block, Up and Down add or take away 1 (Shift: 10, Alt: 0.1)." },
+    { "id": "save-picture", "category": "advanced", "icon": "fa-image", "name": "Save a script as a picture", "text": "Right-click a script and pick “Save as picture” to get a PNG of it." },
+    { "id": "hide-menubar", "category": "look", "icon": "fa-window-maximize", "name": "Hide the menu bar", "text": "The top bar slides away and comes back when the mouse is near the top. Idea from AstraEditor and RemixWarp." },
+    { "id": "follow-system", "category": "look", "icon": "fa-circle-half-stroke", "name": "Follow the computer", "text": "Light or dark, the same as your computer's setting. Idea from ClipCC." },
+    { "id": "run-glow", "category": "helpers", "icon": "fa-lightbulb", "name": "Running script glow", "text": "Scripts that are running light up, like in Scratch. Idea from TurboWarp, RemixWarp and PenguinMod." },
+    { "id": "bookmarks", "category": "helpers", "icon": "fa-bookmark", "name": "Code bookmarks", "text": "Save spots in your code and jump back to them. Idea from AstraEditor, MistWarp and RemixWarp." },
+    { "id": "flag-order", "category": "project", "icon": "fa-flag", "name": "Green flag order", "text": "Numbers show which script starts first when you press the green flag. Idea from MistWarp and RemixWarp." },
+    { "id": "broadcast-map", "category": "project", "icon": "fa-tower-broadcast", "name": "Broadcast diagram", "text": "Shows who sends and who gets each message. Idea from TurboWarp Plus Editor and RemixWarp." },
+    { "id": "project-check", "category": "project", "icon": "fa-clipboard-check", "name": "Project checker", "text": "Finds unused variables, loose scripts and very long scripts. Idea from AstraEditor and RemixWarp." },
+    { "id": "frame-step", "category": "project", "icon": "fa-forward-step", "name": "Frame step", "text": "While paused, go forward one frame at a time. Idea from MistWarp and RemixWarp." },
+    { "id": "stage-snapshot", "category": "project", "icon": "fa-camera", "name": "Stage snapshot", "text": "A button on the stage that copies a picture of it. Idea from Bilup, MistWarp and RemixWarp." },
+    { "id": "accent", "category": "look", "icon": "fa-droplet", "name": "Accent colour", "text": "ZapWarp's purple highlights take another colour. Idea from TurboWarp, MistWarp and RemixWarp.", "choices": [ { "id": "red", "name": "Red (TurboWarp)" }, { "id": "blue", "name": "Blue (Scratch)" }, { "id": "teal", "name": "Teal (PenguinMod)" }, { "id": "green", "name": "Green" }, { "id": "orange", "name": "Orange" }, { "id": "pink", "name": "Pink" } ]},
+    { "id": "block-colours", "category": "look", "icon": "fa-swatchbook", "name": "Block colour sets", "text": "Other colours for the blocks. Projects stay the same. Idea from TurboWarp, Unsandboxed and ClipCC.", "choices": [ { "id": "contrast", "name": "High contrast" }, { "id": "dark", "name": "Dark" }, { "id": "scratch2", "name": "Scratch 2.0" } ]},
+    { "id": "wallpaper", "category": "look", "icon": "fa-image", "name": "Editor wallpaper", "text": "A picture behind the code area, see-through so blocks stay easy to read. Moving ones stop by themselves while a project runs slowly. Idea from AstraEditor, 02Engine and MistWarp.", "choices": [ { "id": "glow", "name": "ZapWarp glow" }, { "id": "night", "name": "Night sky" }, { "id": "sunset", "name": "Sunset" }, { "id": "ocean", "name": "Ocean" }, { "id": "forest", "name": "Forest" }, { "id": "g-rain", "name": "Moving: G logo rain" }, { "id": "sparks", "name": "Moving: G-Spark sparks" }, { "id": "electric", "name": "Moving: electric lines" }, { "id": "own", "name": "My own picture…", "file": "image" } ]},
+    { "id": "add-by-typing", "category": "helpers", "icon": "fa-keyboard", "name": "Add a block by typing", "text": "Ctrl+Space over the code area: type a block's name, press Enter, and it is added there. Idea from TurboWarp." },
+    { "id": "block-pins", "category": "helpers", "icon": "fa-thumbtack", "name": "Block pinning", "text": "Right-click a block in the block list to pin it: pinned blocks stay in view at the bottom of the list, one click adds them. Idea from PenguinMod, AstraEditor and RemixWarp." },
+    { "id": "minimap", "category": "helpers", "icon": "fa-map", "name": "Code minimap", "text": "A small map of this sprite's scripts in the corner of the code area. Click it to go there. Idea from RemixWarp and TurboWarp Plus Editor." },
+    { "id": "scratch-only", "category": "project", "icon": "fa-cat", "name": "Scratch-only blocks", "text": "The block list hides ZapWarp's own extra blocks (camera, tiles, behaviors, animation, HTTP), so what you make also opens in Scratch. Blocks already in your project keep working. Idea from ClipCC, MistWarp and RemixWarp." },
+    { "id": "category-plus", "category": "extras", "icon": "fa-circle-plus", "name": "Category + buttons", "text": "A + next to Motion, Looks and the other categories in the block list shows the extensions that add blocks to that category. Idea from PenguinMod and DinosaurMod." }
+  ]
+}

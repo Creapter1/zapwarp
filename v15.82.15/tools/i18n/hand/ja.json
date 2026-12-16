@@ -1,0 +1,519 @@
+{
+"blocks": {
+"angle_costume": [
+"%1 を角度 %3 でいちばん近い %2 にする"
+],
+"behavior_change_attr": [
+"ふるまいの属性 %1 を %2 ずつ変える"
+],
+"behavior_event_actor_name": [
+"ぶつかったアクターの名前"
+],
+"behavior_event_tile": [
+"ぶつかったタイルの番号"
+],
+"behavior_get_attr": [
+"ふるまいの属性 %1"
+],
+"behavior_set_attr": [
+"ふるまいの属性 %1 を %2 にする"
+],
+"cam_change_x": [
+"カメラのx座標を %1 ずつ変える"
+],
+"cam_change_y": [
+"カメラのy座標を %1 ずつ変える"
+],
+"cam_change_zoom": [
+"カメラのズームを %1 ずつ変える"
+],
+"cam_dir": [
+"カメラの向き"
+],
+"cam_goto": [
+"カメラを %1 へ動かす"
+],
+"cam_move": [
+"カメラを %1 歩動かす"
+],
+"cam_set_col": [
+"背景の色を %1 にする"
+],
+"cam_set_dir": [
+"カメラの向きを %1 にする"
+],
+"cam_set_x": [
+"カメラのx座標を %1 にする"
+],
+"cam_set_xy": [
+"カメラを x座標 %1 、y座標 %2 にする"
+],
+"cam_set_y": [
+"カメラのy座標を %1 にする"
+],
+"cam_set_zoom": [
+"カメラのズームを %1 % にする"
+],
+"cam_turn_ccw": [
+"カメラを ↺ %1 度回す"
+],
+"cam_turn_cw": [
+"カメラを ↻ %1 度回す"
+],
+"cam_x": [
+"カメラのx座標"
+],
+"cam_y": [
+"カメラのy座標"
+],
+"cam_zoom": [
+"カメラのズーム"
+],
+"change_backdrop_color": [
+"背景の色を %1 にする"
+],
+"current_time": [
+"現在の時刻"
+],
+"ext_set_layer": [
+"%1 のレイヤーを %2 にする"
+],
+"key_sim": [
+"%1 キーを %2 秒押す %3"
+],
+"phys_bounce": [
+"はね返りを %1"
+],
+"phys_bounce_n": [
+"はね返りを %1 にする"
+],
+"phys_change_scroll": [
+"スクロールを x: %1 y: %2 ずつ変える"
+],
+"phys_change_vel": [
+"速度を sx: %1 sy: %2 ずつ変える"
+],
+"phys_density": [
+"密度を %1"
+],
+"phys_density_n": [
+"密度を %1 にする"
+],
+"phys_disable": [
+"このスプライトの物理をオフにする"
+],
+"phys_enable": [
+"%1 に対してオンにする モード %2"
+],
+"phys_friction": [
+"摩擦を %1"
+],
+"phys_friction_n": [
+"摩擦を %1 にする"
+],
+"phys_props": [
+"密度 %1 あらさ %2 はね返り %3 にする"
+],
+"phys_push": [
+"力 %1 で %2 の向きに押す"
+],
+"phys_set_fixed": [
+"固定を %1"
+],
+"phys_set_gravity": [
+"重力を x: %1 y: %2 にする"
+],
+"phys_set_pos": [
+"x: %1 y: %2 へ行く %3"
+],
+"phys_set_scroll": [
+"スクロールを x: %1 y: %2 にする"
+],
+"phys_set_spin": [
+"回転の速さを %1 にする"
+],
+"phys_set_stage": [
+"ステージを準備する %1"
+],
+"phys_set_tickrate": [
+"シミュレーションの速さを %1 /秒 にする"
+],
+"phys_set_vel": [
+"速度を sx: %1 sy: %2 にする"
+],
+"phys_spin": [
+"力 %1 で回す"
+],
+"phys_tick": [
+"シミュレーションを 1 ステップ進める"
+],
+"rt_set_fps": [
+"フレームレートを %1 にする"
+],
+"rt_set_size": [
+"ステージの大きさを はば: %1 高さ: %2 にする"
+],
+"snd_loop": [
+"%1 を %2 秒からループ再生する"
+],
+"snd_stop_one": [
+"音 %1 を止める"
+],
+"snd_unloop": [
+"%1 のループを終える"
+],
+"tile_at": [
+"%1 行 %2 列のタイル %3"
+],
+"tile_clear_layer": [
+"タイルマップのレイヤー %1 を消す"
+],
+"tile_is_solid": [
+"%1 行 %2 列のタイルはかたい？ %3"
+],
+"tile_set": [
+"%1 行 %2 列をタイル %3 にする %4"
+],
+"touching_tile": [
+"タイルにふれた？"
+]
+},
+"ui": {
+"+ New List": "+ 新しいリスト",
+"+ New Variable": "+ 新しい変数",
+"+ add": "+ 追加",
+"30 FPS (like Scratch)": "30 FPS（Scratch と同じ）",
+"60 FPS (ZapWarp default)": "60 FPS（ZapWarp の標準）",
+": tap squares.": "：マスをタップ。",
+": tracks, a piano roll and a mixer.": "：トラック、ピアノロール、ミキサー。",
+"</> Source & license": "</> ソースとライセンス",
+"= highest number": "= いちばん大きい番号",
+"??? Still hidden": "??? まだかくれています",
+"About": "情報",
+"About ZapWarp": "ZapWarp について",
+"About ZapWarp and the User Agreement": "ZapWarp と利用規約について",
+"About gallery extensions, pictures and licenses": "ギャラリーの拡張機能、画像、ライセンスについて",
+"Add a backdrop: hover for Paint / Upload": "背景を追加：マウスを乗せると 描く / アップロード",
+"Add a sprite: hover for Paint / Upload": "スプライトを追加：マウスを乗せると 描く / アップロード",
+"Add another instrument that plays the same notes": "同じ音を鳴らす楽器をもう一つ追加",
+"Addons": "アドオン",
+"Addons…": "アドオン…",
+"Advanced": "詳細",
+"Advanced settings": "詳細設定",
+"Advanced settings…": "詳細設定…",
+"All parts": "すべてのパート",
+"All safety levels": "すべての安全レベル",
+"Animation: bones and frames for a vector costume": "アニメーション：ベクターのコスチュームに骨とフレーム",
+"Answer clicks and keys at once": "クリックとキーに同時に反応する",
+"Anthem": "アンセム",
+"Anti-freeze for no-refresh blocks (warp timer)": "画面を再描画しないブロックのフリーズ防止（warp timer）",
+"As fast as the screen": "画面と同じ速さ",
+"As fast as the screen (no limit)": "画面と同じ速さ（上限なし）",
+"Back": "戻る",
+"Backing": "伴奏",
+"Backward": "後ろへ",
+"Basics: how ZapWarp works (1/5)": "基本：ZapWarp の使い方（1/5）",
+"Bass": "ベース",
+"Bassoon": "ファゴット",
+"Big map": "大きなマップ",
+"Block Palette": "ブロックパレット",
+"Block counter": "ブロックの数",
+"Bounce": "バウンド",
+"Brush (B)": "筆 (B)",
+"Bug Hunter trophies": "バグハンターのトロフィー",
+"Calm motion": "おだやかな動き",
+"Cello": "チェロ",
+"Centre": "中央",
+"Choir": "合唱",
+"Circle (C)": "円 (C)",
+"Clarinet": "クラリネット",
+"Clean Up": "整理する",
+"Clean up: put all scripts in a neat column": "整理する：スクリプトをきれいに一列に並べる",
+"Clear": "消す",
+"Clear workspace": "コードエリアを空にする",
+"Clear: remove all notes of your melody": "消す：メロディーの音をぜんぶ消す",
+"Click a sound to edit it.": "音をクリックすると編集できます。",
+"Click the G for File: new, open, save…": "G をクリックするとファイル：新規、開く、保存…",
+"Climb": "のぼる",
+"Clone counter": "クローンの数",
+"Cloud variables": "クラウド変数",
+"Cloud variables: not connected (press Start)": "クラウド変数：つながっていません（スタートを押してね）",
+"Cloud variables…": "クラウド変数…",
+"Code editor": "コードエディター",
+"Colours and tool options": "色と道具の設定",
+"Connect now": "今すぐつなぐ",
+"Copy (Ctrl+C)": "コピー (Ctrl+C)",
+"Copy ZapWarp’s web address": "ZapWarp のアドレスをコピー",
+"Copy text": "テキストをコピー",
+"Costume editor": "コスチュームエディター",
+"Costume tools": "コスチュームの道具",
+"Costumes for this sprite": "このスプライトのコスチューム",
+"Credits & licenses — who made what": "クレジットとライセンス：だれが何を作ったか",
+"Custom…": "カスタム…",
+"Dangerous": "危険",
+"Dark bounce": "ダークなバウンド",
+"Delete (Delete key)": "削除（Delete キー）",
+"Docs": "ドキュメント",
+"Download the project file": "プロジェクトのファイルをダウンロード",
+"Draw and edit costumes": "コスチュームを描いて編集する",
+"Drawing tools": "お絵かきの道具",
+"Drop Here To Delete": "ここに落とすと削除",
+"Drop or choose a newer ZapWarp HTML file": "新しい ZapWarp の HTML ファイルをドロップするか選んでね",
+"Drop the new ZapWarp .html file here": "新しい ZapWarp の .html ファイルをここにドロップ",
+"Drums": "ドラム",
+"Edit a sound: cut, trim, louder/softer, effects": "音を編集：切る、トリム、大きく/小さく、エフェクト",
+"Edit sound": "音を編集",
+"Effect maker": "効果音メーカー",
+"Electric": "エレクトリック",
+"Electric Guitar": "エレキギター",
+"Electric Piano": "エレクトリックピアノ",
+"Eraser (E)": "消しゴム (E)",
+"Extension library": "拡張機能ライブラリー",
+"Extensions": "拡張機能",
+"Falling star": "流れ星",
+"Fanfare": "ファンファーレ",
+"Fast": "速い",
+"File menu": "ファイルメニュー",
+"Fill (F)": "塗りつぶし (F)",
+"Fill colour": "塗りつぶしの色",
+"Fills": "フィル",
+"Find in scripts": "スクリプトの中をさがす",
+"Fit": "合わせる",
+"Fit the stage to the space it has": "ステージを空いている場所に合わせる",
+"Flute": "フルート",
+"Forward": "前へ",
+"Frame rate": "フレームレート",
+"Front": "最前面",
+"Full screen": "全画面",
+"G-Spark AI: type what you want to make": "G-Spark AI：作りたいものを書いてね",
+"G-Spark’s sounds": "G-Spark の音",
+"Game volume": "ゲームの音量",
+"Game volume: 100%. Click to turn the sound off": "ゲームの音量：100%。クリックすると音を消します",
+"Gamepad": "ゲームパッド",
+"Gandi IDE gallery": "Gandi IDE ギャラリー",
+"Graffy - click to say hi": "Graffy：クリックしてあいさつ",
+"Group (Ctrl+G)": "グループ化 (Ctrl+G)",
+"Guitar": "ギター",
+"Help & info": "ヘルプと情報",
+"Hide": "かくす",
+"Hide the block list until I click a category": "カテゴリーをクリックするまでブロックの一覧をかくす",
+"Hide the sprite": "スプライトをかくす",
+"Hint: Break ZapWarp itself, not just your game.": "ヒント：ゲームだけでなく ZapWarp そのものをこわしてみて。",
+"Hint: Find a game that keeps hiccuping.": "ヒント：何度もカクカクするゲームを見つけて。",
+"Hint: Make ZapWarp stop answering for a second.": "ヒント：ZapWarp を 1 秒間 反応しなくさせてみて。",
+"Hint: Make a project crawl.": "ヒント：プロジェクトをすごくおそくしてみて。",
+"Hint: Make saving go wrong.": "ヒント：保存を失敗させてみて。",
+"Hold notes": "音をのばす",
+"Host this project on Wi-Fi…": "このプロジェクトを Wi-Fi で公開…",
+"Infinite clones": "クローン数の上限なし",
+"Instruments (up to 3):": "楽器（3 つまで）：",
+"Keep on this computer": "このコンピューターに残す",
+"Large": "大",
+"Large stage": "大きいステージ",
+"Late night": "深夜",
+"Layout": "重なり順",
+"Limits & safety": "制限と安全",
+"Line (L)": "直線 (L)",
+"Line up": "そろえる",
+"Lists": "リスト",
+"Load": "読み込む",
+"Load a project from the web": "ウェブからプロジェクトを読み込む",
+"Load from Scratch…": "Scratch から読み込む…",
+"Load from your computer…": "コンピューターから読み込む…",
+"Look like Scratch": "Scratch のような見た目",
+"Loop": "ループ",
+"Loop maker": "ループメーカー",
+"Loop: play your melody again and again": "ループ：メロディーをくり返し鳴らす",
+"Lullaby": "子守歌",
+"Main instrument": "メインの楽器",
+"Marimba": "マリンバ",
+"Max quality render (HQ)": "最高画質（HQ）",
+"Melody": "メロディー",
+"Melody grid: 8 notes by 16 steps": "メロディーのマス目：8 音 × 16 ステップ",
+"Moderate": "注意",
+"More tools": "ほかの道具",
+"More: Instrument Playground": "もっと：楽器のあそび場",
+"Mouse position": "マウスの位置",
+"Music Box": "オルゴール",
+"Mute and project volume": "消音とプロジェクトの音量",
+"Never use the cloud server (all projects)": "クラウドサーバーを使わない（すべてのプロジェクト）",
+"New project": "新しいプロジェクト",
+"New window": "新しいウィンドウ",
+"Next": "次へ",
+"No sounds yet": "まだ音がありません",
+"Normal": "ふつう",
+"Normal stage size": "ふつうのステージの大きさ",
+"Number keys pick a sprite": "数字キーでスプライトを選ぶ",
+"Off": "オフ",
+"On": "オン",
+"Onion skin": "オニオンスキン",
+"Open GitHub to send": "GitHub を開いて送る",
+"Organ": "オルガン",
+"Outline colour": "線の色",
+"Outline thickness in pixels": "線の太さ（ピクセル）",
+"Outline width": "線のはば",
+"Parts": "パート",
+"Paste (Ctrl+V)": "貼り付け (Ctrl+V)",
+"Pause": "一時停止",
+"Pause / Resume": "一時停止 / 再開",
+"PenguinMod gallery": "PenguinMod ギャラリー",
+"Performance": "パフォーマンス",
+"Piano": "ピアノ",
+"Picture & helpers": "絵とお助け",
+"Pizzicato": "ピチカート",
+"Play them all": "ぜんぶ鳴らす",
+"Play together": "いっしょにあそぶ",
+"Play your melody": "メロディーを鳴らす",
+"Pop hook": "ポップなフック",
+"Power lines": "電気の線",
+"Press P to pause": "P で一時停止",
+"Preview": "プレビュー",
+"Private display name": "ひみつの表示名",
+"Project link or number": "プロジェクトのリンクか番号",
+"Project title": "プロジェクトの名前",
+"Project volume": "プロジェクトの音量",
+"Question & answer": "質問と答え",
+"Recommended settings": "おすすめの設定",
+"Rectangle (R)": "四角形 (R)",
+"Redo (Ctrl+Shift+Z)": "やり直し (Ctrl+Shift+Z)",
+"Remove fencing": "はみ出し制限をなくす",
+"Remove miscellaneous limits": "そのほかの制限をなくす",
+"Report a bug": "バグを報告",
+"Report a bug…": "バグを報告…",
+"Report a problem…": "問題を報告…",
+"Reset to recommended": "おすすめにもどす",
+"Reset zoom": "ズームをもとにもどす",
+"Reset zoom to 100%": "ズームを 100% にもどす",
+"Reshape (A)": "形を変える (A)",
+"Restore a previous version": "前のバージョンにもどす",
+"Restore a previous version…": "前のバージョンにもどす…",
+"Riff": "リフ",
+"Runs scripts as fast as possible.": "スクリプトをできるだけ速く動かします。",
+"Safe": "安全",
+"Save as…": "名前をつけて保存…",
+"Save melody": "メロディーを保存",
+"Save the melody as a sound of this sprite": "メロディーをこのスプライトの音として保存",
+"Saved": "保存しました",
+"Saxophone": "サックス",
+"Search blocks to add here": "ここに追加するブロックをさがす",
+"Search blocks to add…": "追加するブロックをさがす…",
+"Search blocks…": "ブロックをさがす…",
+"Search extensions": "拡張機能をさがす",
+"Search extensions…": "拡張機能をさがす…",
+"Search sprites": "スプライトをさがす",
+"Search sprites…": "スプライトをさがす…",
+"See exactly what will be shared": "共有される内容をくわしく見る",
+"Select (S)": "選択 (S)",
+"Settings": "設定",
+"Share this project": "このプロジェクトを共有",
+"Share your project": "プロジェクトを共有しよう",
+"Show FPS on the stage": "ステージに FPS を表示",
+"Show a grid": "マス目を表示",
+"Show extensions by safety level": "安全レベルで拡張機能を表示",
+"Show only drums instruments": "ドラムの楽器だけ表示",
+"Show the sprite": "スプライトを表示",
+"Show this variable on the stage": "この変数をステージに表示",
+"Show “answer” on the stage": "「答え」をステージに表示",
+"Show “backdrop #” on the stage": "「背景の番号」をステージに表示",
+"Show “backdrop name” on the stage": "「背景の名前」をステージに表示",
+"Show “costume #” on the stage": "「コスチュームの番号」をステージに表示",
+"Show “costume name” on the stage": "「コスチュームの名前」をステージに表示",
+"Show “current” on the stage": "「現在の」をステージに表示",
+"Show “days since 2000” on the stage": "「2000年からの日数」をステージに表示",
+"Show “direction” on the stage": "「向き」をステージに表示",
+"Show “mouse x” on the stage": "「マウスのx座標」をステージに表示",
+"Show “mouse y” on the stage": "「マウスのy座標」をステージに表示",
+"Show “size” on the stage": "「大きさ」をステージに表示",
+"Show “timer” on the stage": "「タイマー」をステージに表示",
+"Show “username” on the stage": "「ユーザー名」をステージに表示",
+"Show “volume” on the stage": "「音量」をステージに表示",
+"Show “x position” on the stage": "「x座標」をステージに表示",
+"Show “y position” on the stage": "「y座標」をステージに表示",
+"Simple": "かんたん",
+"Size in % (100 = normal size)": "大きさ %（100 = ふつうの大きさ）",
+"Slow": "おそい",
+"Small stage (more room for code)": "小さいステージ（コードの場所が広くなる）",
+"Smooth motion": "なめらかな動き",
+"Snap shapes to the grid": "図形をマス目に合わせる",
+"Song maker": "ソングメーカー",
+"Song maker play line": "ソングメーカーの再生ライン",
+"Sound editor": "音のエディター",
+"Sound tools": "音の道具",
+"Sounds for this sprite": "このスプライトの音",
+"Spark Studio - Melody": "Spark Studio - メロディー",
+"Spark Studio help": "Spark Studio のヘルプ",
+"Spark Studio mode": "Spark Studio のモード",
+"Speed": "速さ",
+"Speed of your melody": "メロディーの速さ",
+"Sprite sounds": "スプライトの音",
+"Stage and Sprite panel": "ステージとスプライトのパネル",
+"Start": "スタート",
+"Start (green flag)": "スタート（緑の旗）",
+"Start from": "はじめる元",
+"Start from a ready tune idea, then change it": "できあがった曲のアイデアからはじめて、あとで変えよう",
+"Steel Drum": "スチールドラム",
+"Stop All Scripts": "すべてのスクリプトを止める",
+"Stop them all": "ぜんぶ止める",
+"Store these settings in this project": "この設定をプロジェクトに保存する",
+"Synth Lead": "シンセリード",
+"Synth Pad": "シンセパッド",
+"Synth lead": "シンセリード",
+"Tap a square, or start from an idea.": "マスをタップするか、アイデアからはじめよう。",
+"Text (T)": "テキスト (T)",
+"Thanks": "ありがとう",
+"The sprite name": "スプライトの名前",
+"This project": "このプロジェクト",
+"Tiles": "タイル",
+"Tiles needs an empty sprite": "タイルには空のスプライトが必要です",
+"Tiles: only for an empty sprite (no costumes)": "タイル：空のスプライト（コスチュームなし）だけ",
+"Tone test": "音のテスト",
+"Tools": "道具",
+"Trombone": "トロンボーン",
+"TurboWarp gallery": "TurboWarp ギャラリー",
+"Tutorial: make a song": "チュートリアル：曲を作ろう",
+"Tutorial: the basics": "チュートリアル：基本",
+"Tutorial: your first script": "チュートリアル：はじめてのスクリプト",
+"Type part of a sprite name to find it": "スプライトの名前の一部を入力してさがす",
+"Undo (Ctrl+Z)": "取り消し (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "グループ解除 (Ctrl+Shift+G)",
+"Unverified": "未確認",
+"Unverified only": "未確認だけ",
+"Update ZapWarp": "ZapWarp を更新",
+"Update ZapWarp…": "ZapWarp を更新…",
+"Use all in Song maker": "ぜんぶソングメーカーで使う",
+"User Agreement": "利用規約",
+"Variable manager": "変数マネージャー",
+"Vibraphone": "ビブラフォン",
+"Voice": "声",
+"Wave": "波",
+"Welcome": "ようこそ",
+"What can it do?": "何ができるの？",
+"What is ZapWarp?": "ZapWarp って何？",
+"Why we made it": "作ったわけ",
+"Wooden Flute": "木のフルート",
+"Write your own music for the Song maker.": "ソングメーカー用に自分の曲を作ろう。",
+"Your project name - click to rename it": "プロジェクトの名前：クリックして名前を変える",
+"Your sprites": "自分のスプライト",
+"Zoom": "ズーム",
+"Zoom in": "拡大",
+"Zoom out": "縮小",
+"Zoom the code area": "コードエリアのズーム",
+"an idea…": "アイデア…",
+"can read personal information": "個人情報を読み取れる",
+"drag to change": "ドラッグして変える",
+"find on stage": "ステージでさがす",
+"for G-Spark": "G-Spark 用",
+"new folder…": "新しいフォルダー…",
+"not checked by ZapWarp yet": "まだ ZapWarp が確認していません",
+"or click to choose it": "またはクリックして選ぶ",
+"uses the internet": "インターネットを使う",
+"works by itself": "そのまま動く",
+"x position (left - right)": "x座標（左 - 右）",
+"x: left (-240) to right (240). 0 is the middle": "x：左（-240）から右（240）まで。0 がまん中",
+"y position (down - up)": "y座標（下 - 上）",
+"y: bottom (-180) to top (180). 0 is the middle": "y：下（-180）から上（180）まで。0 がまん中",
+"● Moderate only": "● 注意だけ",
+"⚠ Dangerous only": "⚠ 危険だけ",
+"✓ Safe only": "✓ 安全だけ"
+}
+}

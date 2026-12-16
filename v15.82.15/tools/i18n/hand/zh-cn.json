@@ -1,0 +1,519 @@
+{
+"blocks": {
+"angle_costume": [
+"把 %1 换成最接近的 %2，使用角度 %3"
+],
+"behavior_change_attr": [
+"将行为属性 %1 增加 %2"
+],
+"behavior_event_actor_name": [
+"碰撞的角色名称"
+],
+"behavior_event_tile": [
+"碰撞的瓦片编号"
+],
+"behavior_get_attr": [
+"行为属性 %1"
+],
+"behavior_set_attr": [
+"将行为属性 %1 设为 %2"
+],
+"cam_change_x": [
+"将摄像机 x 增加 %1"
+],
+"cam_change_y": [
+"将摄像机 y 增加 %1"
+],
+"cam_change_zoom": [
+"将摄像机缩放增加 %1"
+],
+"cam_dir": [
+"摄像机方向"
+],
+"cam_goto": [
+"把摄像机移到 %1"
+],
+"cam_move": [
+"摄像机移动 %1 步"
+],
+"cam_set_col": [
+"将背景颜色设为 %1"
+],
+"cam_set_dir": [
+"将摄像机方向设为 %1"
+],
+"cam_set_x": [
+"将摄像机 x 设为 %1"
+],
+"cam_set_xy": [
+"把摄像机移到 x: %1 y: %2"
+],
+"cam_set_y": [
+"将摄像机 y 设为 %1"
+],
+"cam_set_zoom": [
+"将摄像机缩放设为 %1 %"
+],
+"cam_turn_ccw": [
+"摄像机左转 ↺ %1 度"
+],
+"cam_turn_cw": [
+"摄像机右转 ↻ %1 度"
+],
+"cam_x": [
+"摄像机 x"
+],
+"cam_y": [
+"摄像机 y"
+],
+"cam_zoom": [
+"摄像机缩放"
+],
+"change_backdrop_color": [
+"将背景颜色设为 %1"
+],
+"current_time": [
+"当前时间"
+],
+"ext_set_layer": [
+"将 %1 的图层设为 %2"
+],
+"key_sim": [
+"按下 %1 键 %2 秒 %3"
+],
+"phys_bounce": [
+"设置弹性 %1"
+],
+"phys_bounce_n": [
+"将弹性设为 %1"
+],
+"phys_change_scroll": [
+"滚动增加 x: %1 y: %2"
+],
+"phys_change_vel": [
+"速度增加 sx: %1 sy: %2"
+],
+"phys_density": [
+"设置密度 %1"
+],
+"phys_density_n": [
+"将密度设为 %1"
+],
+"phys_disable": [
+"关闭这个角色的物理效果"
+],
+"phys_enable": [
+"为 %1 开启，模式 %2"
+],
+"phys_friction": [
+"设置摩擦力 %1"
+],
+"phys_friction_n": [
+"将摩擦力设为 %1"
+],
+"phys_props": [
+"设置密度 %1 粗糙度 %2 弹性 %3"
+],
+"phys_push": [
+"用力 %1 朝方向 %2 推"
+],
+"phys_set_fixed": [
+"设为固定 %1"
+],
+"phys_set_gravity": [
+"将重力设为 x: %1 y: %2"
+],
+"phys_set_pos": [
+"移到 x: %1 y: %2 %3"
+],
+"phys_set_scroll": [
+"将滚动设为 x: %1 y: %2"
+],
+"phys_set_spin": [
+"将角速度设为 %1"
+],
+"phys_set_stage": [
+"设置舞台 %1"
+],
+"phys_set_tickrate": [
+"将模拟速率设为 %1 /秒"
+],
+"phys_set_vel": [
+"将速度设为 sx: %1 sy: %2"
+],
+"phys_spin": [
+"用力 %1 旋转"
+],
+"phys_tick": [
+"模拟前进一步"
+],
+"rt_set_fps": [
+"将帧率设为 %1"
+],
+"rt_set_size": [
+"将舞台大小设为 宽: %1 高: %2"
+],
+"snd_loop": [
+"从 %2 秒开始循环播放 %1"
+],
+"snd_stop_one": [
+"停止声音 %1"
+],
+"snd_unloop": [
+"结束循环 %1"
+],
+"tile_at": [
+"第 %1 行第 %2 列的瓦片 %3"
+],
+"tile_clear_layer": [
+"清除瓦片地图图层 %1"
+],
+"tile_is_solid": [
+"第 %1 行第 %2 列的瓦片是实心的？%3"
+],
+"tile_set": [
+"把第 %1 行第 %2 列设为瓦片 %3 %4"
+],
+"touching_tile": [
+"碰到瓦片？"
+]
+},
+"ui": {
+"+ New List": "+ 新建列表",
+"+ New Variable": "+ 新建变量",
+"+ add": "+ 添加",
+"30 FPS (like Scratch)": "30 FPS（和 Scratch 一样）",
+"60 FPS (ZapWarp default)": "60 FPS（ZapWarp 默认）",
+": tap squares.": "：点方格。",
+": tracks, a piano roll and a mixer.": "：音轨、钢琴卷帘和调音台。",
+"</> Source & license": "</> 源代码和许可证",
+"= highest number": "= 最大的数字",
+"??? Still hidden": "??? 还藏着",
+"About": "关于",
+"About ZapWarp": "关于 ZapWarp",
+"About ZapWarp and the User Agreement": "关于 ZapWarp 和用户协议",
+"About gallery extensions, pictures and licenses": "关于扩展库里的扩展、图片和许可证",
+"Add a backdrop: hover for Paint / Upload": "添加背景：悬停可选择绘制 / 上传",
+"Add a sprite: hover for Paint / Upload": "添加角色：悬停可选择绘制 / 上传",
+"Add another instrument that plays the same notes": "再添加一个演奏相同音符的乐器",
+"Addons": "附加功能",
+"Addons…": "附加功能…",
+"Advanced": "高级",
+"Advanced settings": "高级设置",
+"Advanced settings…": "高级设置…",
+"All parts": "全部段落",
+"All safety levels": "所有安全等级",
+"Animation: bones and frames for a vector costume": "动画：给矢量造型加骨骼和帧",
+"Answer clicks and keys at once": "同时响应点击和按键",
+"Anthem": "颂歌",
+"Anti-freeze for no-refresh blocks (warp timer)": "无刷新积木防卡死（warp timer）",
+"As fast as the screen": "和屏幕一样快",
+"As fast as the screen (no limit)": "和屏幕一样快（不限）",
+"Back": "返回",
+"Backing": "伴奏",
+"Backward": "后移",
+"Basics: how ZapWarp works (1/5)": "基础：ZapWarp 怎么用（1/5）",
+"Bass": "贝斯",
+"Bassoon": "巴松管",
+"Big map": "大地图",
+"Block Palette": "积木区",
+"Block counter": "积木计数",
+"Bounce": "弹跳",
+"Brush (B)": "画笔 (B)",
+"Bug Hunter trophies": "找虫奖杯",
+"Calm motion": "平静的动作",
+"Cello": "大提琴",
+"Centre": "中心",
+"Choir": "合唱",
+"Circle (C)": "圆形 (C)",
+"Clarinet": "单簧管",
+"Clean Up": "整理",
+"Clean up: put all scripts in a neat column": "整理：把所有脚本排成整齐的一列",
+"Clear": "清空",
+"Clear workspace": "清空代码区",
+"Clear: remove all notes of your melody": "清空：删除旋律里的所有音符",
+"Click a sound to edit it.": "点一个声音来编辑它。",
+"Click the G for File: new, open, save…": "点 G 打开文件菜单：新建、打开、保存…",
+"Climb": "攀爬",
+"Clone counter": "克隆体计数",
+"Cloud variables": "云变量",
+"Cloud variables: not connected (press Start)": "云变量：未连接（请按开始）",
+"Cloud variables…": "云变量…",
+"Code editor": "代码编辑器",
+"Colours and tool options": "颜色和工具选项",
+"Connect now": "立即连接",
+"Copy (Ctrl+C)": "复制 (Ctrl+C)",
+"Copy ZapWarp’s web address": "复制 ZapWarp 的网址",
+"Copy text": "复制文字",
+"Costume editor": "造型编辑器",
+"Costume tools": "造型工具",
+"Costumes for this sprite": "这个角色的造型",
+"Credits & licenses — who made what": "致谢和许可证：谁做了什么",
+"Custom…": "自定义…",
+"Dangerous": "危险",
+"Dark bounce": "暗色弹跳",
+"Delete (Delete key)": "删除（Delete 键）",
+"Docs": "文档",
+"Download the project file": "下载项目文件",
+"Draw and edit costumes": "绘制和编辑造型",
+"Drawing tools": "绘图工具",
+"Drop Here To Delete": "拖到这里删除",
+"Drop or choose a newer ZapWarp HTML file": "拖入或选择一个更新的 ZapWarp HTML 文件",
+"Drop the new ZapWarp .html file here": "把新的 ZapWarp .html 文件拖到这里",
+"Drums": "鼓",
+"Edit a sound: cut, trim, louder/softer, effects": "编辑声音：剪切、裁剪、变响/变轻、特效",
+"Edit sound": "编辑声音",
+"Effect maker": "音效制作器",
+"Electric": "电光",
+"Electric Guitar": "电吉他",
+"Electric Piano": "电钢琴",
+"Eraser (E)": "橡皮擦 (E)",
+"Extension library": "扩展库",
+"Extensions": "扩展",
+"Falling star": "流星",
+"Fanfare": "号角",
+"Fast": "快",
+"File menu": "文件菜单",
+"Fill (F)": "填充 (F)",
+"Fill colour": "填充颜色",
+"Fills": "加花",
+"Find in scripts": "在脚本中查找",
+"Fit": "适应",
+"Fit the stage to the space it has": "让舞台适应可用的空间",
+"Flute": "长笛",
+"Forward": "前移",
+"Frame rate": "帧率",
+"Front": "最前面",
+"Full screen": "全屏",
+"G-Spark AI: type what you want to make": "G-Spark AI：输入你想做的东西",
+"G-Spark’s sounds": "G-Spark 的声音",
+"Game volume": "游戏音量",
+"Game volume: 100%. Click to turn the sound off": "游戏音量：100%。点一下关闭声音",
+"Gamepad": "游戏手柄",
+"Gandi IDE gallery": "Gandi IDE 扩展库",
+"Graffy - click to say hi": "Graffy：点一下打个招呼",
+"Group (Ctrl+G)": "组合 (Ctrl+G)",
+"Guitar": "吉他",
+"Help & info": "帮助和信息",
+"Hide": "隐藏",
+"Hide the block list until I click a category": "在我点击分类前隐藏积木列表",
+"Hide the sprite": "隐藏角色",
+"Hint: Break ZapWarp itself, not just your game.": "提示：弄坏 ZapWarp 本身，不只是你的游戏。",
+"Hint: Find a game that keeps hiccuping.": "提示：找一个总是卡顿的游戏。",
+"Hint: Make ZapWarp stop answering for a second.": "提示：让 ZapWarp 一秒钟没有反应。",
+"Hint: Make a project crawl.": "提示：让一个项目慢得像在爬。",
+"Hint: Make saving go wrong.": "提示：让保存出错。",
+"Hold notes": "延长音符",
+"Host this project on Wi-Fi…": "在 Wi-Fi 上分享这个项目…",
+"Infinite clones": "无限克隆",
+"Instruments (up to 3):": "乐器（最多 3 个）：",
+"Keep on this computer": "保存在这台电脑上",
+"Large": "大",
+"Large stage": "大舞台",
+"Late night": "深夜",
+"Layout": "图层顺序",
+"Limits & safety": "限制与安全",
+"Line (L)": "线段 (L)",
+"Line up": "对齐",
+"Lists": "列表",
+"Load": "加载",
+"Load a project from the web": "从网上加载项目",
+"Load from Scratch…": "从 Scratch 加载…",
+"Load from your computer…": "从电脑中加载…",
+"Look like Scratch": "看起来像 Scratch",
+"Loop": "循环",
+"Loop maker": "循环制作器",
+"Loop: play your melody again and again": "循环：一遍又一遍地播放你的旋律",
+"Lullaby": "摇篮曲",
+"Main instrument": "主乐器",
+"Marimba": "马林巴琴",
+"Max quality render (HQ)": "最高画质（HQ）",
+"Melody": "旋律",
+"Melody grid: 8 notes by 16 steps": "旋律方格：8 个音 × 16 步",
+"Moderate": "中等",
+"More tools": "更多工具",
+"More: Instrument Playground": "更多：乐器游乐场",
+"Mouse position": "鼠标位置",
+"Music Box": "八音盒",
+"Mute and project volume": "静音和项目音量",
+"Never use the cloud server (all projects)": "永远不使用云服务器（所有项目）",
+"New project": "新建项目",
+"New window": "新窗口",
+"Next": "下一步",
+"No sounds yet": "还没有声音",
+"Normal": "普通",
+"Normal stage size": "普通舞台大小",
+"Number keys pick a sprite": "数字键选择角色",
+"Off": "关",
+"On": "开",
+"Onion skin": "洋葱皮",
+"Open GitHub to send": "打开 GitHub 发送",
+"Organ": "风琴",
+"Outline colour": "轮廓颜色",
+"Outline thickness in pixels": "轮廓粗细（像素）",
+"Outline width": "轮廓宽度",
+"Parts": "段落",
+"Paste (Ctrl+V)": "粘贴 (Ctrl+V)",
+"Pause": "暂停",
+"Pause / Resume": "暂停 / 继续",
+"PenguinMod gallery": "PenguinMod 扩展库",
+"Performance": "性能",
+"Piano": "钢琴",
+"Picture & helpers": "图片和助手",
+"Pizzicato": "拨弦",
+"Play them all": "全部播放",
+"Play together": "一起玩",
+"Play your melody": "播放你的旋律",
+"Pop hook": "流行副歌",
+"Power lines": "能量线",
+"Press P to pause": "按 P 暂停",
+"Preview": "预览",
+"Private display name": "私人显示名称",
+"Project link or number": "项目链接或编号",
+"Project title": "项目标题",
+"Project volume": "项目音量",
+"Question & answer": "问与答",
+"Recommended settings": "推荐设置",
+"Rectangle (R)": "矩形 (R)",
+"Redo (Ctrl+Shift+Z)": "重做 (Ctrl+Shift+Z)",
+"Remove fencing": "取消边缘限制",
+"Remove miscellaneous limits": "取消其他限制",
+"Report a bug": "报告错误",
+"Report a bug…": "报告错误…",
+"Report a problem…": "报告问题…",
+"Reset to recommended": "恢复推荐设置",
+"Reset zoom": "重置缩放",
+"Reset zoom to 100%": "把缩放重置为 100%",
+"Reshape (A)": "变形 (A)",
+"Restore a previous version": "恢复以前的版本",
+"Restore a previous version…": "恢复以前的版本…",
+"Riff": "即兴乐句",
+"Runs scripts as fast as possible.": "尽可能快地运行脚本。",
+"Safe": "安全",
+"Save as…": "另存为…",
+"Save melody": "保存旋律",
+"Save the melody as a sound of this sprite": "把旋律保存为这个角色的声音",
+"Saved": "已保存",
+"Saxophone": "萨克斯",
+"Search blocks to add here": "搜索积木添加到这里",
+"Search blocks to add…": "搜索要添加的积木…",
+"Search blocks…": "搜索积木…",
+"Search extensions": "搜索扩展",
+"Search extensions…": "搜索扩展…",
+"Search sprites": "搜索角色",
+"Search sprites…": "搜索角色…",
+"See exactly what will be shared": "查看具体会分享哪些内容",
+"Select (S)": "选择 (S)",
+"Settings": "设置",
+"Share this project": "分享这个项目",
+"Share your project": "分享你的项目",
+"Show FPS on the stage": "在舞台上显示 FPS",
+"Show a grid": "显示网格",
+"Show extensions by safety level": "按安全等级显示扩展",
+"Show only drums instruments": "只显示鼓类乐器",
+"Show the sprite": "显示角色",
+"Show this variable on the stage": "在舞台上显示这个变量",
+"Show “answer” on the stage": "在舞台上显示“回答”",
+"Show “backdrop #” on the stage": "在舞台上显示“背景编号”",
+"Show “backdrop name” on the stage": "在舞台上显示“背景名称”",
+"Show “costume #” on the stage": "在舞台上显示“造型编号”",
+"Show “costume name” on the stage": "在舞台上显示“造型名称”",
+"Show “current” on the stage": "在舞台上显示“当前时间”",
+"Show “days since 2000” on the stage": "在舞台上显示“2000年至今的天数”",
+"Show “direction” on the stage": "在舞台上显示“方向”",
+"Show “mouse x” on the stage": "在舞台上显示“鼠标的 x 坐标”",
+"Show “mouse y” on the stage": "在舞台上显示“鼠标的 y 坐标”",
+"Show “size” on the stage": "在舞台上显示“大小”",
+"Show “timer” on the stage": "在舞台上显示“计时器”",
+"Show “username” on the stage": "在舞台上显示“用户名”",
+"Show “volume” on the stage": "在舞台上显示“音量”",
+"Show “x position” on the stage": "在舞台上显示“x 坐标”",
+"Show “y position” on the stage": "在舞台上显示“y 坐标”",
+"Simple": "简单",
+"Size in % (100 = normal size)": "大小 %（100 = 正常大小）",
+"Slow": "慢",
+"Small stage (more room for code)": "小舞台（给代码更多空间）",
+"Smooth motion": "平滑运动",
+"Snap shapes to the grid": "让形状对齐网格",
+"Song maker": "歌曲制作器",
+"Song maker play line": "歌曲制作器播放线",
+"Sound editor": "声音编辑器",
+"Sound tools": "声音工具",
+"Sounds for this sprite": "这个角色的声音",
+"Spark Studio - Melody": "Spark Studio - 旋律",
+"Spark Studio help": "Spark Studio 帮助",
+"Spark Studio mode": "Spark Studio 模式",
+"Speed": "速度",
+"Speed of your melody": "旋律的速度",
+"Sprite sounds": "角色的声音",
+"Stage and Sprite panel": "舞台和角色面板",
+"Start": "开始",
+"Start (green flag)": "开始（绿旗）",
+"Start from": "从这里开始",
+"Start from a ready tune idea, then change it": "从一个现成的曲调开始，再改成你的",
+"Steel Drum": "钢鼓",
+"Stop All Scripts": "停止所有脚本",
+"Stop them all": "全部停止",
+"Store these settings in this project": "把这些设置保存在这个项目里",
+"Synth Lead": "合成器主音",
+"Synth Pad": "合成器铺底",
+"Synth lead": "合成器主音",
+"Tap a square, or start from an idea.": "点一个方格，或者从一个点子开始。",
+"Text (T)": "文本 (T)",
+"Thanks": "谢谢",
+"The sprite name": "角色名称",
+"This project": "这个项目",
+"Tiles": "瓦片",
+"Tiles needs an empty sprite": "瓦片需要一个空角色",
+"Tiles: only for an empty sprite (no costumes)": "瓦片：只能用于空角色（没有造型）",
+"Tone test": "音调测试",
+"Tools": "工具",
+"Trombone": "长号",
+"TurboWarp gallery": "TurboWarp 扩展库",
+"Tutorial: make a song": "教程：做一首歌",
+"Tutorial: the basics": "教程：基础",
+"Tutorial: your first script": "教程：你的第一个脚本",
+"Type part of a sprite name to find it": "输入角色名称的一部分来找到它",
+"Undo (Ctrl+Z)": "撤销 (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "取消组合 (Ctrl+Shift+G)",
+"Unverified": "未验证",
+"Unverified only": "只看未验证",
+"Update ZapWarp": "更新 ZapWarp",
+"Update ZapWarp…": "更新 ZapWarp…",
+"Use all in Song maker": "全部用到歌曲制作器里",
+"User Agreement": "用户协议",
+"Variable manager": "变量管理器",
+"Vibraphone": "颤音琴",
+"Voice": "人声",
+"Wave": "波浪",
+"Welcome": "欢迎",
+"What can it do?": "它能做什么？",
+"What is ZapWarp?": "ZapWarp 是什么？",
+"Why we made it": "我们为什么做它",
+"Wooden Flute": "木笛",
+"Write your own music for the Song maker.": "为歌曲制作器写你自己的音乐。",
+"Your project name - click to rename it": "你的项目名称：点击可以改名",
+"Your sprites": "你的角色",
+"Zoom": "缩放",
+"Zoom in": "放大",
+"Zoom out": "缩小",
+"Zoom the code area": "缩放代码区",
+"an idea…": "一个点子…",
+"can read personal information": "可以读取个人信息",
+"drag to change": "拖动来改变",
+"find on stage": "在舞台上找",
+"for G-Spark": "给 G-Spark",
+"new folder…": "新建文件夹…",
+"not checked by ZapWarp yet": "ZapWarp 还没检查过",
+"or click to choose it": "或者点击选择",
+"uses the internet": "会使用网络",
+"works by itself": "自己就能用",
+"x position (left - right)": "x 坐标（左 - 右）",
+"x: left (-240) to right (240). 0 is the middle": "x：从左边（-240）到右边（240）。0 是中间",
+"y position (down - up)": "y 坐标（下 - 上）",
+"y: bottom (-180) to top (180). 0 is the middle": "y：从底部（-180）到顶部（180）。0 是中间",
+"● Moderate only": "● 只看中等",
+"⚠ Dangerous only": "⚠ 只看危险",
+"✓ Safe only": "✓ 只看安全"
+}
+}
