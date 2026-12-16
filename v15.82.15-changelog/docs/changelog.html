@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Changelog · ZapWarp</title><meta name="description" content="What changed in ZapWarp, newest first.">
+<style>
+:root{color-scheme:dark;--bg:#0b0b14;--panel:#141425;--line:#2a2a48;--text:#ececf6;--muted:#a3a3c2;--violet:#8b5cf6;--wire:#4ade80}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,sans-serif}a{color:#b69aff}header,footer{background:#10101d;border-bottom:1px solid var(--line);padding:14px 20px}header a{font-weight:800;text-decoration:none;color:var(--text)}.layout{max-width:1180px;margin:auto;padding:22px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}aside,main{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}aside a{display:block;padding:5px 0;text-decoration:none}aside a[aria-current=page]{color:var(--wire);font-weight:700}h1,h2,h3{line-height:1.2}h1{margin-top:0}h2{margin-top:1.7em;color:#d8c7ff}p,li{max-width:78ch}code,kbd{background:#25253b;padding:2px 5px;border-radius:4px}footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted)}.toplinks{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:.9rem}@media(max-width:760px){.layout{grid-template-columns:1fr;padding:12px}aside{padding:14px}aside nav{columns:2}main{padding:16px}header{padding:12px}}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--wire,#4ade80);outline-offset:3px;border-radius:3px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0 8px}.cards>div{border:1px solid var(--line);border-top:3px solid var(--violet);border-radius:12px;padding:12px 14px;background:#18182c;min-width:0}.cards>div:nth-child(3n+2){border-top-color:var(--wire)}.cards>div:nth-child(3n+3){border-top-color:#facc15}.cards h3{margin:0 0 6px;font-size:1.05rem}.week h3{margin:1.2em 0 4px;color:#e9e2ff}.week ul ul{margin:6px 0 2px}.cards p{margin:0 0 8px;color:var(--muted)}.cards p:last-child{margin-bottom:0}.tip{border:1px solid var(--line);border-left:4px solid var(--wire);border-radius:10px;padding:10px 14px;background:#18182c;margin:14px 0;max-width:78ch}.tip.warn{border-left-color:#facc15}table{border-collapse:collapse;width:100%;max-width:78ch;margin:10px 0 16px;font-size:.95rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#1b1b31}.lvl{display:inline-block;font-size:.8rem;font-weight:700;padding:1px 8px;border-radius:6px;white-space:nowrap}.lvl.s{background:#4ade80;color:#052e16}.lvl.m{background:#facc15;color:#422006}.lvl.d{background:#ef4444;color:#fff}.lvl.u{background:#94a3b8;color:#0b0b14}.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid #a16207;color:#fde68a;vertical-align:middle;margin-left:6px}details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#18182c;max-width:78ch}summary{cursor:pointer;font-weight:700}details p,details ul{color:var(--text)}.updated{color:var(--muted);font-size:.9rem}</style><link rel="stylesheet" href="../site/footer.css"><link rel="stylesheet" href="../site/wide.css"><script src="../site/wide.js" defer></script></head><body><header><a href="../index.html"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#facc15"/></svg>ZapWarp</a><div class="toplinks"><a href="../app.html">Open the editor</a><a href="../app.html#open">Open my project</a><a href="index.html">Documentation home</a></div></header><div class="layout"><aside><b>Documentation</b><nav><a href="index.html">Docs home</a><a href="start.html">Getting started</a><a href="faq.html">FAQ</a><a href="blocks.html">Blocks</a><a href="costumes.html">Costumes, SVG 360, Big map</a><a href="animation.html">Animation</a><a href="sounds.html">Sounds + Song maker</a><a href="extensions.html">Extensions</a><a href="speed.html">Speed</a><a href="ai.html">AI helpers</a><a href="shortcuts.html">Keyboard shortcuts</a><a href="scratch.html">From Scratch</a><a href="compare.html">How ZapWarp compares</a><a href="troubleshoot.html">Troubleshooting</a><a href="tutorials/index.html">Tutorials</a><a href="glossary.html">Glossary</a><a href="parents.html">Parents &amp; teachers</a><a href="safety.html">Safety + privacy</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="credits.html">Credits</a><a href="changelog.html" aria-current="page">Changelog</a><a href="roadmap.html">Roadmap</a></nav></aside><main>
+<h1>Changelog</h1>
+<p>What changed in ZapWarp, one list per week, newest first. What's planned is on the <a href="roadmap.html">Roadmap</a>.</p>
+
+<!-- 15 Dec 2026 (owner, with TurboWarp's changelog as the example): each week is "vVERSION (Monday's date)" and a list of short lines, the biggest changes first.
+     One list per week, under that week's Monday and its newest version; a new version later in the week adds to the list and changes the number.
+     The real day of each change is in the commits. The old section names are kept as empty anchors so old links still land in the right week. -->
+<section class="week" aria-labelledby="week-2026-12-14">
+<h2 id="week-2026-12-14">v15.82.15 (December 14 2026)</h2><span id="w-customization"></span><span id="custom-15827"></span><span id="customization"></span><span id="w-languages"></span><span id="w-extensions"></span><span id="fan-made"></span><span id="fan-made-2"></span><span id="fan-made-keys"></span><span id="w-speed"></span><span id="speed-play"></span><span id="random-fast"></span><span id="w-sound"></span><span id="effects-real"></span><span id="sound-steady"></span><span id="w-scratch"></span><span id="w-fixes"></span><span id="fixes-15821"></span><span id="fixes-15822"></span><span id="fixes-15823"></span><span id="fixes-15824"></span><span id="fixes-15825"></span><span id="fixes-15826"></span>
+<ul>
+<li>Several scripts running at the same time are about 9 times faster, as fast as TurboWarp in the editor</li>
+<li>Projects open about twice as fast</li>
+<li>New play-only page (<code>app.html?play</code>), about 20% faster than TurboWarp's player</li>
+<li>New Customization: a Dark or Light purple theme, four Ways (ZapWarp, Scratch, TurboWarp, PenguinMod) and 30 options, many of them from other Scratch editors, all off until you switch them on</li>
+<li>Save your customization as a file and open it again</li>
+<li>ZapWarp in 302 languages</li>
+<li>New Fan Made tab with 103 extensions from Gandi IDE, SharkPool, Mistium, AstraEditor and 02Engine</li>
+<li>Category + buttons show the extensions that add blocks to Motion, Looks and every other category</li>
+<li>Extensions are sorted by safety, and every warning says why in plain words</li>
+<li>Questions about permissions and unchecked helper extensions now name the extension that asks</li>
+<li>The Effect maker has 20 realistic sounds, from a zombie to thunder</li>
+<li>Song maker: every style has its own instruments, the parts have their own volumes, and the DJ gives a tour</li>
+<li>Songs no longer cut out on headsets set to a high sound rate</li>
+<li>&ldquo;touching color&rdquo; sees pen drawings, and more blocks act exactly like Scratch</li>
+<li>Fixed over 20 bugs in the editor, the Song maker and Scratch projects</li>
+<li>Security: two SharkPool extensions now load from SharkPool's own GitHub instead of copies on our site</li>
+</ul>
+</section>
+
+<section class="week" aria-labelledby="week-2026-12-07">
+<h2 id="week-2026-12-07">v15.77.2 (December 7 2026)</h2><span id="name"></span><span id="songmaker-tool"></span><span id="smoother"></span><span id="songmaker-variety"></span><span id="next"></span><span id="website"></span>
+<ul>
+<li>G-Warp is now called ZapWarp, at creapter1.github.io/zapwarp (old links still work)</li>
+<li>Heavy &ldquo;run without screen refresh&rdquo; My Blocks can use more than one processor core: a raytracer test took about 50 seconds instead of 117 in TurboWarp</li>
+<li>Big projects run smoother: far less memory for hundreds of sprites with colour effects, faster huge costumes, and broadcasts 4 to 5 times faster</li>
+<li>Moving, turning, bouncing, distance and the maths blocks give exactly the same numbers as Scratch</li>
+<li>PenguinMod projects with switch and case blocks or reporter My Blocks load, run and save</li>
+<li>The Song maker is its own tool, with its own window, and new melodies arrive by themselves</li>
+<li>Song maker: 114 ready melodies in 28 genres, 16 moods and 12 themes</li>
+<li>Surprise me picks every part on its own, with new sounds, patterns and 34 more melodies</li>
+<li>Save as always offers ZapWarp's format (.gb3) and Scratch 3 (.sb3)</li>
+<li>New safety label, Unverified, for gallery extensions ZapWarp hasn't checked yet</li>
+<li>Variable boxes on the stage open exactly as they were saved</li>
+<li>On a phone, the stage moves under the code, so there's room to build</li>
+<li>Website: Getting started, FAQ, How ZapWarp compares, Speed and Roadmap pages, guides for every part of the editor, a Privacy Policy, and random Scratch projects on the home page</li>
+<li>Fixed the bugs found in the lag challenge, the kid test and the Song maker</li>
+</ul>
+</section>
+
+<section class="week" aria-labelledby="week-2026-11-30">
+<h2 id="week-2026-11-30">v15.70.25 (November 30 2026)</h2>
+<ul>
+<li>Song maker: 3D and 8D space, a stereo mix and 27 new melodies</li>
+<li>New Effect maker for sound effects</li>
+<li>Code area: see what a drag will pick up, empty C blocks wrap around blocks like in Scratch, and number arrows</li>
+<li>Shift-click the green flag to turn Turbo Mode on or off</li>
+<li>Sprite folders look like folders and work with the keyboard</li>
+<li>More speed, and My Blocks inside each other have no limit</li>
+<li>Key scripts work before the green flag and after Stop</li>
+<li>Scratch's costume fonts, and G-Spark got a waddle walk</li>
+<li>Website: power switches, a song player, safety labels that explain themselves, a flipbook demo and the Bug Hunter board</li>
+</ul>
+</section>
+
+<section class="week" aria-labelledby="week-2026-11-23">
+<h2 id="week-2026-11-23">v15.70.19 (November 23 2026)</h2>
+<ul>
+<li>Big projects use much less memory, and scripts run as fast code</li>
+<li>Big map: giant maps that scroll, with your own sprites and a camera that follows the player</li>
+<li>SVG 360: turn a vector costume in 3D and add the frames as costumes</li>
+<li>Song maker: Duplicate and Add buttons under every phrase</li>
+<li>Removed the extra 30 FPS Turbo Player button: projects always run on ZapWarp's own engine</li>
+</ul>
+</section>
+
+<section class="week" aria-labelledby="week-2026-11-16">
+<h2 id="week-2026-11-16">v15.65.0 (November 16 2026)</h2>
+<ul>
+<li>.sb3 files keep eight Scratch blocks that were left out before</li>
+<li>Renaming or deleting a variable updates the blocks that use it, and one Undo brings it back</li>
+</ul>
+</section>
+
+<h2 id="app">Earlier versions</h2>
+<ul>
+<li>v15.64.0: every gallery extension tested (159 of 183 load), one broken extension no longer holds up the others, and less CPU when idle</li>
+<li>v15.63.0: code-area fixes found by an automatic mouse tester, and Animation tab bone fixes</li>
+<li>v15.62: &ldquo;run without screen refresh&rdquo; works like Scratch, so 3D and pen projects no longer flicker</li>
+<li>v15.50 to v15.61: Spark Studio and Song maker updates, LAN sharing, the Terms of Service and many Scratch fixes</li>
+<li>v15.49.0: Costumes, Tiles and Animation tabs, and new Song maker styles</li>
+<li>v15.48.0: new costume selection and transform handles</li>
+<li>v15.47.0: frame-by-frame animation with onion skin, and an Animation tab with bones</li>
+<li>v15.46: power lines show broadcasts and My Blocks while a project runs, and safer clones and Stop</li>
+<li>v15.45.0: an optional Scratch-like look</li>
+<li>v15.31 to v15.44: Bug Hunter, comments, right-click search, costume menus, and the sprite and backdrop libraries</li>
+<li>Website, November 2 2026: the documentation home was grouped by topic</li>
+</ul>
+
+<p>Speed results in these notes come from specific projects and computers. They're not a promise for every project.</p>
+<p><a href="index.html">&larr; Documentation home</a> · <a href="../index.html">Back to website</a></p></main></div><footer class="gwf" role="contentinfo"><div class="gwf-in">
+<div class="gwf-cols">
+<div><div class="gwf-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#facc15"/></svg>ZapWarp</div><p style="margin:0">A free block-coding editor that runs Scratch projects, with a song maker, costumes, animation and AI helpers.</p></div>
+<nav aria-label="ZapWarp"><h2>ZapWarp</h2><ul><li><a href="../app.html">Open the editor</a></li><li><a href="../docs/index.html">Documentation</a></li><li><a href="../docs/start.html">Start here</a></li><li><a href="../docs/tutorials/index.html">Tutorials</a></li><li><a href="../docs/changelog.html">Changelog</a></li></ul></nav>
+<nav aria-label="Community"><h2>Community</h2><ul><li><a href="https://github.com/Creapter1/zapwarp/issues/new">Report a bug</a></li><li><a href="https://github.com/Creapter1/zapwarp">Source code</a></li><li><a href="../docs/troubleshoot.html">Troubleshooting</a></li></ul></nav>
+<nav aria-label="Info"><h2>Info</h2><ul><li><a href="../docs/terms.html">Terms of Service</a></li><li><a href="../docs/privacy.html">Privacy Policy</a></li><li><a href="../docs/safety.html#security">Security</a></li><li><a href="../docs/safety.html">Safety + privacy</a></li><li><a href="../docs/parents.html">Parents &amp; teachers</a></li><li><a href="../docs/credits.html">Credits</a></li><li><a href="https://github.com/Creapter1/zapwarp/blob/main/LICENSE">Licence (MIT)</a></li></ul></nav>
+<nav aria-label="Thanks to"><h2>Thanks to</h2><ul><li><a href="https://scratch.mit.edu/">Scratch</a></li><li><a href="https://turbowarp.org/">TurboWarp</a></li><li><a href="https://penguinmod.com/">PenguinMod</a></li></ul></nav>
+<nav aria-label="Partnership"><h2>Partnership</h2><ul><li><a href="https://evieai.vercel.app/lite">Evie by Orvix Solutions</a></li></ul></nav>
+</div>
+<div class="gwf-low"><p>ZapWarp is not affiliated with Scratch, the Scratch Team, the Scratch Foundation, MIT, TurboWarp or PenguinMod. Scratch is a project of the Scratch Foundation.</p><p>Made by Creapter · Beta · 2026</p></div>
+</div></footer><script src="../gw-stats.js" defer></script>
+</body></html>
