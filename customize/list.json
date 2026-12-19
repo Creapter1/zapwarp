@@ -39,6 +39,7 @@
     { "id": "block-pins", "category": "helpers", "icon": "fa-thumbtack", "name": "Block pinning", "text": "Right-click a block in the block list to pin it: pinned blocks stay in view at the bottom of the list, one click adds them. Idea from PenguinMod, AstraEditor and RemixWarp." },
     { "id": "minimap", "category": "helpers", "icon": "fa-map", "name": "Code minimap", "text": "A small map of this sprite's scripts in the corner of the code area. Click it to go there. Idea from RemixWarp and TurboWarp Plus Editor." },
     { "id": "scratch-only", "category": "project", "icon": "fa-cat", "name": "Scratch-only blocks", "text": "The block list hides ZapWarp's own extra blocks (camera, tiles, behaviors, animation, HTTP), so what you make also opens in Scratch. Blocks already in your project keep working. Idea from ClipCC, MistWarp and RemixWarp." },
-    { "id": "category-plus", "category": "extras", "icon": "fa-circle-plus", "name": "Category + buttons", "text": "A + next to Motion, Looks and the other categories in the block list shows the extensions that add blocks to that category. Idea from PenguinMod and DinosaurMod." }
+    { "id": "category-plus", "category": "extras", "icon": "fa-circle-plus", "name": "Category + buttons", "text": "A + next to Motion, Looks and the other categories in the block list shows the extensions that add blocks to that category. Idea from PenguinMod and DinosaurMod." },
+    {"id": "more-classic", "category": "extras", "icon": "fa-gauge-high", "name": "Turbo, Undo and Redo in More", "text": "Turbo Mode, Undo and Redo go back in More → Tools, where they were until 7 December. Ctrl+Z, Ctrl+Y and Settings → Turbo mode still work too."}
   ]
 }

@@ -5072,7 +5072,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.17',label:'Beta v15.82.17',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.18',label:'Beta v15.82.18',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -18609,6 +18609,15 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
   let lastSig = '', lastIdx = -1;
   function refresh(force) {
     const bar = by('gwCosTabs'), studio = by('gwCostumeStudio'), tp = by('gwTilesPane'), s = spr(); if (!bar || !studio || !tp) return;
+    /* 19 Dec 2026 (bug report from the showcase recording): Animation kept showing the last sprite's bones after another sprite was
+       picked or a new one was painted, so Make costumes could change the wrong sprite. It now follows the selected sprite: its own
+       animation, or its costumes when it has no animation yet (no question pops up and nothing is added to it). */
+    const A = window.GW_ANIM;
+    if (tab === 'animation' && s && A?.state?.open && A.state.s !== s) {
+      try { A.close(); } catch (err) { console.warn(err); } by('gw18Anim')?.remove();
+      tab = 'costumes'; lastSig = '';
+      if ((s.gwAnimations || []).length) { choose('animation'); return; }
+    }
     /* 5 Dec (owner): with G-Warp Desktop's tile sprites (window.GW_TILES) any sprite can become a tile sprite; it keeps
        Costumes and gets Tiles (the map viewer); Animation and + are not shown for it. Picking a tile sprite opens Tiles. */
     const T = window.GW_TILES, tile = isTile(s), canT = !!s && (tile || !!T || blank(s)), hasAnim = !!window.GW_ANIM;
