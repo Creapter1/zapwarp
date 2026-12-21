@@ -368,13 +368,15 @@
     const U = (Array.isArray(S.styleSections) ? S.styleSections : []).filter(x => x && x.on !== false && GENRE[x.genre] && x.toSec > x.fromSec).sort((a, b) => a.fromSec - b.fromSec);
     if (U.length) { const ps = 8 * 60 / S.bpm, R = U.map(x => { const a = Math.max(0, Math.round(x.fromSec / ps / 2) * 2); return { a, b: Math.min(n, Math.max(a + 2, Math.round(x.toSec / ps / 2) * 2)), genre: x.genre }; }); /* phrases: start/end on even parts */
       /* 8 Nov (A5): overlapping ranges - at every part the range that started LAST wins; when it ends, the one still running underneath comes back */
-      for (let p = 0; p < n; p++) { let g = S.genre; R.forEach(r => { if (r.a <= p && p < r.b) g = r.genre; }); const last = L[L.length - 1]; if (g !== last.genre) L.push({ from: p, genre: g }); }
+      /* 20 Dec 2026 (owner: after a style change the song must be itself again, not a "pretender"): k = which style change (-1 = the song
+         itself), so a part after a change is the song's own style again (sectionAt gives it i = 0), and a change in the song's own genre still counts */
+      for (let p = 0; p < n; p++) { let g = S.genre, k = -1; R.forEach((r, j) => { if (r.a <= p && p < r.b) { g = r.genre; k = j; } }); const last = L[L.length - 1]; if (g !== last.genre || k !== (last.k ?? -1)) L.push({ from: p, genre: g, k }); }
       return L; }
     if (extra.length) extra.forEach((id, k) => L.push({ from: Math.max(2, Math.round((k + 1) * n / (extra.length + 1) / 2) * 2), genre: id }));
     else if (false && S.alt && GENRE[S.alt]) L.push({ from: Math.max(2, Math.round(n / 4) * 2), genre: S.alt });
     return L.filter((x, i, a) => i === 0 || (x.from < n && x.from > a[i - 1].from));
   }
-  const sectionAt = p => { let c = null; const L = sectionsFor(); L.forEach((x, i) => { if (x.from <= p) c = { ...x, i }; }); return c; };
+  const sectionAt = p => { let c = null; const L = sectionsFor(); L.forEach((x, i) => { if (x.from <= p) c = { ...x, i: x.k === -1 ? 0 : i }; }); return c; }; // back to the song after a change = the song's own instruments, groove and parts
   const shiftAt = () => { const L = sectionsFor(); return L.length > 1 ? L[1].from : Infinity; };
   const altOn = p => p >= shiftAt();
   function twists() { const ps = 8 * 60 / S.bpm, first = Math.ceil(60 / ps - 1e-9); S.dyn = S.energy.map((e, p) => p >= first && e !== 'outro' && e !== 'quiet' && Math.floor((p - first) / 2) % 2 === 0); }
