@@ -59,3 +59,4 @@
 | v15.82.15-changelog | 2026-12-15 | 4eff92e | Changelog in TurboWarp's style: vVERSION (Monday's date) and short lines, one list per week, biggest changes first |
 | before-v15.82.17 | 2026-12-15 | 791f2bf | Version 15.82.16: Script profiler (Customization, Project tools): shows which scripts take the most time while a project runs |
 | before-v15.82.18 | 2026-12-16 | bca167c | v15.82.17: HQ pen on by default; saving and reopening keeps every extension |
+| before-v15.82.19 | 2026-12-19 | e0e85b4 | v15.82.18: Animation follows the selected sprite; Customization option to put Turbo Mode, Undo and Redo back in More |
