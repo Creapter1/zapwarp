@@ -1072,9 +1072,12 @@
   function inStyle(fn) { // run fn with the picked style's parts and instruments in the song's place (what Spark Studio reads and writes)
     const x = editSec(); if (!x) return fn();
     const keep = { my: S.my, myMelody: S.myMelody, inst: S.inst, libMel: S.libMel };
+    const had = !!x.my, was = had ? '' : JSON.stringify([S.my || {}, S.myMelody || null]);
     if (!x.my) { x.my = JSON.parse(JSON.stringify(S.my || {})); if (!('myMelody' in x)) x.myMelody = S.myMelody ? JSON.parse(JSON.stringify(S.myMelody)) : null; }
     S.my = x.my; S.myMelody = x.myMelody ?? null; S.inst = styleInst(x);
-    try { return fn(); } finally { x.my = S.my; x.myMelody = S.myMelody; x.inst = S.inst; S.my = keep.my; S.myMelody = keep.myMelody; S.inst = keep.inst; S.libMel = keep.libMel; if (P.out) { try { reschedLive(); } catch (e) {} } }
+    try { return fn(); } finally { x.my = S.my; x.myMelody = S.myMelody; x.inst = S.inst;
+      if (!had && JSON.stringify([x.my || {}, x.myMelody || null]) === was) { delete x.my; delete x.myMelody; } // 20 Dec 2026: only looked at, not changed: it keeps following the song's own parts
+      S.my = keep.my; S.myMelody = keep.myMelody; S.inst = keep.inst; S.libMel = keep.libMel; if (P.out) { try { reschedLive(); } catch (e) {} } }
   }
   function layerNotes(stem) { // 14 Dec: the picked style's notes (from its own parts of the song), else the song's own
     const x = editSec(); if (!x) return layerNotesCore(stem); LN_ONLY = EDIT - 1;
@@ -1464,7 +1467,7 @@
         const tf = (k) => h('input', { class: 'gw7-field', value: fmt(x[k]), style: 'width:52px', title: k === 'fromSec' ? 'Start (m:ss)' : 'End (m:ss)', onchange: e => { const v = toSec(e.target.value); if (isFinite(v)) { pushSong(); x[k] = Math.max(0, Math.min(songSec(), v)); if (x.toSec <= x.fromSec) x.toSec = Math.min(songSec(), x.fromSec + partSeconds()); apply(); } draw(); } });
         const on = h('input', { type: 'checkbox', title: 'On / off', onchange: e => { pushSong(); x.on = e.target.checked; apply(); } }); on.checked = x.on !== false;
         pop.appendChild(h('div', { style: 'display:flex;gap:6px;align-items:center;margin-top:6px' }, on, sel, tf('fromSec'), h('span', { text: '→' }), tf('toSec'), h('button', { type: 'button', class: 'gw7-btn', html: '<i class="fa-solid fa-trash" aria-hidden="true"></i>', title: 'Remove', onclick: () => { pushSong(); S.styleSections.splice(i, 1); EDIT = 0; apply(); draw(); } }))); });
-      pop.appendChild(h('button', { type: 'button', class: 'gw7-btn sound', style: 'margin-top:8px', text: '+ Add style change', onclick: () => { pushSong(); const L = S.styleSections, last = L.length ? L[L.length - 1].toSec : Math.min(60, songSec() / 2), a = Math.min(last, Math.max(0, songSec() - partSeconds())); const other = GENRES.find(g => g.id !== S.genre && g.family === G().family) || GENRES.find(g => g.id !== S.genre); L.push({ id: 'sec_' + Date.now().toString(36), genre: other.id, fromSec: a, toSec: Math.min(songSec(), a + 30), on: true, my: JSON.parse(JSON.stringify(S.my || {})), myMelody: S.myMelody ? JSON.parse(JSON.stringify(S.myMelody)) : null }); /* 14 Dec: a copy of your parts */ apply(); draw(); } }));
+      pop.appendChild(h('button', { type: 'button', class: 'gw7-btn sound', style: 'margin-top:8px', text: '+ Add style change', onclick: () => { pushSong(); const L = S.styleSections, last = L.length ? L[L.length - 1].toSec : Math.min(60, songSec() / 2), a = Math.min(last, Math.max(0, songSec() - partSeconds())); const other = GENRES.find(g => g.id !== S.genre && g.family === G().family) || GENRES.find(g => g.id !== S.genre); L.push({ id: 'sec_' + Date.now().toString(36), genre: other.id, fromSec: a, toSec: Math.min(songSec(), a + 30), on: true }); /* 20 Dec 2026: it plays your parts and gets its own copy when you edit them (a copy made here kept the old song's melody after Surprise me) */ apply(); draw(); } }));
     };
     draw(); document.body.appendChild(pop); const r = anchor.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(innerWidth - 350, r.left)) + 'px'; pop.style.top = Math.min(innerHeight - 100, r.bottom + 6) + 'px';
   }
