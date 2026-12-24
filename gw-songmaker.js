@@ -241,9 +241,12 @@
        harmonise()  picks the chords that fit the tune best
        bestVariety() rolls the instruments and patterns up to 10 times and keeps a clean one
      Only NEW songs (Surprise me, Generate, a melody from the list): a saved song keeps its own chords, patterns and fills. */
-  let earCtx = null;
+  /* Listening needs no sound engine: MUTE stands in for the audio context and every node, takes any call and does nothing. (A real
+     context per song was never let go by the browser: hundreds of songs used up the memory.) */
+  const MUTE = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'then' || k === Symbol.iterator || k === '__id' ? undefined : MUTE), set: () => true, apply: () => MUTE, construct: () => MUTE });
+  const muteBus = id => new Proxy({ __id: id }, { get: (t, k) => (k in t ? t[k] : /^__/.test(String(k)) ? undefined : MUTE), set: (t, k, v) => { t[k] = v; return true; } });
   function listen(list) {
-    earCtx = new OfflineAudioContext(2, 128, 44100); const bus = {}; STEMS.forEach(x => { bus[x.id] = earCtx.createGain(); bus[x.id].__id = x.id; }); const step = 60 / S.bpm / 4;
+    const earCtx = MUTE, bus = {}; STEMS.forEach(x => { bus[x.id] = muteBus(x.id); }); const step = 60 / S.bpm / 4;
     return list.map(p => { EAR = []; try { schedulePart(earCtx, bus, p, 0); } catch (e) {} const ev = EAR; EAR = null; return { ch: chordsOfPart(p), ev: ev.map(([st, k, m, t, d]) => [st, k, m, t / step, d / step]) }; });
   }
   const loud = n => { const a = [...Array(S.parts).keys()].filter(p => level(S.energy[p]) >= 2 && S.energy[p] !== 'outro'), b = a.length ? a : [...Array(S.parts).keys()]; return b.slice(0, n); };
