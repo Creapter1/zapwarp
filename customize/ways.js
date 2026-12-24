@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - the colours of the chosen way (Scratch, TurboWarp or PenguinMod) on the top bar.
    Loaded only when a way other than the ZapWarp way is picked; removed again when ZapWarp's own way comes back. */
 window.GW_CUSTOMIZE?.define('ways', {

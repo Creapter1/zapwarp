@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-book.js - THE PROJECT BOOK (26 Nov 2026). Step 1a of the turbo-style plan (owner's decision 26 Nov).
 
    What it is: the scripts of a project as plain data, not as page pieces. One table of blocks per sprite. Every block has an ID and a

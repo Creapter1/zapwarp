@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 19 Dec 2026 (owner: things that were removed must still be there, "at least keep it on customization"): Turbo Mode, Undo and
    Redo were in More → Tools until 7 Dec 2026. Since then Ctrl+Z, Ctrl+Y, the code area's right-click menu and Settings → Turbo mode
    do them. This option puts the three buttons back in More → Tools, under Clear workspace, where they were. They do the same as

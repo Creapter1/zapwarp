@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea A): "Accent colour" (idea from TurboWarp, MistWarp and RemixWarp, ZapWarp's own code).
    ZapWarp's purple highlights take the colour picked in the panel: the G logo, the picked stage size, the chosen sprite and
    backdrop, the main button of each window, switches and the G button. Blocks and projects never change. */

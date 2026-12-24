@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* G-Warp: the electric tower loader. 7 Dec 2026 (owner: G Packager's loading screen = "option B's tornado + option A's
    electricity", the battery "replaced by an electrical tower"). A power tower fills up with electricity as the % goes up; while the
    % is not known yet, an electric tornado spins around it. Used by games made with G Packager (their loading screen) and by

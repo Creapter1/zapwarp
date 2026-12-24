@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea C): "Stage snapshot" (idea from Bilup, MistWarp and RemixWarp, ZapWarp's own code).
    A camera button on the stage bar copies a picture of the stage (backdrop, pen and sprites, 480×360) so it can be pasted
    anywhere. If the browser does not allow copying pictures, stage.png is saved instead. */

@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea C): "Project checker" (idea from AstraEditor and RemixWarp, ZapWarp's own code).
    Tools → Check the project gives a score out of 100 and lists: variables and lists no block uses, loose scripts (blocks with
    no hat on top, so they never run by themselves) and very long scripts (over 120 blocks, hard to read). Click a script to go

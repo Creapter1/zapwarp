@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization panel (More → Settings, the G logo menu and the Settings window → "Customization…").
    This file is loaded only when the panel is opened or something in it is switched on (the small loader in app.html,
    <script id="gw-customize-boot">), so with nothing switched on ZapWarp starts exactly as before.

@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* GENERATED FILE - do not edit.
    Song identity for the melody library and for saved songs.
    Rebuilt by a build script from its own source files.

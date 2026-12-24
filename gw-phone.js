@@ -7,7 +7,8 @@
      hold, then let go      = right-click menu
      two fingers            = move and zoom the whole app (phone.html does it)
      stage, paint, piano... = the finger draws or plays at once
-   On a computer nothing here runs. */
+   On a computer nothing here runs.
+   ZapWarp was created by Creapter: https://github.com/Creapter1/zapwarp. Copyright (c) 2026 Creapter. MIT License: keep this notice. */
 (() => {
   let P = null; try { P = window.parent !== window && window.parent.GW_PHONE; } catch (_) {}
   if (!P) return;

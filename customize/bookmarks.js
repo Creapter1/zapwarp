@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea B): "Code bookmarks" (idea from AstraEditor, MistWarp and RemixWarp, ZapWarp's own code).
    Tools → Bookmarks: give the spot you are looking at in the code area a name, and jump back to it later (it also picks the
    sprite). Bookmarks are kept on this computer for each project title (localStorage 'zwc-bookmarks'), not in the project file. */

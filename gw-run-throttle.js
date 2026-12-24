@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* v15.60.2 (speed while a project runs): G-Warp has ~100 editor helpers that poll the page with setInterval or
    react to every DOM change with a MutationObserver. While a project is running they fire constantly (every block glow,
    monitor update and HUD change is a DOM change) and ate ~60% of the CPU: a pen 3D game ran 4 FPS in G-Warp vs 30 in

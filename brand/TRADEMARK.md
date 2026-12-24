@@ -15,4 +15,4 @@ give it a different name, logo and mascots.
 ZapWarp is not made by, affiliated with, or endorsed by Scratch, the Scratch
 Foundation, MIT, or TurboWarp.
 
-The art files carry a hidden mark so copies can be traced to this project.
+The mascot files carry a note inside that says who made them.

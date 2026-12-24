@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* GENERATED FILE - do not edit.
    A6 part moves: stable slot/seed identity, block move, voice remap.
    Rebuilt by a build script from its own source file.

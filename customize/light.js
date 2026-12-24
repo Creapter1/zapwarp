@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - the "Light purple" theme: the whole editor white with light purple accents.
    Every rule starts with html.zwc-light, and the whole style sheet is removed again when Dark comes back, so Dark is exactly
    ZapWarp's own colours. Blocks, the stage and the category colours are not changed. */

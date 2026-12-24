@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - "Snap scripts to grid" (like TurboWarp's "Snap scripts to grid" addon, ZapWarp's own code).
    Only a script you drop on its own in the code area is moved, to the nearest 20 px; scripts that are loaded or tidied are left alone. */
 window.GW_CUSTOMIZE?.define('snap-grid', {

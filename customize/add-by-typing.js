@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea B): "Add a block by typing" (idea from TurboWarp, ZapWarp's own code). Ctrl+Space over
    the code area opens ZapWarp's block search right where the mouse is (the same search as right-click on the code area):
    type a name, press Enter, and the block is added there. */

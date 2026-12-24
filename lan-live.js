@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 // G-Warp LAN Live (9 Nov 2026, owner: "LAN mode should work back and forth: you get a copy first, then you all
 // work on the same project at the same time and share back and forth").
 // Every window in a LAN session (the host too) sends what it changed and receives what the others changed:

@@ -1,10 +1,12 @@
 <!doctype html>
+<!-- ZapWarp. Created by Creapter: https://github.com/Creapter1/zapwarp. Copyright (c) 2026 Creapter, MIT License: keep this notice in every copy. -->
 <html lang="en" class="pw-code pw-music pw-art">
 <head>
 <meta charset="utf-8">
 <title>ZapWarp (formerly G-Warp): free Scratch-style game maker with a Song maker</title>
 <meta name="description" content="Make games with blocks, like in Scratch, free in your browser. ZapWarp (formerly G-Warp) opens Scratch, TurboWarp and PenguinMod projects and adds a Song maker, bone animation and safety labels on extensions.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Creapter">
 <meta name="theme-color" content="#120e30">
 <link rel="icon" href="site/mascots/G-Spark.svg" type="image/svg+xml">
 <link rel="canonical" href="https://creapter1.github.io/zapwarp/">
@@ -173,7 +175,7 @@ h1{font-size:clamp(58px,8.2vw,128px);letter-spacing:-.02em;line-height:1;margin-
 #try .bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;color:#1b1642;border:2px solid #cfc9ee;border-radius:14px;padding:7px 14px;font-weight:600;font-size:15px;width:max-content;max-width:90%}
 /* the rest of the page is one long forever block: the wire runs down the left */
 .script{position:relative}.fv{margin-left:var(--pad);font-size:clamp(22px,2.4vw,32px);border-radius:6px 6px 6px 0}
-.sec{position:relative;padding:44px var(--pad) 46px calc(var(--pad) + var(--gut))}
+.fv .flag{width:1.1em;height:1.1em}.fv.start{border-radius:22px 22px 6px 6px;vertical-align:top}.fv.start+br+.fv{vertical-align:top}.mk{background:#4ade80;color:#052e16;text-decoration:none;border-radius:8px;padding:.28em .7em;box-shadow:0 4px 0 #1f8a47}.mk:hover{filter:brightness(1.08)}@media(max-width:360px){#openUrl{min-width:0;width:100%;box-sizing:border-box;flex-basis:100%}}@media(max-width:600px){.fv.start{font-size:min(1.15rem,4.6vw);white-space:nowrap;max-width:calc(100vw - 32px);box-sizing:border-box}}.mk:active{transform:translateY(3px);box-shadow:0 1px 0 #1f8a47}.sec{position:relative;padding:44px var(--pad) 46px calc(var(--pad) + var(--gut))}
 .spine{left:var(--pad);top:0;bottom:0;width:22px;background:#ffab19}
 .spine:after{content:"";position:absolute;inset:0;background:var(--w) repeat-y 50% 0;animation:wireb 1.1s linear infinite}@keyframes wireb{to{background-position:50% 32px}}
 [data-w]{--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='32'%3E%3Cpath d='M11 0 18 8 4 24 11 32' fill='none' stroke='%23166534' stroke-width='4'/%3E%3C/svg%3E")}
@@ -196,7 +198,7 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
 .open{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}.open input{flex:1 1 280px;max-width:480px;font:17px/1.2 system-ui,sans-serif;padding:13px 16px;border-radius:8px;border:2px solid var(--line);background:var(--deep);color:#fff}.open input::placeholder{color:#9a90cf}.err{min-height:1.6em;margin:0 0 14px;color:#fde68a}
 .projbar,.bugbar{background:var(--deep)!important;border:0!important;border-radius:8px}.projbar.off{min-height:0;padding:16px 0}.projbar.off .bugmsg{position:static;transform:none}.proj,.bug{background:var(--paper)!important}
 .race{margin:0 0 16px;max-width:900px}.bar{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:6px 16px;margin-bottom:12px}.bar i{display:block;height:46px;width:var(--w2);min-width:max-content;padding-right:14px;background:var(--paper2);border-radius:6px;font:700 17px/46px system-ui,sans-serif;padding-left:14px;white-space:nowrap}.bar.g i{background:var(--wire);color:#052e16}
-.sticky{background:#fff3a8;color:#3a3000;padding:24px 26px;transform:rotate(1.6deg);box-shadow:6px 6px 0 #0e0a28}.sticky h3{font-size:23px;margin-bottom:10px}.sticky ul{margin:0;padding-left:20px}.sticky li{margin-bottom:8px}
+.sticky{background:#fff3a8;color:#3a3000;padding:24px 26px;transform:rotate(1.6deg);box-shadow:6px 6px 0 #0e0a28}.sticky h3{font-size:23px;margin-bottom:10px}.sticky ul{margin:0;padding-left:20px}.sticky a{color:#4c1d95}.sticky li{margin-bottom:8px}
 .sign{display:inline-block;font:italic 21px/1.4 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#fde68a;transform:rotate(-2deg);margin-top:6px}
 .log{list-style:none;padding:0;margin:0}.log li{padding:0 0 16px;margin:0 0 16px;border-bottom:2px dashed var(--line)}.log b{display:block}.log span{color:var(--muted)}
 .faq{columns:2 380px;column-gap:44px}.faq details{break-inside:avoid;border-bottom:2px dashed var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:700;font-size:18px}.faq p{color:var(--muted);margin:10px 0 0}
@@ -225,7 +227,7 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
     <!-- 10 Dec 2026 (owner): the first line keeps the old name in brackets so people can still find it -->
     <p class="lead">ZapWarp (formerly G-Warp) is a free game maker where the blocks run on electricity. It has the blocks you know from Scratch, plus a Song maker, bones for animation and a lot more.</p>
     <div class="btns"><a class="btn go" href="app.html" target="_blank" rel="noopener">Start making something</a><a class="btn out" href="app.html#open" target="_blank" rel="noopener">Open my project</a></div>
-    <p class="small">No account needed. Opens .sb3 (Scratch, TurboWarp) and .pmp (PenguinMod) files. It's a beta made for computers, not phones.</p>
+    <p class="small">No account needed. Opens .sb3 (Scratch, TurboWarp) and .pmp (PenguinMod) files. It's a beta, best on a computer. Phones and tablets work as a test.</p>
   </div>
   <!-- 24 Dec 2026: a small script visitors can change and run, in place of a picture -->
   <div class="demo" id="try" role="group" aria-label="Try it: a small script you can change and run">
@@ -241,6 +243,8 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
 </header>
 
 <main class="script">
+<!-- 24 Dec 2026 (owner): the page script starts with its own hat block; the green button in it opens the app -->
+<div class="blk hat ev fv start">when <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><path d="M6 3c5-2 7 3 13 0v11c-6 3-8-2-13 0z" fill="#16a34a"/></svg> <a class="mk" href="app.html" target="_blank" rel="noopener">make something</a> clicked</div><br>
 <div class="blk ct fv" aria-hidden="true">forever</div>
 
 <section class="sec" id="songmaker" data-w="music"><span class="spine" aria-hidden="true"></span>
@@ -382,7 +386,7 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
 <p>Even if ZapWarp doesn't become your main editor, take something from it. Make your game's music in the Song maker or your animations in the Animation tab, then bring them back to whatever you use.</p>
 <p>I used TurboWarp and PenguinMod for free, so ZapWarp is free too. I'm not part of them, but I'd love to work with them, and if they like an idea from ZapWarp, they're welcome to use it. It's open source, so if someone wants to rebuild it or keep it going one day, they can. At the end of the day, this is a fan-made project.</p>
 <span class="sign">Creapter</span></div>
-<div class="sticky"><h3>My rules</h3><ul><li><b>Same same, but different.</b> It works like the editors you know. It just doesn't look like them.</li><li><b>Theirs is theirs.</b> No one else's art or logos. Every extension maker is credited and every licence followed.</li><li><b>Safety first.</b> No accounts, and nothing that tracks who you are.</li><li><b>Free and open source,</b> under the MIT licence.</li></ul></div></div>
+<div class="sticky"><h3>My rules</h3><ul><li><b>Same same, but different.</b> It works like the editors you know. It just doesn't look like them.</li><li><b>Theirs is theirs.</b> No one else's art or logos. Every extension maker is credited and every licence followed.</li><li><b>Safety first.</b> No accounts, and nothing that tracks who you are.</li><li><b>Free and open source,</b> under the MIT licence. Copies must <a href="docs/terms.html#copying">keep my name on it</a>.</li></ul></div></div>
 </section>
 
 <section class="sec" id="speed" data-w="code"><span class="spine" aria-hidden="true"></span>
@@ -413,7 +417,7 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
     <details><summary>Is it really free?</summary><p>Yes. It's open source under the MIT licence. The code is on <a href="https://github.com/Creapter1/zapwarp">GitHub</a>.</p></details>
     <details><summary>Will my Scratch project work?</summary><p>Most normal projects should. It's still a beta, so keep a copy of your file and test it. <a href="docs/scratch.html">Compatibility notes</a></p></details>
     <details><summary>Where are my projects saved?</summary><p>On your computer, wherever your browser saves downloads. There's no cloud and no account.</p></details>
-    <details><summary>Does it work on phones?</summary><p>Not yet. It's made for a computer with a mouse and keyboard.</p></details>
+    <details><summary>Does it work on phones?</summary><p>Yes, as a test. The full editor opens and you slide and zoom it with your fingers. A computer with a mouse and keyboard is still easier.</p></details>
     <details><summary>I found a bug. Now what?</summary><p>Nice, that's how it gets better. Write down what you did, what you expected and what happened instead. <a href="docs/troubleshoot.html">How to report it</a></p></details>
     <!-- 9 Dec 2026: three more questions, the same answers as the FAQ page and the Terms -->
     <details><summary>Do I need an account?</summary><p>No. ZapWarp has no accounts, and it never asks for your name, email or age.</p></details>
@@ -619,5 +623,6 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
 })();
 </script>
 <script src="gw-stats.js" defer></script>
+<script src="gw-origin.js" defer></script>
 </body>
 </html>

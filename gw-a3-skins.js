@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 9 Dec 2026 (A3, GAP B1 "skin bridge"): extensions that give a sprite its own picture ("skin") instead of its costume now work in G-Warp:
    Animated Text (TurboWarp's first gallery extension), Lily's Skins and Lily's Video. Scratch's renderer draws skins with WebGL; G-Warp
    draws the same picture on its 2D stage: the skin's canvas / image / video at the sprite's place, size, direction and effects, centred on

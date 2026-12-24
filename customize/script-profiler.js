@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner: "TurboWarp beat us with their update": TurboWarp 1.17's debugger shows which blocks take the most time):
    "Script profiler" (idea from TurboWarp's debugger and Scratch Addons, ZapWarp's own code).
    Tools → Script profiler opens a small window over the code area. While it is open, every turn of every script is timed, and the

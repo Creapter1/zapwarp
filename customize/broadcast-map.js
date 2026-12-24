@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea C): "Broadcast diagram" (idea from TurboWarp Plus Editor and RemixWarp, ZapWarp's own
    code). Tools → Broadcast diagram lists every message: which sprites send it, which get it, and the messages nobody sends or
    nobody gets. Click a name to go to that script. It only reads the code. */

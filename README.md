@@ -39,6 +39,7 @@ It is in **beta**: keep a backup of important projects.
 | `index.html`, `stats.html`, `sitemap.xml`, `gw-stats.js` | the website (they must stay here for the site to work) |
 | `docs/` | documentation pages and tutorials |
 | `site/` | extra website files |
+| `gw-origin.js` | says who created ZapWarp, and links to the original when it runs on another website |
 | `SECURITY.md` | how to report a security problem |
 
 ## Beta notes
@@ -48,6 +49,10 @@ No account is needed. Online project loading, extensions and services you set up
 ## Who makes ZapWarp
 
 Creapter1 makes ZapWarp, owns every decision and approves every release. Nothing goes live until the owner says so.
+
+## If you copy ZapWarp
+
+ZapWarp was created by Creapter. The original is https://creapter1.github.io/zapwarp/. You may build your own editor from this code. Keep the copyright notice and the [MIT License](LICENSE), use your own name, logo and mascots, and say it is based on ZapWarp by Creapter. More: [Copying ZapWarp](docs/terms.html#copying).
 
 ## Licence and independence
 

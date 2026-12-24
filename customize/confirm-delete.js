@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - "Ask before deleting a sprite" (like TurboWarp's "Sprite deletion confirmation" addon,
    ZapWarp's own code). The x on the selected sprite and right-click → delete first ask; Cancel keeps the sprite. */
 window.GW_CUSTOMIZE?.define('confirm-delete', {

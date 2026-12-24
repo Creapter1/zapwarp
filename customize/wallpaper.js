@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea A): "Editor wallpaper" (idea from AstraEditor, 02Engine and MistWarp, ZapWarp's own code).
    A picture behind the code area: one of ZapWarp's or your own (it is kept on this computer, softly blurred). The code area's
    own colour stays see-through on top, so the blocks are easy to read. The picture does not move when the code is scrolled.

@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea A): "Hide the menu bar" (idea from AstraEditor and RemixWarp, ZapWarp's own code).
    The top bar slides up out of the way, so the editor gets its height. It comes back when the mouse comes to the top edge of
    the window (or a finger touches it), and stays while the mouse is on it, one of its menus is open or something in it has

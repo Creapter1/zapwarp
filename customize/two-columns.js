@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - "Two-column categories" (like TurboWarp's "Two-column category menu" addon, ZapWarp's own
    code). The category buttons left of the blocks sit in two columns; Extensions stays at the bottom across both. */
 window.GW_CUSTOMIZE?.define('two-columns', {
