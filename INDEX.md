@@ -61,3 +61,4 @@
 | before-v15.82.18 | 2026-12-16 | bca167c | v15.82.17: HQ pen on by default; saving and reopening keeps every extension |
 | before-v15.82.19 | 2026-12-19 | e0e85b4 | v15.82.18: Animation follows the selected sprite; Customization option to put Turbo Mode, Undo and Redo back in More |
 | before-v15.82.20 | 2026-12-20 | 00dc68e | v15.82.19: Song maker - after a style change ends the song is itself again |
+| before-new-home | 2026-12-20 | 25a795e | v15.82.20: Song maker - a new style change follows the song's own tune until you edit it |
