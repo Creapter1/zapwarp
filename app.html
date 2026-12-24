@@ -2,6 +2,14 @@
 
 <html lang="en">
 <head>
+<script id="gw-phone-door">/* 24 Dec 2026 (owner: phone support, a test): phones and tablets open the same app inside phone.html, which slides and zooms.
+   Computers, the desktop app and the play-only page are not touched. Turn it off: ?desktop in the address, or "Use the computer page". */
+(function(){try{
+ if(window.parent!==window){if(window.parent.GW_PHONE)document.write('<script src="gw-phone.js?v=15821"><\/script>');return;}
+ var q=location.search;if(!/^http/.test(location.protocol)||/[?&](play|desktop)\b/.test(q)||!matchMedia('(pointer: coarse)').matches)return;
+ if(/[?&]phone\b/.test(q))localStorage.removeItem('gwPhone');else if(localStorage.getItem('gwPhone')==='off')return;
+ location.replace('phone.html'+q+location.hash);
+}catch(e){}})();</script>
 <script id="gw-play-web">/* 15 Dec 2026 (owner: a play-only page, like TurboWarp's player): app.html?play shows only the stage with a green flag, stop
    and full screen button, and none of the editor. It is G-Warp's own game player (gw-player-early, gw-player-mode) on the same engine,
    opened in a browser: the project comes from ?play&project_url=ADDRESS, or from a file chosen on the page. Unlike a game app, nothing
@@ -5072,7 +5080,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.20',label:'Beta v15.82.20',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.21',label:'Beta v15.82.21',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -9890,7 +9898,7 @@ window.GW_SONG_HOST = {
   document.addEventListener('pointerdown', e => {
     if (e.button === 2) return;
     const chip = e.target.closest?.('.gw7-chip');
-    if (chip && e.isTrusted && chip.closest('#workspaceCanvas') && !e.target.closest('input,select,button,textarea')) {
+    if (chip && (e.isTrusted || e.gwPhone) && chip.closest('#workspaceCanvas') && !e.target.closest('input,select,button,textarea')) {
       e.stopImmediatePropagation(); // keep the block that holds it still; the chip comes out once the pointer moves
       resetDR(); PULL = { chip, x: e.clientX, y: e.clientY, id: e.pointerId }; return;
     }
@@ -28487,7 +28495,7 @@ body:not(.gwsp-adv) #gwSparkHost > [data-gwsh-part].gwsh-on{animation:gwshIn .18
 <script id="gw-cs-history-running">/* (to-do S3): while a project runs, G-Warp no longer takes a full undo snapshot every few hundred ms (the
    running project changes sprites all the time - big snapshots made it stutter). It takes ONE snapshot when it stops.
    Things YOU change while it runs (typing, dragging) are still saved. */
-(()=>{const G=window.GW8;if(!G||!G.pushHistory)return;let user=0,owed=null;['pointerdown','keydown','input','change'].forEach(t=>document.addEventListener(t,e=>{if(e.isTrusted)user=performance.now();},true));
+(()=>{const G=window.GW8;if(!G||!G.pushHistory)return;let user=0,owed=null;['pointerdown','keydown','input','change'].forEach(t=>document.addEventListener(t,e=>{if(e.isTrusted||e.gwPhone)user=performance.now();},true));
  const base=G.pushHistory;G.pushHistory=function(reason){const E=window.Engine;if(E&&E.isRunning&&performance.now()-user>1500){owed=reason||'while running';return;}return base.apply(this,arguments);};
  setInterval(()=>{const E=window.Engine;if(owed&&E&&!E.isRunning){const r=owed;owed=null;try{base.call(G,'after run ('+r+')');}catch(e){}}},400);})();</script>
 <style id="gw-cs-moves-css">#gwcMoves{display:inline-flex;align-items:center;gap:6px;margin-left:6px}#gwcMoves select{background:#1b1b31;color:#e5e7eb;border:1px solid #4ade80;border-radius:8px;padding:5px 8px;font:700 12.5px system-ui;cursor:pointer}</style>
