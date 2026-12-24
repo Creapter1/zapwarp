@@ -5,7 +5,7 @@
 <script id="gw-phone-door">/* 24 Dec 2026 (owner: phone support, a test): phones and tablets open the same app inside phone.html, which slides and zooms.
    Computers, the desktop app and the play-only page are not touched. Turn it off: ?desktop in the address, or "Use the computer page". */
 (function(){try{
- if(window.parent!==window){if(window.parent.GW_PHONE)document.write('<script src="gw-phone.js?v=15821"><\/script>');return;}
+ if(window.parent!==window){if(window.parent.GW_PHONE)document.write('<script src="gw-phone.js?v=15821b"><\/script>');return;}
  var q=location.search;if(!/^http/.test(location.protocol)||/[?&](play|desktop)\b/.test(q)||!matchMedia('(pointer: coarse)').matches)return;
  if(/[?&]phone\b/.test(q))localStorage.removeItem('gwPhone');else if(localStorage.getItem('gwPhone')==='off')return;
  location.replace('phone.html'+q+location.hash);

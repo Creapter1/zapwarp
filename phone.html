@@ -80,16 +80,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     else { A.codeTab(); const p = A.rect('paletteContainer'); if (v === 'blocks') go(0, 48); else go(p && p.w > 20 ? p.x + p.w - 6 : 66, 90); }
     mark(v);
   }
+  // past the edge the app follows a little, harder and harder (80 px at most), and springs back when you let go
+  let springT = 0; const soft = d => Math.sign(d) * 80 * (1 - 1 / (1 + Math.abs(d) / 160));
+  const unspring = () => { clearTimeout(springT); size.style.transition = size.style.transform = ''; };
+  function pull(dx, dy) { size.style.transform = dx || dy ? 'translate(' + soft(dx).toFixed(1) + 'px,' + soft(dy).toFixed(1) + 'px)' : ''; }
   const P = window.GW_PHONE = {
     toScreen(x, y) { const r = app.getBoundingClientRect(); return { x: r.left + x * z, y: r.top + y * z }; },
     fromScreen(x, y) { const r = app.getBoundingClientRect(); return { x: (x - r.left) / z, y: (y - r.top) / z }; },
-    pinchStart(p) { pinch = { d: p.d || 1, z, x: p.x, y: p.y }; },
+    // Two fingers. Everything is worked out from where the fingers STARTED, in screen positions (the app moving under the fingers can't
+    // change those). 24 Dec (owner: "it flickers like a dance party at the edge"): before, each step measured from the page that had just moved.
+    pinchStart(p) { unspring(); const v = view.getBoundingClientRect(), o = app.getBoundingClientRect(); view.style.overflow = 'hidden'; lastJump = performance.now(); view.scrollTo({ left: view.scrollLeft, top: view.scrollTop, behavior: 'instant' });
+      pinch = { d: p.d || 1, z, sx: p.sx, sy: p.sy, x: p.x - v.left, y: p.y - v.top, ax: (p.x - o.left) / z, ay: (p.y - o.top) / z }; },
     pinchMove(p) {
-      if (!pinch) return; const v = view.getBoundingClientRect(), o = app.getBoundingClientRect(), ax = (pinch.x - o.left) / z, ay = (pinch.y - o.top) / z;
-      const k = p.d / pinch.d; if (pinch.on || Math.abs(k - 1) > .08) { pinch.on = true; z = Math.min(2, Math.max(smallest(), pinch.z * k)); draw(); }
-      view.scrollLeft = ax * z - (p.x - v.left); view.scrollTop = ay * z - (p.y - v.top); pinch.x = p.x; pinch.y = p.y;
+      if (!pinch) return; const k = p.d / pinch.d; if (!pinch.on && Math.abs(k - 1) > .1) { pinch.on = true; pinch.d = p.d; }
+      if (pinch.on) { const n = Math.min(2, Math.max(smallest(), pinch.z * p.d / pinch.d)); if (Math.abs(n - z) > .002) { z = n; draw(); } }
+      const X = pinch.x + p.sx - pinch.sx, Y = pinch.y + p.sy - pinch.sy, mx = Math.max(0, W * z - view.clientWidth), my = Math.max(0, H * z - view.clientHeight);
+      const x = pinch.ax * z - X, y = pinch.ay * z - Y, cx = Math.max(0, Math.min(mx, x)), cy = Math.max(0, Math.min(my, y));
+      view.scrollLeft = cx; view.scrollTop = cy; pull(mx ? cx - x : 0, my ? cy - y : 0);
     },
-    pinchEnd() { if (pinch && pinch.on) { mine = z; set('gwPhoneZoom', z.toFixed(3)); } pinch = null; },
+    pinchEnd() { if (pinch && pinch.on) { mine = z; set('gwPhoneZoom', z.toFixed(3)); } pinch = null; view.style.overflow = ''; if (size.style.transform) { size.style.transition = 'transform .28s cubic-bezier(.2,.8,.3,1)'; size.style.transform = 'translate(0,0)'; clearTimeout(springT); springT = setTimeout(unspring, 300); } },
     // a block held near the edge of the screen slides the app under it
     edge(s) {
       if (!s) return false; const v = view.getBoundingClientRect(), E = 44, a = view.scrollLeft, b = view.scrollTop; if (P.overPack(s)) return false;

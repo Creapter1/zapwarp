@@ -46,6 +46,7 @@
     return 'wait';
   }
   const clearHold = () => { if (S) { clearTimeout(S.timer); S.held && S.held.classList.remove('gwph-held'); S.held = null; } };
+  function lock(on) { if (!on) { (lock.l || []).forEach(q => { q.style.overflow = q.__gwo; }); lock.l = null; return; } if (lock.l) return; lock.l = []; for (let e = S.t; e && e !== document.body; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflow)) { e.__gwo = e.style.overflow; e.style.overflow = 'hidden'; lock.l.push(e); } }
   const stop = e => e.stopImmediatePropagation();
 
   addEventListener('pointerdown', e => {
@@ -67,15 +68,16 @@
     stop(e);
   }, true));
 
-  const two = e => { const a = P.toScreen(e.touches[0].clientX, e.touches[0].clientY), b = P.toScreen(e.touches[1].clientX, e.touches[1].clientY); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; };
+  const two = e => { const a = P.toScreen(e.touches[0].clientX, e.touches[0].clientY), b = P.toScreen(e.touches[1].clientX, e.touches[1].clientY); const p = e.touches[0], q = e.touches[1]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, sx: (p.screenX + q.screenX) / 2, sy: (p.screenY + q.screenY) / 2, d: Math.hypot(p.screenX - q.screenX, p.screenY - q.screenY) }; };
   addEventListener('touchstart', e => {
     if (!S) return;
     if (e.touches.length > 1) {
       if (S.mode === 'drag') { e.preventDefault(); return; }
       if (S.mode === 'direct') { pointer('pointerup', S.t, S.lx, S.ly); mouse('mouseup', S.t, S.lx, S.ly); }
-      clearHold(); S.mode = 'multi'; if (e.cancelable) e.preventDefault();
+      clearHold(); if (S.mode === 'pan') lock(true); S.mode = 'multi'; if (e.cancelable) e.preventDefault();
       if (e.touches.length === 2) P.pinchStart(two(e)); return;
     }
+    { const c = e.touches[0]; S.s0 = P.toScreen(c.clientX, c.clientY); S.sx = c.screenX; S.sy = c.screenY; } // where the finger started, for a drag while the app slides
     if (S.mode === 'direct') { if (e.cancelable) e.preventDefault(); mouse('mousemove', S.t, S.x, S.y); S.down = true; mouse('mousedown', S.t, S.x, S.y); }
   }, { capture: true, passive: false });
   addEventListener('touchmove', e => {
@@ -88,7 +90,7 @@
     if (S.mode === 'hold' || S.mode === 'drag') {
       if (e.cancelable) e.preventDefault();
       if (S.mode === 'hold') { if (far < SLOP) return; startDrag(); }
-      S.screen = P.toScreen(x, y); dragTo(x, y);
+      S.screen = { x: S.s0.x + c.screenX - S.sx, y: S.s0.y + c.screenY - S.sy }; const p = P.fromScreen(S.screen.x, S.screen.y); dragTo(p.x, p.y);
     }
   }, { capture: true, passive: false });
   function startDrag() {
@@ -125,7 +127,7 @@
   addEventListener('touchend', e => {
     if (!S) return;
     const m = S.mode, none = !e.touches.length;
-    if (m === 'multi') { if (e.cancelable) e.preventDefault(); P.pinchEnd(); if (none) S = null; return; }
+    if (m === 'multi') { if (e.cancelable) e.preventDefault(); if (e.touches.length < 2) { P.pinchEnd(); lock(false); } if (none) S = null; return; }
     if (!none) return;
     const held = performance.now() - S.at;
     if (m === 'drag') { if (e.cancelable) e.preventDefault(); endDrag(); }
@@ -134,7 +136,7 @@
     else if (m === 'wait' && held > MENU && menuAt(S.t, S.x, S.y)) { if (e.cancelable) e.preventDefault(); }
     clearHold(); S = null; setTimeout(showWindow, 350); setTimeout(showWindow, 1100);
   }, { capture: true, passive: false });
-  addEventListener('touchcancel', () => { if (!S) return; if (S.mode === 'drag') endDrag(); clearHold(); S = null; }, true);
+  addEventListener('touchcancel', () => { if (!S) return; if (S.mode === 'multi') { P.pinchEnd(); lock(false); } if (S.mode === 'drag') endDrag(); clearHold(); S = null; }, true);
   // the browser's own long-press menu and picture dragging would take the finger away
   addEventListener('contextmenu', e => { if (!e.isTrusted) return; stop(e); if (!e.target.closest(TEXT) || e.target.closest('.scratch-block')) e.preventDefault(); }, true);
   addEventListener('dragstart', e => { e.preventDefault(); }, true);
