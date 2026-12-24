@@ -63,3 +63,4 @@
 | before-v15.82.20 | 2026-12-20 | 00dc68e | v15.82.19: Song maker - after a style change ends the song is itself again |
 | before-new-home | 2026-12-20 | 25a795e | v15.82.20: Song maker - a new style change follows the song's own tune until you edit it |
 | before-phone-support | 2026-12-24 | a439004 | Home page: shorter sign |
+| before-web-pages | 2026-12-24 | a2d4417 | v15.82.22: Song maker - songs no longer lag or go silent halfway |
