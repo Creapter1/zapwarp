@@ -1018,9 +1018,9 @@
      Twist parts play it a little higher; calm (mid) parts keep the notes on the beat. */
   function myLine(p, lv, tw, chords) {
     const sc = S.modeOverride ? SCALES[S.mode] : moodTune()[0], n = sc.length, base = (modern() ? 60 : 72) + S.root - (S.root > 5 ? 12 : 0);
-    let list = mySlice('melody', S.myMelody, p).filter(x => x && x.step >= 0 && x.step < 32);
-    if (lv === 1) { const k = list.filter(x => x.step % 4 === 0 || x.len >= 4); if (k.length) list = k; }
-    return list.map(x => { if (Number.isFinite(x.n)) return [x.step, Math.max(1, x.len) * 0.92, x.n]; /* Spark Studio 3: a real piano note */
+    const own = lvOf('melody', lv); let list = mySlice('melody', own || S.myMelody, p).filter(x => x && x.step >= 0 && x.step < 32);
+    if (lv === 1 && !own) { const k = list.filter(x => x.step % 4 === 0 || x.len >= 4); if (k.length) list = k; }
+    return list.map(x => { if (Number.isFinite(x.n)) return [x.step, Math.max(1, x.len) * 0.92, x.n, x.v]; /* Spark Studio 3: a real piano note, and how hard it is played */
       const d = (x.deg | 0) + (tw ? 2 : 0), o = Math.floor(d / 7); return [x.step, Math.max(1, x.len) * 0.92, leading(base + sc[((d % 7) + 7) % 7 % n] + 12 * o, chords && chords[x.step >= 16 ? 1 : 0])]; });
   }
   /* (8 Nov, Spark Studio 3): a pattern can be longer than one part. S.my.len[layer] = how many parts it lasts (1-8);
@@ -1038,9 +1038,19 @@
   const ownTune = () => S.tune === 'mine' || S.tune === 'mixmine';
   /* (9 Dec, owner: "My melody is for the melody I fully made in Spark Studio"): a melody from the Melody list (or from
      Surprise me) is the Song maker's own, so it leads under any Tune - it never switches the Tune to My melody. */
+  /* 24 Dec 2026 (owner: "Spark Studio has no 4 levels like the Song maker"): a part written in Spark Studio can have its own notes for each
+     energy: S.my.lv[layer] = [Quiet, Mid, Intense, Extreme], each a short text (so a saved song stays small): "step.len.note.loudness" per
+     note, "step.kind.loudness" per drum hit. The Intense notes are also in S.my[layer] / S.myMelody, so an older ZapWarp still plays them.
+     An empty text = this part is silent at that energy. No lv = the same notes at every energy, only softer or louder, as before. */
+  const LVC = new Map(), LAYERS = ['melody', 'backing', 'bass', 'drums', 'fills'];
+  function lvRead(t) { let r = LVC.get(t); if (!r) { r = String(t).split(' ').filter(Boolean).map(q => { const a = q.split('.'); return isNaN(+a[1]) ? { step: +a[0], kind: a[1], v: (+a[2] || 100) / 100 } : { step: +a[0], len: +a[1], deg: 0, n: +a[2], v: (+a[3] || 100) / 100 }; }); if (LVC.size > 300) LVC.clear(); LVC.set(t, r); } return r; }
+  const lvText = N => (N || []).filter(x => x && x.step >= 0 && x.step < 256).map(x => { const v = Math.max(5, Math.min(100, Math.round((x.v == null ? 1 : x.v) * 100))); return x.kind ? [x.step | 0, String(x.kind).replace(/[^a-z0-9]/gi, ''), v].join('.') : [x.step | 0, Math.max(1, x.len | 0), Math.max(0, Math.min(127, x.n | 0)), v].join('.'); }).join(' ');
+  const lvOf = (layer, lv) => { const a = S.my && S.my.lv && S.my.lv[layer]; return Array.isArray(a) && a.length === 4 && typeof a[lv] === 'string' ? lvRead(a[lv]) : null; };
+  function setMyLevels(layer, list) { if (!LAYERS.includes(layer)) return; S.my = S.my || {}; const lv = { ...(S.my.lv || {}) }; if (Array.isArray(list) && list.length === 4) lv[layer] = list.map(lvText); else delete lv[layer]; if (Object.keys(lv).length) S.my.lv = lv; else delete S.my.lv; try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} }
+  const myLevels = layer => { const a = [0, 1, 2, 3].map(i => lvOf(layer, i)); return a[0] ? a.map(N => N.map(x => ({ ...x }))) : null; };
   const leadMine = () => Array.isArray(S.myMelody) && S.myMelody.length > 0 && (ownTune() || !!S.libMel);
   const sparkEdits = () => (Array.isArray(S.myMelody) && S.myMelody.length > 0 && !S.libMel) || ['backing', 'bass', 'drums', 'fills'].some(k => Array.isArray(S.my?.[k]) && S.my[k].length > 0);
-  function dropSparkEdits() { const len = { ...(S.my?.len || {}) }; if (!S.libMel) { S.myMelody = null; delete len.melody; } ['backing', 'bass', 'drums', 'fills'].forEach(k => { if (S.my) S.my[k] = null; delete len[k]; }); S.my = { ...(S.my || {}), len }; }
+  function dropSparkEdits() { const len = { ...(S.my?.len || {}) }; if (!S.libMel) { S.myMelody = null; delete len.melody; } if (S.my) delete S.my.lv; ['backing', 'bass', 'drums', 'fills'].forEach(k => { if (S.my) S.my[k] = null; delete len[k]; }); S.my = { ...(S.my || {}), len }; }
   const melPos = p => { const K = melLoop(); return ((gi(p) % K) + K) % K; };
   /* (9 Nov, owner): the melody library - every melody written in the Melody Lab (57, checked for
      copies of famous tunes). Pick one in "Melody": the song gets a matching genre, mood, theme and key (major / minor), and
@@ -1088,7 +1098,7 @@
   }
   function useLibMelody(id, quiet) {
     const m = MEL_LIB.find(x => x.id === id);
-    if (!m) { const lib = !!S.libMel; S.libMel = ''; if (lib) S.myMelody = null; if (S.tune === 'mix' && sparkEdits()) S.tune = 'mixmine'; refresh(true); if (P.out) play(0); return; }
+    if (!m) { const lib = !!S.libMel; S.libMel = ''; if (lib) { S.myMelody = null; setMyLevels('melody', null); } if (S.tune === 'mix' && sparkEdits()) S.tune = 'mixmine'; refresh(true); if (P.out) play(0); return; }
     /* (9 Dec, melody check): a melody's own speed does not carry over to the next melody (a speed you picked stays) */
     if (!m.tp && S.libTempo) S.tempo = 'normal'; S.libTempo = !!m.tp;
     setStyle({ genre: m.g, mood: m.m, theme: m.th }); applyGenre({ setTempo: true }); generate(true);
@@ -1100,8 +1110,9 @@
     refresh(true); setStatus('Melody: “' + m.t + '” (' + melGroup(m) + ', ' + m.mode + '). Change the genre, mood or key and the melody follows.'); if (P.out) play(0);
   }
   function setMyMelody(notes, inst) {
+    setMyLevels('melody', null); // a new melody starts without its own levels (Spark Studio sends them right after)
     if (S.libMel && !setMyMelody.__lib) { S.libMel = ''; if (Array.isArray(notes) && notes.length) { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), melody: Math.max(1, Math.min(8, Math.ceil(Math.max(...notes.map(x => (x.step | 0) + (x.len | 0 || 1))) / 32))) }; } } /* a melody from somewhere else replaces the library one */
-    S.myMelody = Array.isArray(notes) ? notes.map(x => ({ step: x.step | 0, len: x.len | 0 || 2, deg: x.deg | 0, ...(Number.isFinite(x.n) ? { n: x.n } : {}) })) : null;
+    S.myMelody = Array.isArray(notes) ? notes.map(x => ({ step: x.step | 0, len: x.len | 0 || 2, deg: x.deg | 0, ...(Number.isFinite(x.n) ? { n: x.n } : {}), ...(x.v != null && x.v < 1 ? { v: x.v } : {}) })) : null;
     /* (9 Dec, owner): your own melody from Spark Studio -> Tune "Mix (mine + generated)" (My melody stays My melody); a melody from the list leaves the Tune alone */
     if (S.myMelody && S.myMelody.length) { if (!setMyMelody.__lib && S.tune !== 'mine') S.tune = 'mixmine'; if (inst) S.inst.melody = [inst]; }
     try { refresh(); } catch (e) {}
@@ -1204,10 +1215,10 @@
        (same key, same instruments). Steps are 16ths over the part's 2 bars; deg = note of the song's scale. */
     const MY = S.my || {}, myVel = lv <= 1 ? 0.6 : lv === 2 ? 0.8 : 0.95, rootM = S.root - (S.root > 5 ? 12 : 0);
     const myNote = (base, d, x) => { if (x && Number.isFinite(x.n)) return x.n; const sc = S.modeOverride ? SCALES[S.mode] : moodTune()[0], n = sc.length; return base + rootM + sc[((d % 7) + 7) % 7 % n] + 12 * Math.floor(d / 7); };
-    const myOf = layer => mySlice(layer, MY[layer], gi(p));
-    if (S.grid.backing[p] && MY.backing?.length) { const plan = layerPlan(ctx, b, 'backing'); myOf('backing').forEach(x => plan.forEach(Lr => playSpec(ctx, Lr.dest, 'backing', Lr.spec, myNote(52, x.deg, x), tp + x.step * step, Math.max(1, x.len) * step * 0.95, 0.55 * myVel * Lr.vel))); }
-    if (S.grid.bass[p] && MY.bass?.length) { const plan = layerPlan(ctx, b, 'bass'); myOf('bass').forEach(x => plan.forEach(Lr => playSpec(ctx, Lr.dest, 'bass', Lr.spec, myNote(36, x.deg, x), tp + x.step * step, Math.max(1, x.len) * step * 0.95, 0.9 * myVel * Lr.vel))); }
-    if (S.grid.drums[p] && MY.drums?.length) { const kit = (layers('drums').map(n => specOf('drums', n)).find(sp => sp.startsWith('kit:')) || 'kit:pop').slice(4); myOf('drums').forEach(x => drum(ctx, b.drums, x.kind, tp + x.step * step, (x.kind === 'hat' ? 0.7 : 1) * myVel, kit)); }
+    const myOf = layer => mySlice(layer, lvOf(layer, lv) || MY[layer], gi(p)), hard = x => (x.v == null ? 1 : x.v);
+    if (S.grid.backing[p] && MY.backing?.length) { const plan = layerPlan(ctx, b, 'backing'); myOf('backing').forEach(x => plan.forEach(Lr => playSpec(ctx, Lr.dest, 'backing', Lr.spec, myNote(52, x.deg, x), tp + x.step * step, Math.max(1, x.len) * step * 0.95, 0.55 * myVel * Lr.vel * hard(x)))); }
+    if (S.grid.bass[p] && MY.bass?.length) { const plan = layerPlan(ctx, b, 'bass'); myOf('bass').forEach(x => plan.forEach(Lr => playSpec(ctx, Lr.dest, 'bass', Lr.spec, myNote(36, x.deg, x), tp + x.step * step, Math.max(1, x.len) * step * 0.95, 0.9 * myVel * Lr.vel * hard(x)))); }
+    if (S.grid.drums[p] && MY.drums?.length) { const kit = (layers('drums').map(n => specOf('drums', n)).find(sp => sp.startsWith('kit:')) || 'kit:pop').slice(4); myOf('drums').forEach(x => drum(ctx, b.drums, x.kind, tp + x.step * step, (x.kind === 'hat' ? 0.7 : 1) * myVel * hard(x), kit)); }
     // backing: each layer plays in its own style (pads hold, guitars strum, arps run)
     const GV = schedulePart.__alt ? null : grooveInfo(); // (10 Dec): the song's own groove (Surprise me / the Pattern box); a section in another genre keeps that genre's
     if (S.grid.backing[p] && !MY.backing?.length && GV?.backing) grooveBacking(ctx, b, GV.backing, chords, tp, lv, outro, bar, step, sw);
@@ -1629,7 +1640,7 @@
       setStatus(`Surprise: the melody “${m.t}”, ${G().label}, ${M().label}, ${themeName()} - ${grooveSay()} - all ${S.parts} parts.`); return;
     }
     /* (9 Dec, owner): Surprise me never touches the Tune - a melody from the list makes way for a new made-up tune, the Tune stays as it is */
-    if (S.libMel) { S.libMel = ''; S.myMelody = null; }
+    if (S.libMel) { S.libMel = ''; S.myMelody = null; setMyLevels('melody', null); }
     S.genre = pick(GENRES).id; S.mood = pick(MOODS.filter(x => moodFits(S.genre, x.id))).id; { const th = [NO_THEME, ...THEMES.map(t => t.id)].filter(t => themeFits(t, S.mood)); S.theme = pick(th.length ? th : [NO_THEME]); } S.root = Math.floor(Math.random() * 12); // (9 Dec): sometimes No theme
     /* 23 Nov (owner): keep every part the user added or copied - Surprise fills ALL of them (it used to cut the song
        back to the old 45-second length). A slower surprise speed that would push the song past 3 minutes keeps the old speed. */
@@ -2049,7 +2060,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     try { if (r.voice) VOICE()?.restore?.(r.voice); } catch (e) {}
     try { refresh(true); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {}
     setStatus('Loaded "' + (r.name || 'your song') + '" - edit it and press Save to sprite again.'); return true; }
-  window.GW_SONG_ARRANGER = { surprise, ear: () => earOf(listen(loud(4))), grooveInfo, setGroove, grooves: GROOVES, melodyLib: () => MEL_LIB.filter(shown).map(m => ({ id: m.id, title: m.t, feel: MEL_FEELS[m.f], genre: m.gl, mode: m.mode, parts: m.p, mood: melMood(m), style: melStyle(m), group: melGroup(m) })), melodyMoods: MEL_MOODS, useLibMelody, loadRecipe, movePart, removeParts, addPart, duplicateParts, setMyPart: (layer, notes) => { S.my = S.my || {}; S.my[layer] = Array.isArray(notes) && notes.length ? notes : null; if (S.my[layer] && (!S.tune || S.tune === 'mix')) S.tune = 'mixmine'; /* (8 Dec): your layer is in -> Mix + mine (the same sound) */ try { refresh(); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} return S.my[layer]; }, myParts: () => S.my || {}, keyInfo: () => ({ root: S.root, scale: [...(S.modeOverride ? SCALES[S.mode] : moodTune()[0])], name: keyName(), bpm: S.bpm }), setMyLen: (layer, k) => { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), [layer]: Math.max(1, Math.min(8, k | 0 || 1)) }; }, drumAt: (dest, kind, t, vel, kit) => { try { drum(audio(), dest, kind, t, vel == null ? 0.9 : vel, kit || 'pop'); } catch (e) {} }, tapDrum: (kind, kit) => { try { const ctx = audio(); drum(ctx, ctx.destination, kind, ctx.currentTime + 0.01, 0.9, kit || 'pop'); } catch (e) {} }, state: S, generate, setStyle, melodyNotes, setMyMelody, play, stop, previewLayer, renderOffline, saveToSprite, diagnostics, catalog: CATALOG, genres: GENRES, moods: MOODS, themes: THEMES, maxLayers: MAX_LAYERS, twists, lengths: LENGTHS, lenSec: LEN_SEC, tempos: TEMPOS, snapBpm, tempoFor, refresh, partsFor, realEnergy, energyScore, shiftAt, altOn, sectionsFor, sectionAt, addTag, removeTag, maxTags: MAX_TAGS, mix: MIX, loudness, limit,
+  window.GW_SONG_ARRANGER = { surprise, ear: () => earOf(listen(loud(4))), grooveInfo, setGroove, grooves: GROOVES, melodyLib: () => MEL_LIB.filter(shown).map(m => ({ id: m.id, title: m.t, feel: MEL_FEELS[m.f], genre: m.gl, mode: m.mode, parts: m.p, mood: melMood(m), style: melStyle(m), group: melGroup(m) })), melodyMoods: MEL_MOODS, useLibMelody, loadRecipe, movePart, removeParts, addPart, duplicateParts, setMyLevels, myLevels, levelNames: ['Quiet', 'Mid', 'Intense', 'Extreme'], setMyPart: (layer, notes) => { S.my = S.my || {}; setMyLevels(layer, null); S.my[layer] = Array.isArray(notes) && notes.length ? notes : null; if (S.my[layer] && (!S.tune || S.tune === 'mix')) S.tune = 'mixmine'; /* (8 Dec): your layer is in -> Mix + mine (the same sound) */ try { refresh(); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} return S.my[layer]; }, myParts: () => S.my || {}, keyInfo: () => ({ root: S.root, scale: [...(S.modeOverride ? SCALES[S.mode] : moodTune()[0])], name: keyName(), bpm: S.bpm }), setMyLen: (layer, k) => { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), [layer]: Math.max(1, Math.min(8, k | 0 || 1)) }; }, drumAt: (dest, kind, t, vel, kit) => { try { drum(audio(), dest, kind, t, vel == null ? 0.9 : vel, kit || 'pop'); } catch (e) {} }, tapDrum: (kind, kit) => { try { const ctx = audio(); drum(ctx, ctx.destination, kind, ctx.currentTime + 0.01, 0.9, kit || 'pop'); } catch (e) {} }, state: S, generate, setStyle, melodyNotes, setMyMelody, play, stop, previewLayer, renderOffline, saveToSprite, diagnostics, catalog: CATALOG, genres: GENRES, moods: MOODS, themes: THEMES, maxLayers: MAX_LAYERS, twists, lengths: LENGTHS, lenSec: LEN_SEC, tempos: TEMPOS, snapBpm, tempoFor, refresh, partsFor, realEnergy, energyScore, shiftAt, altOn, sectionsFor, sectionAt, addTag, removeTag, maxTags: MAX_TAGS, mix: MIX, loudness, limit,
     /* (8 Dec, owner): melody loop markers + "Place in Spark Studio" (read one layer, undo point, status line) */
     melodyLoop: () => ({ parts: melLoop(), seconds: melLoop() * partSeconds(), pos: [...Array(S.parts).keys()].map(melPos) }), layerNotes, toSpark, editStyle: () => (editSec() ? EDIT : 0), styleName: k => styleName(k | 0), withStyle: (k, fn) => { const keep = EDIT; EDIT = k | 0; try { return inStyle(fn); } finally { EDIT = keep; } }, pushUndo: () => pushSong(), status: m => setStatus(m),
     /* (11 Dec): the library in use, the online check (true when a newer one was added), the Song maker window */
