@@ -230,6 +230,59 @@
   };
   const moodClass = () => (S.theme === 'horror' || ['suspense', 'fear', 'scary', 'horror'].includes(S.mood) ? 'scary' : ['dark', 'mysterious', 'heavy', 'angry'].includes(S.mood) ? 'dark' : ['chill', 'dreamy', 'elegant'].includes(S.mood) ? 'calm' : 'bright');
   let lastVary = null;
+  /* ================= THE EAR (24 Dec 2026) =================
+     Owner: "some songs are horrible, too many things combined, little extra claps and cracks, my friends say it sounds awful".
+     Measured on 160 Surprise me songs: in 1 of 10, a quarter or more of the tune sat a half step away from the chord under it (worst 55 %);
+     up to 13 drum hits a beat with 10 different sounds; a crash or a glitch in almost every loud part; and the backing, bass and drum
+     patterns were picked apart from each other, so they often did not fit. Now every new song is listened to before you hear it:
+       listen()     writes down every note of some loud parts, without sound (EAR, like LCAP for one layer)
+       earOf()      measures clash (notes a half step from the chord), hits and kinds of drum sounds, lone (off-beat places where only one
+                    instrument plays), mask (the chords sitting on top of the tune), and adds them up: 0 = clean, over 1 = messy
+       harmonise()  picks the chords that fit the tune best
+       bestVariety() rolls the instruments and patterns up to 10 times and keeps a clean one
+     Only NEW songs (Surprise me, Generate, a melody from the list): a saved song keeps its own chords, patterns and fills. */
+  let earCtx = null;
+  function listen(list) {
+    earCtx = new OfflineAudioContext(2, 128, 44100); const bus = {}; STEMS.forEach(x => { bus[x.id] = earCtx.createGain(); bus[x.id].__id = x.id; }); const step = 60 / S.bpm / 4;
+    return list.map(p => { EAR = []; try { schedulePart(earCtx, bus, p, 0); } catch (e) {} const ev = EAR; EAR = null; return { ch: chordsOfPart(p), ev: ev.map(([st, k, m, t, d]) => [st, k, m, t / step, d / step]) }; });
+  }
+  const loud = n => { const a = [...Array(S.parts).keys()].filter(p => level(S.energy[p]) >= 2 && S.energy[p] !== 'outro'), b = a.length ? a : [...Array(S.parts).keys()]; return b.slice(0, n); };
+  function clashOf(parts) { let all = 0, rub = 0; parts.forEach(({ ch, ev }) => ev.forEach(e => { if (e[0] !== 'melody' || e[4] < 1.2) return; const w = Math.min(e[4], 8) * (Math.round(e[3]) % 4 ? 1 : 1.5), pc = Math.round(e[2]) % 12; all += w;
+    const T = ch[e[3] >= 15.9 ? 1 : 0].tones; if (!T.includes(pc) && T.some(c => [1, 11].includes((pc - c + 12) % 12))) rub += w; })); return all ? rub / all : 0; }
+  function earOf(parts) {
+    const m = { clash: clashOf(parts), hits: 0, kinds: 0, lone: 0, mask: 0, fills: 0, busy: 0 }, n = parts.length || 1;
+    parts.forEach(({ ev }) => {
+      const of = k => ev.filter(e => e[0] === k), at = L => new Set(L.map(e => Math.round(e[3] * 2) / 2)), mel = of('melody'), bk = of('backing'), bs = of('bass'), dr = of('drums'), fl = of('fills');
+      m.hits += dr.length / 8 / n; m.fills += fl.length / 8 / n; m.kinds += (new Set(dr.map(e => e[1])).size + new Set(fl.map(e => e[1])).size) / n;
+      const places = new Map(); [mel, bk, bs, dr.filter(e => !/hat|shaker|dust/.test(e[1])), fl].forEach((L, i) => at(L).forEach(x => { const q = places.get(x) || new Set(); q.add(i); places.set(x, q); }));
+      m.lone += [...places].filter(([x, q]) => q.size === 1 && x % 4).length / Math.max(1, places.size) / n;
+      if (mel.length && bk.length) { const lo = Math.min(...mel.map(e => e[2])), hi = Math.max(...mel.map(e => e[2])); m.mask += bk.filter(e => e[2] >= lo - 1 && e[2] <= hi + 1).length / bk.length * Math.min(1, at(bk).size / 8) / n; }
+      m.busy += [mel, bk, bs].filter(L => at(L).size >= 12).length / n;
+    });
+    const over = (v, k) => Math.max(0, v - k);
+    m.score = 4 * over(m.clash, 0.06) + 0.3 * over(m.hits, 4.6) + 0.2 * over(m.kinds, 5) + 2 * over(m.lone, 0.3) + 0.8 * over(m.mask, 0.35) + over(m.fills, 0.3) + 0.5 * over(m.busy, 1.5);
+    return m;
+  }
+  const PROGS = { major: [['I', 'V', 'vi', 'IV'], ['I', 'vi', 'IV', 'V'], ['vi', 'IV', 'I', 'V'], ['I', 'IV', 'vi', 'V'], ['I', 'iii', 'IV', 'V']], minor: [['i', 'VI', 'III', 'VII'], ['i', 'VII', 'VI', 'VII'], ['i', 'iv', 'VI', 'VII'], ['VI', 'VII', 'i', 'i'], ['i', 'III', 'VII', 'VI'], ['i', 'iv', 'i', 'VII']] };
+  function harmonise() {
+    const scary = moodClass() === 'scary', all = [S.prog, ...M().progs, ...MOODS.filter(x => x.mode === S.mode && (scary || !x.progs.some(q => q.includes('iio')))).flatMap(x => x.progs), ...(PROGS[S.mode] || [])], seen = new Set(), was = S.prog, was2 = S.prog2, dyn = S.dyn;
+    const list = loud(4); S.dyn = null; // measured with the first chords everywhere
+    try { const L = all.filter(q => q && !seen.has(q.join()) && seen.add(q.join())).map((q, i) => { S.prog = q; return { q, c: clashOf(listen(list)) + (i ? 0.03 : 0) }; }).sort((a, b) => a.c - b.c); // the song's own chords win when they are as good
+      S.prog = L[0].q; S.prog2 = (L.find((x, i) => i && x.c <= L[0].c + 0.08) || L[0]).q; } catch (e) { S.prog = was; S.prog2 = was2; } finally { S.dyn = dyn; }
+  }
+  function bestVariety() {
+    const list = loud(3); let best = null; const t = performance.now();
+    for (let i = 0; i < 10; i++) { rollVariety(); const m = earOf(listen(list)); if (!best || m.score < best.m.score) best = { m, inst: S.inst, groove: S.groove, last: lastVary }; if (m.score < 0.12 || performance.now() - t > 250) break; }
+    S.inst = best.inst; S.groove = best.groove; lastVary = best.last; return best.m;
+  }
+  // a fill leads into something: before a change of energy, or at the end of 4 parts. Not in every loud part.
+  function thinFills() { for (let p = 0; p < S.parts; p++) { const n = S.energy[p + 1]; if (S.grid.fills[p] && !(n && level(n) !== level(S.energy[p])) && p % 4 !== 3) S.grid.fills[p] = 0; } }
+  /* moods that suit a genre (Surprise me's own new songs): no scary reggaeton with a horror theme */
+  const SCARY_OK = ['trap', 'drill', 'phonk', 'orchestra', 'electronica', 'techno', 'dnb', 'lofi'], DARK_OK = [...SCARY_OK, 'boombap', 'westcoast', 'worldhh', 'rnb', 'rock', 'electro', 'garage', 'techhouse', 'sexydrill'];
+  const SCARY_MOODS = ['suspense', 'fear', 'scary', 'horror'], DARK_MOODS = ['dark', 'mysterious', 'heavy', 'angry'];
+  const moodFits = (g, m) => (SCARY_MOODS.includes(m) ? SCARY_OK.includes(g) : DARK_MOODS.includes(m) ? DARK_OK.includes(g) : true);
+  const themeFits = (t, m) => (t === 'horror') === SCARY_MOODS.includes(m) || (t !== 'horror' && ['cinematic', 'gaming', 'documentary', NO_THEME].includes(t));
+  const FILL_FIT = g => (['electro', 'techno', 'electronica', 'jersey', 'dnb', 'techhouse'].includes(g) ? ['Risers & Crashes', 'Glitch FX', 'Impacts'] : ['rock', 'funk', 'citypop', 'jazz', 'country', 'orchestra', 'boombap', 'reggae', 'afrobeats', 'worldhh'].includes(g) ? ['Percussion Fills', 'Risers & Crashes'] : ['Risers & Crashes', 'Impacts', 'Percussion Fills']);
   function rollVariety() {
     const v = varyOf(S.genre), M2 = VARY_MOOD[moodClass()] || {}, one = a => a[Math.floor(Math.random() * a.length)], sw = n => (modern() ? MODERN_SWAP[n] || n : n); // Modern: Music Box plays as Bell Synth ...
     const pool = k => { let a = v[k].filter(x => !((M2.deny || {})[k] || []).includes(x)); if ((M2.only || {})[k]) a = a.filter(x => M2.only[k].includes(x)); a = [...new Set([...a, ...((M2.add || {})[k] || [])])]; if (!a.length) a = v[k]; return k === 'mel' || k === 'bk' ? [...new Set(a.map(sw))] : a; };
@@ -240,7 +293,7 @@
     const pads = pool('bk').filter(n => /Pad|String|Choir/.test(n) && n !== o.bk), parts = pool('part');
     const bk2 = !chip && o.bkp !== 'held' && pads.length && Math.random() < 0.3 ? [sw(one(pads))] : []; // sometimes a soft pad holds the chords under the pattern
     const part = !chip && parts.length && Math.random() < 0.55 ? [one(parts)] : [];
-    const fills = CATALOG.fills.map(x => x[0]).sort(() => Math.random() - 0.5).slice(0, Math.random() < 0.6 ? 1 : 2); // fills: anything
+    const fills = [one(FILL_FIT(S.genre).filter(f => CATALOG.fills.some(x => x[0] === f)))]; // one kind of fill, one that suits the genre (24 Dec: it was anything, often two)
     S.inst = { ...S.inst, melody: [sw(o.mel)], backing: [...new Set([sw(o.bk), ...bk2])], bass: [o.bs], drums: [o.kit, ...part], fills };
     S.groove = { backing: o.bkp, bass: o.bsp, drums: o.drp }; lastVary = o; return o;
   }
@@ -528,7 +581,7 @@
     if (TF().hits) { const rh = rng(((S.seed >>> 0) ^ 0x51d3) >>> 0); for (let p = 1; p < S.parts - 1; p++) if (!S.grid.fills[p] && level(S.energy[p]) <= 1 && rh() < 0.45) S.grid.fills[p] = 1; } // sudden hits
     twists();
     const fam = GENRES.filter(x => x.family === G().family && x.id !== S.genre && x.id !== 'orchestra'), alt = fam.length ? fam[Math.floor(r() * fam.length)] : null;
-    S.alt = alt ? alt.id : null;
+    S.alt = alt ? alt.id : null; if (newSeed) thinFills();
   }
   function applyGenre(opts = {}) { const g = G(); S.groove = null; /* (10 Dec): a new style plays its own patterns */ S.inst = { ...JSON.parse(JSON.stringify(g.layers)), fills: [...T().fills] }; if (opts.setTempo) S.bpm = tempoFor(S.tempo || 'normal');
     if (modern()) ['melody', 'backing'].forEach(st => { S.inst[st] = [...new Set(S.inst[st].map(n => MODERN_SWAP[n] || n))]; }); themeInst(S.inst); }
@@ -673,6 +726,7 @@
   }
   function osc(ctx, type, freq, t, stop, dest, detune = 0) { const n = ctx.createOscillator(); n.type = type; n.frequency.setValueAtTime(freq, t); if (detune) n.detune.setValueAtTime(detune, t); n.connect(dest); n.start(t); n.stop(stop); return n; }
   function synth(ctx, dest, kind, midi, t, dur, vel) {
+    if (EAR) { EAR.push([dest.__id || 'fills', 's:' + kind, midi, t, dur]); return; }
     const f = f0(midi), g = ctx.createGain(), br = (S.bright || 1) * (TF().br || 1); g.connect(dest); const end = t + dur;
     if (kind === 'pluck' || kind === 'arp') {
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2; lp.connect(g);
@@ -739,8 +793,10 @@
     if (hp) add('highpass', hp); if (bp) add('bandpass', bp, 0.9); if (lp) add('lowpass', lp);
     if (!head) return dest; tail.connect(dest); return (dest.__chains[key] = head);
   }
+  let EAR = null; // set only while listen() reads some parts (see THE EAR)
   let LCAP = null; /* (8 Dec, owner): set only while layerNotes() reads one layer (see there) */
   function playSpec(ctx, dest, stem, spec, midi, t, dur, vel) {
+    if (EAR) { EAR.push([stem, spec, midi, t, dur]); return; }
     if (LCAP) { if (stem === LCAP.stem) LCAP.out.push([t, dur, midi]); return; } /* (8 Dec, owner): layerNotes() writes the notes down, no sound */
     vel *= PVOL * ((TF().lv || {})[stem] || 1); // (9 Dec): the part's loudness and the theme's balance (a cinematic's strings louder ...)
     if (spec.startsWith('studio:') && IS()?.scheduleInstrumentNote) {
@@ -761,6 +817,7 @@
     for (let i = 0; i < n; i++) { let v = 0; for (const x of fr) v += ((i * x / sr) % 1) < 0.5 ? 1 : -1; d[i] = v / 6 + (Math.random() * 2 - 1) * 0.15; } metals.set(ctx, b); return b;
   }
   function drum(ctx, dest, kind, t, vel, kit) {
+    if (EAR) { EAR.push([dest.__id || 'drums', 'd:' + kind, 0, t, 0]); return; }
     if (LCAP) { if (kind !== 'dust') LCAP.out.push([t, 0, kind]); return; } /* (8 Dec, owner): layerNotes() writes the hits down, no sound */
     vel *= PVOL;
     const g = dest;
@@ -1033,7 +1090,7 @@
     if (Number.isInteger(m.k)) S.root = m.k;   /* 6 Dec: a melody can ask for its own key (0 = C ... 11 = B) and speed */
     if (m.tp) { S.tempo = m.tp; S.bpm = tempoFor(m.tp); }
     setMyMelody.__lib = true; try { setMyMelody(m.n.split(' ').map(s => { const [step, len, deg] = s.split(',').map(Number); return { step, len, deg }; })); } finally { setMyMelody.__lib = false; }
-    S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), melody: m.p }; S.libMel = m.id; if (quiet === true) return;
+    S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), melody: m.p }; S.libMel = m.id; harmonise(); if (quiet === true) return; // 24 Dec: chords that fit this melody
     refresh(true); setStatus('Melody: “' + m.t + '” (' + melGroup(m) + ', ' + m.mode + '). Change the genre, mood or key and the melody follows.'); if (P.out) play(0);
   }
   function setMyMelody(notes, inst) {
@@ -1221,16 +1278,16 @@
         if (fx === 'riser') {
           const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), gg = ctx.createGain(); s.buffer = noise(ctx); s.loop = true; bp.type = 'bandpass'; bp.Q.value = 3;
           bp.frequency.setValueAtTime(300, tp + bar); bp.frequency.exponentialRampToValueAtTime(7500, end); gg.gain.setValueAtTime(0.0001, tp + bar); gg.gain.exponentialRampToValueAtTime(0.35 * PVOL, end - 0.02); gg.gain.linearRampToValueAtTime(0.0001, end);
-          s.connect(bp); bp.connect(gg); gg.connect(b.fills); s.start(tp + bar); s.stop(end + 0.05); drum(ctx, b.fills, 'crash', end, 1, 'pop');
+          s.connect(bp); bp.connect(gg); gg.connect(b.fills); s.start(tp + bar); s.stop(end + 0.05); drum(ctx, b.fills, 'crash', end, 0.65, 'pop');
         } else if (fx === 'perc') {
           [['tom1', 12], ['tom1', 13], ['tom2', 14], ['tom3', 15]].forEach(([k, s]) => drum(ctx, b.fills, k, tp + bar + s * step, 0.9, 'pop'));
-          drum(ctx, b.fills, 'crash', end, 0.9, 'pop');
+          drum(ctx, b.fills, 'crash', end, 0.55, 'pop');
         } else if (fx === 'glitch') {
-          const n = 60 + chords[1].pc; for (let i = 0; i < 8; i++) synth(ctx, b.fills, 'pluck', n + (i % 2 ? 12 : 0), tp + bar + 12 * step + i * step / 2, step / 2.5, 0.8 * PVOL);
+          const n = 60 + chords[1].pc; for (let i = 0; i < 8; i++) synth(ctx, b.fills, 'pluck', n + (i % 2 ? 12 : 0), tp + bar + 12 * step + i * step / 2, step / 2.5, 0.4 * PVOL); // 24 Dec: half as loud, it poked out
         } else if (fx === 'impact') {
           const sud = TF().hits && lv <= 1, at = sud ? tp + [6, 10, 14, 18, 22, 26][fnv('hit:' + S.seed + ':' + gi(p)) % 6] * step : tp; // (9 Dec): horror - a sudden hit off the beat
           const n = ctx.createOscillator(), gg = ctx.createGain(); n.type = 'sine'; n.frequency.setValueAtTime(70, at); n.frequency.exponentialRampToValueAtTime(32, at + 1.2); n.connect(gg); gg.connect(b.fills); gg.gain.setValueAtTime(0.85 * (sud ? 1 : PVOL), at); gg.gain.exponentialRampToValueAtTime(0.0001, at + 1.4); n.start(at); n.stop(at + 1.5);
-          drum(ctx, b.fills, 'crash', at, 0.7, 'pop');
+          drum(ctx, b.fills, 'crash', at, 0.45, 'pop');
           if (sud) { const top = 84 + (S.root % 12); [top, top + 1, top + 6].forEach((m, i) => synth(ctx, b.fills, 'bell', m, at + i * 0.012, 0.9, 0.42)); } // a dissonant sting (minor 2nd + tritone)
         }
       });
@@ -1558,7 +1615,8 @@
   function surprise() {
     const pick = a => a[Math.floor(Math.random() * a.length)], oldBpm = S.bpm;
     if (!(ownTune() && !S.libMel && S.myMelody?.length) && Math.random() < 0.5) {
-      const sec = secretToFind(), id = sec && Math.random() < 0.1 ? sec.id : nextLibMelody(), m = MEL_LIB.find(x => x.id === id); useLibMelody(id, true); rollVariety();
+      const sec = secretToFind(), id = sec && Math.random() < 0.1 ? sec.id : nextLibMelody(); let m = MEL_LIB.find(x => x.id === id); useLibMelody(id, true); let ear = bestVariety();
+      if (!(sec && id === sec.id)) for (let i = 0; i < 4 && ear.score > 0.3; i++) { const nx = nextLibMelody(); m = MEL_LIB.find(x => x.id === nx); useLibMelody(nx, true); ear = bestVariety(); } // 24 Dec: this one sounds messy, take another melody
       if (S.bpm < oldBpm && S.parts * 8 * 60 / S.bpm > SCRATCH_MAX + 0.01 && !NSC()?.get?.()) S.bpm = oldBpm;
       if (sec && id === sec.id) return secretFound(m); // 14 Dec: the secret melody - a trophy, and the whole song plays
       refresh(true); if (P.out) play(0);
@@ -1566,12 +1624,13 @@
     }
     /* (9 Dec, owner): Surprise me never touches the Tune - a melody from the list makes way for a new made-up tune, the Tune stays as it is */
     if (S.libMel) { S.libMel = ''; S.myMelody = null; }
-    S.genre = pick(GENRES).id; S.mood = pick(MOODS).id; S.theme = Math.random() < 1 / (THEMES.length + 1) ? NO_THEME : pick(THEMES).id; S.root = Math.floor(Math.random() * 12); // (9 Dec): sometimes No theme
+    S.genre = pick(GENRES).id; S.mood = pick(MOODS.filter(x => moodFits(S.genre, x.id))).id; { const th = [NO_THEME, ...THEMES.map(t => t.id)].filter(t => themeFits(t, S.mood)); S.theme = pick(th.length ? th : [NO_THEME]); } S.root = Math.floor(Math.random() * 12); // (9 Dec): sometimes No theme
     /* 23 Nov (owner): keep every part the user added or copied - Surprise fills ALL of them (it used to cut the song
        back to the old 45-second length). A slower surprise speed that would push the song past 3 minutes keeps the old speed. */
     applyGenre({ setTempo: true });
     if (S.bpm < oldBpm && S.parts * 8 * 60 / S.bpm > SCRATCH_MAX + 0.01 && !NSC()?.get?.()) S.bpm = oldBpm;
-    generate(true); rollVariety(); refresh(true); setStatus(`Surprise: ${G().label}, ${M().label}, ${themeName()} - ${grooveSay()} - all ${S.parts} parts.`); if (P.out) play(0);
+    for (let i = 0; i < 5; i++) { generate(true); harmonise(); if (bestVariety().score <= 0.3) break; } // 24 Dec: until one is clean
+    refresh(true); setStatus(`Surprise: ${G().label}, ${M().label}, ${themeName()} - ${grooveSay()} - all ${S.parts} parts.`); if (P.out) play(0);
   }
   const libOpts = () => [h('option', { value: '', text: 'Song maker\'s own' }), ...melGroups().map(([label, list]) => h('optgroup', { label }, list.map(m => h('option', { value: m.id, text: m.t, title: label + ', ' + m.mode }))))];
   const libTitle = () => 'Start from a ready-made melody: ' + MEL_LIB.filter(shown).length + ' melodies, sorted by mood and style. The song gets a matching genre, mood and key.';
@@ -1600,7 +1659,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
         /* (8 Dec, owner: everything fits on the screen): Generate / Play / Stop / Clear all / Undo / Redo sit next to the title */
         /* (9 Dec, owner picked layout B): Generate | Play Stop | Undo Redo | Clear all - small and grouped, on the top line */
         h('div', { class: 'gwarr-actions' },
-          h('button', { type: 'button', class: 'gw7-btn sound', id: 'gwArrGenerate', html: '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate', onclick: () => { generate(true); refresh(true); if (P.out) play(0); } }),
+          h('button', { type: 'button', class: 'gw7-btn sound', id: 'gwArrGenerate', html: '<i class="fa-solid fa-wand-magic-sparkles"></i> Generate', onclick: () => { generate(true); harmonise(); refresh(true); if (P.out) play(0); } }),
           h('span', { class: 'gwarr-grp', role: 'group', 'aria-label': 'Play and stop' },
             h('button', { type: 'button', class: 'gw7-btn', id: 'gwArrPlay', 'aria-pressed': 'false', title: 'Play the song from the start', html: '<i class="fa-solid fa-play" aria-hidden="true"></i> Play', onclick: () => play(0) }),
             h('button', { type: 'button', class: 'gw7-btn', id: 'gwArrStop', title: 'Stop the song', html: '<i class="fa-solid fa-stop" aria-hidden="true"></i> Stop', onclick: () => { stop(); stopPreview(); } })),
@@ -1984,7 +2043,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     try { if (r.voice) VOICE()?.restore?.(r.voice); } catch (e) {}
     try { refresh(true); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {}
     setStatus('Loaded "' + (r.name || 'your song') + '" - edit it and press Save to sprite again.'); return true; }
-  window.GW_SONG_ARRANGER = { surprise, grooveInfo, setGroove, grooves: GROOVES, melodyLib: () => MEL_LIB.filter(shown).map(m => ({ id: m.id, title: m.t, feel: MEL_FEELS[m.f], genre: m.gl, mode: m.mode, parts: m.p, mood: melMood(m), style: melStyle(m), group: melGroup(m) })), melodyMoods: MEL_MOODS, useLibMelody, loadRecipe, movePart, removeParts, addPart, duplicateParts, setMyPart: (layer, notes) => { S.my = S.my || {}; S.my[layer] = Array.isArray(notes) && notes.length ? notes : null; if (S.my[layer] && (!S.tune || S.tune === 'mix')) S.tune = 'mixmine'; /* (8 Dec): your layer is in -> Mix + mine (the same sound) */ try { refresh(); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} return S.my[layer]; }, myParts: () => S.my || {}, keyInfo: () => ({ root: S.root, scale: [...(S.modeOverride ? SCALES[S.mode] : moodTune()[0])], name: keyName(), bpm: S.bpm }), setMyLen: (layer, k) => { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), [layer]: Math.max(1, Math.min(8, k | 0 || 1)) }; }, drumAt: (dest, kind, t, vel, kit) => { try { drum(audio(), dest, kind, t, vel == null ? 0.9 : vel, kit || 'pop'); } catch (e) {} }, tapDrum: (kind, kit) => { try { const ctx = audio(); drum(ctx, ctx.destination, kind, ctx.currentTime + 0.01, 0.9, kit || 'pop'); } catch (e) {} }, state: S, generate, setStyle, melodyNotes, setMyMelody, play, stop, previewLayer, renderOffline, saveToSprite, diagnostics, catalog: CATALOG, genres: GENRES, moods: MOODS, themes: THEMES, maxLayers: MAX_LAYERS, twists, lengths: LENGTHS, lenSec: LEN_SEC, tempos: TEMPOS, snapBpm, tempoFor, refresh, partsFor, realEnergy, energyScore, shiftAt, altOn, sectionsFor, sectionAt, addTag, removeTag, maxTags: MAX_TAGS, mix: MIX, loudness, limit,
+  window.GW_SONG_ARRANGER = { surprise, ear: () => earOf(listen(loud(4))), grooveInfo, setGroove, grooves: GROOVES, melodyLib: () => MEL_LIB.filter(shown).map(m => ({ id: m.id, title: m.t, feel: MEL_FEELS[m.f], genre: m.gl, mode: m.mode, parts: m.p, mood: melMood(m), style: melStyle(m), group: melGroup(m) })), melodyMoods: MEL_MOODS, useLibMelody, loadRecipe, movePart, removeParts, addPart, duplicateParts, setMyPart: (layer, notes) => { S.my = S.my || {}; S.my[layer] = Array.isArray(notes) && notes.length ? notes : null; if (S.my[layer] && (!S.tune || S.tune === 'mix')) S.tune = 'mixmine'; /* (8 Dec): your layer is in -> Mix + mine (the same sound) */ try { refresh(); } catch (e) {} try { window.GW_SONG_LIVE?.resched?.(); } catch (e) {} return S.my[layer]; }, myParts: () => S.my || {}, keyInfo: () => ({ root: S.root, scale: [...(S.modeOverride ? SCALES[S.mode] : moodTune()[0])], name: keyName(), bpm: S.bpm }), setMyLen: (layer, k) => { S.my = S.my || {}; S.my.len = { ...(S.my.len || {}), [layer]: Math.max(1, Math.min(8, k | 0 || 1)) }; }, drumAt: (dest, kind, t, vel, kit) => { try { drum(audio(), dest, kind, t, vel == null ? 0.9 : vel, kit || 'pop'); } catch (e) {} }, tapDrum: (kind, kit) => { try { const ctx = audio(); drum(ctx, ctx.destination, kind, ctx.currentTime + 0.01, 0.9, kit || 'pop'); } catch (e) {} }, state: S, generate, setStyle, melodyNotes, setMyMelody, play, stop, previewLayer, renderOffline, saveToSprite, diagnostics, catalog: CATALOG, genres: GENRES, moods: MOODS, themes: THEMES, maxLayers: MAX_LAYERS, twists, lengths: LENGTHS, lenSec: LEN_SEC, tempos: TEMPOS, snapBpm, tempoFor, refresh, partsFor, realEnergy, energyScore, shiftAt, altOn, sectionsFor, sectionAt, addTag, removeTag, maxTags: MAX_TAGS, mix: MIX, loudness, limit,
     /* (8 Dec, owner): melody loop markers + "Place in Spark Studio" (read one layer, undo point, status line) */
     melodyLoop: () => ({ parts: melLoop(), seconds: melLoop() * partSeconds(), pos: [...Array(S.parts).keys()].map(melPos) }), layerNotes, toSpark, editStyle: () => (editSec() ? EDIT : 0), styleName: k => styleName(k | 0), withStyle: (k, fn) => { const keep = EDIT; EDIT = k | 0; try { return inStyle(fn); } finally { EDIT = keep; } }, pushUndo: () => pushSong(), status: m => setStatus(m),
     /* (11 Dec): the library in use, the online check (true when a newer one was added), the Song maker window */
