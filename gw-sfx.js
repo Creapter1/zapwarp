@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-sfx.js - the realistic sounds of the Effect maker (14 Dec 2026).
    Owner: "Effect maker needs a 100% rework: realistic effects (zombie, sword swing, door creak), pitch etc."
    Every sound is made from scratch here, sample by sample (44.1 kHz, mono), the way sound designers build them from

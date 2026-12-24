@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-i18n.js - ZapWarp in other languages.
    15 Dec 2026 (owner: language picker): people can change the app's language in the G logo menu and in Settings
    (both use this file, so they always show the same choice). English is the default.

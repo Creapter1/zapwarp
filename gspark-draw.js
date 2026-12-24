@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* ==========================================================================
    gspark-draw.js  ·  "Sparky draws" for G-Warp  ·  v1.0.0 (2026-10-27)
    Task B

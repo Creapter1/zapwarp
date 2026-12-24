@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - "Hide stage button" (like TurboWarp's "Hide stage and sprite pane" addon, ZapWarp's own code).
    Adds a Hide button next to Small / Normal / Large above the stage. Hidden, the stage and sprites step aside and the code area
    gets the whole width; "Show stage" brings them back. The project keeps running either way; nothing is saved. */

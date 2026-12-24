@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 9 Dec 2026 (A3): G-Warp's own settings rows in Settings -> Advanced (each OFF by default, saved on this computer).
    - "Answer clicks and keys at once" (GAP B8, input-aware warp): see warpMs() in app.html. */
 (() => {

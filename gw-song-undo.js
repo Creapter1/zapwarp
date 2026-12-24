@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* GENERATED FILE - do not edit.
    A7 undo/redo: full-song snapshot, one push per gesture, 100-entry cap,
    redo, and incremental cell paint. Rebuilt by a build script from its own source file.

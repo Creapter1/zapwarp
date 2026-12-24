@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-spark-pro.js - Spark Studio, the "pro" layer (9 Dec 2026).
    Owner: "Spark Studio is already very advanced and very beautiful. Add some extra stuff to explain things, or a more professional
    style, kind of like FL Studio. Make it even better. Figure out what is useful and what is not."

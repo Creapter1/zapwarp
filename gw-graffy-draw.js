@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-graffy-draw.js - Graffy's own drawings, so "Tell me what to draw" works on the website build.
    9 Dec 2026. Owner: "on the website build, 'Tell me what to draw' added no costume in a test - fix it".
    Now: Graffy reads what you asked for (a thing + maybe a colour: "a red car", "draw me a happy cat", "blue star") and draws it

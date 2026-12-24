@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-instrument-studio.js - the ZapWarp Instrument Studio (Instrument Playground + the instrument engine the Song maker plays).
    Moved out of app.html on 11 Dec 2026 (code unchanged) so songmaker.html can play the same instruments. */
 (() => {

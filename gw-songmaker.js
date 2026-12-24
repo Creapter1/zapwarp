@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-songmaker.js - the ZapWarp Song maker (moved out of app.html on 11 Dec 2026; ZapWarp 2D and ZapWarp 3D both load it).
    Load order: window.GW_SONG_HOST (the app's side), gw-song-library.js, this file. The page gives it an element
    #gwSongArrangerMount to build into; gw-perf.js (or songmaker.html) loads the gw-song-*.js add-ons after it.

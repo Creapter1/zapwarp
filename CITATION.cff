@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "ZapWarp was created by Creapter. If you use or build on it, please credit it like this."
+title: ZapWarp
+type: software
+authors:
+  - alias: Creapter
+    name: Creapter
+license: MIT
+url: "https://creapter1.github.io/zapwarp/"
+repository-code: "https://github.com/Creapter1/zapwarp"

@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 // G-Warp visit counter (v15.58.0, owner 2026-10-26: "how many people visit and are active online, in the app or the web").
 // Counts visits, people (one per browser) and who is online right now - on the website and in the app.
 // Stores ONLY numbers and a random session code: no names, no IP address, no location, no cookies.
@@ -5,7 +6,7 @@
 (() => {
   const DB = 'https://gwarp-stats-16c00-default-rtdb.firebaseio.com'; // <- the owner's database link, e.g. 'https://gwarp-stats-default-rtdb.firebaseio.com' (empty = counter off)
   window.GW_STATS_DB = DB;
-  if (!DB || !/(^|\.)github\.io$|(^|\.)gwarper\.com$/.test(location.hostname)) return; // only the real site: not tests, not downloaded copies
+  if (!DB || location.hostname !== 'creapter1.github.io') return; // only the real site: not tests, not downloaded copies
   if (/stats\.html$/.test(location.pathname)) return; // looking at the numbers is not a visit
   const where = /app\.html$/.test(location.pathname) ? 'app' : 'site';
   const send = (path, body, method = 'PUT') => fetch(`${DB}/${path}.json`, { method, body: body === undefined ? undefined : JSON.stringify(body), keepalive: true }).catch(() => {});

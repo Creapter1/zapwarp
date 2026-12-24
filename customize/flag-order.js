@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea C): "Green flag order" (idea from MistWarp and RemixWarp, ZapWarp's own code). When a
    project has two or more "when green flag clicked" scripts, a small number on each shows the order they start in: the front
    sprite's scripts first, the Stage last, and one sprite's scripts in the order they are in the code area. That is the order

@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea C): "Frame step" (idea from MistWarp and RemixWarp, ZapWarp's own code). A Step button
    next to Pause: while the project is paused, each press runs exactly one frame of the scripts and pauses again, so you can see
    what happens frame by frame. Pause / Resume and Stop work as before. */

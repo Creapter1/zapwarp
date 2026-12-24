@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea A): "Block colour sets" (idea from TurboWarp, Unsandboxed and ClipCC, ZapWarp's own code).
    High contrast (light colours, black text), Dark (dark blocks, white text) or Scratch 2.0's colours, in the code area and the
    block list. Only the look changes: the blocks, the project file and how it runs stay the same. My Blocks with their own

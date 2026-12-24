@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - "Compact editor" (like TurboWarp's "Compact editor" addon, ZapWarp's own code).
    A thinner top bar and tab row and tighter category buttons, so the code area gets more room. Only the look. */
 window.GW_CUSTOMIZE?.define('compact', {

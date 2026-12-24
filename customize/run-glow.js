@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea B): "Running script glow" (idea from TurboWarp, RemixWarp and PenguinMod, ZapWarp's own
    code). While a script runs (also a clone's run of it), it glows yellow in the code area, like in Scratch. Checked about six
    times a second. Only a class on the script's own box is changed: nothing inside the script, so the project file and the

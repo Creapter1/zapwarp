@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 // G-Warp LAN share: host a project or join a host on the same Wi-Fi.
 // Joiners whose G-Warp is older than the host's are asked to update before the project is loaded.
 (() => {

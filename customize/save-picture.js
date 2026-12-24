@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - "Save a script as a picture" (like TurboWarp's "Save blocks as image" addon, ZapWarp's own
    code). Right-click a block in the code area → "Save as picture": the whole script is saved as a PNG with a see-through
    background. It only reads the blocks; nothing in the project changes. */

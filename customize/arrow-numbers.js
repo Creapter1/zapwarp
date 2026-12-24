@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner): Customization - "Arrow keys change numbers" (like TurboWarp's "Arrow key incrementation in editor" addon,
    ZapWarp's own code). In a number box of a block in the code area: Up / Down = +1 / -1, Shift = 10, Alt = 0.1. */
 window.GW_CUSTOMIZE?.define('arrow-numbers', {

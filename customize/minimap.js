@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea B): "Code minimap" (idea from RemixWarp and TurboWarp Plus Editor, ZapWarp's own code).
    A small map in the top-right corner of the code area shows this sprite's scripts and the part you are looking at. Click or
    drag on it to go there. It only reads the code area; it is redrawn when you scroll or the scripts change. */

@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-perf.js - G-Warp speed / performance add-on, started 3 Nov 2026.
    app.html loads this file after everything else. Patch the engine from here (wrap functions on window.Engine etc.),
    so speed patches live here and never need an app.html edit. Every change: a comment with date + what + measured FPS before/after.

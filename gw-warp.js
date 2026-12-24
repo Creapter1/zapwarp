@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-warp.js - RUN WITHOUT SCREEN REFRESH, COMPILED (8 Dec 2026, speed mission "beat TurboWarp": the owner's challenge
    project, a path-traced raytracer, needs 34.6 million samples for 300 samples a pixel; G-Warp did 9,000 samples a second).
 

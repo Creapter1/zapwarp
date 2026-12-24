@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner, Customization idea B): "Block pinning" (idea from PenguinMod, AstraEditor and RemixWarp, ZapWarp's own code).
    Right-click a block in the block list → "Pin it": it gets a button in the Pinned bar at the bottom of the block list, which
    always stays in view (at the top it would hide each category's first blocks). Click a pinned block to add it to the middle of the code area (the same way the code area's search adds

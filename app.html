@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 
+<!-- ZapWarp (first called G-Warp). Created by Creapter: https://github.com/Creapter1/zapwarp
+     Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. The name, logo and mascots are not covered (brand/TRADEMARK.md). -->
 <html lang="en">
 <head>
+<meta name="author" content="Creapter">
 <script id="gw-play-web">/* 15 Dec 2026 (owner: a play-only page, like TurboWarp's player): app.html?play shows only the stage with a green flag, stop
    and full screen button, and none of the editor. It is G-Warp's own game player (gw-player-early, gw-player-mode) on the same engine,
    opened in a browser: the project comes from ?play&project_url=ADDRESS, or from a file chosen on the page. Unlike a game app, nothing
@@ -5072,7 +5075,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.20',label:'Beta v15.82.20',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.21',label:'Beta v15.82.21',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -11999,7 +12002,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   /* ---------- 5. About + User Agreement ---------- */
   function openAbout(tab = 'about') {
     const about = h('div', { class: 'gw8-about', 'data-tab': 'about' },
-      h('div', { class: 'gw8-about-hero' }, h('span', { class: 'gw8-about-logo', text: 'G' }), h('div', {}, h('b', { text: 'ZapWarp' }), h('small', { text: `ZapWarp · ${BUILD().label}` }))),
+      h('div', { class: 'gw8-about-hero' }, h('span', { class: 'gw8-about-logo', text: 'G' }), h('div', {}, h('b', { text: 'ZapWarp' }), h('small', { text: `Created by Creapter · ${BUILD().label}` }))),
       h('h3', { text: 'What is ZapWarp?' }),
       h('p', { text: 'ZapWarp is a free, block-based creative coding studio. Snap blocks together to make games, animations, stories and music, then play them right on the stage. It runs in your web browser from a single file, even without the internet.' }),
       h('h3', { text: 'What can it do?' }),
@@ -12011,18 +12014,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       h('p', { class: 'gw8-legal', text: 'Scratch is a project of the Scratch Foundation, in collaboration with the Lifelong Kindergarten Group at the MIT Media Lab. ZapWarp is an independent project and is not affiliated with, endorsed by, or sponsored by the Scratch Foundation, MIT or TurboWarp.' }),
       h('p', { class: 'gw8-legal', text: 'The ZapWarp code is free under the MIT License. The name ZapWarp, the G logo and the mascots (G-Spark, Graffy, Grapher and Griffy) belong to Creapter1 and are not part of that license: if you build your own app from the code, give it your own name, logo and mascots (see TRADEMARK.md).' }));
     const terms = h('div', { class: 'gw8-about', 'data-tab': 'agreement' },
-      h('p', { class: 'gw8-draft', text: 'Draft · This is a simple agreement until the full license is written.' }),
+      h('p', { class: 'gw8-draft', text: 'This is the short version. The full Terms of Service are at creapter1.github.io/zapwarp/docs/terms.html' }),
       h('h3', { text: 'ZapWarp User Agreement' }),
       h('ol', {}, [
         'You can use ZapWarp for free to make, play and share your own projects.',
-        'Your projects belong to you. ZapWarp keeps them on your computer and doesn’t upload them anywhere, unless you turn on Local Collaboration or connect an AI service yourself.',
+        'Your projects belong to you. ZapWarp keeps them on your computer and doesn’t upload them anywhere, unless you use something that sends it, like Local Collaboration, cloud variables, some extensions or an AI service you connect yourself.',
         'Be kind. Don’t use ZapWarp to make things that hurt, scare or bully people, or that break the law.',
         'Only use pictures, sounds and music you made yourself or have permission to use.',
         'Projects that use extensions or ZapWarp-only blocks may not open in Scratch. ZapWarp warns you before you add one.',
         'Extensions made by other people belong to their makers and keep their own licences (each card shows them). ZapWarp labels each one Safe, Moderate or Dangerous; if you load a Dangerous or Unverified one, it is your own risk.', // 15 Dec 2026 (owner): the agreement says how other makers' extensions work
         'If you connect an AI service in Developer mode, you’re responsible for your key and for that service’s rules and costs.',
         'ZapWarp is given “as is”, without any warranty. Save copies of projects you care about.',
-        'This agreement may change in future versions. A full license will replace it.'
+        'ZapWarp was created by Creapter. If you copy the code, keep the copyright notice and give your version its own name, logo and mascots.', // 24 Dec 2026 (owner)
+        'These rules may change in future versions.'
       ].map(t => h('li', { text: t }))),
       h('p', { class: 'gw8-dlg-small', text: 'Using ZapWarp means you agree to these simple rules.' }));
     const tabs = h('div', { class: 'gw8-tabs', role: 'tablist' }, [['about', 'About'], ['agreement', 'User Agreement']].map(([k, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tab), class: 'gw8-tab', 'data-k': k, text: label, onclick: e => { show(k); } })));
@@ -30979,5 +30983,6 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
 })();
 </script>
 <script src="gw-i18n.js?v=15840" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
+<script src="gw-origin.js" defer></script>
 </body>
 </html>

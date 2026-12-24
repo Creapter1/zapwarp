@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* gw-fast.js - SCRIPTS AS FAST CODE (26 Nov 2026). Step 2 of the turbo-style plan. ON since v15.70.17.
    Turn off:  window.GW_FAST_ON = false  (before a project starts) = the old block-by-block way.
 

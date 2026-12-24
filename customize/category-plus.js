@@ -1,3 +1,4 @@
+/*! ZapWarp - created by Creapter (github.com/Creapter1/zapwarp). Copyright (c) 2026 Creapter. MIT License: keep this notice in every copy. */
 /* 15 Dec 2026 (owner: "Motion plus"): "Category + buttons" (idea from PenguinMod's Category Expansion tag and DinosaurMod's
    expansions, ZapWarp's own code). A small + next to Motion, Looks, Sound, Events, Control, Sensing, Operators, Variables,
    Lists, My Blocks and Pen in the block list opens the Extensions library with only the extensions that add blocks to that
