@@ -417,6 +417,24 @@ button.at-btn:hover{border-color:#8b5cf6}
 @media(max-width:560px){.race .bar{grid-template-columns:minmax(0,1fr) 96px}.race .bar span{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.gal figure,.gal figure:hover{transition:none;transform:none}}
 </style>
+<style id="fanmod-look">
+/* 23 Dec 2026 (owner: the site should feel like a fan mod made by one person, not a polished template).
+   Only looks change here: no texts, links or features. Remove this block to get the old look back. */
+.hero-title,h1{background:none!important;-webkit-text-fill-color:currentColor!important;color:#c9b6ff!important;text-shadow:3px 3px 0 #2a1d55!important;letter-spacing:0!important}
+h2{text-shadow:2px 2px 0 rgba(0,0,0,.55)} h2:after{height:3px!important;border-radius:0!important;background:#4ade80!important;transform:rotate(-1deg);width:72px!important}
+section{border-top:2px dashed rgba(255,255,255,.08)!important;background-image:none!important}
+.mate,.rules>div,.faq details,.gal figure,.more li,.step,.shot{box-shadow:3px 3px 0 rgba(0,0,0,.45)!important;border-radius:6px!important;filter:none!important}
+.mate:nth-child(1){transform:rotate(-1.4deg)} .mate:nth-child(2){transform:rotate(.8deg) translateY(6px)} .mate:nth-child(3){transform:rotate(-.6deg)}
+.mate:hover{transform:rotate(0) scale(1.02)!important}
+.gal figure:nth-child(odd){transform:rotate(-.7deg)} .gal figure:nth-child(even){transform:rotate(.6deg)}
+.gal figure{position:relative;overflow:visible!important} .gal figure:before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;background:rgba(255,236,150,.55);transform:rotate(-3deg);z-index:2}
+.shot{transform:rotate(1.2deg)} .shot img{border-radius:4px}
+.rules>div:nth-child(2){transform:rotate(.9deg)} .rules>div:nth-child(1){transform:rotate(-.8deg)}
+.story aside,.story>div:last-child{background:#fff3a8!important;color:#3a3000!important;border:0!important;box-shadow:4px 4px 0 rgba(0,0,0,.5)!important;transform:rotate(1.5deg);border-radius:2px!important}
+.story aside *,.story>div:last-child *{color:#3a3000!important}
+.btn{border-radius:6px!important;box-shadow:3px 3px 0 rgba(0,0,0,.6)!important} .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.6)!important}
+.sign{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#fde68a;font-size:1.05rem;transform:rotate(-2deg);display:inline-block;margin-top:10px}
+</style>
 </head>
 <body>
 <div class="beta">ZapWarp is in beta. Some things will break, and if you find something, <a href="docs/troubleshoot.html">tell me</a>.</div>
@@ -530,6 +548,7 @@ button.at-btn:hover{border-color:#8b5cf6}
       <p>I learned to code on Scratch. When I was about 10 I made my own Smash Bros-style game there, with a sword fighter, a dodge roll, air attacks and a smash attack. After that came a space game, and a top-down shooter that I'm still working on today.</p>
       <p>Even if ZapWarp doesn't become your main editor, take something from it. Make your game's music in the Song maker or your animations in the Animation tab, then bring them back to whatever you use.</p>
       <p>I used TurboWarp and PenguinMod for free, so ZapWarp is free too. I'm not part of them, but I'd love to work with them, and if they like an idea from ZapWarp, they're welcome to use it. It's open source, so if someone wants to rebuild it or keep it going one day, they can. At the end of the day, this is a fan-made project.</p>
+        <span class="sign">— Creapter, the one person making this</span>
     </div>
     <div class="note">
       <h3>Good to know</h3>
