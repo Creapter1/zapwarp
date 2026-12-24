@@ -832,7 +832,7 @@
   function space3d(ctx, b, rumble, verb, gain, filt, songT0) {
     const sp = S.space, beat = 60 / (S.bpm || 100); if (sp !== '3d' && sp !== '8d' && sp !== '3d8d') return null;
     const R = { stems: {}, oscs: [], hatIn: null, hatOut: null };
-    const pan = (x, y, z, to = rumble) => { const p = ctx.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1; p.rolloffFactor = 0; p.maxDistance = 100;
+    const pan = (x, y, z, to = rumble) => { const p = ctx.createPanner(); p.panningModel = LITE ? 'equalpower' : 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1; p.rolloffFactor = 0; p.maxDistance = 100;
       p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; if (to) p.connect(to); return p; };
     const wave = (re, im) => ctx.createPeriodicWave(new Float32Array([0, re]), new Float32Array([0, im]), { disableNormalization: true });
     // a circle around your head: x = sin(theta), z = -cos(theta) (theta 0 = straight ahead). Low notes hardly change between
@@ -867,7 +867,7 @@
   }
   function buses(ctx, out, songT0) {
     const filt = (type, f, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; if (q) n.Q.value = q; return n; };
-    const shaper = drive => { const n = ctx.createWaveShaper(); n.curve = soft(drive); n.oversample = '2x'; return n; };
+    const shaper = drive => { const n = ctx.createWaveShaper(); n.curve = soft(drive); n.oversample = LITE ? 'none' : '2x'; return n; };
     const gain = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
     const rumble = filt('highpass', 30, 0.7);
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.22; comp.knee.value = 8;
@@ -1263,54 +1263,101 @@
     if (!d || now > d.c + 0.05) { P.wd = { c: now, w }; return false; }
     if (w - d.w < 2) return false;
     if (++P.tries > 3) { stop(true); setStatus('The sound stopped and did not come back. Check your headset, then press Play.'); return true; }
-    const part = Math.max(P.from, Math.min(S.parts - 1, P.from + Math.floor(Math.max(0, now - P.t0) / partSeconds())));
+    const part = P.t0 == null ? P.from : Math.max(P.from, Math.min(S.parts - 1, P.from + Math.floor(Math.max(0, now - P.t0) / partSeconds())));
     try { ctx.close(); } catch (e) {} if (songCtx === ctx) songCtx = null;
     play(part, true); setStatus('The sound stopped, so the song started again from part ' + (part + 1) + '.'); return true;
   }
-  /* (2 Nov, to-do M3): every note of a scheduled part is remembered, so a change you make while the song plays
-     (a square, an energy, an instrument) is heard right away: the notes not yet played are taken back and the part is
-     scheduled again from "now" on. Notes already ringing keep ringing. */
-  function schedRec(ctx, b, p, at, cutoff) {
-    const rec = [], oc = ctx.createOscillator, ob = ctx.createBufferSource;
-    const hook = n => { const st = n.start.bind(n), sp = n.stop.bind(n); let on = false;
-      n.start = (w = 0, ...r) => { if (cutoff && w < cutoff) return; on = true; rec.push({ n, w }); return st(w, ...r); };
-      n.stop = (...r) => { if (on) return sp(...r); }; return n; };
-    ctx.createOscillator = function () { return hook(oc.call(ctx)); };
-    ctx.createBufferSource = function () { return hook(ob.call(ctx)); };
-    try { schedulePart(ctx, b, p, at); } finally { delete ctx.createOscillator; delete ctx.createBufferSource; }
-    return rec;
+  /* ================= THE LIVE PLAYER (24 Dec 2026) =================
+     Owner: "some songs lag off the beat, and halfway they just go silent, on my computer and on my phone".
+     Why: the old player made every note live. Finished notes were never really cleaned up, so each part made the song heavier:
+     measured, a 12-part techno song went from 7 % of one processor core in part 1 to 95 % in part 12. Past 100 % the sound breaks up
+     (lag), then stays silent while the play line goes on.
+     Now: every part is made into finished sound (an AudioBuffer) ahead of time, in its own small OfflineAudioContext that is thrown
+     away, and the live player only plays those buffers. The live work is close to zero and stays the same from start to end.
+       renderPart(p)  makes one part (like renderOffline, which saves songs)
+       pump()         keeps up to AHEAD parts ready and starts each one exactly on time
+       hold           a part that is not ready moves the rest of the song a little later: it waits, it never plays off the beat
+       LITE           a device that makes a part too slowly gets a lighter sound: simple panning, no oversampling, 32 kHz
+       reschedLive()  an edit while playing: the parts that are ready are made again and fade over in 20 ms
+     Never go back to scheduling notes into the live AudioContext. */
+  const AHEAD = 3, TAIL = 2.6, JOBS = (navigator.hardwareConcurrency || 2) > 2 ? 2 : 1;
+  let LITE = false, busy = 0; const queue = [];
+  const songSig = () => JSON.stringify(S, (k, v) => (k === 'sel' || k === 'vol' ? undefined : v)); // what the song sounds like (not: what is picked, the volume)
+  function nextJob() { while (busy < JOBS && queue.length) { const j = queue.shift(); if (j.dead()) continue; busy++; j.go().finally(() => { busy--; nextJob(); }); } }
+  async function renderPart(p) {
+    const ps = partSeconds(), rate = LITE ? 32000 : 48000, n = Math.ceil((ps + TAIL) * rate), off = new OfflineAudioContext(2, n, rate), keep = S.vol; let b;
+    try { S.vol = 100; b = buses(off, off.destination, -p * ps); schedulePart(off, b, p, 0); } finally { S.vol = keep; } // the Volume slider works on the live side
+    const buf = await off.startRendering(), fade = Math.round(rate * 0.05);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) if (!(d[i] < 4 && d[i] > -4)) d[i] = 0; for (let i = 0; i < fade; i++) d[n - 1 - i] *= i / fade; } // one bad number can never silence the song
+    return buf;
   }
-  function reschedLive() {
-    if (!P.out || !P.rec) return;
-    const ctx = P.ctx, now = ctx.currentTime, cut = now + 0.04, ps = partSeconds();
-    for (let p = P.from; p < P.next; p++) {
-      const at = P.t0 + (p - P.from) * ps; if (at + ps + 2 < now) continue;
-      (P.rec[p] || []).forEach(x => { if (x.w >= cut) { try { x.n.stop(cut); } catch (e) {} } });
-      P.rec[p] = (P.rec[p] || []).filter(x => x.w < cut).concat(schedRec(ctx, P.b, p, at, cut));
-    }
+  // make part p of this run; seg.ver tells an old result (you edited the song meanwhile) from the newest one
+  function makePart(run, p) {
+    const seg = run.segs[p] = run.segs[p] || { ver: 0 }, ver = ++seg.ver;
+    queue.push({ dead: () => P.run !== run || seg.ver !== ver, go: async () => {
+      const t = performance.now(); let buf = null;
+      try { buf = await renderPart(p); } catch (e) { LITE = true; try { buf = await renderPart(p); } catch (e2) { console.warn('[Song maker] part ' + (p + 1), e2); } }
+      if (P.run !== run || seg.ver !== ver) return;
+      if (!buf) { stop(true); setStatus('This device could not make the sound. Close other tabs, then press Play.'); return; }
+      const slow = (performance.now() - t) / 1000 / partSeconds(); run.slow = run.slow ? run.slow * 0.5 + slow * 0.5 : slow; if (slow > 0.95 || (++run.n > 1 && run.slow > 0.55)) LITE = true;
+      seg.buf = buf; if (seg.src) startPart(run, p, true); run.pump();
+    } });
+    nextJob();
   }
-  window.GW_SONG_LIVE = { now: () => { if (!P.out || !P.ctx) return null; const p = Math.max(0, Math.floor((P.ctx.currentTime - P.t0) / partSeconds()) + P.from); if (p >= S.parts) return null; return { part: p, energy: realEnergy(p) }; }, /* 2 Nov: Grapher the DJ reads this */ resched: reschedLive, info: () => { const n = P.ctx ? P.ctx.currentTime : 0, o = {}; Object.entries(P.rec || {}).forEach(([p, r]) => { o[p] = r.filter(x => x.w > n).length; }); return o; } };
+  const partAt = p => P.t0 + (p - P.from) * partSeconds();
+  function startPart(run, p, swap) { // on time to the sample; swap = an edited part takes over while it plays
+    const ctx = P.ctx, seg = run.segs[p], at = partAt(p), now = ctx.currentTime, late = now + 0.03 - at, src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = seg.buf; src.connect(g); g.connect(run.vol);
+    if (late > 0 && late > seg.buf.duration - 0.05) return;
+    const t = Math.max(at, now + 0.03); if (late > 0) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.02); }
+    if (swap && seg.src) { const o = seg.src, og = seg.g; og.gain.cancelScheduledValues(t); og.gain.setValueAtTime(1, t); og.gain.linearRampToValueAtTime(0, t + 0.02); try { o.stop(t + 0.03); } catch (e) {} }
+    src.onended = () => { src.disconnect(); g.disconnect(); if (seg.src === src) { seg.src = null; seg.buf = null; seg.done = true; } };
+    src.start(t, Math.max(0, late > 0 ? t - at : 0)); seg.src = src; seg.g = g; seg.on = true;
+  }
+  let edT = 0;
+  function reschedLive() { // called after every change: only a change you can hear makes parts again
+    if (!P.out || !P.run) return; clearTimeout(edT);
+    edT = setTimeout(() => { const run = P.run; if (!P.out || !run) return; const sig = songSig(); if (sig === run.sig) return; run.sig = sig;
+      const now = P.ctx.currentTime; Object.keys(run.segs).forEach(k => { const p = +k, seg = run.segs[p]; if (p >= S.parts) { seg.ver++; try { seg.src && seg.src.stop(); } catch (e) {} delete run.segs[p]; return; }
+        if (seg.done || (P.t0 != null && partAt(p) + partSeconds() < now + 0.1)) return; makePart(run, p); });
+      P.next = Math.min(P.next, S.parts); run.made = Math.min(run.made, S.parts); run.pump(); }, 90);
+  }
+  window.GW_SONG_LIVE = { now: () => { if (!P.out || !P.ctx || P.t0 == null) return null; const p = Math.max(0, Math.floor((P.ctx.currentTime - P.t0) / partSeconds()) + P.from); if (p >= S.parts) return null; return { part: p, energy: realEnergy(p) }; }, /* 2 Nov: Grapher the DJ reads this */ resched: reschedLive,
+    info: () => { const run = P.run, c = P.ctx; return { playing: !!P.out, started: P.t0 != null, lite: LITE, slow: run ? +(run.slow || 0).toFixed(3) : 0, holds: run ? run.holds : 0, parts: S.parts, next: P.next, made: run ? run.made : 0, rate: c ? c.sampleRate : 0, state: c ? c.state : '', at: c && P.t0 != null ? c.currentTime - P.t0 : -1, busy, queue: queue.length }; } };
   function play(fromPart = 0, again = false) {
     stop(true); stopPreview(); P.userLook = false; // 13 Dec: a new play follows the play line again
     if (!again) P.tries = 0;
-    const ctx = audio(), out = ctx.createGain(); out.connect(ctx.destination);
-    const t0 = ctx.currentTime + 0.1; Object.assign(P, { ctx, out, b: buses(ctx, out, t0 - fromPart * partSeconds()), t0, from: fromPart, next: fromPart, rec: {}, wd: null });
-    const pump = () => {
-      const now = ctx.currentTime;
-      if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
-      if (keepSound(ctx, now)) return;
-      while (P.next < S.parts && P.t0 + (P.next - P.from) * partSeconds() < now + 1.2) { P.rec[P.next] = schedRec(ctx, P.b, P.next, P.t0 + (P.next - P.from) * partSeconds(), 0); P.next++; }
-      if (P.next >= S.parts && now > P.t0 + (S.parts - P.from) * partSeconds() + 2.2) stop();
+    const ctx = audio(), out = ctx.createGain(), vol = ctx.createGain(), lim = ctx.createDynamicsCompressor(); vol.gain.value = Math.max(0, S.vol ?? 100) / 100;
+    lim.threshold.value = -1; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08; vol.connect(lim); lim.connect(out); out.connect(ctx.destination); // where one part rings into the next, the peaks stay clean
+    const run = { segs: {}, vol, made: fromPart, holds: 0, slow: 0, n: 0, sig: songSig() };
+    Object.assign(P, { ctx, out, b: { __master: vol }, t0: null, from: fromPart, next: fromPart, run, wd: null });
+    run.pump = () => {
+      if (P.run !== run || !P.out) return; const now = ctx.currentTime, ps = partSeconds();
+      while (run.made < S.parts && run.made < P.next + AHEAD) makePart(run, run.made++);
+      if (P.t0 == null) { // start when enough is ready: one part, or a few on a slow device
+        if (ctx.state !== 'running') return; const load = run.slow / JOBS, need = Math.min(S.parts - fromPart, load < 0.5 ? 1 : load < 0.9 ? 2 : AHEAD); let ready = 0; while (ready < need && run.segs[fromPart + ready]?.buf) ready++;
+        if (!ready || ready < need) return; P.t0 = now + 0.08; setStatus('Playing… click blocks to change upcoming parts.');
+      }
+      while (P.next < S.parts && partAt(P.next) < now + 2.5) {
+        const seg = run.segs[P.next];
+        if (seg?.buf) { startPart(run, P.next); P.next++; continue; }
+        if (partAt(P.next) < now + 0.05) { P.t0 += 0.2; run.holds++; setStatus('Getting the next part ready…'); } // wait, never play off the beat
+        break;
+      }
+      if (P.next >= S.parts && now > P.t0 + (S.parts - P.from) * ps + TAIL) stop();
     };
-    pump(); P.timer = setInterval(pump, 150);
-    const tick = () => { if (!P.out) return; paintPlayhead(ctx.currentTime - P.t0 + P.from * partSeconds()); P.raf = requestAnimationFrame(tick); }; tick();
-    setStatus('Playing… click blocks to change upcoming parts.');
+    P.timer = setInterval(() => {
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
+      if (keepSound(ctx, ctx.currentTime)) return; run.pump();
+    }, 100);
+    setStatus('Getting the song ready…'); run.pump();
+    const tick = () => { if (P.run !== run || !P.out) return; paintPlayhead(songPos()); P.raf = requestAnimationFrame(tick); }; tick();
     by('gwArrPlay')?.setAttribute('aria-pressed', 'true');
   }
+  const songPos = () => (P.out && P.t0 != null ? Math.max(0, P.ctx.currentTime - P.t0) + P.from * partSeconds() : -1);
   function stop(silent) {
-    clearInterval(P.timer); cancelAnimationFrame(P.raf);
-    if (P.out) { const out = P.out, c = P.ctx, os = P.b?.__oscs || []; try { out.gain.setTargetAtTime(0, c.currentTime, 0.02); } catch {} setTimeout(() => { try { out.disconnect(); } catch {} os.forEach(o => { try { o.stop(); } catch {} }); }, 150); } // 3D / 8D circles stop too
-    P.out = null; P.b = null; paintPlayhead(-1);
+    clearInterval(P.timer); cancelAnimationFrame(P.raf); clearTimeout(edT);
+    if (P.out) { const out = P.out, c = P.ctx, segs = P.run?.segs || {}; try { out.gain.setTargetAtTime(0, c.currentTime, 0.02); } catch {} setTimeout(() => { try { out.disconnect(); } catch {} Object.values(segs).forEach(x => { try { x.src && x.src.stop(); } catch {} x.buf = null; }); }, 150); }
+    P.out = null; P.b = null; P.run = null; queue.length = 0; paintPlayhead(-1);
     by('gwArrPlay')?.setAttribute('aria-pressed', 'false');
     if (!silent) setStatus('Stopped.');
   }
@@ -1352,7 +1399,7 @@
      Drums, Fills), all 100% at the start. Only you change them: Surprise me, Generate, melodies and styles never do. They are saved
      with the song and change the sound at once while it plays. */
   const PARTVOL = id => { const v = +(S.mix?.[id] ?? 100); return (Number.isFinite(v) ? Math.max(0, Math.min(150, v)) : 100) / 100; };
-  function setPartVol(id, v) { S.mix = { ...(S.mix || {}), [id]: v }; const p = P.b?.__parts?.[id]; if (p && P.ctx) p.gain.setTargetAtTime(v / 100, P.ctx.currentTime, 0.03); }
+  function setPartVol(id, v) { S.mix = { ...(S.mix || {}), [id]: v }; reschedLive(); }
   function openMix(btn) {
     let pop = by('gwArrMixPop'); const close = () => { pop?.remove(); btn.setAttribute('aria-expanded', 'false'); };
     if (pop) return close();
@@ -1543,7 +1590,7 @@
         refresh(true); const at = P.out ? Math.max(0, Math.min(S.parts - 1, P.col ?? 0)) : -1; if (at >= 0) play(at); setStatus(`Speed: ${S.tempo} (${S.bpm} BPM).`); } }, ['slow', 'normal', 'fast'].map(v => h('option', { value: v, text: v })));
     // A2: Length is gone; S.parts is the source of truth.
     const shiftBox = h('input', { id: 'gwArrShift', type: 'checkbox', onchange: e => { S.shift = e.target.checked; renderGrid(); refreshTop(); if (P.out) play(0); setStatus(S.shift ? styleNote() : 'The song keeps one style all the way through.'); } }); shiftBox.checked = S.shift !== false;
-    const vol = h('input', { id: 'gwArrVol', type: 'range', min: '30', max: '150', step: '5', value: String(S.vol), 'aria-label': 'Volume', oninput: e => { S.vol = +e.target.value; const v = by('gwArrVolVal'); if (v) v.textContent = S.vol + '%'; if (P.b?.__master) P.b.__master.gain.setTargetAtTime(0.95 * S.vol / 100, P.ctx.currentTime, 0.03); } });
+    const vol = h('input', { id: 'gwArrVol', type: 'range', min: '30', max: '150', step: '5', value: String(S.vol), 'aria-label': 'Volume', oninput: e => { S.vol = +e.target.value; const v = by('gwArrVolVal'); if (v) v.textContent = S.vol + '%'; if (P.b?.__master) P.b.__master.gain.setTargetAtTime(S.vol / 100, P.ctx.currentTime, 0.03); } });
     const root = h('div', { id: 'gwArr' },
       h('div', { class: 'gwarr-head' },
         h('div', { class: 'gwarr-titlebox' }, h('h3', { class: 'gw7-title', text: 'Song maker' }),
@@ -1809,7 +1856,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
         h('button', { type: 'button', class: 'gwarr-phbtn', 'data-phadd': String(p + w), title: `Add an empty phrase after this one (${t})`, 'aria-label': `Add a phrase after ${t}`, html: '<i class="fa-solid fa-plus" aria-hidden="true"></i>' }))); }
     g.querySelectorAll('[data-col]').forEach(el => { const c = +el.dataset.col; if (c > 0 && c % 2 === 0 && melPos(c) !== 0) el.classList.add('gwarr-ph'); }); // a thin line where each phrase starts (8 Dec, owner: grey now, and not where a melody starts - the red line is there)
     P.cols = [...g.querySelectorAll('.gwarr-time')]; P.col = null; paintMelLines();
-    paintPlayhead(P.out ? Math.max(0, P.ctx.currentTime - P.t0 + P.from * partSeconds()) : -1);
+    paintPlayhead(songPos());
   }
   /* (8 Dec, owner): the red (melody start) and purple (melody end) lines through the whole grid. Like the needle they are
      placed from the time boxes, in the gaps between parts, so they never cover a square; they move when the grid resizes. */
