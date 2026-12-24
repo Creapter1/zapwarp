@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en" class="pw-code pw-music pw-art">
+<head>
+<meta charset="utf-8">
+<title>ZapWarp (formerly G-Warp): free Scratch-style game maker with a Song maker</title>
+<meta name="description" content="Make games with blocks, like in Scratch, free in your browser. ZapWarp (formerly G-Warp) opens Scratch, TurboWarp and PenguinMod projects and adds a Song maker, bone animation and safety labels on extensions.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120e30">
+<link rel="icon" href="site/mascots/G-Spark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://creapter1.github.io/zapwarp/">
+<meta property="og:title" content="ZapWarp: a free game maker where the blocks run on electricity">
+<meta property="og:description" content="The blocks you know from Scratch, plus a Song maker and bones for animation. No account.">
+<meta property="og:image" content="https://creapter1.github.io/zapwarp/site/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://creapter1.github.io/zapwarp/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://creapter1.github.io/zapwarp/site/share.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ZapWarp","alternateName":"G-Warp","url":"https://creapter1.github.io/zapwarp/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (runs in a web browser)","description":"A free block-coding game maker that opens Scratch projects, with a Song maker and bone animation.","image":"https://creapter1.github.io/zapwarp/site/share.jpg","license":"https://github.com/Creapter1/zapwarp/blob/main/LICENSE","author":{"@type":"Person","name":"Creapter"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!-- 9 Dec: the heading font is served from this site (SIL OFL 1.1), so opening the home page does not contact Google Fonts -->
+<style>@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:600;font-display:swap;src:url(site/fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:700;font-display:swap;src:url(site/fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}</style>
+<link rel="stylesheet" href="site/footer.css">
+<!-- 24 Dec 2026: new home page. The page is one long script: every heading is a block, and the wire of the crew member who runs that part goes down the left side. -->
+<style>
+.sw{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);font:600 13px/1 system-ui,sans-serif;cursor:pointer}
+.sw .knob{position:relative;width:26px;height:15px;border-radius:999px;background:#2a2a3a;transition:background .15s}
+.sw .knob:after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#8a8aa0;transition:transform .15s,background .15s}
+.sw[aria-checked=true]{color:var(--text);border-color:var(--c)}
+.sw[aria-checked=true] .knob{background:var(--c)}
+.sw[aria-checked=true] .knob:after{transform:translateX(11px);background:#fff;box-shadow:0 0 8px var(--c)}
+.sw:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sw.code{--c:#8b5cf6}.sw.music{--c:#ef4444}.sw.art{--c:#4ade80}
+.deck{margin:16px 0 4px;padding:14px;border-radius:14px;background:linear-gradient(160deg,rgba(239,68,68,.16),rgba(20,20,32,.92));border:1px solid rgba(239,68,68,.45)}
+.tracks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.trk{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:600 14px/1.2 system-ui,sans-serif;cursor:pointer}
+.trk[aria-pressed=true]{color:#fff;border-color:#f87171;background:rgba(239,68,68,.25)}
+.trk:focus-visible,.pp:focus-visible,.lv:focus-visible,.clip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ply{display:flex;align-items:center;gap:12px}
+.pp{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;background:#ef4444;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #991b1b}
+.pp svg{width:16px;height:16px;fill:currentColor}
+.pp .pz,.pp.on .pl{display:none}.pp.on .pz{display:block}
+.seek{flex:1;accent-color:#ef4444;min-width:0}
+.tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;min-width:84px;text-align:right}
+.deck .cred{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.lv{border:0;cursor:help;font:700 13px/1.2 system-ui,sans-serif}
+.lv[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
+.why{margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--lc,#4ade80);background:rgba(255,255,255,.03);color:var(--text);min-height:4.2em}
+.why b{color:var(--lc,#4ade80)}
+.bugbar{position:relative;margin:0 0 18px;padding:12px 0;border-block:1px solid var(--line);background:rgba(250,204,21,.05);overflow:hidden}
+.bugtrack{display:flex;gap:14px;width:max-content;animation:tick var(--dur,60s) linear infinite;padding-left:14px}
+.bugbar:hover .bugtrack,.bugbar:focus-within .bugtrack{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+.bug{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#15151f;color:var(--text);text-decoration:none;white-space:nowrap}
+.bug:hover{border-color:#facc15}
+.bug b{color:#facc15;font-family:"Chakra Petch",system-ui,sans-serif}
+.bug .st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px}
+.bug .st.open{background:rgba(250,204,21,.18);color:#fde047}.bug .st.fixed{background:rgba(74,222,128,.18);color:#86efac}
+.bug time{color:var(--muted);font-size:13px}
+.bugmsg{padding:0 clamp(16px,4.5vw,96px);color:var(--muted);margin:0}
+.bugfoot{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bugfoot p{margin:0;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.bugtrack{animation:none!important;flex-wrap:wrap;width:auto;padding-right:clamp(16px,4.5vw,96px)}.bugtrack [aria-hidden=true]{display:none}}
+.projbar{position:relative;margin:0;padding:12px 0;min-height:232px;border-block:1px solid var(--line);background:rgba(76,151,255,.05);overflow:hidden}
+.projtrack{display:flex;gap:14px;width:max-content;padding-left:14px;will-change:transform}
+.proj{flex:none;width:200px;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:12px;border:1px solid var(--line);background:#15151f}
+.proj:hover,.proj:focus-within{border-color:var(--blue)}
+.proj .open{display:flex;flex-direction:column;gap:6px;color:var(--text);text-decoration:none}
+.proj img{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;background:#0b0b12;object-fit:cover}
+.proj b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj .by{font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj .by:hover,.proj .by:focus-visible{color:var(--blue)}
+.projbar .bugmsg{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.gen{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:11px 15px;border-radius:12px;border:0;background:linear-gradient(135deg,#e879f9,#c026d3);color:#fff;font:800 15px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 #86198f}
+.gen svg{width:15px;height:15px;fill:currentColor}
+.gen:active{transform:translateY(2px);box-shadow:0 1px 0 #86198f}
+.gen:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.deck .demo{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.demotag{display:inline-block;margin-right:6px;padding:0 8px;border-radius:999px;border:1px solid #f0abfc;color:#f5d0fe;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+@media(max-width:430px){.ply{flex-wrap:wrap}.ply .seek{flex-basis:100%;order:3}}
+.lab{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:900;cursor:pointer;border:1px solid transparent}
+.lab svg{width:12px;height:12px;fill:currentColor;flex:0 0 auto}
+.lab.s{background:#86efac;border-color:#bbf7d0;color:#052e16}
+.lab.m{background:#fcd34d;border-color:#fde68a;color:#422006}
+.lab.d{background:#dc2626;border-color:#fecaca;color:#fff}
+.lab.u{background:#cbd5e1;border-color:#e2e8f0;color:#0f172a}
+.lab small{font-size:10px;font-weight:700;opacity:.75;margin-left:3px}
+.lab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.atab{background:#0d0f1c;border:1px solid #3b2a77;border-radius:14px;padding:10px;color:#e5e7eb;font:12.5px/1.5 ui-sans-serif,system-ui,sans-serif;box-shadow:0 0 0 1px rgba(139,92,246,.12),0 18px 40px rgba(0,0,0,.35);min-width:0}
+.atab button{font-family:inherit}
+.feature .atab img{border:0;border-radius:0;box-shadow:none}
+.at-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:8px}
+.at-title{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800}
+.at-title svg{width:18px;height:18px;fill:#e5e7eb}
+.at-badge{background:#facc15;color:#1c1917;font-size:10px;font-weight:800;border-radius:999px;padding:0 7px;margin-left:2px}
+.at-lab{font-weight:700;color:#cbd5e1}
+.at-sel{display:inline-block;margin-left:4px;padding:2px 9px;border:1px solid #34344a;border-radius:7px;background:#1b1d33;color:#e5e7eb}
+.at-sel:after{content:"";display:inline-block;margin-left:8px;border:4px solid transparent;border-top-color:#cbd5e1;vertical-align:-1px}
+.at-seg{display:inline-flex;border:1px solid #34344a;border-radius:7px;overflow:hidden}
+.at-seg span{padding:4px 10px;font-weight:800;font-size:12px;background:#1b1d33}
+.at-seg .on{background:#7c3aed;color:#fff}
+.at-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid #34344a;border-radius:7px;background:#1b1d33;color:#e5e7eb;font-weight:800;font-size:12px;line-height:18px;cursor:pointer}
+button.at-btn:hover{border-color:#8b5cf6}
+.at-btn svg{width:13px;height:13px;fill:currentColor}
+.at-primary{background:linear-gradient(135deg,#7c3aed,#4f46e5);border-color:#8b5cf6;color:#fff}
+.at-body{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px}
+.at-view{border:1px solid #262a45;border-radius:10px;background-color:#1a1c2e;background-image:linear-gradient(45deg,#23253a 25%,transparent 25%,transparent 75%,#23253a 75%),linear-gradient(45deg,#23253a 25%,transparent 25%,transparent 75%,#23253a 75%);background-size:20px 20px;background-position:0 0,10px 10px;padding:6px;min-width:0;overflow:hidden}
+.at-stage{position:relative;aspect-ratio:120/110;width:100%;max-width:420px;margin:0 auto}
+.at-stage img,.at-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.at-ghost{opacity:.3}
+.at-side{border:1px solid #262a45;border-radius:10px;padding:8px;min-width:0}
+.at-h{color:#a78bfa;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+.at-bones{display:flex;flex-direction:column;gap:2px}
+.at-bone{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:4px 6px;border:1px solid transparent;border-radius:7px;background:none;color:#e5e7eb;font-size:12.5px;font-weight:700;cursor:pointer}
+.at-bone.kid{padding-left:16px}
+.at-bone i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.at-bone:hover{border-color:#34344a}
+.at-bone[aria-pressed=true]{background:rgba(139,92,246,.2);border-color:#8b5cf6}
+.at-main{margin-left:auto;background:#f97316;color:#1c1917;font-size:9px;font-weight:900;border-radius:5px;padding:0 5px}
+.at-muted{color:#94a3b8;font-size:11.5px;margin:6px 0 0}
+.at-frames{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:8px 0}
+.at-frame{position:relative;padding:0;aspect-ratio:120/110;border:1px solid #34344a;border-radius:8px;background-color:#1a1c2e;background-image:linear-gradient(45deg,#23253a 25%,transparent 25%,transparent 75%,#23253a 75%),linear-gradient(45deg,#23253a 25%,transparent 25%,transparent 75%,#23253a 75%);background-size:10px 10px;background-position:0 0,5px 5px;cursor:pointer;overflow:hidden;min-width:0}
+.at-frame img{width:100%;height:100%;display:block}
+.at-frame span{position:absolute;left:3px;bottom:3px;background:#0b0b14;color:#fff;font-size:9px;font-weight:800;border-radius:4px;padding:0 4px;line-height:14px}
+.at-frame[aria-pressed=true]{border:2px solid #8b5cf6;box-shadow:0 0 0 2px rgba(139,92,246,.35)}
+.at-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.at-play .st{display:none}.at-play.on .pl{display:none}.at-play.on .st{display:block}
+.at-fps{font-weight:800;color:#cbd5e1}.at-fps b{display:inline-block;margin-left:4px;padding:1px 8px;border:1px solid #34344a;border-radius:6px;background:#0b0b14}
+.at-tools label{display:inline-flex;align-items:center;gap:4px;font-weight:700;cursor:pointer}
+.at-tools input{accent-color:#3b82f6;margin:0}
+.at-count{margin:0}
+.atab button:focus-visible,.atab input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:560px){.at-body{grid-template-columns:1fr}.at-bones{flex-direction:row;flex-wrap:wrap}.at-bone{width:auto}.at-bone.kid{padding-left:6px}.at-main{margin-left:4px}}
+@media(max-width:560px){.race .bar{grid-template-columns:minmax(0,1fr) 96px}.race .bar span{grid-column:1/-1}}
+
+:root{color-scheme:dark;--bg:#1b1642;--deep:#120e30;--paper:#272058;--paper2:#322a6b;--line:#453b86;--text:#f3f0ff;--muted:#bdb5e6;--wire:#4ade80;--violet:#8b5cf6;--yellow:#ffbf00;--blue:#4c97ff;--gut:clamp(38px,6vw,104px);--pad:clamp(16px,4vw,72px);--p-code:1;--p-music:1;--p-art:1}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle,#3a3178 1.3px,transparent 1.6px) 0 0/26px 26px var(--bg)}
+img{max-width:100%;height:auto;display:block}a{color:#7ef0a8}p{margin:0 0 14px}
+h1,h2,h3,.blk{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.15;margin:0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:#fff;color:#111;padding:8px 14px}
+/* a code block: notch on top, bump underneath */
+.blk{--c:#4c97ff;position:relative;display:inline-flex;align-items:center;gap:.4em;flex-wrap:wrap;background:var(--c);color:#fff;border-radius:6px;font-weight:700;padding:.5em .8em;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.2)}
+.blk:before,.blk:after{content:"";position:absolute;left:18px;width:30px;height:7px;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}
+.blk:before{top:0;background:var(--under,var(--bg))}.blk:after{top:100%;margin-top:-1px;background:var(--c);z-index:2}
+.blk.hat{border-radius:22px 22px 6px 6px}.blk.hat:before,.blk.cap:after{display:none}.blk.cap{border-radius:6px 6px 16px 16px}
+.ev{--c:#ffbf00;color:#2b1c00}.ct{--c:#ffab19;color:#2b1c00}.mo{--c:#3b82e6}.lo{--c:#8a5cf0}.so{--c:#bd46bd}.se{--c:#2683ad}.op{--c:#2f8f3a}.my{--c:#db3f63}.li{--c:#d9382f}.va{--c:#ff8c1a;color:#2b1c00}
+.top{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding:14px var(--pad);background:var(--deep)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font:700 21px/1 "Chakra Petch",system-ui,sans-serif}.logo img{width:40px;height:36px}
+.links{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:auto}.links a{color:var(--muted);text-decoration:none;padding:6px 0;white-space:nowrap}.links a:hover{color:#fff;text-decoration:underline}
+.power{display:flex;gap:7px}
+.btn{display:inline-block;font:700 17px/1.2 system-ui,sans-serif;padding:14px 22px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
+.go{background:var(--wire);color:#052e16;box-shadow:0 5px 0 #1f8a47}.out{background:var(--paper2);color:#fff;box-shadow:0 5px 0 #0e0a28}.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0e0a28}
+.btns{display:flex;flex-wrap:wrap;gap:14px}.small{font-size:15px;color:var(--muted)}
+/* hero: a script you can really run */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,72px);align-items:center;padding:clamp(28px,4vw,64px) var(--pad) clamp(48px,5vw,80px)}
+h1{font-size:clamp(58px,8.2vw,128px);letter-spacing:-.02em;line-height:1;margin-bottom:26px}
+.lead{font-size:clamp(19px,1.5vw,23px);line-height:1.5;max-width:30em;margin-bottom:26px}.hero .small{margin:20px 0 0;max-width:34em}
+#try{background:var(--deep);border-radius:12px;border:2px solid var(--line);display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,1.15fr);overflow:hidden;box-shadow:8px 8px 0 #0e0a28}
+#try .dbar{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:2px solid var(--line);flex-wrap:wrap}#try .dbar b{margin-right:auto;font-size:15px}
+#try .dbar button{font:700 15px/1 system-ui,sans-serif;padding:10px 14px;border-radius:7px;border:1px solid;cursor:pointer}#try .dgo{background:#123b2a;border-color:#2c8a57!important;color:#a7f3c5}#try .dgo.on{background:var(--wire);color:#052e16}#try .dstop{background:#421a2c;border-color:#9b3350!important;color:#fecdd3}
+#try .code{padding:22px 16px 18px;min-height:330px;display:flex;flex-direction:column;background:radial-gradient(circle,#2c2563 1.2px,transparent 1.5px) 0 0/22px 22px}
+#try .code .blk{--under:var(--deep);font:700 15px/1.2 system-ui,sans-serif;padding:10px 12px;align-self:flex-start}#try .code .hat .flag{width:18px;height:18px}
+#try .mouth{position:relative;margin-left:0;padding:0 0 0 18px;border-left:0;min-height:44px;display:flex;flex-direction:column}
+#try .mouth:before,.spine{content:"";position:absolute;background:no-repeat}
+#try .mouth:before{left:0;top:0;bottom:0;width:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='24'%3E%3Cpath d='M7 0 12 6 2 18 7 24' fill='none' stroke='%234ade80' stroke-width='2.6'/%3E%3C/svg%3E") repeat-y}
+#try.run .mouth:before{animation:wirey .5s linear infinite}@keyframes wirey{to{background-position:0 24px}}
+.foot{align-self:flex-start;width:120px;height:14px;background:#ffab19;border-radius:6px}
+#try .code input{width:3.4em;font:700 15px/1 system-ui,sans-serif;text-align:center;border:0;border-radius:99px;padding:5px 2px;background:#fff;color:#1b1642}
+#try .code .x{border:0;background:rgba(0,0,0,.28);color:#fff;width:24px;height:24px;border-radius:50%;font:700 14px/1 system-ui;cursor:pointer;margin-left:2px}
+#try .tray{margin-top:auto;padding-top:20px}#try .tray p{margin:0 0 8px;font-size:14px;color:var(--muted)}#try .tray div{display:flex;flex-wrap:wrap;gap:10px 8px}#try .tray button{border:0;cursor:pointer;padding:9px 11px!important}#try .tray button:disabled{opacity:.35;cursor:default}
+#try .stage{position:relative;background:#fff;min-height:300px;overflow:hidden}#try .stage>button{position:absolute;left:50%;top:50%;width:104px;height:96px;margin:-48px 0 0 -52px;padding:0;border:0;background:none;cursor:pointer;will-change:transform}#try .stage img{width:100%}
+#try .bubble{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#fff;color:#1b1642;border:2px solid #cfc9ee;border-radius:14px;padding:7px 14px;font-weight:600;font-size:15px;width:max-content;max-width:90%}
+/* the rest of the page is one long forever block: the wire runs down the left */
+.script{position:relative}.fv{margin-left:var(--pad);font-size:clamp(22px,2.4vw,32px);border-radius:6px 6px 6px 0}
+.sec{position:relative;padding:44px var(--pad) 46px calc(var(--pad) + var(--gut))}
+.spine{left:var(--pad);top:0;bottom:0;width:22px;background:#ffab19}
+.spine:after{content:"";position:absolute;inset:0;background:var(--w) repeat-y 50% 0;animation:wireb 1.1s linear infinite}@keyframes wireb{to{background-position:50% 32px}}
+[data-w]{--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='32'%3E%3Cpath d='M11 0 18 8 4 24 11 32' fill='none' stroke='%23166534' stroke-width='4'/%3E%3C/svg%3E")}
+[data-w=music]{--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='32'%3E%3Cpath d='M11 0 18 8 4 24 11 32' fill='none' stroke='%23b91c1c' stroke-width='4'/%3E%3C/svg%3E")}
+[data-w=code]{--w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='32'%3E%3Cpath d='M11 0 18 8 4 24 11 32' fill='none' stroke='%235b21b6' stroke-width='4'/%3E%3C/svg%3E")}
+html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music] .spine:after,html:not(.pw-art) [data-w=art] .spine:after{animation:none;opacity:.22}
+.sec>h2.blk{font-size:clamp(25px,3.3vw,44px);margin:0 0 30px calc(22px - var(--gut));padding:.42em .7em}
+.sub{font-size:19px;max-width:42em;margin-bottom:26px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:start}.two.story{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.pic{border-radius:8px;box-shadow:6px 6px 0 #0e0a28;width:100%}
+.plain{list-style:none;padding:0;margin:28px 0 26px;columns:3 260px;column-gap:40px}.plain li{break-inside:avoid;padding:0 0 14px;color:var(--muted)}.plain b{color:#fff}
+.plain.one{columns:auto}.plain.one li{padding-bottom:9px}.deck{background:var(--deep)!important;border:2px solid #bd46bd!important;border-radius:10px!important}
+.crew{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}.mate{position:relative;text-align:center}.mate img{height:170px;width:auto;margin:0 auto 14px}.mate h3{font-size:27px;margin-bottom:6px}.mate p{color:var(--muted);max-width:22em;margin:0 auto}
+.mate .say{display:block;width:max-content;max-width:100%;margin:0 auto 14px;background:#fff;color:#1b1642;border-radius:14px;padding:8px 14px;font-weight:600;font-size:16px;position:relative}.mate .say:after{content:"";position:absolute;left:50%;top:100%;border:9px solid transparent;border-top-color:#fff;margin-left:-9px}
+.mate img:hover{animation:wob .4s ease-in-out 2}@keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.gal{display:grid;grid-template-columns:repeat(6,1fr);gap:40px 30px;margin-top:14px}.gal figure{margin:0;grid-column:span 2;position:relative}.gal figure:nth-child(-n+2){grid-column:span 3}
+.gal figure:before{content:"";position:absolute;z-index:1;top:-12px;left:42%;width:84px;height:24px;background:rgba(255,224,130,.82);transform:rotate(-4deg)}.gal figure:nth-child(even):before{left:12%;transform:rotate(5deg)}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top left;border-radius:4px;border:7px solid #f6f3ff;border-bottom-width:12px}.gal figure:nth-child(-n+2) img{aspect-ratio:8/5}.gal figure:nth-child(2) img{object-position:left bottom}.gal figure:nth-child(4) img{aspect-ratio:4/3}.gal figure:nth-child(1){transform:rotate(-.8deg)}.gal figure:nth-child(4){transform:rotate(1.1deg)}
+.gal figcaption{padding-top:12px;color:var(--muted)}.gal figcaption b{display:block;color:#fff;font-size:20px}.pre{font-size:13px;font-weight:700;background:var(--yellow);color:#2b1c00;border-radius:4px;padding:2px 7px;margin-left:6px}
+.open{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}.open input{flex:1 1 280px;max-width:480px;font:17px/1.2 system-ui,sans-serif;padding:13px 16px;border-radius:8px;border:2px solid var(--line);background:var(--deep);color:#fff}.open input::placeholder{color:#9a90cf}.err{min-height:1.6em;margin:0 0 14px;color:#fde68a}
+.projbar,.bugbar{background:var(--deep)!important;border:0!important;border-radius:8px}.projbar.off{min-height:0;padding:16px 0}.projbar.off .bugmsg{position:static;transform:none}.proj,.bug{background:var(--paper)!important}
+.race{margin:0 0 16px;max-width:900px}.bar{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:6px 16px;margin-bottom:12px}.bar i{display:block;height:46px;width:var(--w2);min-width:max-content;padding-right:14px;background:var(--paper2);border-radius:6px;font:700 17px/46px system-ui,sans-serif;padding-left:14px;white-space:nowrap}.bar.g i{background:var(--wire);color:#052e16}
+.sticky{background:#fff3a8;color:#3a3000;padding:24px 26px;transform:rotate(1.6deg);box-shadow:6px 6px 0 #0e0a28}.sticky h3{font-size:23px;margin-bottom:10px}.sticky ul{margin:0;padding-left:20px}.sticky li{margin-bottom:8px}
+.sign{display:inline-block;font:italic 21px/1.4 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#fde68a;transform:rotate(-2deg);margin-top:6px}
+.log{list-style:none;padding:0;margin:0}.log li{padding:0 0 16px;margin:0 0 16px;border-bottom:2px dashed var(--line)}.log b{display:block}.log span{color:var(--muted)}
+.faq{columns:2 380px;column-gap:44px}.faq details{break-inside:avoid;border-bottom:2px dashed var(--line);padding:14px 0}.faq summary{cursor:pointer;font-weight:700;font-size:18px}.faq p{color:var(--muted);margin:10px 0 0}
+.end{padding:0 var(--pad) 70px}.end .foot{width:190px;height:26px;margin-bottom:30px;border-radius:0 6px 6px 6px}.end .cap{font-size:clamp(28px,4vw,56px);margin-bottom:28px}
+.gwf{margin-top:0!important;background:var(--deep)!important;--line:#322a6b}
+.labels{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.why{margin:0 0 14px}.sw{white-space:nowrap}h3.h{font-size:28px;margin-bottom:12px}.anim{margin-bottom:0}
+@media(max-width:1000px){.hero,.two,.two.story{grid-template-columns:minmax(0,1fr)}.links{margin-left:0;order:3;width:100%}.power{margin-left:auto}}
+@media(max-width:760px){:root{--gut:32px}.crew{grid-template-columns:1fr}.gal,#try{grid-template-columns:minmax(0,1fr)}.gal figure,.gal figure:nth-child(-n+2){grid-column:auto}#try .stage{order:2;min-height:240px}#try .code{order:3;min-height:0}.spine{width:14px}.spine:after{background-size:14px 32px}.sec>h2.blk{margin-left:calc(14px - var(--gut))}.links{gap:2px 16px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#songmaker">Skip to the page</a>
+<div class="top">
+  <a class="logo" href="#"><img src="site/mascots/G-Spark.svg" width="120" height="110" alt="">ZapWarp</a>
+  <nav class="links" aria-label="Main"><a href="#songmaker">Song maker</a><a href="#anim">Animation</a><a href="#stuff">What's in it</a><a href="#log">Devlog</a><a href="docs/faq.html">FAQ</a><a href="docs/index.html">Docs</a></nav>
+  <div class="power" role="group" aria-label="Power switches for the wires on this page">
+    <button type="button" class="sw code" role="switch" aria-checked="true" data-w="code" title="The coding wire (G-Spark)"><span class="knob"></span>Code</button>
+    <button type="button" class="sw music" role="switch" aria-checked="true" data-w="music" title="The music wire (Grapher)"><span class="knob"></span>Music</button>
+    <button type="button" class="sw art" role="switch" aria-checked="true" data-w="art" title="The art wire (Graffy)"><span class="knob"></span>Art</button>
+  </div>
+</div>
+<header class="hero">
+  <div>
+    <h1>ZapWarp</h1>
+    <!-- 10 Dec 2026 (owner): the first line keeps the old name in brackets so people can still find it -->
+    <p class="lead">ZapWarp (formerly G-Warp) is a free game maker where the blocks run on electricity. It has the blocks you know from Scratch, plus a Song maker, bones for animation and a lot more.</p>
+    <div class="btns"><a class="btn go" href="app.html" target="_blank" rel="noopener">Start making something</a><a class="btn out" href="app.html#open" target="_blank" rel="noopener">Open my project</a></div>
+    <p class="small">No account needed. Opens .sb3 (Scratch, TurboWarp) and .pmp (PenguinMod) files. It's a beta made for computers, not phones.</p>
+  </div>
+  <!-- 24 Dec 2026: a small script visitors can change and run, in place of a picture -->
+  <div class="demo" id="try" role="group" aria-label="Try it: a small script you can change and run">
+    <div class="dbar"><b>Try it right here</b><button type="button" class="dgo">Start</button><button type="button" class="dstop">Stop</button></div>
+    <div class="code">
+      <div class="blk hat ev">when <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><path d="M6 3c5-2 7 3 13 0v11c-6 3-8-2-13 0z" fill="#16a34a"/></svg> clicked</div>
+      <div class="blk ct">forever</div>
+      <div class="mouth"></div><div class="foot"></div>
+      <div class="tray"><p>Snap in another block:</p><div></div></div>
+    </div>
+    <div class="stage"><button type="button" aria-label="G-Spark, click to say hi"><img src="site/mascots/G-Spark.svg" width="120" height="110" alt=""></button><span class="bubble" role="status">Change a number, then press Start</span></div>
+  </div>
+</header>
+
+<main class="script">
+<div class="blk ct fv" aria-hidden="true">forever</div>
+
+<section class="sec" id="songmaker" data-w="music"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk so">make a song for your game</h2>
+<div class="two"><div>
+<p class="sub">This is the part I'm proudest of. Pick a genre, a mood and a theme, then press Generate. You get a full song with melody, backing, bass, drums and fills, and you don't need to know music.</p>
+<div class="deck" aria-label="Songs made with the Song maker">
+          <div class="tracks" role="group" aria-label="Pick a song">
+            <button type="button" class="trk" aria-pressed="true" data-src="site/songs/trap.mp3">Trap, Dark, Gaming, 140 BPM</button>
+            <button type="button" class="trk" aria-pressed="false" data-src="site/songs/lofi.mp3">Lo-fi, Chill, Vlog, 80 BPM</button>
+            <button type="button" class="trk" aria-pressed="false" data-src="site/songs/rock.mp3">Rock, Hype, Sports, 124 BPM</button>
+          </div>
+          <div class="ply">
+            <button type="button" class="gen" aria-describedby="genNote"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.2 10.6 4.6l.8.8L2.8 14zM11.5 1.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5zM5 1.8l.35 1 1 .35-1 .35L5 4.5l-.35-1-1-.35 1-.35zM13.4 7.4l.35 1 1 .35-1 .35-.35 1-.35-1-1-.35 1-.35z"/></svg>Generate</button>
+            <button type="button" class="pp" aria-label="Play"><svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><svg class="pz" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button>
+            <input class="seek" type="range" min="0" max="1000" value="0" aria-label="Song position">
+            <span class="tm">0:00 / 0:30</span>
+          </div>
+          <p class="demo" id="genNote"><span class="demotag">Demo</span> On this page, Generate picks one of these three songs at random. In the editor, Generate makes a brand-new song every time.</p>
+          <p class="cred">Made with ZapWarp's Song maker, nothing changed afterwards. 30-second previews. Songs you make there are free to use.</p>
+          <audio preload="none"></audio>
+        </div>
+<ul class="plain one">
+<li><b>28 genres, 16 moods, 12 themes</b> and 148 ready melodies to start from.</li>
+<li><b>Change any part:</b> its instrument, how strong it plays, or the style for just one piece of the song.</li>
+<li><b>Write your own tune</b> in Spark Studio, and the Song maker plays it with the band.</li>
+<li><b>Save it to a sprite</b> or download it as a WAV file.</li>
+<li><b>Free to use</b> in games, animations and videos, even in things you sell. <a href="docs/terms.html#music">The music rules</a></li>
+</ul>
+<div class="btns"><a class="btn go" href="app.html" target="_blank" rel="noopener">Make a song</a><a class="btn out" href="docs/sounds.html">How the Song maker works</a></div>
+</div><img class="pic" src="site/shots/song-maker-now.webp" width="650" height="752" loading="lazy" alt="The Song maker: genre, mood and theme at the top, Grapher the DJ, and the parts of the song as coloured squares"></div>
+</section>
+
+<section class="sec" id="anim" data-w="art"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk lo">animate with bones</h2>
+<div class="two"><div><p class="sub">Add bones to a drawing, pose it frame by frame, and press Play. This is G-Spark's own walk, the way it looks in the Animation tab.</p>
+<p>Pick a bone to light it up, step through the frames, or switch the onion skin off. If you'd rather draw every frame yourself, the costume editor has a flipbook too.</p>
+<p><a href="docs/animation.html">How the Animation tab works</a></p></div>
+<div class="atab" role="group" aria-label="A working copy of ZapWarp's Animation tab, playing G-Spark's walk">
+        <div class="at-head" aria-hidden="true">
+          <b class="at-title"><svg viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="4" rx="2"/><circle cx="5.6" cy="9.6" r="2.7"/><circle cx="5.6" cy="14.4" r="2.7"/><circle cx="18.4" cy="9.6" r="2.7"/><circle cx="18.4" cy="14.4" r="2.7"/></svg>Animation<span class="at-badge">Beta</span></b>
+          <span class="at-lab">Animation <span class="at-sel">walk</span></span>
+          <span class="at-seg"><span>Rig</span><span class="on">Animate</span></span>
+          <span class="at-btn at-primary">Make costumes</span>
+        </div>
+        <div class="at-body">
+          <div class="at-view">
+            <div class="at-stage">
+              <img class="at-ghost" src="site/anim/walk-8.svg" width="120" height="110" alt="">
+              <img class="at-cur" src="site/anim/walk-1.svg" width="120" height="110" alt="G-Spark walking, frame 1 of 8">
+              <svg class="at-rig" viewBox="0 0 120 110" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div class="at-side">
+            <div class="at-h">Bones</div>
+            <div class="at-bones" role="group" aria-label="Bones: pick one to light it up">
+              <button type="button" class="at-bone" data-b="body" aria-pressed="false"><i style="background:#ef4444"></i>body <span class="at-main">MAIN</span></button>
+              <button type="button" class="at-bone kid" data-b="armL" aria-pressed="false"><i style="background:#f59e0b"></i>left arm</button>
+              <button type="button" class="at-bone kid" data-b="armR" aria-pressed="false"><i style="background:#22c55e"></i>right arm</button>
+              <button type="button" class="at-bone kid" data-b="legL" aria-pressed="false"><i style="background:#06b6d4"></i>left leg</button>
+              <button type="button" class="at-bone kid" data-b="legR" aria-pressed="false"><i style="background:#3b82f6"></i>right leg</button>
+            </div>
+            <p class="at-muted">5 of 5 shapes attached to bones.</p>
+          </div>
+        </div>
+        <div class="at-frames" role="group" aria-label="Frames">
+          <button type="button" class="at-frame" aria-pressed="true" aria-label="Frame 1"><img src="site/anim/walk-1.svg" width="120" height="110" alt=""><span>1</span></button>
+          <button type="button" class="at-frame" aria-pressed="false" aria-label="Frame 2"><img src="site/anim/walk-2.svg" width="120" height="110" alt=""><span>2</span></button>
+          <button type="button" class="at-frame" aria-pressed="false" aria-label="Frame 3"><img src="site/anim/walk-3.svg" width="120" height="110" alt=""><span>3</span></button>
+          <button type="button" class="at-frame" aria-pressed="false" aria-label="Frame 4"><img src="site/anim/walk-4.svg" width="120" height="110" alt=""><span>4</span></button>
+          <button type="button" class="at-frame" aria-pressed="false" aria-label="Frame 5"><img src="site/anim/walk-5.svg" width="120" height="110" alt=""><span>5</span></button>
+          <button type="button" class="at-frame" aria-pressed="false" aria-label="Frame 6"><img src="site/anim/walk-6.svg" width="120" height="110" alt=""><span>6</span></button>
+          <button type="button" class="at-frame" aria-pressed="false" aria-label="Frame 7"><img src="site/anim/walk-7.svg" width="120" height="110" alt=""><span>7</span></button>
+          <button type="button" class="at-frame" aria-pressed="false" aria-label="Frame 8"><img src="site/anim/walk-8.svg" width="120" height="110" alt=""><span>8</span></button>
+        </div>
+        <div class="at-tools">
+          <button type="button" class="at-btn at-prev" aria-label="Previous frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="at-btn at-next" aria-label="Next frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="at-btn at-play"><svg class="pl" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><svg class="st" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5h9v9h-9z"/></svg><span>Play</span></button>
+          <span class="at-fps">FPS <b>8</b></span>
+          <label><input type="checkbox" class="at-onion" checked> Onion skin</label>
+          <label><input type="checkbox" class="at-loop" checked> Loop</label>
+          <label><input type="checkbox" class="at-floor" checked> Floor</label>
+          <span class="at-muted at-count" aria-live="off">Frame 1 of 8 · 1.0 s</span>
+        </div></div>
+</section>
+
+<section class="sec" id="stuff" data-w="code"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk mo">see what else is in it</h2>
+<div class="gal">
+<figure><a href="app.html"><img src="site/shots/editor-now.webp" width="1600" height="1000" loading="lazy" alt="The ZapWarp editor with two scripts, glowing wires, and G-Spark on the stage"></a><figcaption><b>The editor</b>Code, Costumes and Sounds, where you expect them. The green flag starts it and the wires light up while it runs.</figcaption></figure>
+<figure><a href="docs/ai.html"><img src="site/shots/gspark-ai.jpg" width="760" height="585" loading="lazy" alt="The G-Spark AI bar at the bottom of the code area, where someone typed: make my sprite jump when I press space"></a><figcaption><b>G-Spark AI</b>Type what you want to make. G-Spark builds the blocks, and they glow purple so you know which ones it made.</figcaption></figure>
+<figure><a href="docs/costumes.html#svg360"><img src="site/shots/svg360.jpg" width="760" height="740" loading="lazy" alt="SVG 360 turning G-Spark in 3D, with sliders for tilt, turn and spin"></a><figcaption><b>SVG 360 <span class="pre">Preview</span></b>Turn a flat drawing in 3D and save the turn as costumes.</figcaption></figure>
+<figure><a href="docs/costumes.html#bigmap"><img src="site/shots/big-map-now.webp" width="1200" height="750" loading="lazy" alt="Big map: a city with mountains and clouds as layers"></a><figcaption><b>Big map <span class="pre">Preview</span></b>Build a big scrolling world. It writes the code in plain Scratch blocks.</figcaption></figure>
+<figure><a href="docs/sounds.html#effects"><img src="site/shots/effect-maker.jpg" width="760" height="853" loading="lazy" alt="The Effect maker with buttons for a zombie, a sword swing, a door creak, rain and more"></a><figcaption><b>Effect maker</b>Zombies, swords, creaky doors, rain. Pick one, move the sliders, save it.</figcaption></figure>
+</div>
+<ul class="plain" style="margin-top:44px">
+<li><b>Customization:</b> 32 options, a light purple theme, and layouts like Scratch, TurboWarp or PenguinMod.</li>
+<li><b>302 languages</b> for the editor and the blocks.</li>
+<li><b>Power lines:</b> wires light up between a broadcast and the script it starts.</li>
+<li><b>Restore points:</b> go back to an earlier version of your project.</li>
+<li><b>Its own sprites and backdrops:</b> rockets, coins, space, night city.</li>
+<li><b>Find in scripts:</b> press Ctrl + F to find any block by its words.</li>
+</ul><p class="small">All of it is explained in the <a href="docs/index.html">docs</a>, and there's a list of <a href="docs/shortcuts.html">keyboard shortcuts</a>.</p>
+</section>
+
+<section class="sec" id="extensions" data-w="code"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk op">add an extension and know if it's safe</h2>
+<div class="two"><div><p class="sub">ZapWarp's own extensions, the TurboWarp and PenguinMod galleries, and ones from other fan editors. Everyone who made one is credited, and every card has a safety label.</p>
+<div class="labels" role="group" aria-label="Safety labels">
+          <button type="button" class="lab s lv" data-lv="s" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Safe</button><button type="button" class="lab m lv" data-lv="m" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.2"/></svg>Moderate</button><button type="button" class="lab d lv" data-lv="d" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 15 14H1z"/><path d="M8 6v4M8 11.6v.3" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/></svg>Dangerous</button><button type="button" class="lab u lv" data-lv="u" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.8M8 12.4v.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Unverified</button>
+        </div>
+<p class="why" aria-live="polite">Point at a label, or tap it, to see what it means.</p><p><a href="docs/extensions.html">More about extensions</a></p></div>
+<img class="pic" src="site/shots/extensions-now.webp" width="1200" height="723" loading="lazy" alt="The extension library, with a safety label on every card"></div>
+</section>
+
+<section class="sec" id="projects" data-w="code"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk se">open a project from Scratch</h2>
+<form class="open" id="openForm" novalidate><input id="openUrl" inputmode="url" autocomplete="off" placeholder="Paste a Scratch project link" aria-label="Scratch project link or number" aria-describedby="openErr"><button class="btn go">Open in ZapWarp</button></form>
+<p class="err" id="openErr" role="alert"></p>
+<p>Or pick one of these. They're chosen at random, and each one belongs to the Scratch user who made it.</p>
+<div class="projbar" id="projBar" role="region" aria-label="Random Scratch projects, moving from right to left. Point at them to stop them."><div class="projtrack" id="projTrack"></div><p class="bugmsg" id="projMsg">Looking for projects on Scratch.</p></div>
+<p class="small" style="margin-top:14px">Titles come through TurboWarp's trampoline and pictures straight from Scratch. ZapWarp doesn't keep a copy. Projects on Scratch are shared under CC BY-SA 2.0, so if you remix one, credit its maker. If one breaks Scratch's rules, choose View on Scratch and report it there. More in the <a href="docs/terms.html#others">Terms of Service</a>.</p>
+</section>
+
+<section class="sec" id="crew" data-w="art"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk my">meet the crew</h2>
+<div class="crew">
+<div class="mate"><span class="say">Let's code something!</span><img src="site/mascots/G-Spark.svg" width="120" height="110" loading="lazy" alt="G-Spark: a purple G with arms and legs"><h3>G-Spark</h3><p>Your coding buddy. Lives on the stage and helps you build with blocks.</p></div>
+<div class="mate"><span class="say">Want a fresh beat?</span><img src="site/mascots/Grapher-the-DJ.svg" width="200" height="140" loading="lazy" alt="Grapher: a red G with a cap and headphones at a DJ deck"><h3>Grapher</h3><p>The DJ. Runs the Song maker and picks a surprise song when you can't decide.</p></div>
+<div class="mate"><span class="say">Let's draw a costume!</span><img src="site/mascots/Graffy.svg" width="140" height="130" loading="lazy" alt="Graffy: a green G with octopus tentacles"><h3>Graffy</h3><p>The artist. Helps you draw costumes, from a simple shape to a whole character.</p></div>
+</div>
+</section>
+
+<section class="sec" id="about" data-w="code"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk ev">why I'm making this</h2>
+<div class="two story"><div style="max-width:42em"><p>There are dozens of Scratch mods and fan-made editors out there. Some are great, some aren't, and a lot of them got abandoned. I want ZapWarp to be one of the good ones, and one that keeps going.</p>
+<p>I learned to code on Scratch. When I was about 10 I made my own Smash Bros-style game there, with a sword fighter, a dodge roll, air attacks and a smash attack. After that came a space game, and a top-down shooter that I'm still working on today.</p>
+<p>Even if ZapWarp doesn't become your main editor, take something from it. Make your game's music in the Song maker or your animations in the Animation tab, then bring them back to whatever you use.</p>
+<p>I used TurboWarp and PenguinMod for free, so ZapWarp is free too. I'm not part of them, but I'd love to work with them, and if they like an idea from ZapWarp, they're welcome to use it. It's open source, so if someone wants to rebuild it or keep it going one day, they can. At the end of the day, this is a fan-made project.</p>
+<span class="sign">Creapter</span></div>
+<div class="sticky"><h3>My rules</h3><ul><li><b>Same same, but different.</b> It works like the editors you know. It just doesn't look like them.</li><li><b>Theirs is theirs.</b> No one else's art or logos. Every extension maker is credited and every licence followed.</li><li><b>Safety first.</b> No accounts, and nothing that tracks who you are.</li><li><b>Free and open source,</b> under the MIT licence.</li></ul></div></div>
+</section>
+
+<section class="sec" id="speed" data-w="code"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk ct">run it fast</h2>
+<div class="race" role="img" aria-label="In our test, the Cycles Raytracer project took about 50 seconds in ZapWarp and about 117 seconds in TurboWarp. Shorter is faster.">
+<div class="bar g"><span>ZapWarp</span><i style="--w2:43%">about 50 seconds</i></div><div class="bar"><span>TurboWarp</span><i style="--w2:100%">about 117 seconds</i></div></div>
+<p style="max-width:46em">That's one test: the Cycles Raytracer project, which draws a 3D picture with millions of calculations, on the same 2-core computer. Other projects can give other results. <a href="docs/speed.html">How ZapWarp runs fast</a></p>
+<p id="compare" style="max-width:46em">Scratch is the place to share your projects with a huge community. TurboWarp has a Packager that turns projects into apps. PenguinMod has lots of extra blocks and its own place to share. ZapWarp wouldn't exist without them, and they all open the same project files, so you can use more than one. <a href="docs/compare.html">Read the full comparison</a></p>
+</section>
+
+<section class="sec" id="bugs" data-w="code"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk li">break it and get it fixed</h2>
+<div class="two"><div><p class="sub">Some things will break. Breaking ZapWarp earns you the Bug Hunter trophy in the app, and reporting it gets it fixed.</p>
+<div class="bugbar"><div class="bugtrack" id="bugTrack"></div><p class="bugmsg" id="bugMsg">Loading the latest reports from GitHub.</p></div>
+<div class="bugfoot"><a class="btn go" href="https://github.com/Creapter1/zapwarp/issues/new" target="_blank" rel="noopener">Report a bug</a><p id="bugCount"></p></div></div>
+<div id="log"><h3 class="h">Devlog</h3><ul class="log">
+<li><b>Song maker fix</b><span>After a style change ends, the song sounds like itself again.</span></li>
+<li><b>Every extension is saved</b><span>Reopen a project and all its extensions come back with their blocks.</span></li>
+<li><b>Customization</b><span>32 options, a light theme and four layouts, all off until you switch them on.</span></li>
+<li><b>Faster</b><span>Projects open about twice as fast, and many scripts at once run about 9 times faster.</span></li>
+</ul><p><a href="docs/changelog.html">Read the full changelog</a></p></div></div>
+</section>
+
+<section class="sec" id="faq" data-w="code"><span class="spine" aria-hidden="true"></span>
+<h2 class="blk va">ask a question</h2>
+<div class="faq">
+    <details><summary>What does beta mean here?</summary><p>It works, but some things will break. Keep a copy of your projects, and if you find something, <a href="docs/troubleshoot.html">tell me</a>.</p></details>
+    <details><summary>Is it really free?</summary><p>Yes. It's open source under the MIT licence. The code is on <a href="https://github.com/Creapter1/zapwarp">GitHub</a>.</p></details>
+    <details><summary>Will my Scratch project work?</summary><p>Most normal projects should. It's still a beta, so keep a copy of your file and test it. <a href="docs/scratch.html">Compatibility notes</a></p></details>
+    <details><summary>Where are my projects saved?</summary><p>On your computer, wherever your browser saves downloads. There's no cloud and no account.</p></details>
+    <details><summary>Does it work on phones?</summary><p>Not yet. It's made for a computer with a mouse and keyboard.</p></details>
+    <details><summary>I found a bug. Now what?</summary><p>Nice, that's how it gets better. Write down what you did, what you expected and what happened instead. <a href="docs/troubleshoot.html">How to report it</a></p></details>
+    <!-- 9 Dec 2026: three more questions, the same answers as the FAQ page and the Terms -->
+    <details><summary>Do I need an account?</summary><p>No. ZapWarp has no accounts, and it never asks for your name, email or age.</p></details>
+    <details><summary>Can I use Song maker music in my videos?</summary><p>Yes. Songs you make are free to use, even in things you sell. Just don't sell the songs on their own or claim them with Content ID. <a href="docs/terms.html#music">The music rules</a></p></details>
+    <details><summary>Is ZapWarp made by Scratch or TurboWarp?</summary><p>No. It's an independent fan project. It credits Scratch, TurboWarp and PenguinMod, and works with their project files. <a href="docs/compare.html">How ZapWarp compares</a></p></details>
+    </div>
+<p style="margin-top:20px"><a href="docs/faq.html">More answers in the FAQ</a></p>
+</section>
+
+</main>
+<div class="end"><div class="foot" style="margin-left:0" aria-hidden="true"></div>
+<h2 class="blk cap ev">go make something</h2>
+<div class="btns"><a class="btn go" href="app.html" target="_blank" rel="noopener">Start making something</a><a class="btn out" href="docs/start.html">Read the beginner guide</a></div></div>
+<footer class="gwf" role="contentinfo"><div class="gwf-in">
+<div class="gwf-cols">
+<div><div class="gwf-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#facc15"/></svg>ZapWarp</div><p style="margin:0">A free block-coding editor that runs Scratch projects, with a song maker, costumes, animation and AI helpers.</p></div>
+<nav aria-label="ZapWarp"><h2>ZapWarp</h2><ul><li><a href="app.html">Open the editor</a></li><li><a href="docs/index.html">Documentation</a></li><li><a href="docs/start.html">Start here</a></li><li><a href="docs/tutorials/index.html">Tutorials</a></li><li><a href="docs/changelog.html">Changelog</a></li></ul></nav>
+<nav aria-label="Community"><h2>Community</h2><ul><li><a href="https://github.com/Creapter1/zapwarp/issues/new">Report a bug</a></li><li><a href="https://github.com/Creapter1/zapwarp">Source code</a></li><li><a href="docs/troubleshoot.html">Troubleshooting</a></li></ul></nav>
+<nav aria-label="Info"><h2>Info</h2><ul><li><a href="docs/terms.html">Terms of Service</a></li><li><a href="docs/privacy.html">Privacy Policy</a></li><li><a href="docs/safety.html#security">Security</a></li><li><a href="docs/safety.html">Safety + privacy</a></li><li><a href="docs/parents.html">Parents &amp; teachers</a></li><li><a href="docs/credits.html">Credits</a></li><li><a href="https://github.com/Creapter1/zapwarp/blob/main/LICENSE">Licence (MIT)</a></li></ul></nav>
+<nav aria-label="Thanks to"><h2>Thanks to</h2><ul><li><a href="https://scratch.mit.edu/">Scratch</a></li><li><a href="https://turbowarp.org/">TurboWarp</a></li><li><a href="https://penguinmod.com/">PenguinMod</a></li></ul></nav>
+<nav aria-label="Partnership"><h2>Partnership</h2><ul><li><a href="https://evieai.vercel.app/lite">Evie by Orvix Solutions</a></li></ul></nav>
+</div>
+<div class="gwf-low"><p>ZapWarp is not affiliated with Scratch, the Scratch Team, the Scratch Foundation, MIT, TurboWarp or PenguinMod. Scratch is a project of the Scratch Foundation.</p><p>Made by <a href="stats.html" style="color:inherit;text-decoration:none;cursor:text">Creapter</a> · Beta · 2026</p></div>
+</div></footer>
+<script>
+/* 24 Dec 2026: the script at the top of the page really runs. It is a small copy of five blocks, not the editor's own engine. */
+(() => {
+  const D = document.getElementById('try'), q = s => D.querySelector(s), mouth = q('.mouth'), tray = q('.tray div'), spr = q('.stage button'), img = q('.stage img'), bub = q('.bubble'), go = q('.dgo');
+  const B = { move: ['mo', 'move', 6, 'steps'], turn: ['mo', 'turn', 4, 'degrees'], edge: ['mo', 'if on edge, bounce'], color: ['lo', 'change color by', 3], size: ['lo', 'change size by', 1] };
+  const S = { x: 0, y: 0, d: 0, h: 0, z: 100, g: 1 }; let run = false, last = 0;
+  const say = t => { bub.textContent = t; bub.hidden = !t; };
+  const paint = () => { spr.style.transform = `translate(${S.x}px,${S.y}px) rotate(${S.d}deg) scale(${S.z / 100})`; img.style.filter = S.h ? `hue-rotate(${S.h}deg)` : ''; };
+  function snap(k, focus) { const [c, a, n, b] = B[k], e = document.createElement('div'); e.className = 'blk ' + c; e.dataset.k = k; e.append(a);
+    if (n !== undefined) { const i = document.createElement('input'); i.type = 'number'; i.value = n; i.setAttribute('aria-label', a + (b ? ', ' + b : '')); e.append(i); } if (b) e.append(b);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Take out: ' + a); x.onclick = () => { e.remove(); btn[k].disabled = false; btn[k].focus(); }; e.append(x); mouth.append(e); btn[k].disabled = true; if (focus) (e.querySelector('input') || x).focus({ preventScroll: true }); }
+  const btn = {}; for (const k in B) { const t = document.createElement('button'); t.type = 'button'; t.className = 'blk ' + B[k][0]; t.textContent = B[k][1]; t.onclick = () => snap(k, true); btn[k] = t; tray.append(t); }
+  ['move', 'turn', 'edge'].forEach(k => snap(k));
+  function step() { const st = q('.stage'), W = st.clientWidth / 2 - 46 * S.z / 100, H = st.clientHeight / 2 - 44 * S.z / 100;
+    for (const e of mouth.children) { const i = e.querySelector('input'), v = i ? Math.max(-500, Math.min(500, +i.value || 0)) : 0, r = S.d * Math.PI / 180;
+      switch (e.dataset.k) { case 'move': S.x += Math.cos(r) * v; S.y += Math.sin(r) * v; break; case 'turn': S.d = (S.d + v) % 360; break; case 'color': S.h = (S.h + v * 1.8) % 360; break;
+        case 'size': S.z += v * S.g; if (S.z > 170 || S.z < 45) { S.z = Math.max(45, Math.min(170, S.z)); S.g *= -1; } break;
+        case 'edge': { const c = Math.cos(r), s = Math.sin(r); if (Math.abs(S.x) > W && S.x * c > 0) S.d = 180 - S.d; if (Math.abs(S.y) > H && S.y * s > 0) S.d = -S.d; S.x = Math.max(-W, Math.min(W, S.x)); S.y = Math.max(-H, Math.min(H, S.y)); } } }
+    if (Math.abs(S.x) > W + 90 || Math.abs(S.y) > H + 90) { S.x = Math.max(-W - 90, Math.min(W + 90, S.x)); S.y = Math.max(-H - 90, Math.min(H + 90, S.y)); say('I left the stage. Snap in "if on edge, bounce"'); }
+    paint(); }
+  function loop(t) { if (!run) return; if (t - last > 32) { last = t; step(); } requestAnimationFrame(loop); }
+  go.onclick = () => { S.x = S.y = S.d = S.h = 0; S.z = 100; S.g = 1; say(mouth.children.length ? '' : 'Nothing to do yet. Snap in a block'); if (!run) { run = true; D.classList.add('run'); go.classList.add('on'); requestAnimationFrame(loop); } };
+  q('.dstop').onclick = () => { run = false; D.classList.remove('run'); go.classList.remove('on'); };
+  spr.onclick = () => { say('Hi! I’m G-Spark'); setTimeout(() => { if (bub.textContent.startsWith('Hi!')) say(''); }, 1800); };
+  // open a Scratch project by its link
+  const f = document.getElementById('openForm'), u = document.getElementById('openUrl'), er = document.getElementById('openErr');
+  f.onsubmit = e => { e.preventDefault(); const m = u.value.trim().match(/^(?:https?:\/\/)?(?:scratch\.mit\.edu\/projects\/)?(\d{1,12})(?:[\/?#].*)?$/); if (!m) { er.textContent = 'That doesn’t look like a Scratch project. The link looks like scratch.mit.edu/projects/ and then a number.'; u.focus(); return; } er.textContent = ''; window.open('app.html#scratch=' + m[1], '_blank', 'noopener'); };
+})();
+</script>
+<script>
+/* 3 Dec 2026: the five interactive parts of this page. Each part does nothing if its markup is missing. */
+(() => {
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+  // 1. power switches: each one feeds one coloured wire across the page
+  const root = document.documentElement, W = ['code', 'music', 'art'];
+  const saved = store.get('gw-site-power'), on = new Set(saved === null ? W : saved.split(',').filter(w => W.includes(w)));
+  const apply = () => { for (const w of W) { root.classList.toggle('pw-' + w, on.has(w)); root.style.setProperty('--p-' + w, on.has(w) ? 1 : 0); const b = $(`.sw[data-w="${w}"]`); if (b) b.setAttribute('aria-checked', on.has(w)); } root.classList.toggle('pw-none', !on.size); };
+  $$('.sw').forEach(b => b.addEventListener('click', () => { const w = b.dataset.w; on.has(w) ? on.delete(w) : on.add(w); apply(); store.set('gw-site-power', [...on].join(','));
+    }));
+  apply();
+
+  // 2. Song maker player
+  const deck = $('.deck');
+  if (deck) { const au = $('audio', deck), pp = $('.pp', deck), seek = $('.seek', deck), tm = $('.tm', deck); let cur = $('.trk[aria-pressed=true]', deck), drag = false;
+    const sync = () => { const d = au.duration || 30; if (!drag) seek.value = Math.round(au.currentTime / d * 1000); tm.textContent = fmt(au.currentTime) + ' / ' + fmt(d); };
+    const btn = p => { pp.classList.toggle('on', p); pp.setAttribute('aria-label', p ? 'Pause' : 'Play'); };
+    pp.addEventListener('click', () => { if (!au.src) au.src = cur.dataset.src; au.paused ? au.play().catch(() => {}) : au.pause(); });
+    au.addEventListener('play', () => btn(true)); au.addEventListener('pause', () => btn(false)); au.addEventListener('ended', () => btn(false));
+    au.addEventListener('timeupdate', sync); au.addEventListener('loadedmetadata', sync);
+    seek.addEventListener('input', () => { drag = true; if (au.duration) au.currentTime = seek.value / 1000 * au.duration; }); seek.addEventListener('change', () => { drag = false; });
+    $$('.trk', deck).forEach(b => b.addEventListener('click', () => { cur.setAttribute('aria-pressed', 'false'); cur = b; b.setAttribute('aria-pressed', 'true'); au.src = b.dataset.src; au.play().catch(() => {}); }));
+    // 9 Dec 2026 (owner): "Generate" is a demo. It never runs the real generator: it picks one of the other two songs above at
+    // random (so it always changes) and plays it. The "Demo" note under the player says so.
+    const gen = $('.gen', deck);
+    if (gen) gen.addEventListener('click', () => { const pool = $$('.trk', deck).filter(b => b !== cur), b = pool[Math.floor(Math.random() * pool.length)] || cur;
+      cur.setAttribute('aria-pressed', 'false'); cur = b; b.setAttribute('aria-pressed', 'true'); au.src = b.dataset.src; au.play().catch(() => {}); });
+  }
+
+  // 3. safety labels explain themselves (the same words the app's extension library uses)
+  const WHY = { s: ['#4ade80', 'Safe', 'works by itself on your computer and doesn\'t read personal information. Example: Pen.'],
+    m: ['#facc15', 'Moderate', 'uses the internet: it sends or gets data through other websites or servers. Don\'t send personal information through it. Example: Fetch, which downloads from web links.'],
+    d: ['#ef4444', 'Dangerous', 'can read personal information, like your IP address or where you are. ZapWarp warns you before it loads, and you use it at your own risk. Example: Geolocation.'],
+    // 9 Dec 2026 (owner's plan): the new level, coming in the next update
+    u: ['#cbd5e1', 'Unverified', 'a gallery extension ZapWarp hasn\'t checked yet. It loads with a warning. If you add it, you use it at your own risk.'] };
+  const why = $('.why');
+  if (why) $$('.lv').forEach(b => { const show = () => { const [c, n, t] = WHY[b.dataset.lv]; why.style.setProperty('--lc', c); why.replaceChildren(Object.assign(document.createElement('b'), { textContent: n + ': ' }), t); $$('.lv').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    b.addEventListener('mouseenter', show); b.addEventListener('focus', show); b.addEventListener('click', show); });
+
+  // 4. the Animation tab (9 Dec 2026, owner: "make it look like the app's real Animation tab, with the bones visibly moving").
+  //    The frames are site/anim/walk-1..8.svg, made by the editor itself (G-Spark's own walk). F holds where the editor's own solver
+  //    puts every bone in those frames: j = joint, e = end, a = where the bone hangs from its parent. Colours and sizes are the editor's.
+  const at = $('.atab');
+  if (at) { const F = [{"body":{"j":[60,80],"e":[60,18]},"armL":{"j":[31,52],"e":[14.01,64],"a":[60,52]},"armR":{"j":[89,52],"e":[105.99,64],"a":[60,52]},"legL":{"j":[48,78],"e":[43,97.98],"a":[60,78]},"legR":{"j":[72,78],"e":[77,97.98],"a":[60,78]}},{"body":{"j":[60.85,80],"e":[63.91,18.08]},"armL":{"j":[33.27,50.6],"e":[18.59,65.34],"a":[62.23,52.03]},"armR":{"j":[91.2,53.47],"e":[110,62.36],"a":[62.23,52.03]},"legL":{"j":[48.96,77.41],"e":[39.24,95.57],"a":[60.95,78]},"legR":{"j":[72.93,78.59],"e":[77.93,98.58],"a":[60.95,78]}},{"body":{"j":[61.2,80],"e":[65.52,18.15]},"armL":{"j":[34.22,50.05],"e":[20.64,65.8],"a":[63.15,52.07]},"armR":{"j":[92.08,54.09],"e":[111.47,61.62],"a":[63.15,52.07]},"legL":{"j":[49.37,77.17],"e":[37.84,94.24],"a":[61.34,78]},"legR":{"j":[73.31,78.84],"e":[78.31,98.83],"a":[61.34,78]}},{"body":{"j":[60.85,80],"e":[63.91,18.08]},"armL":{"j":[33.27,50.6],"e":[18.59,65.34],"a":[62.23,52.03]},"armR":{"j":[91.2,53.47],"e":[110,62.36],"a":[62.23,52.03]},"legL":{"j":[48.96,77.41],"e":[39.24,95.57],"a":[60.95,78]},"legR":{"j":[72.93,78.59],"e":[77.93,98.58],"a":[60.95,78]}},{"body":{"j":[60,80],"e":[60,18]},"armL":{"j":[31,52],"e":[14.01,64],"a":[60,52]},"armR":{"j":[89,52],"e":[105.99,64],"a":[60,52]},"legL":{"j":[48,78],"e":[43,97.98],"a":[60,78]},"legR":{"j":[72,78],"e":[77,97.98],"a":[60,78]}},{"body":{"j":[59.15,80],"e":[56.09,18.08]},"armL":{"j":[28.8,53.47],"e":[10,62.36],"a":[57.77,52.03]},"armR":{"j":[86.73,50.6],"e":[101.41,65.34],"a":[57.77,52.03]},"legL":{"j":[47.07,78.59],"e":[42.07,98.58],"a":[59.05,78]},"legR":{"j":[71.04,77.41],"e":[80.76,95.57],"a":[59.05,78]}},{"body":{"j":[58.8,80],"e":[54.48,18.15]},"armL":{"j":[27.92,54.09],"e":[8.53,61.62],"a":[56.85,52.07]},"armR":{"j":[85.78,50.05],"e":[99.36,65.8],"a":[56.85,52.07]},"legL":{"j":[46.69,78.84],"e":[41.69,98.83],"a":[58.66,78]},"legR":{"j":[70.63,77.17],"e":[82.16,94.24],"a":[58.66,78]}},{"body":{"j":[59.15,80],"e":[56.09,18.08]},"armL":{"j":[28.8,53.47],"e":[10,62.36],"a":[57.77,52.03]},"armR":{"j":[86.73,50.6],"e":[101.41,65.34],"a":[57.77,52.03]},"legL":{"j":[47.07,78.59],"e":[42.07,98.58],"a":[59.05,78]},"legR":{"j":[71.04,77.41],"e":[80.76,95.57],"a":[59.05,78]}}], C = { body: '#ef4444', armL: '#f59e0b', armR: '#22c55e', legL: '#06b6d4', legR: '#3b82f6' }, NS = 'http://www.w3.org/2000/svg';
+    const rig = $('.at-rig', at), cur = $('.at-cur', at), ghost = $('.at-ghost', at), play = $('.at-play', at), count = $('.at-count', at), onion = $('.at-onion', at), loop = $('.at-loop', at), floor = $('.at-floor', at);
+    const frames = $$('.at-frame', at), bones = $$('.at-bone', at), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let k = 0, sel = null, timer = null, seen = !('IntersectionObserver' in window), want = !still;
+    const mk = (tag, o, text) => { const e = document.createElementNS(NS, tag); for (const n in o) e.setAttribute(n, o[n]); if (text) e.textContent = text; return e; };
+    const NSS = { 'vector-effect': 'non-scaling-stroke', 'stroke-linecap': 'round' };
+    const draw = () => { const f = F[k], P = [];
+      if (floor.checked) P.push(mk('line', { x1: -120, x2: 240, y1: 103.5, y2: 103.5, stroke: '#4ade80', 'stroke-width': 1.44, 'stroke-dasharray': '3.6 2.4', opacity: .9 }), mk('text', { x: 1.8, y: 101.7, 'font-size': 4.8, 'font-weight': 800, fill: '#4ade80' }, 'floor'));
+      P.push(mk('circle', { cx: 60, cy: 60, r: 3.84, fill: 'none', stroke: '#fde047', 'stroke-width': 1.08 }), mk('text', { x: 68.06, y: 55.01, 'font-size': 4.32, 'font-weight': 800, fill: '#fde047' }, 'centre'));
+      for (const id in f) if (f[id].a) P.push(mk('line', { x1: f[id].a[0], y1: f[id].a[1], x2: f[id].j[0], y2: f[id].j[1], stroke: '#ef4444', 'stroke-width': 2.5, 'stroke-dasharray': '5 3', opacity: .9, ...NSS }));
+      for (const id in f) { const b = f[id], on = sel === id;
+        P.push(mk('line', { x1: b.j[0], y1: b.j[1], x2: b.e[0], y2: b.e[1], stroke: '#0f172a', 'stroke-width': on ? 11 : 7, opacity: .55, ...NSS }),
+          mk('line', { x1: b.j[0], y1: b.j[1], x2: b.e[0], y2: b.e[1], stroke: C[id], 'stroke-width': on ? 6.5 : 3.5, opacity: sel && !on ? .35 : 1, ...NSS }));
+        P.push(id === 'body' ? mk('circle', { cx: b.j[0], cy: b.j[1], r: 2.12, fill: '#f97316', stroke: '#fff', 'stroke-width': 2, ...NSS }) : mk('circle', { cx: b.j[0], cy: b.j[1], r: 1.18, fill: '#0f172a', stroke: '#fff', 'stroke-width': 2, ...NSS }));
+        if (id === 'body') P.push(mk('circle', { cx: b.j[0], cy: b.j[1], r: .71, fill: '#fff' }));
+        P.push(mk('circle', { cx: b.e[0], cy: b.e[1], r: 1.41, fill: '#ef4444', stroke: '#fff', 'stroke-width': 1.5, ...NSS })); }
+      rig.replaceChildren(...P); };
+    const show = () => { cur.src = `site/anim/walk-${k + 1}.svg`; cur.alt = `G-Spark walking, frame ${k + 1} of 8`; ghost.src = `site/anim/walk-${(k + 7) % 8 + 1}.svg`; ghost.hidden = !onion.checked;
+      frames.forEach((b, i) => b.setAttribute('aria-pressed', i === k)); count.textContent = `Frame ${k + 1} of 8 · 1.0 s`; draw(); };
+    const label = () => { play.classList.toggle('on', want); $('span', play).textContent = want ? 'Stop' : 'Play'; };
+    const halt = () => { clearInterval(timer); timer = null; };
+    const run = () => { if (timer || !want || !seen) return; timer = setInterval(() => { if (k === 7 && !loop.checked) { want = false; halt(); label(); return; } k = (k + 1) % 8; show(); }, 125); };   // 8 frames a second, like the editor
+    const pause = () => { want = false; halt(); label(); };
+    play.addEventListener('click', () => { want = !want; label(); if (want) { if (k === 7 && !loop.checked) { k = 0; show(); } run(); } else halt(); });
+    $('.at-prev', at).addEventListener('click', () => { pause(); k = (k + 7) % 8; show(); });
+    $('.at-next', at).addEventListener('click', () => { pause(); k = (k + 1) % 8; show(); });
+    frames.forEach((b, i) => b.addEventListener('click', () => { pause(); k = i; show(); }));
+    bones.forEach(b => b.addEventListener('click', () => { sel = sel === b.dataset.b ? null : b.dataset.b; bones.forEach(x => x.setAttribute('aria-pressed', x.dataset.b === sel)); draw(); }));
+    [onion, floor].forEach(x => x.addEventListener('change', show));
+    show(); label();
+    // it walks by itself while it is on screen (not with reduced motion, and not after someone pressed Stop)
+    if (!seen) new IntersectionObserver(e => { seen = e[0].isIntersecting; seen ? run() : halt(); }).observe(at); else run();
+  }
+  // 5. Bug Hunter board: real bug reports from GitHub only (nothing is made up; security reports are left out)
+  const track = $('#bugTrack'), msg = $('#bugMsg'), count = $('#bugCount');
+  if (track) { const URL = 'https://api.github.com/repos/Creapter1/zapwarp/issues?state=all&labels=bug&per_page=30&sort=created&direction=desc', KEY = 'gw-site-bugs';
+    const ago = d => { const days = Math.floor((Date.now() - new Date(d)) / 864e5); return days < 1 ? 'today' : days === 1 ? '1 day ago' : days < 60 ? days + ' days ago' : Math.floor(days / 30) + ' months ago'; };
+    const item = (b, hide) => { const a = document.createElement('a'); a.className = 'bug'; a.href = b.u; a.target = '_blank'; a.rel = 'noopener'; if (hide) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
+      const fixed = b.s === 'closed' && b.r !== 'not_planned', st = Object.assign(document.createElement('span'), { className: 'st ' + (fixed ? 'fixed' : 'open'), textContent: fixed ? 'Fixed' : b.s === 'closed' ? 'Closed' : 'Open' });
+      a.append(Object.assign(document.createElement('b'), { textContent: '#' + b.n }), b.t, st, Object.assign(document.createElement('time'), { dateTime: b.c, textContent: ago(b.c) })); return a; };
+    const show = list => {
+      if (!list) { msg.textContent = 'GitHub didn\'t answer just now. The full list is on GitHub.'; return; }
+      if (!list.length) { msg.textContent = 'No bug reports yet. Found one? Be the first to report it.'; return; }
+      msg.remove(); list.forEach(b => track.append(item(b))); list.forEach(b => track.append(item(b, true)));
+      track.style.setProperty('--dur', Math.max(30, list.length * 7) + 's');
+      const open = list.filter(b => b.s === 'open').length, fixed = list.filter(b => b.s === 'closed' && b.r !== 'not_planned').length;
+      count.textContent = `${open} open${fixed ? `, ${fixed} fixed` : ""}.`; };
+    let c = null; try { c = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (c && Date.now() - c.t < 6e5) show(c.d);
+    else fetch(URL, { headers: { Accept: 'application/vnd.github+json' } }).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(a => { const d = a.filter(i => !i.pull_request && !/xss|secur|vulnerab|exploit|inject|password|token/i.test(i.title)).map(i => ({ n: i.number, t: i.title, s: i.state, r: i.state_reason, c: i.created_at, u: i.html_url }));
+        try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d })); } catch (e) {} show(d); })
+      .catch(() => show(null));
+  }
+
+  // 6. Random Scratch projects (owner, 8 Dec 2026): random 10-digit Scratch project numbers; only shared projects can show (Scratch
+  //    answers "not found" for the rest, so another number is tried). Cards slide from right to left; a card that has left on the
+  //    left side is gone and a new random project comes in on the right. Each card names the Scratch user who made it (a link to
+  //    their Scratch page) and opens the project in ZapWarp. Pointing at the strip stops it; it waits while it is off screen.
+  const pbar = $('#projBar'), ptrack = $('#projTrack'), pmsg = $('#projMsg');
+  if (pbar) { const LO = 1000000000, HI = 1200000000, GAP = 14, SPEED = 34, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ask = async id => { for (const b of ['https://trampoline.turbowarp.org/api/projects/', 'https://trampoline.turbowarp.xyz/api/projects/']) {
+        try { const r = await fetch(b + id); if (r.status === 404 || r.status === 451) return null; if (r.ok) return await r.json(); } catch (e) {} } throw new Error('offline'); };
+    // 9 Dec 2026: 451 = a project Scratch took down. It is skipped like an unshared one (it used to count as "offline" and paused the strip for 10 s).
+    // 14 Dec 2026 (owner: the random projects took forever): Scratch's helper answers one number in 1 to 4 seconds and only about
+    // 1 number in 7 is a shared project, so asking one number at a time took 10 to 25 seconds for each card. Now 6 numbers are asked
+    // at the same time, projects found on an earlier visit (last 6 hours) show at once, and a project's details go with the click,
+    // so ZapWarp opens it without asking Scratch again.
+    const SAVED = 'zw-rand-projects', META = 'zw-scratch-meta', hits = [], pool = new Set(), fresh = x => x && Date.now() - x.at < 216e5;
+    const remember = (h, m) => { try {
+        const s = JSON.parse(localStorage.getItem(SAVED) || '[]').filter(x => fresh(x) && x.id !== h.id); s.push({ ...h, at: Date.now() }); localStorage.setItem(SAVED, JSON.stringify(s.slice(-16)));
+        const all = JSON.parse(localStorage.getItem(META) || '{}'); Object.keys(all).forEach(k => { if (Date.now() - all[k].at > 3e5) delete all[k]; });
+        all[h.id] = { at: Date.now(), m: { id: h.id, title: m.title, author: { username: m.author.username }, project_token: m.project_token } }; localStorage.setItem(META, JSON.stringify(all)); } catch (e) {} };
+    try { JSON.parse(localStorage.getItem(SAVED) || '[]').filter(fresh).sort(() => Math.random() - 0.5).forEach(x => hits.push({ id: x.id, t: x.t, u: x.u })); } catch (e) {}
+    const probe = () => { const id = LO + Math.floor(Math.random() * (HI - LO)), p = ask(id).then(m => {
+        if (m && m.author && m.author.username) { const h = { id, t: String(m.title || 'Untitled'), u: String(m.author.username) }; hits.push(h); remember(h, m); } return true; }, () => false);
+      pool.add(p); p.finally(() => pool.delete(p)); };
+    const find = async () => { let bad = 0; for (let i = 0; i < 80 && !hits.length; i++) { while (pool.size < 6) probe();
+        if (await Promise.race(pool)) bad = 0; else if (++bad >= 8) throw new Error('offline'); } return hits.shift() || null; };
+    const el = (tag, o) => Object.assign(document.createElement(tag), o);
+    const card = p => { const d = el('div', { className: 'proj' }), a = el('a', { className: 'open', href: 'app.html#scratch=' + p.id, target: '_blank', rel: 'noopener', title: `Open “${p.t}” in ZapWarp` });
+      a.append(el('img', { src: `https://cdn2.scratch.mit.edu/get_image/project/${p.id}_480x360.png`, alt: '', width: 184, height: 138, decoding: 'async' }), el('b', { textContent: p.t }));
+      d.append(a, el('a', { className: 'by', href: 'https://scratch.mit.edu/users/' + encodeURIComponent(p.u), target: '_blank', rel: 'noopener', textContent: 'by ' + p.u, title: `${p.u} made this project on Scratch` }),
+        // 9 Dec 2026 (owner: projects from people must keep their credit): a link to the project's own Scratch page (the source the CC BY-SA licence asks for; Report is there too)
+        el('a', { className: 'by', href: 'https://scratch.mit.edu/projects/' + p.id, target: '_blank', rel: 'noopener', textContent: 'View on Scratch', title: `“${p.t}” on Scratch` })); return d; };
+    let x = 0, last = 0, hold = false, seen = true, busy = false, wait = 0, fails = 0, full = false;
+    const more = async () => { busy = true;
+      try { const p = await find(); if (p) { fails = 0; pmsg.remove(); pbar.classList.remove('off'); ptrack.append(card(p)); } else wait = performance.now() + 5000; }
+      catch (e) { if (++fails >= 3 && !ptrack.children.length) { pmsg.textContent = 'Scratch didn’t answer just now. You can still paste a link above.'; pbar.classList.add('off'); pbar.append(pmsg); }
+        wait = performance.now() + 10000; }   // it keeps trying every 10 s, so a short outage never stops the strip for good
+      busy = false; };
+    const tick = t => { const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t; const box = pbar.getBoundingClientRect();
+      const end = ptrack.lastElementChild ? ptrack.lastElementChild.getBoundingClientRect().right : box.left;
+      full = ptrack.children.length ? full || end >= box.right : false;   // the row fills up first, then starts to slide
+      if (!still && !hold && seen && full) { x -= SPEED * dt; const f = ptrack.firstElementChild;
+        if (f.getBoundingClientRect().right < box.left) { x += f.offsetWidth + GAP; f.remove(); }   // it has gone past the left side
+        ptrack.style.transform = `translateX(${x}px)`; }
+      if (!busy && t > wait && end < box.right + 220) more();   // room on the right: one more random project (it fills before you scroll to it)
+      requestAnimationFrame(tick); };
+    pbar.addEventListener('mouseenter', () => { hold = true; }); pbar.addEventListener('mouseleave', () => { hold = false; });
+    pbar.addEventListener('focusin', () => { hold = true; }); pbar.addEventListener('focusout', () => { hold = false; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(pbar);
+    requestAnimationFrame(tick); }
+})();
+</script>
+<script src="gw-stats.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+{
+"blocks": {
+"angle_costume": [
+"переключить %1 на ближайший %2 по углам %3"
+],
+"behavior_change_attr": [
+"изменить атрибут поведения %1 на %2"
+],
+"behavior_event_actor_name": [
+"имя столкнувшегося актёра"
+],
+"behavior_event_tile": [
+"номер столкнувшейся плитки"
+],
+"behavior_get_attr": [
+"атрибут поведения %1"
+],
+"behavior_set_attr": [
+"задать атрибуту поведения %1 значение %2"
+],
+"cam_change_x": [
+"изменить x камеры на %1"
+],
+"cam_change_y": [
+"изменить y камеры на %1"
+],
+"cam_change_zoom": [
+"изменить масштаб камеры на %1"
+],
+"cam_dir": [
+"направление камеры"
+],
+"cam_goto": [
+"переместить камеру к %1"
+],
+"cam_move": [
+"сдвинуть камеру на %1 шагов"
+],
+"cam_set_col": [
+"установить цвет фона %1"
+],
+"cam_set_dir": [
+"установить направление камеры %1"
+],
+"cam_set_x": [
+"установить x камеры в %1"
+],
+"cam_set_xy": [
+"установить камеру в x: %1 y: %2"
+],
+"cam_set_y": [
+"установить y камеры в %1"
+],
+"cam_set_zoom": [
+"установить масштаб камеры %1 %"
+],
+"cam_turn_ccw": [
+"повернуть камеру ↺ на %1 градусов"
+],
+"cam_turn_cw": [
+"повернуть камеру ↻ на %1 градусов"
+],
+"cam_x": [
+"x камеры"
+],
+"cam_y": [
+"y камеры"
+],
+"cam_zoom": [
+"масштаб камеры"
+],
+"change_backdrop_color": [
+"установить цвет фона сцены %1"
+],
+"current_time": [
+"текущее время"
+],
+"ext_set_layer": [
+"установить слой %1 в %2"
+],
+"key_sim": [
+"нажать клавишу %1 на %2 секунд %3"
+],
+"phys_bounce": [
+"установить упругость %1"
+],
+"phys_bounce_n": [
+"установить упругость %1"
+],
+"phys_change_scroll": [
+"изменить прокрутку на x: %1 y: %2"
+],
+"phys_change_vel": [
+"изменить скорость на sx: %1 sy: %2"
+],
+"phys_density": [
+"установить плотность %1"
+],
+"phys_density_n": [
+"установить плотность %1"
+],
+"phys_disable": [
+"выключить физику для этого спрайта"
+],
+"phys_enable": [
+"включить для %1 режим %2"
+],
+"phys_friction": [
+"установить трение %1"
+],
+"phys_friction_n": [
+"установить трение %1"
+],
+"phys_props": [
+"установить плотность %1 шероховатость %2 упругость %3"
+],
+"phys_push": [
+"толкнуть с силой %1 в направлении %2"
+],
+"phys_set_fixed": [
+"закрепить %1"
+],
+"phys_set_gravity": [
+"установить гравитацию x: %1 y: %2"
+],
+"phys_set_pos": [
+"перейти в x: %1 y: %2 %3"
+],
+"phys_set_scroll": [
+"установить прокрутку x: %1 y: %2"
+],
+"phys_set_spin": [
+"установить угловую скорость %1"
+],
+"phys_set_stage": [
+"подготовить сцену %1"
+],
+"phys_set_tickrate": [
+"установить частоту симуляции %1 /с"
+],
+"phys_set_vel": [
+"установить скорость sx: %1 sy: %2"
+],
+"phys_spin": [
+"вращать с силой %1"
+],
+"phys_tick": [
+"шаг симуляции"
+],
+"rt_set_fps": [
+"установить частоту кадров %1"
+],
+"rt_set_size": [
+"установить размер сцены ширина: %1 высота: %2"
+],
+"snd_loop": [
+"играть %1 по кругу с %2 с"
+],
+"snd_stop_one": [
+"остановить звук %1"
+],
+"snd_unloop": [
+"закончить повтор %1"
+],
+"tile_at": [
+"плитка в строке %1 столбце %2 %3"
+],
+"tile_clear_layer": [
+"очистить слой карты плиток %1"
+],
+"tile_is_solid": [
+"плитка в строке %1 столбце %2 твёрдая? %3"
+],
+"tile_set": [
+"поставить в строке %1 столбце %2 плитку %3 %4"
+],
+"touching_tile": [
+"касается плитки?"
+]
+},
+"ui": {
+"+ New List": "+ Новый список",
+"+ New Variable": "+ Новая переменная",
+"+ add": "+ добавить",
+"30 FPS (like Scratch)": "30 FPS (как в Scratch)",
+"60 FPS (ZapWarp default)": "60 FPS (по умолчанию в ZapWarp)",
+": tap squares.": ": нажимай на клетки.",
+": tracks, a piano roll and a mixer.": ": дорожки, пианоролл и микшер.",
+"</> Source & license": "</> Исходный код и лицензия",
+"= highest number": "= самый большой номер",
+"??? Still hidden": "??? Ещё спрятано",
+"About": "О программе",
+"About ZapWarp": "О ZapWarp",
+"About ZapWarp and the User Agreement": "О ZapWarp и пользовательском соглашении",
+"About gallery extensions, pictures and licenses": "О расширениях из галерей, картинках и лицензиях",
+"Add a backdrop: hover for Paint / Upload": "Добавить фон: наведи для «Нарисовать» / «Загрузить»",
+"Add a sprite: hover for Paint / Upload": "Добавить спрайт: наведи для «Нарисовать» / «Загрузить»",
+"Add another instrument that plays the same notes": "Добавить ещё один инструмент, который играет те же ноты",
+"Addons": "Дополнения",
+"Addons…": "Дополнения…",
+"Advanced": "Дополнительно",
+"Advanced settings": "Дополнительные настройки",
+"Advanced settings…": "Дополнительные настройки…",
+"All parts": "Все части",
+"All safety levels": "Все уровни безопасности",
+"Animation: bones and frames for a vector costume": "Анимация: кости и кадры для векторного костюма",
+"Answer clicks and keys at once": "Отвечать на клики и клавиши одновременно",
+"Anthem": "Гимн",
+"Anti-freeze for no-refresh blocks (warp timer)": "Защита от зависания для блоков без обновления экрана (warp timer)",
+"As fast as the screen": "Так быстро, как экран",
+"As fast as the screen (no limit)": "Так быстро, как экран (без ограничения)",
+"Back": "Назад",
+"Backing": "Аккомпанемент",
+"Backward": "Назад на слой",
+"Basics: how ZapWarp works (1/5)": "Основы: как работает ZapWarp (1/5)",
+"Bass": "Бас",
+"Bassoon": "Фагот",
+"Big map": "Большая карта",
+"Block Palette": "Палитра блоков",
+"Block counter": "Счётчик блоков",
+"Bounce": "Отскок",
+"Brush (B)": "Кисть (B)",
+"Bug Hunter trophies": "Трофеи охотника за багами",
+"Calm motion": "Спокойное движение",
+"Cello": "Виолончель",
+"Centre": "Центр",
+"Choir": "Хор",
+"Circle (C)": "Круг (C)",
+"Clarinet": "Кларнет",
+"Clean Up": "Упорядочить",
+"Clean up: put all scripts in a neat column": "Упорядочить: выстроить все скрипты в аккуратный столбик",
+"Clear": "Очистить",
+"Clear workspace": "Очистить область кода",
+"Clear: remove all notes of your melody": "Очистить: убрать все ноты мелодии",
+"Click a sound to edit it.": "Нажми на звук, чтобы изменить его.",
+"Click the G for File: new, open, save…": "Нажми на G, чтобы открыть «Файл»: новый, открыть, сохранить…",
+"Climb": "Подъём",
+"Clone counter": "Счётчик клонов",
+"Cloud variables": "Облачные переменные",
+"Cloud variables: not connected (press Start)": "Облачные переменные: нет связи (нажми «Старт»)",
+"Cloud variables…": "Облачные переменные…",
+"Code editor": "Редактор кода",
+"Colours and tool options": "Цвета и настройки инструмента",
+"Connect now": "Подключиться",
+"Copy (Ctrl+C)": "Копировать (Ctrl+C)",
+"Copy ZapWarp’s web address": "Копировать адрес ZapWarp",
+"Copy text": "Копировать текст",
+"Costume editor": "Редактор костюмов",
+"Costume tools": "Инструменты костюмов",
+"Costumes for this sprite": "Костюмы этого спрайта",
+"Credits & licenses — who made what": "Авторы и лицензии: кто что сделал",
+"Custom…": "Своё…",
+"Dangerous": "Опасное",
+"Dark bounce": "Тёмный отскок",
+"Delete (Delete key)": "Удалить (клавиша Delete)",
+"Docs": "Документация",
+"Download the project file": "Скачать файл проекта",
+"Draw and edit costumes": "Рисуй и меняй костюмы",
+"Drawing tools": "Инструменты рисования",
+"Drop Here To Delete": "Брось сюда, чтобы удалить",
+"Drop or choose a newer ZapWarp HTML file": "Перетащи или выбери более новый HTML-файл ZapWarp",
+"Drop the new ZapWarp .html file here": "Перетащи сюда новый файл ZapWarp .html",
+"Drums": "Барабаны",
+"Edit a sound: cut, trim, louder/softer, effects": "Изменить звук: вырезать, обрезать, громче/тише, эффекты",
+"Edit sound": "Изменить звук",
+"Effect maker": "Создатель эффектов",
+"Electric": "Электрическая",
+"Electric Guitar": "Электрогитара",
+"Electric Piano": "Электропиано",
+"Eraser (E)": "Ластик (E)",
+"Extension library": "Библиотека расширений",
+"Extensions": "Расширения",
+"Falling star": "Падающая звезда",
+"Fanfare": "Фанфары",
+"Fast": "Быстро",
+"File menu": "Меню «Файл»",
+"Fill (F)": "Заливка (F)",
+"Fill colour": "Цвет заливки",
+"Fills": "Сбивки",
+"Find in scripts": "Найти в скриптах",
+"Fit": "Вписать",
+"Fit the stage to the space it has": "Вписать сцену в свободное место",
+"Flute": "Флейта",
+"Forward": "Вперёд на слой",
+"Frame rate": "Частота кадров",
+"Front": "На передний план",
+"Full screen": "Полный экран",
+"G-Spark AI: type what you want to make": "G-Spark AI: напиши, что хочешь сделать",
+"G-Spark’s sounds": "Звуки G-Spark",
+"Game volume": "Громкость игры",
+"Game volume: 100%. Click to turn the sound off": "Громкость игры: 100%. Нажми, чтобы выключить звук",
+"Gamepad": "Геймпад",
+"Gandi IDE gallery": "Галерея Gandi IDE",
+"Graffy - click to say hi": "Graffy: нажми, чтобы поздороваться",
+"Group (Ctrl+G)": "Сгруппировать (Ctrl+G)",
+"Guitar": "Гитара",
+"Help & info": "Помощь и информация",
+"Hide": "Спрятать",
+"Hide the block list until I click a category": "Прятать список блоков, пока я не нажму на категорию",
+"Hide the sprite": "Спрятать спрайт",
+"Hint: Break ZapWarp itself, not just your game.": "Подсказка: сломай сам ZapWarp, а не только свою игру.",
+"Hint: Find a game that keeps hiccuping.": "Подсказка: найди игру, которая всё время подтормаживает.",
+"Hint: Make ZapWarp stop answering for a second.": "Подсказка: заставь ZapWarp на секунду перестать отвечать.",
+"Hint: Make a project crawl.": "Подсказка: заставь проект ползти.",
+"Hint: Make saving go wrong.": "Подсказка: сделай так, чтобы сохранение не получилось.",
+"Hold notes": "Тянуть ноты",
+"Host this project on Wi-Fi…": "Раздать этот проект по Wi-Fi…",
+"Infinite clones": "Бесконечные клоны",
+"Instruments (up to 3):": "Инструменты (до 3):",
+"Keep on this computer": "Оставить на этом компьютере",
+"Large": "Большая",
+"Large stage": "Большая сцена",
+"Late night": "Поздняя ночь",
+"Layout": "Слои",
+"Limits & safety": "Ограничения и безопасность",
+"Line (L)": "Линия (L)",
+"Line up": "Выровнять",
+"Lists": "Списки",
+"Load": "Загрузить",
+"Load a project from the web": "Загрузить проект из интернета",
+"Load from Scratch…": "Загрузить из Scratch…",
+"Load from your computer…": "Загрузить с компьютера…",
+"Look like Scratch": "Как в Scratch",
+"Loop": "Петля",
+"Loop maker": "Создатель петель",
+"Loop: play your melody again and again": "Петля: играть мелодию снова и снова",
+"Lullaby": "Колыбельная",
+"Main instrument": "Главный инструмент",
+"Marimba": "Маримба",
+"Max quality render (HQ)": "Максимальное качество (HQ)",
+"Melody": "Мелодия",
+"Melody grid: 8 notes by 16 steps": "Сетка мелодии: 8 нот на 16 шагов",
+"Moderate": "Среднее",
+"More tools": "Ещё инструменты",
+"More: Instrument Playground": "Ещё: Площадка инструментов",
+"Mouse position": "Положение мыши",
+"Music Box": "Музыкальная шкатулка",
+"Mute and project volume": "Без звука и громкость проекта",
+"Never use the cloud server (all projects)": "Никогда не использовать облачный сервер (все проекты)",
+"New project": "Новый проект",
+"New window": "Новое окно",
+"Next": "Дальше",
+"No sounds yet": "Пока нет звуков",
+"Normal": "Обычная",
+"Normal stage size": "Обычный размер сцены",
+"Number keys pick a sprite": "Цифровые клавиши выбирают спрайт",
+"Off": "Выкл.",
+"On": "Вкл.",
+"Onion skin": "Калька",
+"Open GitHub to send": "Открыть GitHub, чтобы отправить",
+"Organ": "Орган",
+"Outline colour": "Цвет контура",
+"Outline thickness in pixels": "Толщина контура в пикселях",
+"Outline width": "Ширина контура",
+"Parts": "Части",
+"Paste (Ctrl+V)": "Вставить (Ctrl+V)",
+"Pause": "Пауза",
+"Pause / Resume": "Пауза / Продолжить",
+"PenguinMod gallery": "Галерея PenguinMod",
+"Performance": "Производительность",
+"Piano": "Пианино",
+"Picture & helpers": "Картинка и помощники",
+"Pizzicato": "Пиццикато",
+"Play them all": "Сыграть все",
+"Play together": "Играть вместе",
+"Play your melody": "Сыграть мелодию",
+"Pop hook": "Поп-хук",
+"Power lines": "Линии энергии",
+"Press P to pause": "Нажми P для паузы",
+"Preview": "Предпросмотр",
+"Private display name": "Личное отображаемое имя",
+"Project link or number": "Ссылка или номер проекта",
+"Project title": "Название проекта",
+"Project volume": "Громкость проекта",
+"Question & answer": "Вопрос и ответ",
+"Recommended settings": "Рекомендуемые настройки",
+"Rectangle (R)": "Прямоугольник (R)",
+"Redo (Ctrl+Shift+Z)": "Повторить (Ctrl+Shift+Z)",
+"Remove fencing": "Убрать ограничение краёв",
+"Remove miscellaneous limits": "Убрать прочие ограничения",
+"Report a bug": "Сообщить об ошибке",
+"Report a bug…": "Сообщить об ошибке…",
+"Report a problem…": "Сообщить о проблеме…",
+"Reset to recommended": "Вернуть рекомендуемые",
+"Reset zoom": "Сбросить масштаб",
+"Reset zoom to 100%": "Сбросить масштаб до 100%",
+"Reshape (A)": "Изменить форму (A)",
+"Restore a previous version": "Восстановить прошлую версию",
+"Restore a previous version…": "Восстановить прошлую версию…",
+"Riff": "Рифф",
+"Runs scripts as fast as possible.": "Выполняет скрипты как можно быстрее.",
+"Safe": "Безопасное",
+"Save as…": "Сохранить как…",
+"Save melody": "Сохранить мелодию",
+"Save the melody as a sound of this sprite": "Сохранить мелодию как звук этого спрайта",
+"Saved": "Сохранено",
+"Saxophone": "Саксофон",
+"Search blocks to add here": "Найди блоки, чтобы добавить их сюда",
+"Search blocks to add…": "Найти блоки для добавления…",
+"Search blocks…": "Найти блоки…",
+"Search extensions": "Найти расширения",
+"Search extensions…": "Найти расширения…",
+"Search sprites": "Найти спрайты",
+"Search sprites…": "Найти спрайты…",
+"See exactly what will be shared": "Посмотреть, что именно будет отправлено",
+"Select (S)": "Выбрать (S)",
+"Settings": "Настройки",
+"Share this project": "Поделиться этим проектом",
+"Share your project": "Поделись своим проектом",
+"Show FPS on the stage": "Показать FPS на сцене",
+"Show a grid": "Показать сетку",
+"Show extensions by safety level": "Показать расширения по уровню безопасности",
+"Show only drums instruments": "Показать только ударные",
+"Show the sprite": "Показать спрайт",
+"Show this variable on the stage": "Показать эту переменную на сцене",
+"Show “answer” on the stage": "Показать «ответ» на сцене",
+"Show “backdrop #” on the stage": "Показать «номер фона» на сцене",
+"Show “backdrop name” on the stage": "Показать «имя фона» на сцене",
+"Show “costume #” on the stage": "Показать «номер костюма» на сцене",
+"Show “costume name” on the stage": "Показать «имя костюма» на сцене",
+"Show “current” on the stage": "Показать «текущее» на сцене",
+"Show “days since 2000” on the stage": "Показать «дней с 2000» на сцене",
+"Show “direction” on the stage": "Показать «направление» на сцене",
+"Show “mouse x” on the stage": "Показать «мышь x» на сцене",
+"Show “mouse y” on the stage": "Показать «мышь y» на сцене",
+"Show “size” on the stage": "Показать «размер» на сцене",
+"Show “timer” on the stage": "Показать «таймер» на сцене",
+"Show “username” on the stage": "Показать «имя пользователя» на сцене",
+"Show “volume” on the stage": "Показать «громкость» на сцене",
+"Show “x position” on the stage": "Показать «положение x» на сцене",
+"Show “y position” on the stage": "Показать «положение y» на сцене",
+"Simple": "Просто",
+"Size in % (100 = normal size)": "Размер в % (100 = обычный размер)",
+"Slow": "Медленно",
+"Small stage (more room for code)": "Маленькая сцена (больше места для кода)",
+"Smooth motion": "Плавное движение",
+"Snap shapes to the grid": "Притягивать фигуры к сетке",
+"Song maker": "Создатель песен",
+"Song maker play line": "Линия воспроизведения создателя песен",
+"Sound editor": "Редактор звука",
+"Sound tools": "Инструменты звука",
+"Sounds for this sprite": "Звуки этого спрайта",
+"Spark Studio - Melody": "Spark Studio - Мелодия",
+"Spark Studio help": "Помощь по Spark Studio",
+"Spark Studio mode": "Режим Spark Studio",
+"Speed": "Скорость",
+"Speed of your melody": "Скорость твоей мелодии",
+"Sprite sounds": "Звуки спрайта",
+"Stage and Sprite panel": "Панель сцены и спрайтов",
+"Start": "Старт",
+"Start (green flag)": "Старт (зелёный флажок)",
+"Start from": "Начать с",
+"Start from a ready tune idea, then change it": "Начни с готовой мелодии, а потом измени её",
+"Steel Drum": "Стилпан",
+"Stop All Scripts": "Остановить все скрипты",
+"Stop them all": "Остановить все",
+"Store these settings in this project": "Хранить эти настройки в этом проекте",
+"Synth Lead": "Синт-лид",
+"Synth Pad": "Синт-пэд",
+"Synth lead": "Синт-лид",
+"Tap a square, or start from an idea.": "Нажми на клетку или начни с идеи.",
+"Text (T)": "Текст (T)",
+"Thanks": "Спасибо",
+"The sprite name": "Имя спрайта",
+"This project": "Этот проект",
+"Tiles": "Плитки",
+"Tiles needs an empty sprite": "Плиткам нужен пустой спрайт",
+"Tiles: only for an empty sprite (no costumes)": "Плитки: только для пустого спрайта (без костюмов)",
+"Tone test": "Проверка звука",
+"Tools": "Инструменты",
+"Trombone": "Тромбон",
+"TurboWarp gallery": "Галерея TurboWarp",
+"Tutorial: make a song": "Урок: сделай песню",
+"Tutorial: the basics": "Урок: основы",
+"Tutorial: your first script": "Урок: твой первый скрипт",
+"Type part of a sprite name to find it": "Введи часть имени спрайта, чтобы найти его",
+"Undo (Ctrl+Z)": "Отменить (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "Разгруппировать (Ctrl+Shift+G)",
+"Unverified": "Не проверено",
+"Unverified only": "Только непроверенные",
+"Update ZapWarp": "Обновить ZapWarp",
+"Update ZapWarp…": "Обновить ZapWarp…",
+"Use all in Song maker": "Всё в создатель песен",
+"User Agreement": "Пользовательское соглашение",
+"Variable manager": "Менеджер переменных",
+"Vibraphone": "Вибрафон",
+"Voice": "Голос",
+"Wave": "Волна",
+"Welcome": "Добро пожаловать",
+"What can it do?": "Что он умеет?",
+"What is ZapWarp?": "Что такое ZapWarp?",
+"Why we made it": "Зачем мы его сделали",
+"Wooden Flute": "Деревянная флейта",
+"Write your own music for the Song maker.": "Напиши свою музыку для создателя песен.",
+"Your project name - click to rename it": "Название твоего проекта: нажми, чтобы переименовать",
+"Your sprites": "Твои спрайты",
+"Zoom": "Масштаб",
+"Zoom in": "Увеличить",
+"Zoom out": "Уменьшить",
+"Zoom the code area": "Масштаб области кода",
+"an idea…": "идея…",
+"can read personal information": "может читать личные данные",
+"drag to change": "перетащи, чтобы изменить",
+"find on stage": "найти на сцене",
+"for G-Spark": "для G-Spark",
+"new folder…": "новая папка…",
+"not checked by ZapWarp yet": "ещё не проверено ZapWarp",
+"or click to choose it": "или нажми, чтобы выбрать",
+"uses the internet": "использует интернет",
+"works by itself": "работает само",
+"x position (left - right)": "положение x (лево - право)",
+"x: left (-240) to right (240). 0 is the middle": "x: слева (-240) направо (240). 0 — середина",
+"y position (down - up)": "положение y (низ - верх)",
+"y: bottom (-180) to top (180). 0 is the middle": "y: снизу (-180) вверх (180). 0 — середина",
+"● Moderate only": "● Только средние",
+"⚠ Dangerous only": "⚠ Только опасные",
+"✓ Safe only": "✓ Только безопасные"
+}
+}
