@@ -298,6 +298,7 @@
     const part = !chip && parts.length && Math.random() < 0.55 ? [one(parts)] : [];
     const fills = [one(FILL_FIT(S.genre).filter(f => CATALOG.fills.some(x => x[0] === f)))]; // one kind of fill, one that suits the genre (24 Dec: it was anything, often two)
     S.inst = { ...S.inst, melody: [sw(o.mel)], backing: [...new Set([sw(o.bk), ...bk2])], bass: [o.bs], drums: [o.kit, ...part], fills };
+    if (o.bkp === 'gated' && S.inst.backing.some(n => ['Warm Keys', 'Arpeggiator'].includes(n))) o.bkp = 'halves'; // 24 Dec: a trance gate chops these two into clicks
     S.groove = { backing: o.bkp, bass: o.bsp, drums: o.drp }; lastVary = o; return o;
   }
   /* the backing in a groove: the lead sound plays the pattern, a pad layered under it holds the chords */
@@ -320,7 +321,7 @@
     });
   }
   /* the new synth voices: an attack, a decay toward a level, held to the end, then a release (order-safe automation) */
-  const ENV2 = (g, t, peak, a, tau, sus, end, rel) => { const p = Math.max(0.0002, peak), e = Math.max(end, t + a + 0.01); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(p, t + a);
+  const ENV2 = (g, t, peak, a, tau, sus, end, rel) => { a = Math.max(a, 0.006); const p = Math.max(0.0002, peak), e = Math.max(end, t + a + 0.01); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(p, t + a);
     g.gain.setTargetAtTime(Math.max(0.0001, p * sus), t + a, tau); g.gain.setTargetAtTime(0.0001, e, rel); return e + rel * 7; };
   const SYNTH2 = {
     piano(ctx, g, f, t, end, vel, br) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(5200 * br, t); lp.frequency.exponentialRampToValueAtTime(1300 * br, t + 1.2); lp.connect(g);
@@ -723,7 +724,9 @@
   function noise(ctx) { let b = noiseCache.get(ctx); if (!b) { b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; noiseCache.set(ctx, b); } return b; }
   const f0 = n => 440 * Math.pow(2, (n - 69) / 12);
   function env(g, t, peak, a, d, sustain, end, rel) {
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+    if (sustain != null && end < t + a + d) { const room = Math.max(0.008, end - t); a = Math.min(a, room * 0.5); d = Math.max(0.003, room - a); end = Math.max(end, t + a + d); } // 24 Dec: a note shorter than its own attack started with a jump (a click)
+    if (a < 0.03) { a = Math.max(a, 0.006); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(Math.max(0.0002, peak), t + a); } // 24 Dec: a straight start. The curved one did all its rise in the last millisecond: a click
+    else { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); }
     if (sustain != null) { g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * sustain), t + a + d); g.gain.setValueAtTime(Math.max(0.0002, peak * sustain), end); }
     g.gain.exponentialRampToValueAtTime(0.0001, end + rel);
   }
@@ -786,7 +789,7 @@
       env(g, t, vel * 0.05, 0.45, 0.3, 0.85, Math.max(t + 0.76, end), 0.8);
     } else if (kind === 'slap') {
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2800, t); lp.frequency.exponentialRampToValueAtTime(800, t + 0.12); lp.connect(g);
-      osc(ctx, 'triangle', f, t, end + 0.2, lp); osc(ctx, 'sawtooth', f * 2, t, t + 0.05, lp);
+      osc(ctx, 'triangle', f, t, end + 0.2, lp); const pop = ctx.createGain(); pop.connect(lp); pop.gain.setValueAtTime(1, t); pop.gain.linearRampToValueAtTime(0, t + 0.055); osc(ctx, 'sawtooth', f * 2, t, t + 0.07, pop); // 24 Dec: the pop fades out; it was cut off at full volume
       env(g, t, vel * 0.5, 0.003, 0.1, 0.45, end, 0.1);
     } else if (SYNTH2[kind]) SYNTH2[kind](ctx, g, f, t, end, vel, br); // (10 Dec): the new sounds
   }
@@ -1235,11 +1238,11 @@
     if (S.grid.drums[p] && lv >= 1 && !MY.drums?.length) {
       const dk = GV?.drums && PATTERNS[GV.drums] ? GV.drums : g.drums, ROLLS = ['trap', 'drill', 'phonk', 'drill2', 'halftime']; // (10 Dec): the song's drum pattern (dk = g.drums without one)
       const TB = beatOf(PATTERNS[dk] || PATTERNS.pop, Math.min(3, lv) - 1), pat = TB.pat, li = Math.min(3, lv) - 1; // (9 Dec): the theme's and the mood's beat
-      const loose = modern() && DUSTY.includes(S.genre) ? 0.011 : modern() ? 0.004 : 0; // modern: played by a person, not a clock (a little late, never early)
-      const hit = (kind, s, v, kit, t0) => { drum(ctx, b.drums, kind, t0 + s * step + sw(s) + (loose ? Math.random() * loose : 0), loose ? v * (0.88 + Math.random() * 0.24) : v, kit); };
-      if (TB.extras && !TB.thin && modern() && lv >= 2 && ROLLS.includes(dk)) [12, 12.5, 13, 13.33, 13.67, 14, 14.25, 14.5, 14.75, 15, 15.25, 15.5, 15.75].forEach((st2, i) => hit('hat', st2, 0.45 + i * 0.03, '808', tp + bar)); // hi-hat roll
-      if (TB.extras && modern() && p % 4 === 3 && !outro && !ROLLS.includes(dk) && !(pat.snare || pat.clap || [])[li]?.includes(14)) [13, 14, 15].forEach((st2, i) => hit(pat.clap && !pat.snare ? 'clap' : 'snare', st2, 0.32 + i * 0.16, 'pop', tp + bar)); // a small fill at the end of each phrase
-      if (modern() && DUSTY.includes(S.genre)) for (let i = 0; i < 10; i++) drum(ctx, b.drums, 'dust', tp + Math.random() * 2 * bar, 0.5 + Math.random() * 0.5, 'lofi'); // vinyl dust
+      const loose = modern() && DUSTY.includes(S.genre) ? 0.007 : modern() ? 0.003 : 0, late = new Map(), lateAt = k => { if (!late.has(k)) late.set(k, Math.random() * loose); return late.get(k); }; // 24 Dec: everything on one step is late by the same bit, so a kick and a clap land together; // modern: played by a person, not a clock (a little late, never early)
+      const hit = (kind, s, v, kit, t0) => { drum(ctx, b.drums, kind, t0 + s * step + sw(s) + (loose ? lateAt(Math.round((t0 - tp) / step + s)) : 0), loose ? v * (0.88 + Math.random() * 0.24) : v, kit); };
+      if (TB.extras && !TB.thin && modern() && lv >= 2 && ROLLS.includes(dk)) (p % 4 === 3 ? [14, 14.5, 15, 15.5] : [14.5]).forEach((st2, i) => hit('hat', st2, 0.36 + i * 0.06, '808', tp + bar)); // hi-hat roll. 24 Dec: an even roll at the end of 4 parts, one extra hat otherwise (it was 13 uneven hits in every part)
+      if (TB.extras && modern() && p % 4 === 3 && !outro && !S.grid.fills[p] && !ROLLS.includes(dk) && !(pat.snare || pat.clap || [])[li]?.includes(14)) [13, 14, 15].forEach((st2, i) => hit(pat.clap && !pat.snare ? 'clap' : 'snare', st2, 0.32 + i * 0.16, 'pop', tp + bar)); // a small fill at the end of each phrase
+      // 24 Dec 2026 (owner's friends: "little cracks"): the vinyl dust is gone - 10 random clicks in every part of the lo-fi, boom bap, R&B, jazz and melodic drill songs
       let kitsUsed = 0;
       layers('drums').forEach(name => {
         const spec = specOf('drums', name);
@@ -1247,11 +1250,11 @@
           const t0 = tp + barI * bar;
           if (spec.startsWith('kit:')) {
             const kit = spec.slice(4), extra = (kitsUsed > 0 ? 0.55 : 1) * TB.vel;
-            if (tw && kitsUsed === 0 && TB.extras) { OFF.forEach(st2 => hit('ohat', st2, 0.42, kit, t0)); if (lv >= 2 && barI === 1) [13, 14, 15].forEach((st2, i) => hit('snare', st2, 0.3 + i * 0.12, kit, t0)); } // twist: open hats + a little roll
+            if (tw && kitsUsed === 0 && TB.extras) { OFF.forEach(st2 => hit('ohat', st2, 0.42, kit, t0)); if (lv >= 2 && barI === 1 && !S.grid.fills[p] && p % 4 !== 3) [13, 14, 15].forEach((st2, i) => hit('snare', st2, 0.3 + i * 0.12, kit, t0)); } // twist: open hats + a little roll
             Object.entries(pat).forEach(([kind, lvls]) => (lvls[li] || []).forEach(s => {
               const ghost = (dk === 'dnb' || dk === 'funk' || dk === 'jungle') && (s === 7 || s === 15 || (dk === 'jungle' && s === 9)) && kind === 'snare';
               hit(kind, s, (ghost ? 0.35 : kind === 'hat' ? (s % 4 === 0 ? 0.9 : 0.65) : 1) * extra, kit, t0);
-              if (kind === 'kick' && lv >= 2 && kitsUsed === 0) { const gg = b.backing.gain, tt = t0 + s * step; gg.setValueAtTime(BUS.backing * 0.55, tt); gg.linearRampToValueAtTime(BUS.backing, tt + 0.16); } // gentle pump
+              if (kind === 'kick' && lv >= 2 && kitsUsed === 0) { const gg = b.backing.gain, tt = t0 + s * step; gg.setTargetAtTime(BUS.backing * 0.62, tt, 0.006); gg.setTargetAtTime(BUS.backing, tt + 0.04, 0.05); } // gentle pump. 24 Dec: it slides down and up; it used to jump, and a jump is a click
             }));
           } else if (!TB.extras) { /* a sparse theme / mood beat: no extra hats, claps or shakers */ }
           else if (spec === 'part:hats808') (PATTERNS.trap.hat[li] || []).filter(s => !TB.thin || s % 4 === 0).forEach(s => hit('hat', s, s % 4 === 0 ? 0.85 : 0.6, '808', t0));
@@ -1288,10 +1291,10 @@
         } else if (fx === 'glitch') {
           const n = 60 + chords[1].pc; for (let i = 0; i < 8; i++) synth(ctx, b.fills, 'pluck', n + (i % 2 ? 12 : 0), tp + bar + 12 * step + i * step / 2, step / 2.5, 0.4 * PVOL); // 24 Dec: half as loud, it poked out
         } else if (fx === 'impact') {
-          const sud = TF().hits && lv <= 1, at = sud ? tp + [6, 10, 14, 18, 22, 26][fnv('hit:' + S.seed + ':' + gi(p)) % 6] * step : tp; // (9 Dec): horror - a sudden hit off the beat
+          const sud = TF().hits && lv <= 1, at = sud ? tp + [8, 16, 24][fnv('hit:' + S.seed + ':' + gi(p)) % 3] * step : tp; // (9 Dec): horror - a sudden hit. 24 Dec: on a strong beat; it came off the beat and sounded like a mistake
           const n = ctx.createOscillator(), gg = ctx.createGain(); n.type = 'sine'; n.frequency.setValueAtTime(70, at); n.frequency.exponentialRampToValueAtTime(32, at + 1.2); n.connect(gg); gg.connect(b.fills); gg.gain.setValueAtTime(0.85 * (sud ? 1 : PVOL), at); gg.gain.exponentialRampToValueAtTime(0.0001, at + 1.4); n.start(at); n.stop(at + 1.5);
           drum(ctx, b.fills, 'crash', at, 0.45, 'pop');
-          if (sud) { const top = 84 + (S.root % 12); [top, top + 1, top + 6].forEach((m, i) => synth(ctx, b.fills, 'bell', m, at + i * 0.012, 0.9, 0.42)); } // a dissonant sting (minor 2nd + tritone)
+          if (sud) { const top = 84 + (S.root % 12); [top, top + 3, top + 6].forEach(m => synth(ctx, b.fills, 'bell', m, at, 0.9, 0.26)); } // a dark sting (a diminished chord; 24 Dec: it was a half step + tritone, and louder)
         }
       });
     }
