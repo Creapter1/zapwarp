@@ -1781,12 +1781,29 @@ body.gw8-user-mode .gw8-dev-only{display:none !important}
 .scratch-block.gw-stack-block:before,.scratch-block.gw-cap-block:before,.scratch-block.block-c-shape:before{
   top:0 !important;left:16px !important;width:18px !important;height:6px !important;border:0 !important;border-radius:0 0 2px 2px !important;
   background:rgba(0,0,0,.42) !important;-webkit-mask:var(--gw8-plug);mask:var(--gw8-plug);z-index:3 !important}
+/* THE PLUG RULE (26 Dec 2026, owner: "test all and make sure they all fit ... including the extensions, make the rule").
+   Every block, ours or from an extension, follows these lines and nothing else may move a plug or a slot:
+     --gw8-x  how far a plug and a slot sit from the outer left edge of the block. The same number for all.
+     --gw8-b  the border of the block: 1px, and 0 for C-blocks. It is forced, so an extension cannot shift its plugs with a border.
+   A plug is 1px longer than it was, so it fills the slot. After any change to blocks run: python3 tools/plug-check.py */
+.scratch-block{--gw8-x:17px;--gw8-b:1px}
+.scratch-block.block-c-shape{--gw8-b:0px}
+.scratch-block.gw-stack-block,.scratch-block.gw-hat-block,.scratch-block.gw-cap-block,.scratch-block.block-c-shape{border-width:var(--gw8-b) !important}
+.scratch-block.gw-stack-block:before,.scratch-block.gw-cap-block:before,.scratch-block.block-c-shape:before,
+.scratch-block.gw-stack-block:after,.scratch-block.gw-hat-block:after,.scratch-block.block-c-shape:after{left:calc(var(--gw8-x) - var(--gw8-b)) !important}
+.scratch-block.block-c-shape:before{height:7px !important}
+.scratch-block.gw-stack-block:not(.block-c-shape):after,.scratch-block.gw-hat-block:not(.block-c-shape):after{bottom:-8px !important;height:9px !important}
+/* extension loops and branches: a real mouth, in the colour of the extension */
+.scratch-block.block-c-shape.gw-ext-c{background:transparent !important;padding:0 !important;box-shadow:none !important}
+.scratch-block.gw-ext-c > .block-c-header,.scratch-block.gw-ext-c > .block-c-footer,.scratch-block.gw-ext-c > .gw-ext-bar.gw-ext-bar.gw-ext-bar.gw-ext-bar{background:var(--gw-ext-c,#9966ff) !important;color:#fff !important;text-transform:none}
+.scratch-block.gw-ext-c > .gw-ext-bar{min-height:24px;box-sizing:border-box}
+.scratch-block.gw-ext-c.gw10-ext-missing{--gw-ext-c:#475569 !important}
 /* start blocks: plug only · end blocks: socket only */
 .scratch-block[data-type="define_custom"]:before{display:none !important}
 .scratch-block[data-type="forever"]:after,.scratch-block[data-type="delete_clone"]:after,.scratch-block.gw-cap-block:after{display:none !important}
 /* C-block mouth: a plug under the header for the first block inside */
 .scratch-block.block-c-shape > .block-c-header{position:relative}
-.scratch-block.block-c-shape > .block-c-header::after{content:"";position:absolute;left:calc(var(--gw8-arm,18px) + 16px);bottom:-7px;width:18px;height:8px;background:inherit;-webkit-mask:var(--gw8-plug);mask:var(--gw8-plug);z-index:6;pointer-events:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
+.scratch-block.block-c-shape > .block-c-header::after{content:"";position:absolute;left:calc(var(--gw8-arm,18px) + var(--gw8-x));bottom:-7px;width:18px;height:8px;background:inherit;-webkit-mask:var(--gw8-plug);mask:var(--gw8-plug);z-index:6;pointer-events:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
 /* blocks in a script sit right against each other so the prongs plug into the next block */
 #workspaceCanvas .block-stack > .scratch-block,#workspaceCanvas .block-c-body > .scratch-block{margin-top:0 !important;margin-bottom:0 !important}
 #workspaceCanvas .block-stack > .scratch-block.gw-hat-block{margin-top:4px !important}
@@ -1809,8 +1826,8 @@ body.gw-calm.gw8-running #workspaceCanvas .scratch-block.block-c-shape > .block-
 .scratch-block.block-c-shape > .block-c-footer{height:10px;width:46px;border-radius:0 0 6px 6px;position:relative}
 /* the “else” bar is part of the block: prongs underneath for the first block of the “else” mouth */
 /* 14 Dec 2026 (owner: the "else" of if-else looked broken - its plug stuck out past the end, half of it floating): the else bar is always wide enough to hold its plug */
-.scratch-block[data-type="if_else"] > div:not(.block-c-header):not(.block-c-body):not(.block-c-footer){display:inline-flex;align-items:center;align-self:flex-start;min-width:calc(var(--gw8-arm,18px) + 44px);padding:4px 10px !important;margin:0 !important;background:var(--control-color,#ffab19);color:#000 !important;font-size:11px !important;font-weight:900 !important;text-transform:lowercase;border-radius:0 6px 6px 0;position:relative;z-index:auto}
-.scratch-block[data-type="if_else"] > div:not(.block-c-header):not(.block-c-body):not(.block-c-footer)::after{content:"";position:absolute;left:calc(var(--gw8-arm,18px) + 16px);bottom:-7px;width:18px;height:8px;background:inherit;-webkit-mask:var(--gw8-plug);mask:var(--gw8-plug);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28);pointer-events:none;z-index:6}
+.scratch-block:is([data-type="if_else"],.gw-ext-c) > div:not(.block-c-header):not(.block-c-body):not(.block-c-footer){display:inline-flex;align-items:center;align-self:flex-start;min-width:calc(var(--gw8-arm,18px) + 44px);padding:4px 10px !important;margin:0 !important;background:var(--control-color,#ffab19);color:#000 !important;font-size:11px !important;font-weight:900 !important;text-transform:lowercase;border-radius:0 6px 6px 0;position:relative;z-index:auto}
+.scratch-block:is([data-type="if_else"],.gw-ext-c) > div:not(.block-c-header):not(.block-c-body):not(.block-c-footer)::after{content:"";position:absolute;left:calc(var(--gw8-arm,18px) + var(--gw8-x));bottom:-7px;width:18px;height:8px;background:inherit;-webkit-mask:var(--gw8-plug);mask:var(--gw8-plug);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28);pointer-events:none;z-index:6}
 .scratch-block.block-c-shape{display:flex !important;flex-direction:column;align-items:flex-start;gap:0 !important;row-gap:0 !important}
 /* ---------- Tilemap + Behaviors windows: same look as the rest of the studio ---------- */
 #gwTilemapOverlay .gw-v12-window,#gwBehaviorOverlay .gw-v12-window{background:#0f1324;border:1px solid #3b2a77;border-radius:18px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
@@ -2444,7 +2461,7 @@ body.gw32-cblocks .scratch-block.block-c-shape > .block-c-body::before,body.gw32
 body.gw32-cblocks.gw8-running #workspaceCanvas .scratch-block.block-c-shape > .block-c-body::before,body.gw32-cblocks.gw8-running #workspaceCanvas .scratch-block.block-c-shape > .block-c-body::after{display:block}
 body.gw32-cblocks .scratch-block.block-c-shape > .block-c-header{border-bottom-left-radius:0 !important}
 body.gw32-cblocks .scratch-block.block-c-shape > .block-c-footer{height:16px !important;width:var(--gw32-w,46px) !important;min-width:46px;border-radius:0 6px 6px 6px !important}
-body.gw32-cblocks .scratch-block[data-type="if_else"] > div:not(.block-c-header):not(.block-c-body):not(.block-c-footer){min-width:max(var(--gw32-w,46px), calc(var(--gw8-arm,18px) + 44px)) !important;border-radius:0 6px 6px 0 !important}
+body.gw32-cblocks .scratch-block:is([data-type="if_else"],.gw-ext-c) > div:not(.block-c-header):not(.block-c-body):not(.block-c-footer){min-width:max(var(--gw32-w,46px), calc(var(--gw8-arm,18px) + 44px)) !important;border-radius:0 6px 6px 0 !important}
 body.gw32-colors .scratch-block.bg-events,body.gw32-colors .scratch-block.bg-control,body.gw32-colors .scratch-block.bg-events .block-c-header,body.gw32-colors .scratch-block.bg-control .block-c-header,body.gw32-colors .scratch-block[data-type="if_else"] > div:not(.block-c-header):not(.block-c-body):not(.block-c-footer){color:#fff !important}
 body.gw32-colors .scratch-block.bg-red-600,body.gw32-colors .cat-btn[data-cat="lists"] .bg-red-600{background-color:#FF661A !important}
 </style>
@@ -5093,7 +5110,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.83.0',label:'Beta v15.83.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.83.1',label:'Beta v15.83.1',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -5127,6 +5144,29 @@ window.GW_LOADER=(function(){
   };
 
   function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  /* 26 Dec 2026 (owner: "like how Scratch identifies the blocks"): the KIND of an extension block decides its shape, never the extension.
+     hat / event = plug only · command = slot and plug · command that ends the script = slot only · loop / conditional = a mouth for each branch. */
+  window.GW_EXT_SHAPE=function(el,def,color){
+    const k=String(def?.blockType||'').toLowerCase(), bodies=[...el.querySelectorAll(':scope > .block-c-body')];
+    if(k) el.dataset.blockType=k;
+    if(def) el.toggleAttribute('data-gw-end',!!def.isTerminal&&k!=='hat'&&k!=='event');
+    const n=Math.max(bodies.length,k==='loop'||k==='conditional'?(def.branchCount===undefined?1:Number(def.branchCount)||0):0);
+    if(n){
+      const div=(c,t)=>{const d=document.createElement('div');d.className=c;if(t)d.textContent=t;return d;};
+      let head=el.querySelector(':scope > .block-c-header');
+      if(!head){ head=div('block-c-header'); [...el.childNodes].filter(x=>!x.classList?.contains('block-c-body')).forEach(x=>head.append(x)); el.prepend(head); }
+      for(let i=bodies.length;i<n;i++) bodies.push(div('block-c-body'+(i?' block-c-else':'')));
+      let foot=el.querySelector(':scope > .block-c-footer')||div('block-c-footer');
+      const bars=[...el.querySelectorAll(':scope > .gw-ext-bar')]; let into=head;
+      const parts=[[]]; [...head.childNodes].forEach(x=>x.classList?.contains('gw-ext-next')?parts.push([]):parts[parts.length-1].push(x)); // texts of the later branches wait in the header
+      head.querySelectorAll('.gw-ext-next').forEach(x=>x.remove());
+      bodies.forEach((b,i)=>{ if(i){ const bar=bars[i-1]||div('gw-ext-bar'); if(parts[i]) bar.append(...parts[i]); el.append(bar); } el.append(b); });
+      el.append(foot);
+      el.classList.remove('gw-stack-block','gw-hat-block','gw-cap-block'); el.classList.add('block-c-shape','gw-ext-c'); el.classList.toggle('gw-cap-block',el.hasAttribute('data-gw-end'));
+      if(color){ el.style.setProperty('--gw-ext-c',color); el.style.setProperty('--gw-block-connector-color',color); }
+    } else if(k){ const c=k==='hat'||k==='event'?'gw-hat-block':el.hasAttribute('data-gw-end')?'gw-cap-block':k==='command'||k==='conditional'?'gw-stack-block':''; if(c){ el.classList.remove('gw-stack-block','gw-hat-block','gw-cap-block'); el.classList.add(c); } }
+    return el;
+  };
   function renderExtensionBlocksV7(info){
     const dock=document.getElementById('dynamicAiExtensionDock')||ensureExtensionDock();
     if(!dock) return;
@@ -5140,7 +5180,7 @@ window.GW_LOADER=(function(){
       if(!b || !b.opcode || b.hideFromPalette) continue; /* 9 Nov: like Scratch, hidden (legacy) blocks are not in the palette; they still run in projects */
       const el=document.createElement('div');
       el.className='scratch-block';
-      el.style.backgroundColor=info.color||'#9966FF';
+      el.style.backgroundColor=info.color1||info.color||'#9966FF';
       el.style.color='#fff';
       el.dataset.extId=info.id;
       el.dataset.opcode=b.opcode;
@@ -5148,7 +5188,8 @@ window.GW_LOADER=(function(){
       const args=b.arguments||{};
       const argNames=Object.keys(args);
       el.dataset.argNames=JSON.stringify(argNames);
-      let label=String(b.text||b.opcode);
+      const branchy=/^(loop|conditional)$/i.test(b.blockType||'');
+      let label=branchy&&Array.isArray(b.text)?b.text.join('<i class="gw-ext-next"></i>'):String(b.text||b.opcode);
       for(const argName of argNames){
         const def=args[argName]||{};
         const val=def.defaultValue??'';
@@ -5158,6 +5199,7 @@ window.GW_LOADER=(function(){
       }
       el.innerHTML=label;
       try{window.GW_EXT_MENUS?.upgrade(el,info.id,b);}catch(e){console.warn('[menus]',e);} // v15.13.0: menus become dropdowns
+      window.GW_EXT_SHAPE(el,b,info.color1||info.color||'#9966FF');
       sec.appendChild(el);
     }
     dock.appendChild(sec);
@@ -8239,7 +8281,7 @@ nodes.push(el);cur=b.next;}return nodes;};
 })();
 </script>
 
-<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15781"></script>
+<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15831"></script>
 
 
 <script id="gw-v1561-viewport-stage-fix-js">
@@ -11443,7 +11485,10 @@ window.GW_SONG_HOST = {
       el.dataset.extFields = JSON.stringify(fields);
       el.dataset.sb3 = JSON.stringify({ opcode: op, fields: b.fields || {}, shadows, inputs: names });
       if (b.inputs?.SUBSTACK || b.inputs?.SUBSTACK1 || b.inputs?.SUBSTACK2) { el.appendChild(h('div', { class: 'block-c-body' })); if (b.inputs?.SUBSTACK2) el.appendChild(h('div', { class: 'block-c-body block-c-else' })); if (!b.inputs?.SUBSTACK && b.inputs?.SUBSTACK1) el.dataset.gwSub1 = '1'; }
-      return { el, sub: (b.inputs?.SUBSTACK || b.inputs?.SUBSTACK1)?.[1], sub2: b.inputs?.SUBSTACK2?.[1] }; // compat 10 Dec: PenguinMod's "switch ... default" keeps its cases in SUBSTACK1
+      const more = Object.keys(b.inputs || {}).map(n => +(/^SUBSTACK(\d+)$/.exec(n) || [])[1]).filter(n => n > 2), last = Math.max(0, ...more);
+      if (last) while (el.querySelectorAll(':scope > .block-c-body').length < last) el.appendChild(h('div', { class: 'block-c-body' + (el.querySelector(':scope > .block-c-body') ? ' block-c-else' : '') }));
+      window.GW_EXT_SHAPE?.(el);
+      return { el, more: more.map(n => [n, b.inputs['SUBSTACK' + n][1]]), sub: (b.inputs?.SUBSTACK || b.inputs?.SUBSTACK1)?.[1], sub2: b.inputs?.SUBSTACK2?.[1] }; // compat 10 Dec: PenguinMod's "switch ... default" keeps its cases in SUBSTACK1
     }
     function unsupported(b) {
       ctx.unsupported.add(b.opcode); ctx.count[b.opcode] = (ctx.count[b.opcode] || 0) + 1;
@@ -11525,6 +11570,7 @@ window.GW_SONG_HOST = {
           if (r.bodyIsNext) { chain(B[id].next, guard).forEach(x => body?.appendChild(x)); return out; }
           if (r.sub && body) chain(r.sub, guard).forEach(x => body.appendChild(x));
           if (r.sub2 && body2) chain(r.sub2, guard).forEach(x => body2.appendChild(x));
+          (r.more || []).forEach(([n, s]) => { const c = r.el.querySelectorAll(':scope > .block-c-body')[n - 1]; if (c && s) chain(s, guard).forEach(x => c.appendChild(x)); });
         }
         id = B[id].next;
       }
@@ -12695,6 +12741,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         const body = b.querySelector(':scope > .block-c-body:not(.block-c-else)'), body2 = b.querySelector(':scope > .block-c-else');
         if (body) { const f = chain(kids(body), k); B[k].inputs[opcode === 'control_switch_default' || b.dataset.gwSub1 === '1' ? 'SUBSTACK1' : 'SUBSTACK'] = [2, f || null]; }
         if (body2) { const f = chain(kids(body2), k); B[k].inputs.SUBSTACK2 = [2, f || null]; }
+        [...b.querySelectorAll(':scope > .block-c-body')].slice(2).forEach((c, i) => { const f = chain(kids(c), k); B[k].inputs['SUBSTACK' + (i + 3)] = [2, f || null]; });
         return k;
       }
       // v15.10.0: TurboWarp extension blocks G-Warp runs itself (camera, physics, layers...) go back as the original blocks
@@ -15499,7 +15546,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if (!(branch && branch.loop)) frames.delete(b); // a loop keeps its stackFrame (e.g. its counter) until it ends
     if (branch) {
       const bodies = own(b, ':scope > .block-c-body');
-      const body = branch.n === 2 ? (b.querySelector(':scope > .block-c-else') || bodies[1]) : (b.querySelector(':scope > .block-c-body:not(.block-c-else)') || bodies[0]);
+      const body = branch.n === 2 ? (b.querySelector(':scope > .block-c-else') || bodies[1]) : branch.n > 2 ? bodies[branch.n - 1] : (b.querySelector(':scope > .block-c-body:not(.block-c-else)') || bodies[0]);
       if (body) th.callStack.push(branch.loop ? { type: 'loop', mode: 'ext', c: body, cur: null, i: 0, owner: b, again: t => extLoopAgain(t, b) } : { type: 'seq', c: body, cur: null, i: 0, owner: b });
       else if (branch.loop) { th.waitUntil = performance.now() + 1; throw RETRY; }
     }
@@ -15600,17 +15647,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // once the extension is loaded, its blocks read like in TurboWarp: "for each item value [t] in [items]"
   function relabel(b, def) {
     try {
-      const text = String(translate(def.text) || ''); if (!text) return;
+      const texts = (Array.isArray(def.text) ? def.text : [def.text]).map(t => String(translate(t) || '')); if (!texts[0]) return;
       const args = own(b, '[data-ext-arg]'), byName = new Map(args.map(a => [a.dataset.extArg, a]));
       let fields = {}; try { fields = JSON.parse(b.dataset.extFields || '{}'); } catch {}
       own(b, '.gw10-ext-name, .gw10-ext-arg, .gw10-ext-field').forEach(x => x.remove());
-      const body = b.querySelector(':scope > .block-c-body'), put = n => b.insertBefore(n, body);
+      const body = b.querySelector(':scope > .block-c-body'), bars = b.querySelectorAll(':scope > .gw-ext-bar'); let into = b.querySelector(':scope > .block-c-header'); const put = n => into ? into.append(n) : b.insertBefore(n, body);
       const span = (cls, t) => { const x = document.createElement('span'); x.className = cls; x.textContent = t; return x; };
-      String(text).split(/(\[[A-Za-z0-9_]+\])/).forEach(p => {
+      texts.forEach((text, i) => { if (i && bars[i - 1]) { into = bars[i - 1]; into.textContent = ''; } text.split(/(\[[A-Za-z0-9_]+\])/).forEach(p => {
         const m = /^\[([A-Za-z0-9_]+)\]$/.exec(p);
         if (m) { const el = byName.get(m[1]); if (el) { put(el); byName.delete(m[1]); } else if (m[1] in fields) put(span('gw10-ext-field', String(fields[m[1]]))); }
         else if (p.trim()) put(span('gw10-ext-text', p.trim()));
-      });
+      }); });
       byName.forEach(el => put(el));
     } catch (e) { console.warn('[relabel]', e); }
   }
@@ -15619,7 +15666,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     document.querySelectorAll(`#workspaceCanvas .scratch-block[data-ext-id="${CSS.escape(id)}"]`).forEach(b => {
       const rec = registry.get(id) || NATIVE.get(id); if (!rec) return;
       const def = rec.blocks.get(b.dataset.opcode); b.classList.remove('gw10-ext-missing'); b.classList.add('gw10-ext-ready');
-      if (def) { const k = kind(def.blockType); b.classList.toggle('gw10-ext-hat', k === 'hat' || k === 'event'); if (rec.color) b.style.setProperty('--gw10-ext-color', rec.color); try { window.GW_EXT_MENUS?.upgrade(b, id, def); } catch {} if (def.text && !b.dataset.extLabelSet) { b.dataset.extLabelSet = '1'; b.title = `${rec.name}: ${String(translate(def.text)).replace(/\[(\w+)\]/g, '($1)')}`; relabel(b, def); } }
+      if (def) { window.GW_EXT_SHAPE?.(b, def, rec.color); const k = kind(def.blockType); b.classList.toggle('gw10-ext-hat', k === 'hat' || k === 'event'); if (rec.color) b.style.setProperty('--gw10-ext-color', rec.color); try { window.GW_EXT_MENUS?.upgrade(b, id, def); } catch {} if (def.text && !b.dataset.extLabelSet) { b.dataset.extLabelSet = '1'; b.title = `${rec.name}: ${String(translate(def.text)).replace(/\[(\w+)\]/g, '($1)')}`; relabel(b, def); } }
     });
     hatsDirty = true;
   }
@@ -16011,11 +16058,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     try { window.GW_HEALTH?.save?.(); } catch {}
   }
-  window.addEventListener('gwarp-project-loaded', () => { hatsDirty = true; NATIVE.forEach((v, id) => markWorkspace(id)); loadForProject({ extensionURLs: GW.__projectExt?.urls || {} }); });
+  window.addEventListener('gwarp-project-loaded', () => { hatsDirty = true; [NATIVE, registry].forEach(m => m.forEach((v, id) => markWorkspace(id))); loadForProject({ extensionURLs: GW.__projectExt?.urls || {} }); });
   (function hookImport(n = 0) {
     const H = window.GW_HEALTH; if (!H?.fromImport) return (window.GW_TRY||((a,b)=>a<b))(n, 80) && setTimeout(() => hookImport(n + 1), 250);
     if (H.__v1510) return; H.__v1510 = true;
-    const f = H.fromImport; H.fromImport = function (r) { const out = f.apply(this, arguments); runtime.emit('RUNTIME_DISPOSED'); runtime.emit('PROJECT_LOADED'); setTimeout(() => { hatsDirty = true; document.querySelectorAll('#workspaceCanvas .scratch-block[data-ext-id]').forEach(b => { if (!registry.has(b.dataset.extId) && !NATIVE.has(b.dataset.extId)) b.classList.add('gw10-ext-missing'); }); NATIVE.forEach((v, id) => markWorkspace(id)); loadForProject(r); }, 300); return out; };
+    const f = H.fromImport; H.fromImport = function (r) { const out = f.apply(this, arguments); runtime.emit('RUNTIME_DISPOSED'); runtime.emit('PROJECT_LOADED'); setTimeout(() => { hatsDirty = true; document.querySelectorAll('#workspaceCanvas .scratch-block[data-ext-id]').forEach(b => { if (!registry.has(b.dataset.extId) && !NATIVE.has(b.dataset.extId)) b.classList.add('gw10-ext-missing'); }); [NATIVE, registry].forEach(m => m.forEach((v, id) => markWorkspace(id))); loadForProject(r); }, 300); return out; };
   })();
 
   /* ================= 12. extension library (TurboWarp + PenguinMod galleries, Scratch built-ins) ================= */
@@ -27389,6 +27436,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 #workspaceCanvas .scratch-block[data-type="define_custom"] > .block-c-header .gw7-proc-label{background:color-mix(in srgb,var(--gwmb,#FF6680) 88%,#000);border:1px solid color-mix(in srgb,var(--gwmb,#FF6680) 70%,#000);border-radius:6px;padding:6px 10px;color:#fff}
 #workspaceCanvas .scratch-block[data-type="define_custom"] > .block-c-body{background:transparent !important;border:0 !important;box-shadow:none !important;margin:0 !important;padding:0 !important;min-height:14px !important;width:auto !important}
 #workspaceCanvas .scratch-block[data-type="define_custom"] > .block-c-body::before,#workspaceCanvas .scratch-block[data-type="define_custom"] > .block-c-body::after{display:none !important}
+#workspaceCanvas .scratch-block[data-type="define_custom"] > .block-c-header::after{left:16px;bottom:-8px;height:9px}
 #workspaceCanvas .scratch-block[data-type="define_custom"] > .block-c-footer{display:none !important}
 #sec-myblocks .scratch-block[data-type="define_custom"]{border-radius:26px 26px 6px 6px / 18px 18px 6px 6px}</style>
 <style id="gw-cs-myblock-color-css">.scratch-block[data-type="call_custom"][data-gwmb]{background:var(--gwmb) !important}
