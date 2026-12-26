@@ -5,7 +5,7 @@
 (() => {
   const HOME = 'https://creapter1.github.io/zapwarp/', h = location.hostname;
   console.info('ZapWarp, created by Creapter. The original: ' + HOME);
-  const real = h === 'creapter1.github.io', own = !/^https?:$/.test(location.protocol) || !h || !h.includes('.') || h.includes(':') || /\.(local|localhost|test|lan|home)$/.test(h) || /^(127|10)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(h);
+  const real = /^(creapter1\.github\.io|(www\.)?playzapwarp\.com)$/.test(h), own = !/^https?:$/.test(location.protocol) || !h || !h.includes('.') || h.includes(':') || /\.(local|localhost|test|lan|home)$/.test(h) || /^(127|10)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(h);
   let framed = false; try { framed = !!(window.parent !== window && window.parent.GW_PHONE); } catch (_) {} // the phone page shows the bar itself
   if (framed || real || own || /[?&]play\b/.test(location.search)) return;
   const bar = document.createElement('div'), a = document.createElement('a'), x = document.createElement('button');
