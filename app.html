@@ -27309,7 +27309,8 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 <script id="gw-spark-tab">/* 26 Dec 2026 (owner: the new Spark Studio look): Sounds -> Spark Studio. This small part makes the header (Simple | Advanced, and
    next to Advanced a list with Easy studio and Hands-on studio) and loads the studio itself (gw-spark-studio.js + .css and
    gw-spark-pro.js) the first time the tab is opened, so the app starts lighter. It has no timers: a ResizeObserver tells when the tab
-   opens, closes or changes size. It opens in the full window when the Sounds tab is small, and always for Advanced (it needs the room); "Back to project" goes back.
+   opens, closes or changes size. Opening the Sounds tab never covers the project: the studio starts inside the tab, and takes the full window
+   when you press "Full window" or pick Advanced (it needs the room); "Back to project" goes back.
    The project keeps the music: toProject / fromProject are called by the project save and open code. */
 (()=>{const by=id=>document.getElementById(id),KEY='gw-spark-mode',KKEY='gw-spark-kind',V='158300';
  const KINDS=[['easy','Easy studio','Tracks, piano roll, mixer and the 4 levels'],['hands','Hands-on studio','Everything: song timeline, patterns, effects, automation and your own sounds']];
@@ -27326,12 +27327,12 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
   document.addEventListener('pointerdown',e=>{const m=by('gwshMenu');if(m&&!m.hidden&&!e.target.closest?.('.gwsh-kind'))menu(false);},true);
   pane.prepend(h);ro.observe(h);return h;}
  function menu(on,back){const m=by('gwshMenu'),b=by('gwshKind');m.hidden=!on;b.setAttribute('aria-expanded',String(!!on));if(on)(m.querySelector('[aria-checked="true"]')||m.firstChild).focus();else if(back)b.focus();}
- const isBig=()=>{const p=by('gwSndPane-instruments');return big!=null?big:mode==='advanced'||!!p&&(p.clientWidth<760||p.clientHeight<600);};
+ const isBig=()=>!!big;
  function size(){const h=by('gwSparkHost');if(!h)return;const b=isBig(),g=by('gwshBig');if(b)h.dataset.big='1';else delete h.dataset.big;g.querySelector('i').className='fa-solid '+(b?'fa-down-left-and-up-right-to-center':'fa-up-right-and-down-left-from-center');g.querySelector('span').textContent=b?'Back to project':'Full window';g.title=b?'Back to your project: the studio goes back into the Sounds tab':'Full window: more room for the studio';g.setAttribute('aria-label',g.querySelector('span').textContent);S()?.resized?.(h.clientWidth);}
  function apply(){const h=by('gwSparkHost');if(!h)return;h.querySelectorAll('.gwsh-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode)));const k=h.querySelector('.gwsh-kind');k.hidden=mode!=='advanced';by('gwshKind').firstChild.textContent=KINDS.find(x=>x[0]===kind)[1];h.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.kind===kind)));size();if(S()){S().view(mode==='advanced'?kind:'simple');S().opened();}}
- function setMode(m,k){const was=mode;mode=m==='advanced'?'advanced':'simple';if(k==='easy'||k==='hands')kind=k;if(was!==mode)big=null;try{localStorage.setItem(KEY,mode);localStorage.setItem(KKEY,kind);}catch(e){}apply();}
+ function setMode(m,k){const was=mode;mode=m==='advanced'?'advanced':'simple';if(k==='easy'||k==='hands')kind=k;if(mode==='advanced')big=true;try{localStorage.setItem(KEY,mode);localStorage.setItem(KKEY,kind);}catch(e){}apply();}
  function look(){const p=by('gwSndPane-instruments'),on=!!p&&p.classList.contains('active')&&p.offsetParent!==null;
-  if(on&&!shown){shown=true;big=null;host();park();size();if(S()&&by('gwSpark3'))apply();else load();}
+  if(on&&!shown){shown=true;big=false;host();park();size();if(S()&&by('gwSpark3'))apply();else load();}
   else if(!on&&shown){shown=false;S()?.closed?.();window.GW_SPARK_PRO?.closed?.();}
   else if(on)size();}
  function boot(){const p=by('gwSndPane-instruments');if(!p)return setTimeout(boot,600);ro=new ResizeObserver(()=>requestAnimationFrame(look));ro.observe(p);}
