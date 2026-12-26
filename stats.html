@@ -42,7 +42,7 @@ small{color:var(--muted)}
       <div class="row"><span>People</span><b id="appPeople">-</b></div></div>
   </div>
   <p style="margin-top:18px"><small>Website counts from 26 December 2026, app from 9 December 2026. Website = every phone, tablet or computer that opened any ZapWarp page, the online app too.
-  Someone with two devices or two browsers counts twice, and so does a browser whose data was cleared. Search robots don't count. App opens = every time the app opens; app people = different browsers.
+  Someone with two devices or two browsers counts twice, and so does a browser whose data was cleared. A device counts when somebody really uses the page (touch, scroll, mouse or keyboard), so robots that only load it don't count. App opens = every time the app opens; app people = different browsers.
   Online now = a ZapWarp tab open and on screen in the last minute. Last update: <span id="when">-</span></small></p>
 </div>
 <script src="gw-stats.js"></script>
@@ -62,7 +62,7 @@ async function refresh() {
   /* 9 Dec 2026 (owner): totals start again from here - before, the visitors were only the owner and his friends.
      The database keeps counting (it can only go up); the page shows what came after these numbers. */
   /* 26 Dec 2026 (owner): the website count starts again from here, now with each device counted once. */
-  const BASE = { sitePeople: 60, appVisits: 56, appPeople: 8 };
+  const BASE = { sitePeople: 84, appVisits: 56, appPeople: 8 };
   for (const k of ['sitePeople', 'appVisits', 'appPeople']) $(k).textContent = Math.max(0, (c[k] || 0) - BASE[k]).toLocaleString();
   $('onSite').textContent = await online('site'); $('onApp').textContent = await online('app');
   $('when').textContent = new Date().toLocaleTimeString();

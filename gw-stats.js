@@ -21,19 +21,22 @@
     add1('appVisits');
     try { if (!localStorage.getItem('gw-counted-app')) { localStorage.setItem('gw-counted-app', '1'); add1('appPeople'); } } catch {}
   }
-  /* The device count. The marker 'gw-device' is only "1": it is not an id and is never sent. It is set before sending, so two pages
-     opened together count once, and taken back if the number could not be saved, so the next page tries again. Not counted: search
-     robots and test browsers, pages loaded but never looked at, and browsers that can't remember the marker (they would count each time). */
-  const robot = navigator.webdriver || /bot\b|crawl|spider|slurp|headless|lighthouse|preview/i.test(navigator.userAgent);
-  const device = () => {
-    if (mine || robot || document.visibilityState !== 'visible') return;
-    document.removeEventListener('visibilitychange', device);
+  /* The device count. The marker 'gw-visitor' is only "1": it is not an id and is never sent. It is set before sending, so two pages
+     opened together count once, and taken back if the number could not be saved, so the next page tries again.
+     26 Dec 2026, later: a brand-new address is scanned by programs that look like normal browsers (24 "devices" in 3 hours, no app opened),
+     so a device counts only when somebody really touches, scrolls, moves the mouse or types. Also not counted: search robots, test
+     browsers, and browsers that can't remember the marker (they would count each time). */
+  const robot = navigator.webdriver || /bot\b|crawl|spider|slurp|headless|lighthouse/i.test(navigator.userAgent), HUMAN = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'];
+  const device = e => {
+    if (!e.isTrusted || document.visibilityState !== 'visible') return;
+    HUMAN.forEach(k => removeEventListener(k, device, true));
     try {
-      if (localStorage.getItem('gw-device')) return; localStorage.setItem('gw-device', '1'); if (localStorage.getItem('gw-device') !== '1') return;
-      send('counts/sitePeople', { '.sv': { increment: 1 } }).then(ok => { if (!ok) localStorage.removeItem('gw-device'); });
+      if (localStorage.getItem('gw-visitor')) return; localStorage.setItem('gw-visitor', '1'); if (localStorage.getItem('gw-visitor') !== '1') return;
+      localStorage.removeItem('gw-device');
+      send('counts/sitePeople', { '.sv': { increment: 1 } }).then(ok => { if (!ok) localStorage.removeItem('gw-visitor'); });
     } catch {}
   };
-  document.addEventListener('visibilitychange', device); device();
+  if (!mine && !robot) HUMAN.forEach(k => addEventListener(k, device, { capture: true, passive: true }));
   // "online now" = this tab is open and visible; a heartbeat every 30 s, gone when the tab closes
   const id = Math.random().toString(36).slice(2, 12), me = `online/${where}/${id}`;
   const beat = () => { if (document.visibilityState === 'visible') send(me, { '.sv': 'timestamp' }); };
