@@ -90,4 +90,9 @@
 #gwSpark3 .sp3-mx input.fader::-webkit-slider-thumb{width:17px;height:10px;border-radius:4px;background:#fff}
 #gwSpark3 .sp3-mx input.fader::-moz-range-thumb{width:17px;height:10px;border-radius:4px;background:#fff}
 #gwSpark3 .zs-ins{flex-wrap:nowrap!important}#gwSpark3 .zs-ins select{flex:1 1 0;min-width:0;width:auto!important;padding:0 6px}#gwSpark3 .zs-patr{flex-wrap:nowrap!important;gap:5px!important}#gwSpark3 .zs-patr .zs-sel{height:29px;flex:1 1 0;min-width:0}#gwSpark3 .zs-patr .zs-sel select{height:27px;width:100%;max-width:none;padding:0 5px}#gwSpark3 .zs-patr:empty{display:none}
-body:has(#gwSparkHost[data-big]) :is(#gwFileHint,.gw-file-hint){display:none!important}
+body:has(#gwSparkHost[data-big]) :is(.gwc-logo-tip){display:none!important}
+/* a short window scrolls instead of squeezing the studio over its status line */
+#gwSpark3[data-v=simple]{min-height:470px}#gwSpark3[data-v=easy]{min-height:560px}#gwSpark3[data-v=hands]{min-height:660px}#gwSpark3 .zs-v[data-v=hands]{min-height:620px}
+#gwSparkHost[data-w=n] #gwSpark3,#gwSparkHost.stack #gwSpark3[data-v=hands],#gwSparkHost:is([data-w=n],.stack) #gwSpark3 .zs-v[data-v=hands]{min-height:0;flex:none}#gwSparkHost[data-w=n] #gwSpark3 :is(#zsEdE,.zs-ed,.zs-roll,.zs-three),#gwSparkHost.stack #gwSpark3 .zs-three{flex:none}
+#gwSparkHost[data-w=n] #gwSpark3 :is(#zsEdE,#zsEdH){display:block}#gwSparkHost[data-w=n] #gwSpark3 .zs-strip .zs-parts button{font-size:0;padding:0}
+#gwSparkHost[data-w=m] #gwSpark3 .mini .sp3-mx{flex-basis:24px}#gwSparkHost[data-w=m] #gwSpark3 .sp3-mixer.mini{gap:3px}

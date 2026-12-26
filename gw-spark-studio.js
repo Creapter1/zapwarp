@@ -387,13 +387,17 @@
       if (k === 1) { if (b % 4 === 0) put({ s, k: 3, v: 0.6 }); if (b % 4 === 2) put({ s, k: 3, v: 0.45 }); if ((b === 4 || b === 12) && !N.some(x => x.k === 1 || x.k === 2)) put({ s, k: 1, v: 0.9 }); }
       if (k === 2) { if (b % 2 === 0) put({ s, k: 3, v: 0.6 }); if (b === 10) put({ s, k: 0, v: 0.85 }); if (b === 14) put({ s, k: 4, v: 0.6 }); if (N.some(x => x.s === s && x.k === 1)) put({ s, k: 2, v: 0.6 }); }
       if (k === 3) { if (b % 2) put({ s, k: 3, v: 0.4 }); if (b === 7 || b === 15) put({ s, k: 0, v: 0.75 }); if (b % 4 === 2) put({ s, k: 4, v: 0.45 }); if (roll) put({ s, k: 1, v: 0.55 + (s - T + 4) * 0.13 }); if (b === 4 || b === 12) put({ s, k: 2, v: 0.75 }); } }
-    else { if (k === 1) [4, 2].forEach(d => put({ s: T - d, k: 1, v: 0.7 })); if (k === 2) for (let d = 4; d > 0; d--) { put({ s: T - d, k: 1, v: 0.9 - d * 0.1 }); if (d % 2) put({ s: T - d, k: 0, v: 0.8 }); } if (k === 3) { for (let d = 8; d > 0; d--) put({ s: T - d, k: d % 3 ? 1 : 2, v: 1 - d * 0.06 }); put({ s: T - 1, k: 4, v: 0.9 }); } }
+    else { if (k === 1) [4, 2].forEach(d => put({ s: T - d, k: 1, v: 0.7 })); if (k === 2) for (let d = 4; d > 0; d--) { put({ s: T - d, k: 1, v: 0.9 - d * 0.1 }); if (d % 2) put({ s: T - d, k: 0, v: 0.8 }); } if (k === 3) { for (let d = 8; d > 0; d--) put({ s: T - d, k: d % 3 ? 1 : 2, v: 1 - d * 0.06 }); put({ s: T - 1, k: 4, v: 0.9 }); }
+      for (let d = 1; out.length === N.length && d <= T; d++) put({ s: T - d, k: 1, v: 0.6 }); }
+    if (base === 'drums') [[3, 3, 4], [6, 4, 8], [11, 0, 16], [1, 3, 4], [12, 2, 16]].forEach(([o, kind, every]) => { if (out.length === N.length) for (let q = o % every; q < T; q += every) put({ s: q, k: kind, v: 0.45 }); }); // a busy beat has these hits already: add small ones in between
+    else if (out.length === N.length && base !== 'fills') starts.forEach(q => { const x = S.find(y => y.s === q); put({ s: q, l: x.l, n: x.n + (x.n + 12 > t.hi ? -12 : 12), v: 0.5 }); });
     return out.sort((a, b) => a.s - b.s);
   }
   function thin(t, N, k) { // k = the level it is for (1 Mid, 0 Quiet): always some of the notes above, never none
     if (N.length < 2) return clone(N); let L; const T = steps();
     if (t.drum) L = t.id === 'fills' ? N.filter(x => (k ? x.s % 2 === 0 || x.s === T - 1 : x.s >= T - 2)) : N.filter(x => (k ? x.s % 2 === 0 && x.k !== 4 : (x.k === 0 && x.s % 8 === 0) || (x.k === 3 && x.s % 4 === 0) || (x.k < 3 && x.s % 16 === 0)));
     else { const S = [...new Set(N.map(x => x.s))], ch = N.length > S.length * 1.6; if (ch) L = S.flatMap(s => N.filter(x => x.s === s).sort((a, b) => a.n - b.n).slice(0, k ? 3 : 2)).filter(x => S.length < 3 || x.s % (k ? 4 : 8) === 0 || x.l >= 8); else L = N.filter(x => (k ? x.s % 4 === 0 || x.l >= 4 : x.s % 8 === 0 || x.l >= 8)); }
+    if (L.length < 2 && N.length > 3) { const S = [...new Set(N.map(x => x.s))].sort((a, b) => a - b); L = S.length > 3 ? N.filter(x => S.indexOf(x.s) % 2 === 0) : N.filter((x, i) => i % 2 === 0); } // off-beat music: every second one stays
     if (L.length === N.length && N.length > 2) L = N.filter((x, i) => i % (k ? 3 : 2) !== 1); return clone(L.length ? L : [N[0]]);
   }
   function makeLevels(all4) { // "Make all 4 levels for me" (down and up from the level you see) / "Build it up" (only up)
