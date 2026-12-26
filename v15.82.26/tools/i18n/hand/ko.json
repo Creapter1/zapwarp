@@ -1,0 +1,519 @@
+{
+"blocks": {
+"angle_costume": [
+"%1 을(를) 각도 %3 로 가장 가까운 %2 (으)로 바꾸기"
+],
+"behavior_change_attr": [
+"행동 속성 %1 을(를) %2 만큼 바꾸기"
+],
+"behavior_event_actor_name": [
+"부딪힌 배우 이름"
+],
+"behavior_event_tile": [
+"부딪힌 타일 번호"
+],
+"behavior_get_attr": [
+"행동 속성 %1"
+],
+"behavior_set_attr": [
+"행동 속성 %1 을(를) %2 (으)로 정하기"
+],
+"cam_change_x": [
+"카메라 x좌표를 %1 만큼 바꾸기"
+],
+"cam_change_y": [
+"카메라 y좌표를 %1 만큼 바꾸기"
+],
+"cam_change_zoom": [
+"카메라 확대를 %1 만큼 바꾸기"
+],
+"cam_dir": [
+"카메라 방향"
+],
+"cam_goto": [
+"카메라를 %1 (으)로 옮기기"
+],
+"cam_move": [
+"카메라를 %1 만큼 움직이기"
+],
+"cam_set_col": [
+"배경색을 %1 (으)로 정하기"
+],
+"cam_set_dir": [
+"카메라 방향을 %1 (으)로 정하기"
+],
+"cam_set_x": [
+"카메라 x좌표를 %1 (으)로 정하기"
+],
+"cam_set_xy": [
+"카메라를 x: %1 y: %2 (으)로 정하기"
+],
+"cam_set_y": [
+"카메라 y좌표를 %1 (으)로 정하기"
+],
+"cam_set_zoom": [
+"카메라 확대를 %1 % 로 정하기"
+],
+"cam_turn_ccw": [
+"카메라를 ↺ %1 도 돌기"
+],
+"cam_turn_cw": [
+"카메라를 ↻ %1 도 돌기"
+],
+"cam_x": [
+"카메라 x좌표"
+],
+"cam_y": [
+"카메라 y좌표"
+],
+"cam_zoom": [
+"카메라 확대"
+],
+"change_backdrop_color": [
+"무대 배경색을 %1 (으)로 정하기"
+],
+"current_time": [
+"현재 시각"
+],
+"ext_set_layer": [
+"%1 의 레이어를 %2 (으)로 정하기"
+],
+"key_sim": [
+"%1 키를 %2 초 동안 누르기 %3"
+],
+"phys_bounce": [
+"튕김 %1 정하기"
+],
+"phys_bounce_n": [
+"튕김을 %1 (으)로 정하기"
+],
+"phys_change_scroll": [
+"스크롤을 x: %1 y: %2 만큼 바꾸기"
+],
+"phys_change_vel": [
+"속도를 sx: %1 sy: %2 만큼 바꾸기"
+],
+"phys_density": [
+"밀도 %1 정하기"
+],
+"phys_density_n": [
+"밀도를 %1 (으)로 정하기"
+],
+"phys_disable": [
+"이 스프라이트의 물리 끄기"
+],
+"phys_enable": [
+"%1 에 켜기 모드 %2"
+],
+"phys_friction": [
+"마찰 %1 정하기"
+],
+"phys_friction_n": [
+"마찰을 %1 (으)로 정하기"
+],
+"phys_props": [
+"밀도 %1 거칠기 %2 튕김 %3 정하기"
+],
+"phys_push": [
+"힘 %1 (으)로 %2 방향으로 밀기"
+],
+"phys_set_fixed": [
+"고정 %1 정하기"
+],
+"phys_set_gravity": [
+"중력을 x: %1 y: %2 (으)로 정하기"
+],
+"phys_set_pos": [
+"x: %1 y: %2 (으)로 이동하기 %3"
+],
+"phys_set_scroll": [
+"스크롤을 x: %1 y: %2 (으)로 정하기"
+],
+"phys_set_spin": [
+"회전 속도를 %1 (으)로 정하기"
+],
+"phys_set_stage": [
+"무대 준비하기 %1"
+],
+"phys_set_tickrate": [
+"시뮬레이션 속도를 %1 /초 로 정하기"
+],
+"phys_set_vel": [
+"속도를 sx: %1 sy: %2 (으)로 정하기"
+],
+"phys_spin": [
+"힘 %1 (으)로 돌리기"
+],
+"phys_tick": [
+"시뮬레이션 한 단계 진행"
+],
+"rt_set_fps": [
+"프레임 속도를 %1 (으)로 정하기"
+],
+"rt_set_size": [
+"무대 크기를 너비: %1 높이: %2 (으)로 정하기"
+],
+"snd_loop": [
+"%1 을(를) %2 초부터 반복 재생하기"
+],
+"snd_stop_one": [
+"%1 소리 멈추기"
+],
+"snd_unloop": [
+"%1 반복 끝내기"
+],
+"tile_at": [
+"%1 행 %2 열의 타일 %3"
+],
+"tile_clear_layer": [
+"타일 지도 레이어 %1 지우기"
+],
+"tile_is_solid": [
+"%1 행 %2 열의 타일이 단단한가? %3"
+],
+"tile_set": [
+"%1 행 %2 열을 타일 %3 (으)로 정하기 %4"
+],
+"touching_tile": [
+"타일에 닿았는가?"
+]
+},
+"ui": {
+"+ New List": "+ 새 리스트",
+"+ New Variable": "+ 새 변수",
+"+ add": "+ 추가",
+"30 FPS (like Scratch)": "30 FPS (스크래치와 같아요)",
+"60 FPS (ZapWarp default)": "60 FPS (ZapWarp 기본값)",
+": tap squares.": ": 칸을 누르세요.",
+": tracks, a piano roll and a mixer.": ": 트랙, 피아노 롤, 믹서.",
+"</> Source & license": "</> 소스와 라이선스",
+"= highest number": "= 가장 큰 번호",
+"??? Still hidden": "??? 아직 숨어 있어요",
+"About": "정보",
+"About ZapWarp": "ZapWarp 정보",
+"About ZapWarp and the User Agreement": "ZapWarp와 사용자 약관 정보",
+"About gallery extensions, pictures and licenses": "갤러리 확장 기능, 그림, 라이선스에 대해",
+"Add a backdrop: hover for Paint / Upload": "배경 추가: 마우스를 올리면 그리기 / 업로드",
+"Add a sprite: hover for Paint / Upload": "스프라이트 추가: 마우스를 올리면 그리기 / 업로드",
+"Add another instrument that plays the same notes": "같은 음을 연주하는 악기 하나 더 추가",
+"Addons": "부가 기능",
+"Addons…": "부가 기능…",
+"Advanced": "고급",
+"Advanced settings": "고급 설정",
+"Advanced settings…": "고급 설정…",
+"All parts": "모든 파트",
+"All safety levels": "모든 안전 등급",
+"Animation: bones and frames for a vector costume": "애니메이션: 벡터 모양에 뼈와 프레임",
+"Answer clicks and keys at once": "클릭과 키에 동시에 반응하기",
+"Anthem": "찬가",
+"Anti-freeze for no-refresh blocks (warp timer)": "화면을 다시 그리지 않는 블록의 멈춤 방지 (warp timer)",
+"As fast as the screen": "화면만큼 빠르게",
+"As fast as the screen (no limit)": "화면만큼 빠르게 (제한 없음)",
+"Back": "뒤로",
+"Backing": "반주",
+"Backward": "뒤로 한 칸",
+"Basics: how ZapWarp works (1/5)": "기초: ZapWarp 사용법 (1/5)",
+"Bass": "베이스",
+"Bassoon": "바순",
+"Big map": "큰 지도",
+"Block Palette": "블록 팔레트",
+"Block counter": "블록 수",
+"Bounce": "튕기기",
+"Brush (B)": "붓 (B)",
+"Bug Hunter trophies": "버그 사냥꾼 트로피",
+"Calm motion": "차분한 움직임",
+"Cello": "첼로",
+"Centre": "가운데",
+"Choir": "합창",
+"Circle (C)": "원 (C)",
+"Clarinet": "클라리넷",
+"Clean Up": "정리하기",
+"Clean up: put all scripts in a neat column": "정리하기: 모든 스크립트를 한 줄로 가지런히",
+"Clear": "지우기",
+"Clear workspace": "코드 영역 비우기",
+"Clear: remove all notes of your melody": "지우기: 멜로디의 음을 모두 지워요",
+"Click a sound to edit it.": "소리를 클릭하면 편집할 수 있어요.",
+"Click the G for File: new, open, save…": "G를 클릭하면 파일: 새로 만들기, 열기, 저장…",
+"Climb": "오르기",
+"Clone counter": "복제본 수",
+"Cloud variables": "클라우드 변수",
+"Cloud variables: not connected (press Start)": "클라우드 변수: 연결 안 됨 (시작을 누르세요)",
+"Cloud variables…": "클라우드 변수…",
+"Code editor": "코드 편집기",
+"Colours and tool options": "색과 도구 옵션",
+"Connect now": "지금 연결",
+"Copy (Ctrl+C)": "복사 (Ctrl+C)",
+"Copy ZapWarp’s web address": "ZapWarp 웹 주소 복사",
+"Copy text": "글자 복사",
+"Costume editor": "모양 편집기",
+"Costume tools": "모양 도구",
+"Costumes for this sprite": "이 스프라이트의 모양",
+"Credits & licenses — who made what": "만든 사람과 라이선스: 누가 무엇을 만들었나",
+"Custom…": "사용자 지정…",
+"Dangerous": "위험",
+"Dark bounce": "어두운 튕기기",
+"Delete (Delete key)": "삭제 (Delete 키)",
+"Docs": "문서",
+"Download the project file": "프로젝트 파일 내려받기",
+"Draw and edit costumes": "모양을 그리고 편집하기",
+"Drawing tools": "그리기 도구",
+"Drop Here To Delete": "여기에 놓으면 삭제",
+"Drop or choose a newer ZapWarp HTML file": "더 새로운 ZapWarp HTML 파일을 놓거나 고르세요",
+"Drop the new ZapWarp .html file here": "새 ZapWarp .html 파일을 여기에 놓으세요",
+"Drums": "드럼",
+"Edit a sound: cut, trim, louder/softer, effects": "소리 편집: 자르기, 다듬기, 크게/작게, 효과",
+"Edit sound": "소리 편집",
+"Effect maker": "효과음 만들기",
+"Electric": "전기",
+"Electric Guitar": "일렉트릭 기타",
+"Electric Piano": "전자 피아노",
+"Eraser (E)": "지우개 (E)",
+"Extension library": "확장 기능 라이브러리",
+"Extensions": "확장 기능",
+"Falling star": "별똥별",
+"Fanfare": "팡파르",
+"Fast": "빠르게",
+"File menu": "파일 메뉴",
+"Fill (F)": "채우기 (F)",
+"Fill colour": "채우기 색",
+"Fills": "필인",
+"Find in scripts": "스크립트에서 찾기",
+"Fit": "맞추기",
+"Fit the stage to the space it has": "무대를 남은 공간에 맞추기",
+"Flute": "플루트",
+"Forward": "앞으로 한 칸",
+"Frame rate": "프레임 속도",
+"Front": "맨 앞",
+"Full screen": "전체 화면",
+"G-Spark AI: type what you want to make": "G-Spark AI: 만들고 싶은 것을 적어 보세요",
+"G-Spark’s sounds": "G-Spark의 소리",
+"Game volume": "게임 소리 크기",
+"Game volume: 100%. Click to turn the sound off": "게임 소리 크기: 100%. 클릭하면 소리를 꺼요",
+"Gamepad": "게임패드",
+"Gandi IDE gallery": "Gandi IDE 갤러리",
+"Graffy - click to say hi": "Graffy: 클릭해서 인사하기",
+"Group (Ctrl+G)": "그룹으로 묶기 (Ctrl+G)",
+"Guitar": "기타",
+"Help & info": "도움말과 정보",
+"Hide": "숨기기",
+"Hide the block list until I click a category": "범주를 클릭할 때까지 블록 목록 숨기기",
+"Hide the sprite": "스프라이트 숨기기",
+"Hint: Break ZapWarp itself, not just your game.": "힌트: 게임만이 아니라 ZapWarp 자체를 고장 내 보세요.",
+"Hint: Find a game that keeps hiccuping.": "힌트: 자꾸 끊기는 게임을 찾아보세요.",
+"Hint: Make ZapWarp stop answering for a second.": "힌트: ZapWarp가 1초 동안 응답하지 않게 해 보세요.",
+"Hint: Make a project crawl.": "힌트: 프로젝트를 아주 느리게 만들어 보세요.",
+"Hint: Make saving go wrong.": "힌트: 저장이 잘못되게 해 보세요.",
+"Hold notes": "음 길게 끌기",
+"Host this project on Wi-Fi…": "이 프로젝트를 Wi-Fi로 열기…",
+"Infinite clones": "복제본 무제한",
+"Instruments (up to 3):": "악기 (최대 3개):",
+"Keep on this computer": "이 컴퓨터에 보관",
+"Large": "크게",
+"Large stage": "큰 무대",
+"Late night": "늦은 밤",
+"Layout": "순서",
+"Limits & safety": "제한과 안전",
+"Line (L)": "선 (L)",
+"Line up": "정렬",
+"Lists": "리스트",
+"Load": "불러오기",
+"Load a project from the web": "웹에서 프로젝트 불러오기",
+"Load from Scratch…": "스크래치에서 불러오기…",
+"Load from your computer…": "내 컴퓨터에서 불러오기…",
+"Look like Scratch": "스크래치처럼 보이기",
+"Loop": "반복",
+"Loop maker": "루프 만들기",
+"Loop: play your melody again and again": "반복: 멜로디를 계속 다시 연주해요",
+"Lullaby": "자장가",
+"Main instrument": "주 악기",
+"Marimba": "마림바",
+"Max quality render (HQ)": "최고 화질 (HQ)",
+"Melody": "멜로디",
+"Melody grid: 8 notes by 16 steps": "멜로디 칸: 8음 × 16칸",
+"Moderate": "보통",
+"More tools": "도구 더 보기",
+"More: Instrument Playground": "더 보기: 악기 놀이터",
+"Mouse position": "마우스 위치",
+"Music Box": "오르골",
+"Mute and project volume": "음소거와 프로젝트 소리 크기",
+"Never use the cloud server (all projects)": "클라우드 서버 절대 쓰지 않기 (모든 프로젝트)",
+"New project": "새 프로젝트",
+"New window": "새 창",
+"Next": "다음",
+"No sounds yet": "아직 소리가 없어요",
+"Normal": "보통",
+"Normal stage size": "보통 무대 크기",
+"Number keys pick a sprite": "숫자 키로 스프라이트 고르기",
+"Off": "끔",
+"On": "켬",
+"Onion skin": "어니언 스킨",
+"Open GitHub to send": "GitHub를 열어 보내기",
+"Organ": "오르간",
+"Outline colour": "윤곽선 색",
+"Outline thickness in pixels": "윤곽선 두께 (픽셀)",
+"Outline width": "윤곽선 너비",
+"Parts": "파트",
+"Paste (Ctrl+V)": "붙여넣기 (Ctrl+V)",
+"Pause": "일시 정지",
+"Pause / Resume": "일시 정지 / 계속",
+"PenguinMod gallery": "PenguinMod 갤러리",
+"Performance": "성능",
+"Piano": "피아노",
+"Picture & helpers": "그림과 도우미",
+"Pizzicato": "피치카토",
+"Play them all": "모두 연주",
+"Play together": "함께 놀기",
+"Play your melody": "멜로디 연주하기",
+"Pop hook": "팝 훅",
+"Power lines": "전기 선",
+"Press P to pause": "P를 눌러 일시 정지",
+"Preview": "미리 보기",
+"Private display name": "비공개 표시 이름",
+"Project link or number": "프로젝트 링크나 번호",
+"Project title": "프로젝트 제목",
+"Project volume": "프로젝트 소리 크기",
+"Question & answer": "질문과 대답",
+"Recommended settings": "추천 설정",
+"Rectangle (R)": "사각형 (R)",
+"Redo (Ctrl+Shift+Z)": "다시 실행 (Ctrl+Shift+Z)",
+"Remove fencing": "가장자리 제한 없애기",
+"Remove miscellaneous limits": "다른 제한 없애기",
+"Report a bug": "버그 알리기",
+"Report a bug…": "버그 알리기…",
+"Report a problem…": "문제 알리기…",
+"Reset to recommended": "추천 설정으로 되돌리기",
+"Reset zoom": "확대/축소 초기화",
+"Reset zoom to 100%": "확대/축소를 100%로",
+"Reshape (A)": "모양 바꾸기 (A)",
+"Restore a previous version": "이전 버전으로 되돌리기",
+"Restore a previous version…": "이전 버전으로 되돌리기…",
+"Riff": "리프",
+"Runs scripts as fast as possible.": "스크립트를 최대한 빨리 실행해요.",
+"Safe": "안전",
+"Save as…": "다른 이름으로 저장…",
+"Save melody": "멜로디 저장",
+"Save the melody as a sound of this sprite": "멜로디를 이 스프라이트의 소리로 저장",
+"Saved": "저장됨",
+"Saxophone": "색소폰",
+"Search blocks to add here": "여기에 추가할 블록 찾기",
+"Search blocks to add…": "추가할 블록 찾기…",
+"Search blocks…": "블록 찾기…",
+"Search extensions": "확장 기능 찾기",
+"Search extensions…": "확장 기능 찾기…",
+"Search sprites": "스프라이트 찾기",
+"Search sprites…": "스프라이트 찾기…",
+"See exactly what will be shared": "무엇이 공유되는지 정확히 보기",
+"Select (S)": "선택 (S)",
+"Settings": "설정",
+"Share this project": "이 프로젝트 공유하기",
+"Share your project": "프로젝트를 공유하세요",
+"Show FPS on the stage": "무대에 FPS 보이기",
+"Show a grid": "격자 보이기",
+"Show extensions by safety level": "안전 등급별로 확장 기능 보기",
+"Show only drums instruments": "드럼 악기만 보기",
+"Show the sprite": "스프라이트 보이기",
+"Show this variable on the stage": "이 변수를 무대에 보이기",
+"Show “answer” on the stage": "무대에 \"대답\" 보이기",
+"Show “backdrop #” on the stage": "무대에 \"배경 번호\" 보이기",
+"Show “backdrop name” on the stage": "무대에 \"배경 이름\" 보이기",
+"Show “costume #” on the stage": "무대에 \"모양 번호\" 보이기",
+"Show “costume name” on the stage": "무대에 \"모양 이름\" 보이기",
+"Show “current” on the stage": "무대에 \"현재\" 보이기",
+"Show “days since 2000” on the stage": "무대에 \"2000년 이후 날짜 수\" 보이기",
+"Show “direction” on the stage": "무대에 \"방향\" 보이기",
+"Show “mouse x” on the stage": "무대에 \"마우스의 x좌표\" 보이기",
+"Show “mouse y” on the stage": "무대에 \"마우스의 y좌표\" 보이기",
+"Show “size” on the stage": "무대에 \"크기\" 보이기",
+"Show “timer” on the stage": "무대에 \"타이머\" 보이기",
+"Show “username” on the stage": "무대에 \"사용자 이름\" 보이기",
+"Show “volume” on the stage": "무대에 \"음량\" 보이기",
+"Show “x position” on the stage": "무대에 \"x좌표\" 보이기",
+"Show “y position” on the stage": "무대에 \"y좌표\" 보이기",
+"Simple": "간단",
+"Size in % (100 = normal size)": "크기 % (100 = 보통 크기)",
+"Slow": "느리게",
+"Small stage (more room for code)": "작은 무대 (코드 공간이 넓어져요)",
+"Smooth motion": "부드러운 움직임",
+"Snap shapes to the grid": "도형을 격자에 맞추기",
+"Song maker": "노래 만들기",
+"Song maker play line": "노래 만들기 재생선",
+"Sound editor": "소리 편집기",
+"Sound tools": "소리 도구",
+"Sounds for this sprite": "이 스프라이트의 소리",
+"Spark Studio - Melody": "Spark Studio - 멜로디",
+"Spark Studio help": "Spark Studio 도움말",
+"Spark Studio mode": "Spark Studio 모드",
+"Speed": "빠르기",
+"Speed of your melody": "멜로디 빠르기",
+"Sprite sounds": "스프라이트 소리",
+"Stage and Sprite panel": "무대와 스프라이트 패널",
+"Start": "시작",
+"Start (green flag)": "시작 (초록 깃발)",
+"Start from": "시작할 곳",
+"Start from a ready tune idea, then change it": "준비된 곡 아이디어로 시작해서 바꿔 보세요",
+"Steel Drum": "스틸 드럼",
+"Stop All Scripts": "모든 스크립트 멈추기",
+"Stop them all": "모두 멈추기",
+"Store these settings in this project": "이 설정을 이 프로젝트에 저장하기",
+"Synth Lead": "신스 리드",
+"Synth Pad": "신스 패드",
+"Synth lead": "신스 리드",
+"Tap a square, or start from an idea.": "칸을 누르거나 아이디어로 시작하세요.",
+"Text (T)": "글자 (T)",
+"Thanks": "고마워요",
+"The sprite name": "스프라이트 이름",
+"This project": "이 프로젝트",
+"Tiles": "타일",
+"Tiles needs an empty sprite": "타일에는 빈 스프라이트가 필요해요",
+"Tiles: only for an empty sprite (no costumes)": "타일: 빈 스프라이트에만 (모양 없음)",
+"Tone test": "소리 테스트",
+"Tools": "도구",
+"Trombone": "트롬본",
+"TurboWarp gallery": "TurboWarp 갤러리",
+"Tutorial: make a song": "튜토리얼: 노래 만들기",
+"Tutorial: the basics": "튜토리얼: 기초",
+"Tutorial: your first script": "튜토리얼: 첫 스크립트",
+"Type part of a sprite name to find it": "찾으려면 스프라이트 이름 일부를 입력하세요",
+"Undo (Ctrl+Z)": "실행 취소 (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "그룹 풀기 (Ctrl+Shift+G)",
+"Unverified": "확인 안 됨",
+"Unverified only": "확인 안 된 것만",
+"Update ZapWarp": "ZapWarp 업데이트",
+"Update ZapWarp…": "ZapWarp 업데이트…",
+"Use all in Song maker": "모두 노래 만들기에서 쓰기",
+"User Agreement": "사용자 약관",
+"Variable manager": "변수 관리자",
+"Vibraphone": "비브라폰",
+"Voice": "목소리",
+"Wave": "파도",
+"Welcome": "환영해요",
+"What can it do?": "무엇을 할 수 있나요?",
+"What is ZapWarp?": "ZapWarp는 무엇인가요?",
+"Why we made it": "만든 이유",
+"Wooden Flute": "나무 플루트",
+"Write your own music for the Song maker.": "노래 만들기에 쓸 나만의 음악을 만들어 보세요.",
+"Your project name - click to rename it": "프로젝트 이름: 클릭해서 이름 바꾸기",
+"Your sprites": "내 스프라이트",
+"Zoom": "확대/축소",
+"Zoom in": "확대",
+"Zoom out": "축소",
+"Zoom the code area": "코드 영역 확대/축소",
+"an idea…": "아이디어…",
+"can read personal information": "개인 정보를 읽을 수 있어요",
+"drag to change": "끌어서 바꾸기",
+"find on stage": "무대에서 찾기",
+"for G-Spark": "G-Spark용",
+"new folder…": "새 폴더…",
+"not checked by ZapWarp yet": "아직 ZapWarp가 확인하지 않음",
+"or click to choose it": "또는 클릭해서 고르기",
+"uses the internet": "인터넷을 써요",
+"works by itself": "저절로 작동해요",
+"x position (left - right)": "x좌표 (왼쪽 - 오른쪽)",
+"x: left (-240) to right (240). 0 is the middle": "x: 왼쪽(-240)부터 오른쪽(240)까지. 0이 가운데",
+"y position (down - up)": "y좌표 (아래 - 위)",
+"y: bottom (-180) to top (180). 0 is the middle": "y: 아래(-180)부터 위(180)까지. 0이 가운데",
+"● Moderate only": "● 보통만",
+"⚠ Dangerous only": "⚠ 위험만",
+"✓ Safe only": "✓ 안전만"
+}
+}
