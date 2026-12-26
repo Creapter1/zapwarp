@@ -25,7 +25,9 @@ body>header>a{font:700 21px/1 "Chakra Petch",system-ui,sans-serif}body>header .t
 .layout>aside a{color:#bdb5e6}.layout>aside a:hover{color:#fff}
 .layout>aside a[aria-current=page]{color:#2b1c00;background:#ffbf00;border-radius:5px;padding-left:9px;padding-right:9px}
 main h1,main h2,main h3{font-family:"Chakra Petch",system-ui,sans-serif}
-main h1{position:relative;display:table;background:#ffbf00;color:#2b1c00;font-size:clamp(28px,3.6vw,44px);padding:.42em .7em;border-radius:20px 20px 6px 6px;margin-bottom:28px}
+main h1{position:relative;display:table;background:#ffbf00;color:#2b1c00;font-size:clamp(28px,3.6vw,44px);padding:.42em .7em;border-radius:6px;margin:50px 0 28px}
+/* 26 Dec 2026: the title is a start block, with the app's power tower on it */
+main h1:before{content:"";position:absolute;left:8px;bottom:100%;width:86px;height:55px;background:url(tower.svg) 0 0/345px 55px no-repeat;animation:gwTowerDoc .36s steps(3) 10}@keyframes gwTowerDoc{from{background-position:-86.25px 0}to{background-position:-345px 0}}@media(prefers-reduced-motion:reduce){main h1:before{animation:none}}
 main h1:after{content:"";position:absolute;left:18px;top:100%;margin-top:-1px;width:27px;height:9px;background:#ffbf00;border-radius:0 0 2px 2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28);-webkit-mask:linear-gradient(90deg,#000 33.33%,transparent 0 66.66%,#000 0);mask:linear-gradient(90deg,#000 33.33%,transparent 0 66.66%,#000 0)}
 main h2{color:#fff;font-size:clamp(23px,2.4vw,30px);scroll-margin-top:16px}main h3{color:#d8ccff}
 main code,main kbd{background:#120e30}
