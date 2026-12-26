@@ -5088,7 +5088,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.28',label:'Beta v15.82.28',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.83.0',label:'Beta v15.83.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -9551,7 +9551,7 @@ window.GW_SONG_HOST = {
 };
 </script>
 <script src="gw-song-library.js?v=15774"></script>
-<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15828"></script>
+<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=158300"></script>
 <script id="gw-v1571-blocks">
 (() => {
   'use strict';
@@ -11558,6 +11558,7 @@ window.GW_SONG_HOST = {
       addVars(stage); if (!window.GW_VARS) sprites.forEach(addVars);
       (pj.monitors || []).forEach(m => { const n = m.params?.VARIABLE ?? m.params?.LIST; if (m.opcode === 'data_variable' && n in Engine.variables) Engine.variableVisible[n] = !!m.visible; if (m.opcode === 'data_listcontents' && n in Engine.lists) Engine.listVisible[n] = !!m.visible; });
       try { window.GW_MONITORS?.fromProject?.(pj.monitors || []); } catch (e) { console.warn('[G-Warp monitors]', e); }   // 8 Dec 2026: the saved boxes come back as they were (gw-monitors-js)
+      try { window.GW_SPARK_TAB?.fromProject?.(pj.gwSpark); } catch (e) { console.warn('[Spark Studio] open', e); }
       // backdrops
       const bds = [];
       const bdK = await Promise.all((stage.costumes || []).map(c => zip ? run(() => costumeFrom(zip, c, warn)) : null)); // v15.17.5: in parallel
@@ -11845,6 +11846,7 @@ window.GW_SONG_HOST = {
     const BK = (() => { try { return window.GW_BOOK?.saveOn?.() ? GW_BOOK.pack() : undefined; } catch (e) { console.warn('[Project Book] save', e); return undefined; } })();
     return {
       version: 12, format: 'gwarp-json-v15.8', gwarp: BUILD().version, title,
+      gwSpark: (() => { try { return window.GW_SPARK_TAB?.toProject?.(); } catch (e) { return undefined; } })(), // 26 Dec 2026: Spark Studio's music
       variables: window.GW_VARS ? GW_VARS.globals() : Engine.variables, variableVisible: Engine.variableVisible, lists: window.GW_VARS ? GW_VARS.globalLists() : Engine.lists, listVisible: Engine.listVisible, backdrops: Engine.backdrops, activeBackdrop: Engine.activeBackdrop,
       sprites: Engine.sprites.filter(s => !s.isClone).map(s => ({
         name: s.name, x: s.x, y: s.y, size: s.size, direction: s.direction, visible: s.visible, activeCostume: s.activeCostume, volume: s.volume,
@@ -11876,6 +11878,7 @@ window.GW_SONG_HOST = {
       agreed.clear();
       try {
         const data = JSON.parse(await file.text());
+        try { window.GW_SPARK_TAB?.fromProject?.(data.gwSpark); } catch (e) { console.warn('[Spark Studio] open', e); }
         const non = Engine.sprites.filter(s => !s.isClone), LZ = window.GW_V1580_SB3?.bgDraw, lazy = [], jobs = [];
         for (let i = 0; i < non.length; i++) {
           const src = data.sprites?.[i], s = non[i]; if (!src) continue;
@@ -12839,6 +12842,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const extensionURLs = {}; extIds.forEach(id => { if (knownURLs[id]) extensionURLs[id] = knownURLs[id]; });
     try { const tc = window.GW_PROJECT_SETTINGS?.comment?.(); const st = targets.find(t => t.isStage); if (st) { st.comments = Object.fromEntries(Object.entries(st.comments || {}).filter(([, c]) => !/_twconfig_/.test(c?.text || ''))); if (tc) st.comments['gwTwConfig'] = tc; } } catch (e) {} // Dec 7: settings stored in the project, the TurboWarp way
     const pj = { targets, monitors, extensions: extIds, ...(Object.keys(extensionURLs).length ? { extensionURLs } : {}), meta: { semver: '3.0.0', vm: '0.2.0', agent: 'G-Warp ' + (window.GW_BUILD?.label || '') } };
+    try { const w = window.GW_SPARK_TAB?.toProject?.(); if (w) pj.gwSpark = w; } catch (e) { console.warn('[Spark Studio] save', e); } // 26 Dec 2026: your Spark Studio music (tracks, 4 levels, the song) is saved in the project; Scratch ignores it
     const late = typeof opts.lateExtra === 'function' ? ((await opts.lateExtra({ srcAssets, assets, md5, fromDataUrl })) || []) : []; // 2 Dec: files made once the pictures and sounds are written
     const blob = await zipDeflate([{ name: 'project.json', data: new TextEncoder().encode(JSON.stringify(pj)) }, ...files, ...(opts.extraFiles || []), ...late]); // v15.23.0: compressed
     const title = (document.getElementById('projectTitle')?.value || 'ZapWarp project').replace(/[^a-z0-9_ -]+/gi, '_');
@@ -25924,174 +25928,6 @@ body.gw-calm .gw-pl-w .core{animation:none}
   window.GW_MOTION = { setCalm, isCalm: () => document.body.classList.contains('gw-calm'), dots: () => dots.filter(d => d.classList.contains('on')).length, current };
 })();
 </script>
-<style id="gw-v1554-create-melody-css">
-#gwCreateMelody{background:#141425;border:1px solid #2a2a48;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px;color:#ececf6}
-#gwCreateMelody .gwcm-head{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between}
-#gwCreateMelody .gwcm-title{font-size:15px;font-weight:800}
-#gwCreateMelody .gwcm-sub{font-size:12px;color:#a3a3c2;max-width:620px}
-#gwCreateMelody .gwcm-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#gwCreateMelody button,#gwCreateMelody select{background:#1b1b31;color:#ececf6;border:1px solid #2a2a48;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
-#gwCreateMelody button:hover{border-color:#8b5cf6}
-#gwCreateMelody button.gwcm-go{border-color:#4ade80;color:#4ade80;font-weight:800}
-#gwCreateMelody button.gwcm-use{background:#8b5cf6;border-color:#8b5cf6;color:#fff;font-weight:800}
-#gwCreateMelody button[aria-pressed="true"]{background:#2a1f4d;border-color:#a855f7}
-#gwCreateMelody .gwcm-gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-#gwCreateMelody .gwcm-grid{display:grid;grid-template-columns:52px repeat(16,minmax(22px,1fr));gap:3px;min-width:470px}
-#gwCreateMelody .gwcm-lab{font-size:11px;color:#a3a3c2;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-weight:700}
-#gwCreateMelody .gwcm-cell{height:22px;border-radius:5px;background:#1b1b31;border:1px solid #23233d;padding:0;cursor:pointer}
-#gwCreateMelody .gwcm-cell.bar{margin-left:3px}
-#gwCreateMelody .gwcm-cell.beat{background:#202039}
-#gwCreateMelody .gwcm-cell.on{background:#8b5cf6;border-color:#c4b5fd}
-#gwCreateMelody .gwcm-cell.hold{background:#5b3fa8;border-color:#7c5cd6}
-#gwCreateMelody .gwcm-cell.now{outline:2px solid #4ade80;outline-offset:-1px}
-#gwCreateMelody .gwcm-saved{display:flex;flex-wrap:wrap;gap:6px}
-#gwCreateMelody .gwcm-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #2a2a48;border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;background:#1b1b31}
-#gwCreateMelody .gwcm-chip button{border:0;background:transparent;padding:3px 6px;border-radius:999px}
-#gwCreateMelody .gwcm-chip.active{border-color:#4ade80}
-#gwCreateMelody .gwcm-status{font-size:12px;color:#facc15;min-height:1.3em}
-</style>
-<script id="gw-v1554-create-melody">
-/* G-Warp Beta v15.54.0 - CREATE MELODY zone (owner's TODO, 2026-10-21: "add a Create Melody zone in the instrument section,
-   connected to Song maker"). In Sounds -> Instruments: draw a 2-bar tune on a grid (do re mi ... do), hear it with ANY instrument you
-   picked above (change the instrument, the tune stays), start from 8 different melody ideas, save your melodies, and press
-   "Use in Song maker" - the Song maker then plays YOUR tune (Tune: My melody) in the song's key and mood, with your instrument.
-   Additive: nothing old is changed; the Song maker's own tunes (Mix / Classic / Fresh) are untouched. */
-(() => {
-  'use strict';
-  const COLS = 16, ROWS = 8, KEY = 'gwarp-my-melodies';
-  const NAMES = ['Do', 'Re', 'Mi', 'Fa', 'So', 'La', 'Ti', 'Do↑'], MAJOR = [0, 2, 4, 5, 7, 9, 11, 12];
-  // 8 melody ideas, all different in rhythm AND shape: [column, note (0-7), length in columns]
-  const IDEAS = {
-    climb: ['Climb', [[0, 0, 1], [1, 1, 1], [2, 2, 2], [4, 3, 1], [5, 4, 1], [6, 5, 2], [8, 4, 1], [9, 5, 1], [10, 6, 2], [12, 7, 4]]],
-    bounce: ['Bounce', [[0, 0, 1], [1, 4, 1], [2, 2, 1], [3, 4, 1], [4, 0, 1], [5, 4, 1], [6, 2, 1], [7, 4, 1], [8, 1, 1], [9, 4, 1], [10, 3, 1], [11, 4, 1], [12, 2, 2], [14, 0, 2]]],
-    call: ['Question & answer', [[0, 2, 1], [1, 3, 1], [2, 4, 2], [4, 5, 3], [8, 4, 1], [9, 3, 1], [10, 2, 2], [12, 0, 4]]],
-    fanfare: ['Fanfare', [[0, 0, 1], [1, 0, 1], [2, 0, 1], [3, 4, 3], [7, 2, 1], [8, 4, 1], [9, 4, 1], [10, 4, 1], [11, 7, 5]]],
-    wave: ['Wave', [[0, 2, 1], [1, 3, 1], [2, 4, 1], [3, 5, 1], [4, 4, 1], [5, 3, 1], [6, 2, 1], [7, 1, 1], [8, 2, 1], [9, 3, 1], [10, 4, 1], [11, 6, 1], [12, 5, 2], [14, 4, 2]]],
-    lullaby: ['Lullaby', [[0, 4, 3], [3, 2, 1], [4, 3, 2], [6, 2, 2], [8, 1, 3], [11, 0, 1], [12, 0, 4]]],
-    riff: ['Riff', [[0, 0, 1], [2, 0, 1], [3, 2, 1], [5, 3, 1], [6, 2, 2], [8, 0, 1], [10, 0, 1], [11, 5, 1], [13, 4, 1], [14, 2, 2]]],
-    star: ['Falling star', [[0, 7, 2], [2, 6, 1], [3, 5, 1], [4, 4, 2], [6, 2, 1], [7, 3, 1], [8, 4, 3], [11, 2, 1], [12, 1, 1], [13, 0, 3]]],
-    // v15.70.7 (owner: "teen / adult music, more melody"): five hooks with off-beat rhythm, the way pop, trap and synth tunes are written. Added, nothing replaced.
-    hook: ['Pop hook', [[0, 4, 1], [1, 4, 1], [3, 5, 1], [4, 4, 2], [6, 2, 2], [8, 4, 1], [9, 4, 1], [11, 5, 1], [12, 7, 2], [14, 4, 2]]],
-    dark: ['Dark bounce', [[0, 5, 1], [2, 5, 1], [3, 7, 1], [5, 6, 1], [6, 5, 2], [8, 5, 1], [10, 5, 1], [11, 4, 1], [13, 2, 1], [14, 5, 2]]],
-    synth: ['Synth lead', [[0, 5, 2], [2, 7, 1], [3, 6, 1], [4, 5, 2], [6, 4, 2], [8, 2, 2], [10, 4, 1], [11, 5, 1], [12, 6, 2], [14, 5, 2]]],
-    night: ['Late night', [[0, 2, 3], [3, 4, 1], [4, 5, 4], [8, 4, 3], [11, 2, 1], [12, 1, 4]]],
-    anthem: ['Anthem', [[0, 0, 2], [2, 4, 2], [4, 5, 3], [7, 4, 1], [8, 3, 2], [10, 4, 2], [12, 7, 4]]]
-  };
-  const by = id => document.getElementById(id);
-  const st = { notes: new Map(), hold: false, loop: true, bpm: 112, timer: 0, playing: false, active: -1 };
-  const IS = () => window.GW_INSTRUMENT_STUDIO, SA = () => window.GW_SONG_ARRANGER;
-  const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-  const store = list => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 24))); } catch (e) {} };
-  const say = m => { const e = by('gwcmStatus'); if (e) e.textContent = m; };
-  const instName = () => { try { const n = IS()?.currentInstrument?.(); if (n) return n; } catch (e) {} return document.querySelector('#gwInstPicks .gw-inst-pick[aria-pressed="true"] strong')?.textContent || 'Piano'; };
-  // a note lasts until the next one (Hold) or its own length
-  function list() {
-    const cols = [...st.notes.keys()].sort((a, b) => a - b);
-    return cols.map((c, i) => { const n = st.notes.get(c), next = i + 1 < cols.length ? cols[i + 1] : COLS; return { col: c, deg: n.deg, chord: n.chord || [n.deg], len: Math.max(1, Math.min(st.hold ? next - c : n.len, next - c)) }; });
-  }
-  function draw() {
-    const g = by('gwcmGrid'); if (!g) return;
-    const L = list(), held = new Set(); L.forEach(n => n.chord.forEach(d => { for (let k = 1; k < n.len; k++) held.add((n.col + k) + ':' + d); }));
-    g.querySelectorAll('.gwcm-cell').forEach(c => {
-      const col = +c.dataset.col, deg = +c.dataset.deg, n = st.notes.get(col);
-      const onIt = !!n && (n.chord || [n.deg]).includes(deg); c.classList.toggle('on', onIt); c.classList.toggle('hold', !onIt && held.has(col + ':' + deg));
-      c.classList.toggle('now', col === st.active);
-      c.setAttribute('aria-pressed', String(onIt));
-    });
-  }
-  function build() {
-    const studio = by('gwInstrumentStudio'); if (!studio || by('gwCreateMelody')) return !!by('gwCreateMelody');
-    const box = document.createElement('div'); box.id = 'gwCreateMelody'; box.setAttribute('aria-label', 'Spark Studio - Melody');   /* (2 Nov, to-do M5): new name, ids stay */
-    box.innerHTML = `<div class="gwcm-head"><div><div class="gwcm-title"><i class="fa-solid fa-music" aria-hidden="true"></i> Melody</div>
-      <div class="gwcm-sub">Tap the squares to write your own tune (2 bars). Pick up to 3 instruments below - the tune stays when you change them. Then use it in the Song maker.</div></div>
-      <div class="gwcm-row"><label style="font-size:12px;color:#a3a3c2">Start from <select id="gwcmIdea"><option value="">an idea…</option>${Object.entries(IDEAS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label></div></div>
-      <div class="gwcm-gridwrap"><div class="gwcm-grid" id="gwcmGrid" role="grid" aria-label="Melody grid: 8 notes by 16 steps"></div></div>
-      <div class="gwcm-row">
-        <button type="button" class="gwcm-go" id="gwcmPlay"><i class="fa-solid fa-play" aria-hidden="true"></i> Play</button><button type="button" id="gwcmStop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop</button>
-        <button type="button" id="gwcmHold" aria-pressed="false" title="On: every note lasts until the next one (smooth). Off: short notes."><i class="fa-solid fa-wave-square" aria-hidden="true"></i> Hold notes</button>
-        <button type="button" id="gwcmLoop" aria-pressed="true"><i class="fa-solid fa-repeat" aria-hidden="true"></i> Loop</button>
-        <label style="font-size:12px;color:#a3a3c2">Speed <select id="gwcmBpm"><option value="84">Slow</option><option value="112" selected>Normal</option><option value="140">Fast</option></select></label>
-        <button type="button" id="gwcmShift" title="Move the whole tune one note up" aria-label="Tune up"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button><button type="button" id="gwcmShiftDn" title="Move the whole tune one note down" aria-label="Tune down"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
-        <button type="button" id="gwcmClear"><i class="fa-solid fa-broom" aria-hidden="true"></i> Clear</button>
-      </div>
-      <div class="gwcm-row">
-        <button type="button" id="gwcmSave"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save melody</button>
-        <button type="button" class="gwcm-use" id="gwcmUse" title="The Song maker plays this tune (Tune: My melody) in the song's key, with your instrument."><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Use in Song maker</button>
-        <label style="font-size:12px;color:#a3a3c2"><input type="checkbox" id="gwcmUseInst" checked> with this instrument</label>
-      </div>
-      <div class="gwcm-saved" id="gwcmSaved" aria-label="Saved melodies"></div>
-      <div class="gwcm-status" id="gwcmStatus" role="status" aria-live="polite">Tap a square, or start from an idea.</div>`;
-    const wb = by('gwInstWorkbench'); (wb && wb.parentNode === studio) ? wb.after(box) : studio.appendChild(box);
-    const g = by('gwcmGrid');
-    for (let r = ROWS - 1; r >= 0; r--) {
-      const lab = document.createElement('div'); lab.className = 'gwcm-lab'; lab.textContent = NAMES[r]; g.appendChild(lab);
-      for (let c = 0; c < COLS; c++) {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'gwcm-cell' + (c % 8 === 0 && c ? ' bar' : '') + (c % 2 === 0 ? ' beat' : '');
-        b.dataset.col = c; b.dataset.deg = r; b.setAttribute('aria-label', NAMES[r] + ', step ' + (c + 1));
-        b.onclick = () => { const n = st.notes.get(c), ch = n ? (n.chord || [n.deg]) : []; /* 2 Nov: up to 4 notes in one step = a chord */
-          if (ch.includes(r)) { const k = ch.filter(d => d !== r); if (k.length) st.notes.set(c, { deg: k[0], chord: k, len: n.len }); else st.notes.delete(c); }
-          else if (ch.length >= 4) { say('Up to 4 notes in one step (a chord). Tap one to take it out first.'); return; }
-          else { const k = ch.concat(r).sort((a, b) => a - b); st.notes.set(c, { deg: k[0], chord: k, len: n?.len || 1 }); tap(r); } draw(); };
-        g.appendChild(b);
-      }
-    }
-    by('gwcmIdea').onchange = e => { const v = IDEAS[e.target.value]; if (!v) return; st.notes.clear(); v[1].forEach(([c, d, l]) => st.notes.set(c, { deg: d, len: l })); draw(); say(v[0] + ' - change any square to make it yours.'); e.target.value = ''; if (st.playing) { stop(); play(); } };
-    by('gwcmPlay').onclick = play; by('gwcmStop').onclick = () => { stop(); say('Stopped.'); };
-    by('gwcmHold').onclick = e => { st.hold = !st.hold; e.currentTarget.setAttribute('aria-pressed', String(st.hold)); draw(); };
-    by('gwcmLoop').onclick = e => { st.loop = !st.loop; e.currentTarget.setAttribute('aria-pressed', String(st.loop)); };
-    by('gwcmBpm').onchange = e => { st.bpm = +e.target.value || 112; };
-    const shift = d => { const m = new Map(); for (const [c, n] of st.notes) { const k = [...new Set((n.chord || [n.deg]).map(x => Math.max(0, Math.min(ROWS - 1, x + d))))]; m.set(c, { ...n, deg: k[0], chord: k }); } st.notes = m; draw(); };
-    by('gwcmShift').onclick = () => shift(1); by('gwcmShiftDn').onclick = () => shift(-1);
-    by('gwcmClear').onclick = () => { st.notes.clear(); draw(); say('Cleared.'); };
-    by('gwcmSave').onclick = save; by('gwcmUse').onclick = use;
-    renderSaved(); draw(); return true;
-  }
-  function midiOf(deg) { const low = +(by('gwInstRange')?.value || 48); return low + 12 + MAJOR[deg]; }
-  function tap(deg) { try { IS()?.playInstrumentNote?.(midiOf(deg), 0.35, 0.85); } catch (e) {} }
-  function play() {
-    stop(); if (!st.notes.size) { say('Tap some squares first (or pick an idea).'); return; }
-    const is = IS(); if (!is?.playInstrumentNote) { say('The instruments are still loading - try again in a second.'); return; }
-    st.playing = true; const name = instName(); let col = 0; const L = () => list();
-    const step = () => {
-      if (!st.playing) return; const eighth = 60 / st.bpm / 2, n = L().find(x => x.col === col);
-      if (n) n.chord.forEach(d => { const ins = window.GW_SPARK_INST?.('melody') || [instName()]; ins.forEach(nm => { try { is.playInstrumentNote(midiOf(d), Math.max(0.12, n.len * eighth * 0.92), (n.chord.length > 1 ? 0.6 : 0.85) / Math.sqrt(ins.length), null, nm); } catch (e) {} }); }); /* 4 Nov: up to 3 instruments */
-      st.active = col; draw(); col++;
-      if (col >= COLS) { if (!st.loop) { st.timer = setTimeout(() => { stop(); say('Done. Press Play again, or Use in Song maker.'); }, eighth * 1000); return; } col = 0; }
-      st.timer = setTimeout(step, eighth * 1000);
-    };
-    say('Playing with ' + name + '…'); step();
-  }
-  function stop() { st.playing = false; clearTimeout(st.timer); st.active = -1; draw(); }
-  function toSong() { return list().flatMap(n => n.chord.map(d => ({ step: n.col * 2, len: n.len * 2, deg: d }))); }
-  function renderSaved() {
-    const box = by('gwcmSaved'); if (!box) return; box.innerHTML = '';
-    load().forEach((m, i) => {
-      const chip = document.createElement('span'); chip.className = 'gwcm-chip';
-      const open = document.createElement('button'); open.type = 'button'; open.textContent = m.name; open.title = 'Open this melody';
-      open.onclick = () => { st.notes = new Map((m.notes || []).map(n => [n.col, { deg: n.deg, chord: n.chord || [n.deg], len: n.len }])); st.hold = !!m.hold; by('gwcmHold')?.setAttribute('aria-pressed', String(st.hold)); draw(); say('Opened “' + m.name + '”.'); };
-      const del = document.createElement('button'); del.type = 'button'; del.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'; /* 9 Dec (polish): FA xmark */ del.title = 'Remove ' + m.name; del.setAttribute('aria-label', 'Remove ' + m.name);
-      del.onclick = () => { const l = load(); l.splice(i, 1); store(l); renderSaved(); say('Removed.'); };
-      chip.append(open, del); box.appendChild(chip);
-    });
-  }
-  function save() {
-    if (!st.notes.size) { say('Nothing to save yet.'); return; }
-    const l = load(), used = new Set(l.map(m => m.name)); let k = l.length + 1; while (used.has('My melody ' + k)) k++;
-    l.unshift({ name: 'My melody ' + k, inst: instName(), hold: st.hold, notes: [...st.notes].map(([col, n]) => ({ col, deg: n.deg, chord: n.chord || [n.deg], len: n.len })) }); store(l); renderSaved();
-    say('Saved as “My melody ' + k + '” (on this computer).');
-  }
-  function use() {
-    const sa = SA(); if (!st.notes.size) { say('Make a melody first.'); return; } if (!sa?.setMyMelody) { say('The Song maker is not ready yet.'); return; }
-    stop(); const inst = by('gwcmUseInst')?.checked ? ((window.GW_SPARK_INST?.('melody') || [])[0] || instName()) : null; sa.setMyMelody(toSong(), inst); /* 9 Nov: the melody's own instrument (the playground moved to the + tab) */
-    try { window.GW_V1570_STUDIO?.showPane?.('song'); } catch (e) {}
-    say('The Song maker now plays your melody' + (inst ? ' with ' + inst : '') + '. (Tune: My melody)');
-    try { window.GW?.toast?.('Song maker: your melody is in'); } catch (e) {}
-  }
-  window.GW_CREATE_MELODY = { ideas: IDEAS, state: st, build, play, stop, use, save, notes: list, toSong, set(notes) { st.notes = new Map(notes.map(n => [n.col, { deg: n.deg, len: n.len || 1 }])); draw(); } };
-  let tries = 0; const t = setInterval(() => { if (build() || ++tries > 240) clearInterval(t); }, 500);
-  setInterval(() => { if (!by('gwCreateMelody') && by('gwInstrumentStudio')) build(); }, 3000); // the studio can be rebuilt later
-})();
-</script>
 <style id="gw-v1555-gspark-bar-css">
 /* the old GWrap AI rail button + palette section are hidden (owner: "too many icons"); feature switch gsparkBar brings them back */
 body.gw-sparkbar .cat-btn[data-cat="gwrap"], body.gw-sparkbar #sec-gwrap { display: none !important; }
@@ -26873,7 +26709,7 @@ window.GW_SELECT_SEARCH={open,close};})();
 #gwAnimPane > #gw18Anim{position:absolute !important;inset:0 !important;z-index:5 !important;border-radius:14px}</style>
 <script id="gw-cs-tooltips">/* (2 Nov, owner: "when you hover over things it should tell you what it does"). Hover text for every control
    that had none (Animation, Costumes, Sounds, sprite/stage). Only fills in MISSING tooltips; never changes existing ones. */
-(()=>{const T={"#gw18AnimSel": "Pick which animation of this sprite you are editing (walk, wave…)", "#gw18New": "Make a new animation for this sprite", "#gw18Fps": "Frames per second: how fast the animation plays (8 = calm, 12 = smooth, 24 = very fast)", "#gw18OnionOn": "Onion skin: show the frame before as a see-through ghost, so the next pose is easy to line up", "#gw18Loop": "Loop: play the animation again and again", "#gw18Auto": "Attach every shape to the bone that is closest to it", "#gw18DelBone": "Delete the chosen bone (the bones hanging from it go too)", "#gwCosName": "The costume name. Blocks use this name (\"switch costume to …\")", "#gwVectorStrokeWidthV15": "Outline thickness in pixels", "#gw154StageReset": "Fit the stage to the space it has", "#gw154AddBackdrop": "Add a backdrop (the picture behind all sprites)", "#propName": "The sprite name", "#propX": "x: left (-240) to right (240). 0 is the middle", "#propY": "y: bottom (-180) to top (180). 0 is the middle", "#propSize": "Size in % (100 = normal size)", "#propDirection": "Direction it points: 90 = right, -90 = left, 0 = up, 180 = down", "#propVisible": "Show or hide this sprite on the stage", "#projectTitle": "Your project name - click to rename it", "#gwCleanBlocksV15": "Clean up: put all scripts in a neat column", "#gwSndTab-edit": "Edit a sound: cut, trim, louder/softer, effects", "#gwSndTab-instruments": "Spark Studio: write your own melody, backing, bass and drums (Simple or Advanced)", "#gwSndTab-loop": "Loop maker: turn a song or beat into a sound that repeats", "#gwSndTab-song": "Song maker: make a whole song from parts (melody, backing, bass, drums, fills)", "#gwSndTab-tone": "Tone test: hear a pure tone (check your speakers / headphones)", "#gwInstRange": "Which notes the piano shows: low, middle or high", "#gwInstChord": "Play a chord (three notes together) with this instrument", "#gwInstArp": "Play an arpeggio (chord notes one after another)", "#gwInstStop": "Stop all sound", "#gwPatchBrightness": "Brightness: low = soft and dark, high = bright and sharp", "#gwPatchAttack": "Attack: how fast the note starts (low = hits hard, high = fades in)", "#gwPatchRelease": "Release: how long the note rings after you let go", "#gwPatchEcho": "Echo: how much the sound repeats like in a big room", "#gwPatchVolume": "Volume of this instrument", "#gwInstRandomize": "Surprise me: random instrument settings to try", "#gwInstAddSound": "Add the note you played as a sound of this sprite", "#gwcmIdea": "Start from a ready tune idea, then change it", "#gwcmBpm": "Speed of your melody", "#gwcmClear": "Clear: remove all notes of your melody", "#gwcmLoop": "Loop: play your melody again and again", "#gwcmPlay": "Play your melody", "#gwcmStop": "Stop", "#gwcmSave": "Save the melody as a sound of this sprite", "#gwcmUseInst": "Play the melody with the instrument picked above", "#gw8LoopFade": "Fade: smooth the end of the loop so it does not click (milliseconds)", "#gw8LoopPlay": "Play the loop", "#gw8LoopSave": "Save the loop as a sound of this sprite", "#gw8LoopScript": "Also add a script that plays the loop forever", "#gw8LoopSource": "What the loop is made from", "#gwArrBpm": "Song speed (beats per minute)", "#gwArrDownload": "Download the song as a WAV file", "#gwArrGenerate": "Make a new song with these settings", "#gwArrGenre": "Music style", "#gwArrLen": "How long the song is", "#gwArrMode": "Major = happy sounding, minor = sad / serious sounding", "#gwArrMood": "The feeling of the song", "#gwArrPlay": "Play the song from the start", "#gwArrRoot": "Key of the song (the home note)", "#gwArrSave": "Save the song as a sound of this sprite", "#gwArrShift": "Key change: the last part goes up a little, like real songs", "#gwArrStop": "Stop the song", "#gwArrSurprise": "Surprise me: a random style, mood and theme", "#gwArrTheme": "What the song is for (game, video…)", "#gwArrVol": "Song volume", "#gwGenAddSprite": "Add the generated mix as a sound of this sprite", "#gwGenBars": "How many bars each part has", "#gwGenChain": "The order of the parts (intro, A, B, bridge, outro)", "#gwGenGenerate": "Make the chain of parts", "#gwGenPlay": "Play the chain", "#gwGenScale": "Which notes the music uses (major, minor…)", "#gwGenSeed": "Seed: the same number always makes the same music", "#gwGenStop": "Stop", "#gwGenToggle": "Show / hide the advanced music generator", "#gwGenVariation": "Variation: how different each part is", "#gwGenExportStems": "Also save each instrument as its own sound", "#gwGenFilterSweep": "Filter sweep: the sound slowly opens up and closes"};
+(()=>{const T={"#gw18AnimSel": "Pick which animation of this sprite you are editing (walk, wave…)", "#gw18New": "Make a new animation for this sprite", "#gw18Fps": "Frames per second: how fast the animation plays (8 = calm, 12 = smooth, 24 = very fast)", "#gw18OnionOn": "Onion skin: show the frame before as a see-through ghost, so the next pose is easy to line up", "#gw18Loop": "Loop: play the animation again and again", "#gw18Auto": "Attach every shape to the bone that is closest to it", "#gw18DelBone": "Delete the chosen bone (the bones hanging from it go too)", "#gwCosName": "The costume name. Blocks use this name (\"switch costume to …\")", "#gwVectorStrokeWidthV15": "Outline thickness in pixels", "#gw154StageReset": "Fit the stage to the space it has", "#gw154AddBackdrop": "Add a backdrop (the picture behind all sprites)", "#propName": "The sprite name", "#propX": "x: left (-240) to right (240). 0 is the middle", "#propY": "y: bottom (-180) to top (180). 0 is the middle", "#propSize": "Size in % (100 = normal size)", "#propDirection": "Direction it points: 90 = right, -90 = left, 0 = up, 180 = down", "#propVisible": "Show or hide this sprite on the stage", "#projectTitle": "Your project name - click to rename it", "#gwCleanBlocksV15": "Clean up: put all scripts in a neat column", "#gwSndTab-edit": "Edit a sound: cut, trim, louder/softer, effects", "#gwSndTab-instruments": "Spark Studio: write your own melody, backing, bass and drums (Simple or Advanced)", "#gwSndTab-loop": "Loop maker: turn a song or beat into a sound that repeats", "#gwSndTab-song": "Song maker: make a whole song from parts (melody, backing, bass, drums, fills)", "#gwSndTab-tone": "Tone test: hear a pure tone (check your speakers / headphones)", "#gwInstRange": "Which notes the piano shows: low, middle or high", "#gwInstChord": "Play a chord (three notes together) with this instrument", "#gwInstArp": "Play an arpeggio (chord notes one after another)", "#gwInstStop": "Stop all sound", "#gwPatchBrightness": "Brightness: low = soft and dark, high = bright and sharp", "#gwPatchAttack": "Attack: how fast the note starts (low = hits hard, high = fades in)", "#gwPatchRelease": "Release: how long the note rings after you let go", "#gwPatchEcho": "Echo: how much the sound repeats like in a big room", "#gwPatchVolume": "Volume of this instrument", "#gwInstRandomize": "Surprise me: random instrument settings to try", "#gwInstAddSound": "Add the note you played as a sound of this sprite", "#gw8LoopFade": "Fade: smooth the end of the loop so it does not click (milliseconds)", "#gw8LoopPlay": "Play the loop", "#gw8LoopSave": "Save the loop as a sound of this sprite", "#gw8LoopScript": "Also add a script that plays the loop forever", "#gw8LoopSource": "What the loop is made from", "#gwArrBpm": "Song speed (beats per minute)", "#gwArrDownload": "Download the song as a WAV file", "#gwArrGenerate": "Make a new song with these settings", "#gwArrGenre": "Music style", "#gwArrLen": "How long the song is", "#gwArrMode": "Major = happy sounding, minor = sad / serious sounding", "#gwArrMood": "The feeling of the song", "#gwArrPlay": "Play the song from the start", "#gwArrRoot": "Key of the song (the home note)", "#gwArrSave": "Save the song as a sound of this sprite", "#gwArrShift": "Key change: the last part goes up a little, like real songs", "#gwArrStop": "Stop the song", "#gwArrSurprise": "Surprise me: a random style, mood and theme", "#gwArrTheme": "What the song is for (game, video…)", "#gwArrVol": "Song volume", "#gwGenAddSprite": "Add the generated mix as a sound of this sprite", "#gwGenBars": "How many bars each part has", "#gwGenChain": "The order of the parts (intro, A, B, bridge, outro)", "#gwGenGenerate": "Make the chain of parts", "#gwGenPlay": "Play the chain", "#gwGenScale": "Which notes the music uses (major, minor…)", "#gwGenSeed": "Seed: the same number always makes the same music", "#gwGenStop": "Stop", "#gwGenToggle": "Show / hide the advanced music generator", "#gwGenVariation": "Variation: how different each part is", "#gwGenExportStems": "Also save each instrument as its own sound", "#gwGenFilterSweep": "Filter sweep: the sound slowly opens up and closes"};
  const BY_TEXT=[[/^Rename$/,'Rename this animation'],[/^Delete$/,'Delete this animation (costumes already made from it stay)'],[/^Rig$/,'Rig: add bones and attach the shapes to them'],[/^Animate$/,'Animate: pose the bones frame by frame'],
   [/^Add bones$/,'Add bones: drag from empty space to start, or from a dot to continue a bone'],[/^Attach shapes$/,'Attach shapes: pick a bone, then click the shapes it should move'],[/^Select$/,'Select: pick and drag bones and dots'],
   [/^Small$/,'Small stage (more room for code)'],[/^Normal$/,'Normal stage size'],[/^Large$/,'Large stage'],
@@ -26883,7 +26719,6 @@ window.GW_SELECT_SEARCH={open,close};})();
  const items=()=>{const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT,{acceptNode:n=>SKIP(n)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});for(let n=w.nextNode();n;n=w.nextNode()){const t=n.tagName,r=n.getAttribute('role');if(t==='BUTTON'||t==='SELECT'||(t==='INPUT'&&n.type!=='hidden')||r==='button'||r==='tab')out.push(n);}return out;};
  const one=e=>{if(!e.offsetParent||(e.title||'').trim()||e.closest('#workspaceCanvas,.scratch-block,#blockPalette'))return;
   for(const k in T){if(e.matches(k)){e.title=T[k];return;}}
-  if(e.classList.contains('gwcm-cell')){e.title='Tap to add or remove this note ('+(e.getAttribute('aria-label')||'')+')';return;}
   const t=(e.textContent||'').trim().replace(/\s+/g,' ');for(const [re,v] of BY_TEXT){const m=re.exec(t);if(m){e.title=typeof v==='function'?v(m):v;return;}}
   const a=e.getAttribute('aria-label');if(a)e.title=a;};function fill(){items().forEach(one);}
  let t=0;const go=()=>{clearTimeout(t);t=setTimeout(()=>{const E=window.Engine;if(E&&E.isRunning&&!E.isPaused&&E.threads&&E.threads.length)return go();fill();},300);}; /* 9 Dec 2026 (A3): see below */
@@ -27471,646 +27306,45 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
   if(window.__grFlip&&Date.now()<window.__grFlip.until)b.dataset.flip=window.__grFlip.side;const hd=document.getElementById('gwArrDjSlot')||document.querySelector('#gwArr .gwarr-head');if(hd){hd.appendChild(b);b.classList.add('in-head');}else s.after(b);} /* (9 Dec, owner): beside the setting boxes */
  let last='';setInterval(()=>{build();const b=by('gwGrapher');if(!b||!b.offsetParent)return;let n=null;try{n=window.GW_SONG_LIVE?.now?.();}catch(e){}
   const st=n&&n.energy>=0?'on '+LV[n.energy]:'';if(st!==last){last=st;b.className=st+(b.parentElement&&(b.parentElement.id==='gwArrDjSlot'||b.parentElement.classList.contains('gwarr-head'))?' in-head':'');}},250);})();</script>
-<style id="gw-cs-spark-parts-css">#gwcmShift,#gwcmShiftDn{display:none !important}/* owner: the up/down arrows flattened the tune - removed */
-#gwSparkParts{margin-top:10px;border-top:1px solid #2a2a48;padding-top:12px;display:flex;flex-direction:column;gap:9px}#gwSparkParts .gwsp-tabs{display:flex;gap:6px;flex-wrap:wrap}
-#gwSparkParts .gwcm-cell.on.drum{background:#4ade80;border-color:#bbf7d0}</style>
-<style id="gw-cs-spark2-shared">/* the separate studios use the Melody studio's look */
-.gwsp2 .gwcm-cell.bar{margin-left:3px}
-.gwsp2 .gwcm-cell.beat{background:#202039}
-.gwsp2 .gwcm-cell.hold{background:#5b3fa8;border-color:#7c5cd6}
-.gwsp2 .gwcm-cell.hold{background:#991b1b !important;border-color:#b91c1c !important}
-.gwsp2 .gwcm-cell.now{outline:2px solid #4ade80;outline-offset:-1px}
-.gwsp2 .gwcm-cell.on{background:#8b5cf6;border-color:#c4b5fd}
-.gwsp2 .gwcm-cell{height:22px;border-radius:5px;background:#1b1b31;border:1px solid #23233d;padding:0;cursor:pointer}
-.gwsp2 .gwcm-chip button{border:0;background:transparent;padding:3px 6px;border-radius:999px}
-.gwsp2 .gwcm-chip.active{border-color:#4ade80}
-.gwsp2 .gwcm-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #2a2a48;border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;background:#1b1b31}
-.gwsp2 .gwcm-gridwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.gwsp2 .gwcm-grid{display:grid;grid-template-columns:52px repeat(16,minmax(22px,1fr));gap:3px;min-width:470px}
-.gwsp2 .gwcm-head{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between}
-.gwsp2 .gwcm-lab{font-size:11px;color:#a3a3c2;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-weight:700}
-.gwsp2 .gwcm-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.gwsp2 .gwcm-saved{display:flex;flex-wrap:wrap;gap:6px}
-.gwsp2 .gwcm-status{font-size:12px;color:#facc15;min-height:1.3em}
-.gwsp2 .gwcm-sub{font-size:12px;color:#a3a3c2;max-width:620px}
-.gwsp2 .gwcm-title{font-size:15px;font-weight:800}
-.gwsp2 button,.gwsp2 select{background:#1b1b31;color:#ececf6;border:1px solid #2a2a48;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
-.gwsp2 button.gwcm-go{border-color:#4ade80;color:#4ade80;font-weight:800}
-.gwsp2 button.gwcm-use{background:#8b5cf6;border-color:#8b5cf6;color:#fff;font-weight:800}
-.gwsp2 button.gwcm-use{background:#dc2626 !important;border-color:#dc2626 !important}
-.gwsp2 button:hover{border-color:#8b5cf6}
-.gwsp2 button:hover{border-color:#ef4444 !important}
-.gwsp2 button[aria-pressed="true"]{background:#2a1f4d;border-color:#a855f7}
-.gwsp2 button[aria-pressed="true"]{background:#450a0a !important;border-color:#ef4444 !important}
-.gwsp2 .gwcm-title{color:var(--pc) !important}.gwsp2 .gwcm-cell.on{background:var(--pc) !important;border-color:#fff8 !important}</style>
-<style id="gw-cs-spark2-css">
-.gwsp2{margin-top:12px;border:1px solid var(--pc);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--pc) 7%,#0d0f1f);display:flex;flex-direction:column;gap:8px}
-.gwsp2 .gwcm-title{color:var(--pc) !important}.gwsp2 .gwcm-cell.on{background:var(--pc) !important;border-color:#fff8 !important}
-.gwsp2 .gwcm-cell.now{box-shadow:inset 0 0 0 2px #fff}
-.gwsp-inst{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 12px system-ui;color:#a3a3c2}
-.gwsp-inst select{background:#0b0b12;color:#e5e7eb;border:1px solid var(--pc);border-radius:9px;padding:4px 8px;font:700 12px system-ui;max-width:170px}
-.gwsp-inst select.none{border-style:dashed;opacity:.75}
-#gwspAll{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border-radius:14px;border:1px solid #ef4444;background:#1f0d12}
-#gwspAll b{font:900 13px system-ui;color:#fca5a5;margin-right:auto}
-/* one button for all: the single Use buttons are hidden */ #gwcmUse,#gwcmUseInst,label:has(> #gwcmUseInst),.gwsp2 [data-a="use"]{display:none !important}
-#gwspAll button,.gwsp2 .gwcm-row button{height:30px;padding:0 12px;border-radius:999px;border:1px solid #34344a;background:#1b1d33;color:#e5e7eb;font:800 12px system-ui;cursor:pointer}
-#gwspAll button.go{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#fca5a5;color:#fff}
-#gwspVoice .rec{background:#dc2626;color:#fff;border-color:#fecaca}#gwspVoice .rec.on{animation:gwspPulse 1s infinite}
-@keyframes gwspPulse{50%{box-shadow:0 0 0 6px #ef444455}}
-#gwspVoice audio{width:100%;max-width:420px;height:34px}
-</style>
-<script id="gw-cs-spark-parts">/* (4 Nov, owner): Spark Studio, take 2.
-   - Backing, Bass, Drums and Fills are now SEPARATE studios (each its own grid, own colour, own Play / Stop / Use in Song maker),
-     so you can see and hear all of them at once - they used to share one grid.
-   - Melody, Backing and Bass each pick UP TO 3 instruments that play together (e.g. Piano + Electric Piano + Strings).
-   - "Play them all / Stop them all" (above Melody) plays Melody + Backing + Bass + Drums + Fills + your Voice together in time.
-   - 🎤 Voice studio (at the bottom): record yourself singing / rapping, play it back, play it with the others, save it as a sound.
-   Grids: 2 bars of 8ths (16 steps), like Melody. Backing: up to 4 notes per step (chords). Bass: 1 note per step. */
-(()=>{const by=id=>document.getElementById(id),COLS=16,NAMES=['Do','Re','Mi','Fa','So','La','Ti','Do↑'],MAJOR=[0,2,4,5,7,9,11,12];
- const DR=[['kick','Kick'],['snare','Snare'],['hat','Hi-hat'],['clap','Clap'],['ohat','Open hat']];
- const L={backing:{t:'Backing',ic:'layer-group',c:'#a855f7',rows:8,max:4,base:48,notes:new Map(),ins:['Electric Piano']},bass:{t:'Bass',ic:'guitar',c:'#3b82f6',rows:8,max:1,base:36,notes:new Map(),ins:['Bass']},
-  drums:{t:'Drums',ic:'drum',c:'#22c55e',rows:5,max:5,notes:new Map(),drum:1},fills:{t:'Fills',ic:'bolt',c:'#eab308',rows:5,max:5,notes:new Map(),drum:1}};
- const MEL={ins:null};
- const BEATS={rock:[[0,0],[4,0],[8,0],[12,0],[2,1],[6,1],[10,1],[14,1],...[...Array(16).keys()].map(c=>[c,2])],
-  pop:[[0,0],[5,0],[8,0],[2,1],[6,1],[10,1],[14,1],...[0,2,4,6,8,10,12,14].map(c=>[c,2]),[7,4],[15,4]],
-  hiphop:[[0,0],[3,0],[7,0],[8,0],[11,0],[4,1],[12,1],...[...Array(16).keys()].map(c=>[c,2]),[12,3]],
-  /* v15.70.7: four more beats. Rows: 0 kick, 1 snare, 2 hi-hat, 3 clap, 4 open hat. */
-  trap:[[0,0],[5,0],[8,0],[11,0],[4,3],[12,3],[4,1],[12,1],...[...Array(16).keys()].map(c=>[c,2]),[7,4],[15,4]],
-  house:[...[0,2,4,6,8,10,12,14].map(c=>[c,0]),[2,3],[6,3],[10,3],[14,3],...[1,3,5,7,9,11,13,15].map(c=>[c,4])],
-  reggaeton:[[0,0],[4,0],[8,0],[12,0],[3,1],[6,1],[11,1],[14,1],...[0,2,4,6,8,10,12,14].map(c=>[c,2])],
-  boombap:[[0,0],[5,0],[8,0],[10,0],[4,1],[12,1],...[...Array(16).keys()].map(c=>[c,2]),[15,4]]};
- /* v15.70.7 (owner: "more melody and bass"): Bass and Backing can start from an idea too (they opened as empty grids).
-    Steps are the scale notes 0-7 (Do..Do), so the Song maker still plays them in the song's own key and mood. */
- const PART_IDEAS={bass:{drive:['Drive (rock)',[...Array(16).keys()].map(c=>[c,[[0,4,5,3][c>>2]]])],
-   bounce:['Octave bounce (dance)',[[0,0],[1,7],[2,0],[3,7],[4,0],[5,7],[6,0],[7,7],[8,3],[9,3],[10,3],[11,3],[12,4],[13,4],[14,4],[15,4]].map(([c,d])=>[c,[d]])],
-   hiphop:['Hip-hop (slow and heavy)',[[0,0],[3,0],[6,0],[8,5],[11,5],[14,4]].map(([c,d])=>[c,[d]])],
-   walk:['Walking',[[0,0],[2,2],[4,4],[6,5],[8,7],[10,5],[12,4],[14,2]].map(([c,d])=>[c,[d]])],
-   moody:['Moody',[[0,5],[3,5],[4,3],[7,3],[8,0],[11,0],[12,4],[15,4]].map(([c,d])=>[c,[d]])],
-   funk:['Funk',[[0,0],[1,0],[3,2],[4,0],[6,4],[7,5],[8,0],[9,0],[11,2],[12,3],[14,4],[15,2]].map(([c,d])=>[c,[d]])]},
-  backing:{four:['Four chords (pop)',[[0,[0,2,4]],[4,[1,4,6]],[8,[0,2,5]],[12,[0,3,5]]]],
-   moody:['Moody',[[0,[0,2,5]],[4,[0,3,5]],[8,[0,2,4]],[12,[1,4,6]]]],
-   stabs:['Off-beat stabs',[[1,[0,2,4]],[3,[0,2,4]],[5,[0,2,4]],[7,[0,2,4]],[9,[0,3,5]],[11,[0,3,5]],[13,[1,4,6]],[15,[1,4,6]]]],
-   pulse:['Pulse',[...Array(16).keys()].map(c=>[c,[[0,2,4],[1,4,6],[0,2,5],[0,3,5]][c>>2]])],
-   pad:['Slow pad',[[0,[0,2,4,7]],[8,[0,3,5]]]]}};
- const IS=()=>window.GW_INSTRUMENT_STUDIO,SA=()=>window.GW_SONG_ARRANGER,CM=()=>window.GW_CREATE_MELODY;const st={hold:true};
- const names=()=>{try{return (IS()?.instruments||[]).map(i=>i.name);}catch(e){return ['Piano'];}};
- const cur=()=>{try{return IS()?.currentInstrument?.()||'Piano';}catch(e){return 'Piano';}};
- window.GW_SPARK_INST=k=>{const a=k==='melody'?(MEL.ins||[cur()]):(L[k]?.ins||[cur()]);const ok=new Set(names());const r=a.filter(n=>ok.has(n));return r.length?r.slice(0,3):[cur()];};
- const say=(k,m)=>{const e=by('gwspS-'+k);if(e)e.textContent=m;};
- const isDrum=k=>!!L[k].drum;
- function list(k){const M=L[k].notes,cols=[...M.keys()].sort((a,b)=>a-b);return cols.map((c,i)=>{const next=i+1<cols.length?cols[i+1]:COLS;return{col:c,degs:M.get(c),len:isDrum(k)?1:Math.max(1,st.hold?next-c:1)};});}
- function tap(k,r,dur){if(isDrum(k)){SA()?.tapDrum?.(DR[r][0]);return;}const ins=GW_SPARK_INST(k);ins.forEach(nm=>{try{IS()?.playInstrumentNote?.(L[k].base+12+MAJOR[r]-(k==='bass'?12:0),dur||0.3,0.8/Math.sqrt(ins.length),null,nm);}catch(e){}});}
- const play={k:null,timer:0,col:0,all:false};
- function draw(k){const g=by('gwspG-'+k);if(!g)return;const M=L[k].notes;g.querySelectorAll('.gwcm-cell').forEach(b=>{const c=+b.dataset.col,r=+b.dataset.r;b.classList.toggle('on',(M.get(c)||[]).includes(r));b.classList.toggle('now',(play.all||play.k===k)&&c===play.col-1);});
-  const used=SA()?.myParts?.()||{};const off=by('gwspOff-'+k);if(off)off.style.display=used[k]?'':'none';}
- function stopAll(){clearTimeout(play.timer);play.k=null;play.all=false;play.col=0;Object.keys(L).forEach(draw);try{CM()?.stop?.();}catch(e){}const v=by('gwspVoiceAudio');if(v){v.pause();}}
- function start(k,all){stopAll();play.k=k;play.all=!!all;play.col=0;
-  if(all){try{const m=CM();if(m&&m.state&&m.state.notes&&m.state.notes.size)m.play();}catch(e){} const v=by('gwspVoiceAudio');if(v&&v.src){v.currentTime=0;v.play().catch(()=>{});}}
-  const bpm=(CM()?.state?.bpm)||112,eighth=60/bpm/2;
-  const step=()=>{if(!play.k&&!play.all)return;const ks=all?Object.keys(L):[k];ks.forEach(kk=>{const n=list(kk).find(x=>x.col===play.col);if(n)n.degs.forEach(r=>tap(kk,r,Math.max(0.12,n.len*eighth*0.92)));});
-   play.col++;ks.forEach(draw);if(play.col>=COLS)play.col=0;play.timer=setTimeout(step,eighth*1000);};step();}
- function use(k){if(!L[k].notes.size){say(k,'Make the part first.');return;}const sa=SA();if(!sa?.setMyPart){say(k,'The Song maker is not ready yet.');return;}
-  const out=list(k).flatMap(n=>n.degs.map(r=>isDrum(k)?{step:n.col*2,kind:DR[r][0]}:{step:n.col*2,len:n.len*2,deg:r}));sa.setMyPart(k,out);draw(k);say(k,'The Song maker now plays your '+L[k].t.replace(/^[^A-Za-z]+/,'')+' part.');}
- /* 4 Nov (owner): ONE button sends everything: each part you made replaces that Song maker part; empty parts are left
-    alone (the Song maker keeps making them up). */
- function useAll(){const done=[];try{const m=CM();if(m&&m.state&&m.state.notes&&m.state.notes.size){m.use();done.push('Melody');}}catch(e){}
-  Object.keys(L).forEach(k=>{if(L[k].notes.size){use(k);done.push(L[k].t.replace(/^[^A-Za-z]+/,''));}});
-  const msg=done.length?'Song maker now plays your '+done.join(', ')+'. The other parts stay the Song maker\'s own.':'Make something in a studio first - nothing was changed.';
-  try{window.GW?.toast?.(msg);}catch(e){}Object.keys(L).forEach(k=>say(k,L[k].notes.size?'In the Song maker.':'Empty - the Song maker keeps its own.'));}
- function instPicker(k,arr,onChange){const w=document.createElement('div');w.className='gwsp-inst';w.innerHTML='<span>Instruments (up to 3):</span>';
-  const N=names();for(let i=0;i<3;i++){const s=document.createElement('select');s.title=i?'Add another instrument that plays the same notes':'Main instrument';s.innerHTML=(i?'<option value="">+ add</option>':'')+N.map(n=>`<option>${n}</option>`).join('');
-   s.value=arr()[i]||'';s.classList.toggle('none',!s.value);s.onchange=()=>{const v=[...w.querySelectorAll('select')].map(x=>x.value).filter(Boolean);onChange([...new Set(v)].slice(0,3));w.querySelectorAll('select').forEach(x=>x.classList.toggle('none',!x.value));};w.appendChild(s);}
-  return w;}
- function studio(k){const P=L[k],box=document.createElement('div');box.className='gwsp2';box.id='gwsp-'+k;box.style.setProperty('--pc',P.c);
-  box.innerHTML=`<div class="gwcm-head"><div><div class="gwcm-title"><i class="fa-solid fa-${P.ic}" aria-hidden="true"></i> ${P.t}</div><div class="gwcm-sub">${k==='backing'?'Chords: up to 4 notes in one step.':k==='bass'?'One low note per step.':k==='drums'?'Tap the drum sounds. Or start from a beat.':'Short drum fills - they play where the Fills row is on in the Song maker.'}</div></div></div>
-   <div class="gwcm-gridwrap"><div class="gwcm-grid" id="gwspG-${k}" role="grid" aria-label="${P.t} grid"></div></div>
-   <div class="gwcm-row"><button type="button" class="gwcm-go" data-a="play"><i class="fa-solid fa-play" aria-hidden="true"></i> Play</button><button type="button" data-a="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop</button>
-    ${k==='drums'?'<select data-a="beat" title="Start from a beat"><option value="">Start from a beat…</option><option value="rock">Rock</option><option value="pop">Pop</option><option value="hiphop">Hip-hop</option><option value="trap">Trap</option><option value="house">House</option><option value="reggaeton">Reggaeton</option><option value="boombap">Boom bap</option></select>':''}
-    ${PART_IDEAS[k]?'<select data-a="idea" title="Start from an idea, then change any square"><option value="">Start from an idea…</option>'+Object.entries(PART_IDEAS[k]).map(([id,v])=>`<option value="${id}">${v[0]}</option>`).join('')+'</select>':''}
-    <button type="button" data-a="clear"><i class="fa-solid fa-broom" aria-hidden="true"></i> Clear</button><button type="button" class="gwcm-use" data-a="use"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Use in Song maker</button><button type="button" id="gwspOff-${k}" data-a="off" title="The Song maker makes this part up again"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Back to made-up</button></div>
-   <div class="gwcm-status" id="gwspS-${k}" role="status" aria-live="polite">Tap the squares.</div>`;
-  if(!P.drum)box.querySelector('.gwcm-head').after(instPicker(k,()=>P.ins,v=>{P.ins=v.length?v:[cur()];}));
-  const g=box.querySelector('.gwcm-grid');for(let r=P.rows-1;r>=0;r--){const lab=document.createElement('div');lab.className='gwcm-lab';lab.textContent=P.drum?DR[r][1]:NAMES[r];g.appendChild(lab);
-   for(let c=0;c<COLS;c++){const b=document.createElement('button');b.type='button';b.className='gwcm-cell'+(c%8===0&&c?' bar':'')+(c%2===0?' beat':'');b.dataset.col=c;b.dataset.r=r;
-    b.onclick=()=>{const M=P.notes,ch=M.get(c)||[];if(ch.includes(r)){const x=ch.filter(y=>y!==r);x.length?M.set(c,x):M.delete(c);}else if(P.max===1){M.set(c,[r]);tap(k,r);}else if(ch.length>=P.max){say(k,'Up to '+P.max+' notes in one step.');return;}else{M.set(c,ch.concat(r).sort((a,b)=>a-b));tap(k,r);}draw(k);};g.appendChild(b);}}
-  box.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='play')start(k);else if(a==='stop'){stopAll();say(k,'Stopped.');}else if(a==='clear'){P.notes.clear();draw(k);}else if(a==='use')use(k);else if(a==='off'){SA()?.setMyPart?.(k,null);draw(k);say(k,'The Song maker makes it up again.');}});
-  const is=box.querySelector('[data-a="idea"]');if(is)is.onchange=e=>{const v=PART_IDEAS[k]?.[e.target.value];if(!v)return;P.notes.clear();v[1].forEach(([c,d])=>P.notes.set(c,d.slice(0,P.max)));e.target.value='';draw(k);say(k,v[0]+' - change any square to make it yours.');if(play.k===k)start(k);};
-  const bs=box.querySelector('[data-a="beat"]');if(bs)bs.onchange=e=>{const v=BEATS[e.target.value];if(!v)return;P.notes.clear();v.forEach(([c,r])=>P.notes.set(c,[...new Set((P.notes.get(c)||[]).concat(r))]));e.target.value='';draw(k);};
-  setTimeout(()=>draw(k),0);return box;}
- function voice(){const box=document.createElement('div');box.className='gwsp2';box.id='gwspVoice';box.style.setProperty('--pc','#f43f5e');
-  box.innerHTML=`<div class="gwcm-head"><div><div class="gwcm-title"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Voice</div><div class="gwcm-sub">Record yourself singing, rapping or beatboxing. It plays along with "Play them all", and you can save it as a sound for this sprite.</div></div></div>
-   <div class="gwcm-row"><button type="button" class="rec" data-v="rec"><i class="fa-solid fa-circle" aria-hidden="true"></i> Record</button><button type="button" data-v="play"><i class="fa-solid fa-play" aria-hidden="true"></i> Play</button><button type="button" data-v="save"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save as sound</button><button type="button" data-v="clear"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete</button></div>
-   <audio id="gwspVoiceAudio" controls hidden></audio><div class="gwcm-status" id="gwspS-voice" role="status">Nothing recorded yet.</div>`;
-  let rec=null,chunks=[],blob=null;const au=box.querySelector('audio'),rb=box.querySelector('[data-v="rec"]'),s=m=>{box.querySelector('#gwspS-voice').textContent=m;};
-  box.addEventListener('click',async e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;
-   if(v==='rec'){if(rec&&rec.state==='recording'){rec.stop();return;}try{const strm=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(strm);rec.ondataavailable=x=>chunks.push(x.data);
-     rec.onstop=()=>{strm.getTracks().forEach(t=>t.stop());blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});au.src=URL.createObjectURL(blob);au.hidden=false;rb.classList.remove('on');rb.innerHTML='<i class="fa-solid fa-circle" aria-hidden="true"></i> Record again';s('Recorded '+Math.round(blob.size/1024)+' KB. Press Play, or "Play them all".');};
-     rec.start();rb.classList.add('on');rb.innerHTML='<i class="fa-solid fa-stop" aria-hidden="true"></i> Stop recording';s('Recording… sing now!');}catch(err){s('No microphone found, or it is blocked. Check Windows microphone privacy settings.');}}
-   else if(v==='play'){if(au.src){au.currentTime=0;au.play();}else s('Record something first.');}
-   else if(v==='clear'){blob=null;au.removeAttribute('src');au.hidden=true;s('Deleted.');}
-   else if(v==='save'){if(!blob)return s('Record something first.');try{const f=new File([blob],'my voice.webm',{type:blob.type});const inp=document.querySelector('input[type=file][accept*="audio"]');if(inp){const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));s('Saved as a sound.');}else s('Open the sprite\'s sound list first.');}catch(err){s('Could not save: '+err.message);}}});
-  return box;}
- function build(){const mel=by('gwCreateMelody');if(!mel||by('gwsp-backing'))return;by('gwSparkParts')?.remove();
-  const all=document.createElement('div');all.id='gwspAll';all.innerHTML='<b><i class="fa-solid fa-music" aria-hidden="true"></i> All parts</b><button type="button" class="go" data-x="all"><i class="fa-solid fa-play" aria-hidden="true"></i> Play them all</button><button type="button" data-x="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop them all</button><button type="button" class="go" data-x="use" title="Every part you made goes into the Song maker. Parts you left empty stay the Song maker\'s own."><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Use all in Song maker</button>';
-  mel.before(all);all.onclick=e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(x==='all')start(null,true);else if(x==='stop')stopAll();else if(x==='use')useAll();};
-  // the Melody studio gets its own instrument picker too
-  const mh=mel.querySelector('.gwcm-head');if(mh&&!mel.querySelector('.gwsp-inst')){mel.style.setProperty('--pc','#ef4444');mh.after(instPicker('melody',()=>MEL.ins||[cur()],v=>{MEL.ins=v.length?v:null;}));}
-  let after=mel;['backing','bass','drums','fills'].forEach(k=>{const s=studio(k);after.after(s);after=s;});after.after(voice());}
- setInterval(build,1000);window.GW_SPARK_PARTS={layers:L,use,play:k=>start(k),playAll:()=>start(null,true),stop:stopAll};})();</script>
-<style id="gw-cs-spark3-css">
-/* (8 Nov, owner): Spark Studio 3 - one studio, stacked tracks. Developer mode only until the owner approves;
-   outside Developer mode the old Spark Studio stays exactly as it was. "Classic studio" shows the old one again. */
-body:not(.gwsp-adv) #gwSpark3{display:none!important}
-body.gwsp-adv #gwCreateMelody,body.gwsp-adv #gwspAll,body.gwsp-adv .gwsp2{display:none!important}
-#sp3Old{display:none!important} /* 9 Nov: the Simple / Advanced switch replaces "Classic studio" */
-#gwSpark3{--bg:#11111f;--panel:#17172a;--line:#26264a;--txt:#e7e7f5;--sub:#a3a3c2;--acc:#8b5cf6;margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--txt);font:13px/1.35 system-ui,sans-serif;outline:none;overflow:hidden}
-#gwSpark3 .sp3-top{display:flex;align-items:center;gap:12px;padding:12px 14px 8px;flex-wrap:wrap}
-#gwSpark3 .sp3-title{font-weight:900;font-size:16px;display:flex;align-items:center;gap:8px}
-#gwSpark3 .sp3-title i{color:#facc15}
-#gwSpark3 .sp3-key{color:var(--sub);font-size:12px}
-#gwSpark3 .sp3-sp{flex:1}
-#gwSpark3 .sp3-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 14px 10px;border-bottom:1px solid var(--line)}
-#gwSpark3 .sp3-grp{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-#gwSpark3 button,#gwSpark3 select,#gwSpark3 input[type=number]{font:inherit;color:var(--txt);background:#1e1e36;border:1px solid #2c2c50;border-radius:8px;padding:5px 9px;cursor:pointer;min-height:30px}
-#gwSpark3 input[type=number]{width:58px;cursor:text}
-#gwSpark3 button:hover{border-color:#4a4a80}
-#gwSpark3 button:focus-visible,#gwSpark3 select:focus-visible,#gwSpark3 input:focus-visible{outline:2px solid #4ade80;outline-offset:1px}
-#gwSpark3 button[aria-pressed=true]{background:#2d2160;border-color:var(--acc);color:#fff}
-#gwSpark3 button.go{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:800}
-#gwSpark3 button.use{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
-#gwSpark3 button:disabled{opacity:.4;cursor:default}
-#gwSpark3 .sp3-lbl{color:var(--sub);font-size:12px;padding:0 3px}
-#gwSpark3 .sp3-body{display:grid;grid-template-columns:214px 1fr}
-#gwSpark3 .sp3-heads{border-right:1px solid var(--line);background:var(--panel)}
-#gwSpark3 .sp3-view{min-width:0;position:relative}
-#gwSpark3 .sp3-rulerhead,#gwSpark3 canvas.sp3-ruler{height:22px;display:block;box-sizing:border-box}#gwSpark3 canvas.sp3-ruler{cursor:pointer}#gwSpark3 canvas.sp3-ruler{width:100%;border-bottom:1px solid var(--line)}
-#gwSpark3 .sp3-rulerhead{border-bottom:1px solid var(--line);font-size:11px;color:var(--sub);padding:4px 10px}
-#gwSpark3 .sp3-head{height:58px;box-sizing:border-box;padding:6px 8px 6px 12px;border-bottom:1px solid var(--line);border-left:4px solid var(--c);display:grid;grid-template-columns:1fr auto;gap:3px 6px;cursor:pointer}
-#gwSpark3 .sp3-head.sel{background:#22224a}
-#gwSpark3 .sp3-head b{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;overflow:hidden}
-#gwSpark3 .sp3-head b i{color:var(--c);width:14px;text-align:center}
-#gwSpark3 .sp3-ms{display:flex;gap:3px}
-#gwSpark3 .sp3-ms button{min-height:22px;padding:0 7px;font-size:11px;font-weight:800}
-#gwSpark3 .sp3-ms button.m[aria-pressed=true]{background:#7f1d1d;border-color:#ef4444}
-#gwSpark3 .sp3-ms button.s[aria-pressed=true]{background:#713f12;border-color:#facc15}
-#gwSpark3 .sp3-head .row2{grid-column:1/3;display:flex;gap:4px;align-items:center}
-#gwSpark3 .sp3-head select{min-height:22px;padding:0 4px;font-size:11px;max-width:112px}
-#gwSpark3 .sp3-head input[type=range]{width:64px;accent-color:var(--c)}
-#gwSpark3 canvas.sp3-lane{display:block;height:58px;width:100%;border-bottom:1px solid var(--line);cursor:pointer}
-#gwSpark3 .sp3-edhead{position:relative;border-top:2px solid var(--line)}
-#gwSpark3 .sp3-edwrap{max-height:min(62vh,600px);overflow-y:auto;display:grid;grid-template-columns:214px 1fr;border-top:2px solid var(--line)}
-#gwSpark3 .sp3-keys{display:flex;justify-content:flex-end;background:var(--panel);border-right:1px solid var(--line)}
-#gwSpark3 .sp3-keys .who{flex:1;padding:8px 10px;color:var(--sub);font-size:12px;position:sticky;top:0;align-self:flex-start}
-#gwSpark3 .sp3-keys .who b{display:block;color:var(--txt);font-size:14px}
-#gwSpark3 canvas.sp3-kb{display:block;width:70px;cursor:pointer}
-#gwSpark3 canvas.sp3-ed{display:block;width:100%;touch-action:none}
-#gwSpark3 .sp3-hs{overflow-x:auto;overflow-y:hidden;height:14px;margin-left:214px}
-#gwSpark3 .sp3-hs div{height:1px}
-#gwSpark3 .sp3-foot{display:flex;gap:10px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
-#gwSpark3 .sp3-status{color:var(--sub);flex:1;min-width:200px}
-#gwSpark3 .sp3-voice{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#gwSpark3 .sp3-voice .rec[aria-pressed=true]{background:#b91c1c;border-color:#ef4444}
-#gwSpark3 .sp3-help{color:var(--sub);font-size:11px;padding:0 14px 8px}
-/* (8 Dec, owner): the bar that links a layer opened from the Song maker back to it */
-#gwSpark3 .sp3-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 14px 10px;padding:6px 8px 6px 12px;border:1px solid var(--c,var(--acc));border-left-width:4px;border-radius:10px;background:var(--panel)}
-#gwSpark3 .sp3-link[hidden]{display:none}
-#gwSpark3 .sp3-link .t{flex:1;min-width:180px;color:var(--sub)}
-#gwSpark3 .sp3-link .t b{color:var(--txt)}
-#gwSpark3 .sp3-link .t i{color:#facc15;margin-right:6px}
-</style>
-<script id="gw-cs-spark3">/* (8 Nov, owner: "rework Spark Studio 100%") - Spark Studio 3.
-   One studio: Melody, Backing, Bass, Drums and Fills are stacked tracks on ONE timeline with one play line, plus a Voice track.
-   - Length: 2, 4, 8 or 16 bars (the Song maker plays a long pattern across that many parts: 2 bars = 1 part).
-   - Piano roll for the picked track: every note of a real keyboard; the song's key is shaded (scale helper) and
-     "Scale only" hides the other notes. Notes can be held: drag the right edge, or drag while drawing.
-   - Tools: Draw (click = note, drag = longer, drag a note = move it, drag its edge = length), Paint (drag = many notes),
-     Erase (drag over notes). Right-click a note removes it.
-   - Mixer: volume, Mute and Solo per track. Undo / Redo (Ctrl+Z / Ctrl+Y) for every change.
-   - "Use in Song maker" sends a track (or all of them) to the Song maker; "From Song maker" loads what it has.
-   Developer mode only for now (the old studio stays for everyone else). No emojis: Font Awesome icons. */
-(()=>{const by=id=>document.getElementById(id),IS=()=>window.GW_INSTRUMENT_STUDIO,SA=()=>window.GW_SONG_ARRANGER;
- const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],nName=n=>NN[((n%12)+12)%12]+(Math.floor(n/12)-1),black=n=>[1,3,6,8,10].includes(((n%12)+12)%12);
- const DR=[['kick','Kick'],['snare','Snare'],['clap','Clap'],['hat','Hi-hat'],['ohat','Open hat']];
- const TR=[{id:'melody',name:'Melody',icon:'fa-music',c:'#ef4444',lo:48,hi:84,ins:'Piano'},{id:'backing',name:'Backing',icon:'fa-layer-group',c:'#a855f7',lo:43,hi:79,ins:'Electric Piano'},
-  {id:'bass',name:'Bass',icon:'fa-wave-square',c:'#3b82f6',lo:28,hi:60,ins:'Bass',mono:1},{id:'drums',name:'Drums',icon:'fa-drum',c:'#22c55e',drum:1},{id:'fills',name:'Fills',icon:'fa-bolt',c:'#eab308',drum:1}];
- const BEATS={rock:[[0,0],[8,0],[16,0],[24,0],[4,1],[12,1],[20,1],[28,1],...[...Array(16).keys()].map(c=>[c*2,3])],pop:[[0,0],[10,0],[16,0],[4,1],[12,1],[20,1],[28,1],...[0,4,8,12,16,20,24,28].map(c=>[c,3]),[14,4],[30,4]],
-  hiphop:[[0,0],[6,0],[14,0],[16,0],[22,0],[8,1],[24,1],...[...Array(16).keys()].map(c=>[c*2,3]),[24,2]],house:[[0,0],[8,0],[16,0],[24,0],[8,2],[24,2],...[4,12,20,28].map(c=>[c,4]),...[...Array(16).keys()].map(c=>[c*2,3])]};
- const st={swing:0,pick:new Set(),from:0,metro:false,clip:null,bars:2,sel:'melody',tool:'draw',len:2,scaleOnly:false,zoom:1,bpm:null,loop:true,x:0,kit:'pop',T:{},undo:[],redo:[],play:null};
- TR.forEach(t=>{st.T[t.id]={notes:[],vol:t.drum?0.85:0.75,mute:false,solo:false,ins:[t.ins],pan:0,echo:0};});
- const V={blob:null,url:'',vol:0.9,mute:false,solo:false,au:null};
- /* 9 Nov (owner: "add the little details"): the studio remembers your work on this computer (every 2 s), so leaving the tab,
-    closing G-Warp or a crash doesn't lose it. "Use in Song maker" is still what puts it into the project. */
- const SAVEK='gw-spark3-work';
- const work=()=>JSON.stringify({v:1,bars:st.bars,kit:st.kit,bpm:st.bpm,swing:st.swing,T:Object.fromEntries(TR.map(t=>[t.id,{notes:st.T[t.id].notes,vol:st.T[t.id].vol,ins:st.T[t.id].ins,pan:st.T[t.id].pan,echo:st.T[t.id].echo}]))});
- /* v15.70.11 (owner 25 Nov: "when the app opens Spark Studio remembers the old music - not good at all"): the studio now opens EMPTY.
-    The work of the session before is not thrown away (a crash must not lose it): it is kept aside and the "Last session" button in the
-    top bar brings it back when you ask for it. */
- const LASTK='gw-spark3-last';
- const hasNotes=raw=>{try{const o=JSON.parse(raw||'null');return !!(o&&o.v===1&&o.T&&Object.values(o.T).some(w=>w&&Array.isArray(w.notes)&&w.notes.length));}catch(e){return false;}};
- const applyWork=raw=>{try{const o=JSON.parse(raw||'null');if(o&&o.v===1){st.bars=[2,4,8,16].includes(o.bars)?o.bars:2;st.kit=o.kit||'pop';st.bpm=o.bpm||null;st.swing=[0,25,50,75,100].includes(o.swing)?o.swing:0;TR.forEach(t=>{const w=o.T&&o.T[t.id];if(w){st.T[t.id].pan=Number.isFinite(w.pan)?Math.max(-1,Math.min(1,w.pan)):0;st.T[t.id].echo=Number.isFinite(w.echo)?Math.max(0,Math.min(1,w.echo)):0;if(Array.isArray(w.notes))st.T[t.id].notes=w.notes.filter(x=>x&&Number.isFinite(x.s));if(Number.isFinite(w.vol))st.T[t.id].vol=w.vol;if(Array.isArray(w.ins)&&w.ins.length)st.T[t.id].ins=w.ins.slice(0,3);}});return true;}}catch(e){}return false;};
- try{const old=localStorage.getItem(SAVEK);if(hasNotes(old))localStorage.setItem(LASTK,old);localStorage.removeItem(SAVEK);}catch(e){}
- const lastSession=()=>{let raw=null;try{raw=localStorage.getItem(LASTK);}catch(e){}if(!hasNotes(raw))return false;const ok=applyWork(raw);try{draw();}catch(e){}return ok;};
- let lastWork=work();setInterval(()=>{const w=work();if(w!==lastWork){lastWork=w;try{localStorage.setItem(SAVEK,w);}catch(e){}}},2000);
- const TD=id=>TR.find(t=>t.id===id),steps=()=>st.bars*16,cw=()=>Math.round(18*st.zoom),RH=t=>t.drum?30:15;
- const key=()=>{try{return SA()?.keyInfo?.()||{root:0,scale:[0,2,4,5,7,9,11],name:'C major',bpm:120};}catch(e){return {root:0,scale:[0,2,4,5,7,9,11],name:'C major',bpm:120};}};
- const inScale=n=>{const k=key();return k.scale.includes((((n-k.root)%12)+12)%12);};
- const bpm=()=>st.bpm||key().bpm||120,stepDur=()=>60/bpm()/4;
- const names=()=>{try{return (IS()?.instruments||[]).map(i=>i.name);}catch(e){return ['Piano'];}};
- function rows(t){if(t.drum)return DR.map((d,i)=>i);const r=[];for(let n=t.hi;n>=t.lo;n--)if(!st.scaleOnly||inScale(n))r.push(n);return r;}
- const say=m=>{const e=by('sp3Status');if(e)e.textContent=m;const e2=document.querySelector('#gwspLink .gwcm-status');if(e2)e2.textContent=m;};
- /* ---------- undo ---------- */
- const snap=()=>JSON.stringify({bars:st.bars,n:TR.map(t=>st.T[t.id].notes)});
- function restore(s){const o=JSON.parse(s);st.pick.clear();st.bars=o.bars;TR.forEach((t,i)=>{st.T[t.id].notes=o.n[i]||[];});syncUI();draw();}
- function push(){st.undo.push(snap());if(st.undo.length>150)st.undo.shift();st.redo=[];btns();}
- function undo(){if(!st.undo.length)return say('Nothing to undo.');st.redo.push(snap());restore(st.undo.pop());btns();say('Undone.');}
- function redo(){if(!st.redo.length)return say('Nothing to redo.');st.undo.push(snap());restore(st.redo.pop());btns();say('Redone.');}
- function btns(){const u=by('sp3Undo'),r=by('sp3Redo');if(u)u.disabled=!st.undo.length;if(r)r.disabled=!st.redo.length;}
- /* ---------- sound ---------- */
- function ac(){const E=window.Engine;let a=E?.audioCtx;if(!a){a=window.gwAudioContext();if(E)E.audioCtx=a;}if(a.state==='suspended')a.resume().catch(()=>{});return a;}
- const G={};
- function gains(){const a=ac();if(G.ctx!==a){G.ctx=a;G.master=a.createGain();G.out=G.master;
-  /* 7 Dec 2026 (owner: "Advanced really advanced"): a real mixer - every track has Pan and an Echo send (one echo that follows
-     the song's speed), and a limiter on the master keeps many tracks from crackling. "Save as a sound" records this mix. */
-  try{const L=a.createDynamicsCompressor();L.threshold.value=-3;L.knee.value=4;L.ratio.value=14;L.attack.value=0.003;L.release.value=0.2;G.master.connect(L);G.out=L;}catch(e){}G.out.connect(a.destination);
-  try{G.echo=a.createDelay(2);const fb=a.createGain(),lp=a.createBiquadFilter();fb.gain.value=0.38;lp.type='lowpass';lp.frequency.value=3400;G.echo.connect(lp);lp.connect(fb);fb.connect(G.echo);lp.connect(G.master);}catch(e){G.echo=null;}
-  TR.forEach(t=>{G[t.id]=a.createGain();let o=G[t.id];try{const pn=a.createStereoPanner();o.connect(pn);G['p_'+t.id]=pn;o=pn;}catch(e){}o.connect(G.master);
-   if(G.echo){const sd=a.createGain();sd.gain.value=0;o.connect(sd);sd.connect(G.echo);G['e_'+t.id]=sd;}});}mix();return G;}
- function mix(){if(!G.ctx)return;const solo=TR.some(t=>st.T[t.id].solo)||V.solo;TR.forEach(t=>{const T=st.T[t.id];G[t.id].gain.value=T.mute||(solo&&!T.solo)?0:T.vol;
-   if(G['p_'+t.id])G['p_'+t.id].pan.value=T.pan||0;if(G['e_'+t.id])G['e_'+t.id].gain.value=(T.echo||0)*0.65;});if(G.echo)try{G.echo.delayTime.value=Math.min(1.9,stepDur()*3);}catch(e){}
-  if(V.au)V.au.volume=V.mute||(solo&&!V.solo)?0:V.vol;}
- /* (9 Dec, owner: "more professional, like FL Studio"): vel = the note's velocity (0.05-1); no velocity = 1 = as loud as before */
- function sound(t,n,dur,when,vel){const g=gains(),vv=vel==null?1:Math.max(0.05,Math.min(1,+vel||1));if(t.drum){SA()?.drumAt?.(g[t.id],DR[n][0],when??ac().currentTime+0.01,0.9*vv,st.kit);return;}
-  const ins=st.T[t.id].ins.filter(Boolean);ins.forEach(nm=>{try{IS()?.playInstrumentNote?.(n,dur,0.85/Math.sqrt(ins.length)*vv,when??null,nm,g[t.id]);}catch(e){}});}
- function preview(t,n){try{gains();sound(t,n,0.3);}catch(e){}}
- function play(){stop(true);const a=ac();gains();const P={t0:a.currentTime+0.08-Math.min(st.from,steps()-1)*stepDur(),next:Math.min(st.from,steps()-1),timer:0,raf:0};st.play=P;
-  const sched=()=>{const sd=stepDur(),total=steps();while(P.t0+P.next*sd<a.currentTime+0.15){const i=P.next,s=i%total,t=P.t0+i*sd;
-    if(!st.loop&&i>=total){stop();return;}
-    if(s===0&&V.url){const au=V.au;if(au){const d=Math.max(0,(t-a.currentTime)*1000);setTimeout(()=>{try{au.currentTime=0;mix();au.play().catch(()=>{});}catch(e){}},d);}}
-    if(st.metro&&s%4===0)tickAt(t,s%16===0);const ts=t+(s%2===1?(st.swing||0)/100*sd/3:0);TR.forEach(tr=>{st.T[tr.id].notes.forEach(x=>{if(x.s===s){if(tr.drum)sound(tr,x.k,0,ts,x.v);else sound(tr,x.n,Math.max(0.08,x.l*sd*0.95),ts,x.v); /* 9 Dec: + velocity */}});});P.next++;}};
-  sched();P.timer=setInterval(sched,25);
-  const tick=()=>{if(st.play!==P)return;P.raf=requestAnimationFrame(tick);draw(true);};tick();
-  by('sp3Play')?.setAttribute('aria-pressed','true');say('Playing'+(st.loop?' (loop)':'')+'.');}
- function tickAt(t,big){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.frequency.value=big?1600:1000;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(big?0.35:0.2,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);o.connect(g);g.connect(gains().master);o.start(t);o.stop(t+0.08);}catch(e){}}
- function stop(quiet){const P=st.play;if(P){clearInterval(P.timer);cancelAnimationFrame(P.raf);}st.play=null;try{V.au&&V.au.pause();}catch(e){}by('sp3Play')?.setAttribute('aria-pressed','false');draw();if(!quiet)say('Stopped.');}
- const head=()=>{const P=st.play;if(!P)return -1;const a=ac(),i=(a.currentTime-P.t0)/stepDur();return i<0?-1:(i%steps());};
- /* ---------- drawing ---------- */
- function fit(cv,h){const w=cv.clientWidth||600,d=window.devicePixelRatio||1;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,w];}
- function gridBg(g,w,h){const c=cw();g.fillStyle='#14142a';g.fillRect(0,0,w,h);for(let s=Math.floor(st.x/c);s<=steps();s++){const x=s*c-st.x;if(x>w)break;g.fillStyle=s%16===0?'#3a3a6a':s%4===0?'#26264a':'#1b1b34';g.fillRect(x,0,1,h);}
-  const e=steps()*c-st.x;if(e<w){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(e,0,w-e,h);}}
- function playLine(g,h){const p=head();if(p<0)return;const x=p*cw()-st.x;g.fillStyle='#4ade80';g.fillRect(x,0,2,h);}
- function draw(fast){const root=by('gwSpark3');if(!root||!root.offsetParent)return;const c=cw();
-  const r=by('sp3Ruler');if(r){const [g,w]=fit(r,22);g.fillStyle='#17172a';g.fillRect(0,0,w,22);g.font='11px system-ui';for(let b=0;b<=st.bars;b++){const x=b*16*c-st.x;if(x>w)break;if(x<-60)continue;g.fillStyle='#3a3a6a';g.fillRect(x,10,1,12);if(b<st.bars){g.fillStyle='#a3a3c2';g.fillText(String(b+1)+(b%2===0?'  · part '+(b/2+1):''),x+4,14);}}if(st.from>0){const fx=st.from*c-st.x;g.fillStyle='#facc15';g.beginPath();g.moveTo(fx-6,0);g.lineTo(fx+6,0);g.lineTo(fx,9);g.closePath();g.fill();}playLine(g,22);}
-  TR.forEach(t=>{const cv=by('sp3Lane-'+t.id);if(!cv)return;const LH=cv.clientHeight||58,[g,w]=fit(cv,LH);g.scale(1,LH/58);gridBg(g,w,58); /* (8 Dec, owner: fit on the screen): drawn in 58 px units, scaled to the lane's real height */if(st.sel===t.id){g.fillStyle='rgba(139,92,246,.10)';g.fillRect(0,0,w,58);}
-   const T=st.T[t.id];g.fillStyle=t.c;T.notes.forEach(x=>{if(x.s>=steps())return;const X=x.s*c-st.x;if(X>w||X+c<0)return;
-    const y=t.drum?6+x.k*10:6+(1-(x.n-t.lo)/(t.hi-t.lo))*42;g.globalAlpha=T.mute?0.3:0.95;g.fillRect(X+1,y,Math.max(3,(t.drum?1:x.l)*c-2),t.drum?8:5);});g.globalAlpha=1;playLine(g,58);});
-  const vc=by('sp3VLane');if(vc){const LH=vc.clientHeight||58,[g,w]=fit(vc,LH);g.scale(1,LH/58);gridBg(g,w,58);if(V.url){const len=(V.dur||0)/stepDur()*c;g.fillStyle='#f43f5e';g.globalAlpha=V.mute?0.3:0.8;g.fillRect(-st.x,20,Math.min(len,steps()*c),18);g.globalAlpha=1;}playLine(g,58);}
-  const t=TD(st.sel),R=rows(t),rh=RH(t),H=R.length*rh,ed=by('sp3Ed');if(!ed)return;const [g,w]=fit(ed,H);gridBg(g,w,H);
-  R.forEach((n,i)=>{const y=i*rh;if(t.drum){g.fillStyle=i%2?'rgba(255,255,255,.02)':'rgba(255,255,255,.04)';}else{const k=key(),rt=(((n-k.root)%12)+12)%12===0;g.fillStyle=rt?'rgba(139,92,246,.16)':inScale(n)?'rgba(255,255,255,.045)':black(n)?'rgba(0,0,0,.35)':'rgba(0,0,0,.12)';}
-   g.fillRect(0,y,w,rh);g.fillStyle='#1d1d38';g.fillRect(0,y+rh-1,w,1);});
-  gridBg2(g,w,H);
-  try{window.GW_SPARK_PRO?.ghost?.(g,t,R,rh,c);}catch(e){} /* 9 Dec: ghost notes (the other tracks, faintly) */
-  const T=st.T[t.id];T.notes.forEach(x=>{if(x.s>=steps())return;const i=t.drum?x.k:R.indexOf(x.n);if(i<0)return;const X=x.s*c-st.x,W=(t.drum?1:x.l)*c;if(X>w||X+W<0)return;
-   g.fillStyle=t.c;g.globalAlpha=0.4+0.52*(x.v==null?1:x.v);rr(g,X+1,i*rh+1,W-2,rh-2,4);g.fill(); /* 9 Dec: softer notes look paler */g.globalAlpha=1;if(!t.drum&&W>14){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(X+W-5,i*rh+3,2,rh-6);}
-   if(!t.drum&&W>34&&rh>=14){g.fillStyle='#fff';g.font='10px system-ui';g.fillText(nName(x.n),X+5,i*rh+rh-4);}
-   if(st.pick.has(x)){g.strokeStyle='#fff';g.lineWidth=2;rr(g,X+1,i*rh+1,W-2,rh-2,4);g.stroke();}});
-  if(drag&&drag.mode==='box'){g.strokeStyle='#4ade80';g.lineWidth=1.5;g.setLineDash([5,4]);g.strokeRect(Math.min(drag.x0,drag.x1)-st.x,Math.min(drag.y0,drag.y1),Math.abs(drag.x1-drag.x0),Math.abs(drag.y1-drag.y0));g.setLineDash([]);g.fillStyle='rgba(74,222,128,.08)';g.fillRect(Math.min(drag.x0,drag.x1)-st.x,Math.min(drag.y0,drag.y1),Math.abs(drag.x1-drag.x0),Math.abs(drag.y1-drag.y0));}
-  playLine(g,H);
-  try{window.GW_SPARK_PRO?.after?.(fast);}catch(e){} /* 9 Dec: the velocity lane + the position display */
-  if(!fast){const kb=by('sp3Kb');if(kb){const [k2,kw]=fit(kb,H);R.forEach((n,i)=>{const y=i*rh;if(t.drum){k2.fillStyle='#1e1e36';k2.fillRect(0,y,kw,rh);k2.fillStyle='#e7e7f5';k2.font='12px system-ui';k2.fillText(DR[n][1],8,y+rh/2+4);}
-     else{k2.fillStyle=black(n)?'#20203a':'#e9e9f3';k2.fillRect(0,y,kw,rh);k2.fillStyle='#000';k2.globalAlpha=.25;k2.fillRect(0,y+rh-1,kw,1);k2.globalAlpha=1;
-      if(n%12===0||st.scaleOnly){k2.fillStyle=black(n)?'#e7e7f5':'#333';k2.font=(n%12===0?'bold ':'')+'10px system-ui';k2.fillText(nName(n),6,y+rh-4);}}k2.fillStyle='#000';k2.globalAlpha=.3;k2.fillRect(0,y+rh-1,kw,1);k2.globalAlpha=1;});}
-   const hs=by('sp3Hs');if(hs){hs.firstChild.style.width=(steps()*c)+'px';}}}
- function gridBg2(g,w,h){const c=cw();for(let s=Math.floor(st.x/c);s<=steps();s++){const x=s*c-st.x;if(x>w)break;if(s%4===0){g.fillStyle=s%16===0?'rgba(140,140,220,.35)':'rgba(140,140,220,.14)';g.fillRect(x,0,1,h);}}}
- function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
- /* ---------- editing ---------- */
- function at(e){const ed=by('sp3Ed'),b=ed.getBoundingClientRect(),t=TD(st.sel),R=rows(t),px=e.clientX-b.left+st.x,py=e.clientY-b.top;
-  const i=Math.max(0,Math.min(R.length-1,Math.floor(py/RH(t))));return {s:Math.max(0,Math.min(steps()-1,Math.floor(px/cw()))),fx:px/cw(),row:i,v:R[i],t};}
- function hit(t,p){const N=st.T[t.id].notes;for(let j=N.length-1;j>=0;j--){const x=N[j];if(t.drum?(x.k===p.v&&x.s===p.s):(x.n===p.v&&p.s>=x.s&&p.s<x.s+x.l))return j;}return -1;}
- function monoFix(t,x){if(!t.mono)return;const N=st.T[t.id].notes;st.T[t.id].notes=N.filter(y=>y===x||y.s+y.l<=x.s||y.s>=x.s+x.l);}
- let drag=null;
- /* (8 Dec, owner: "your mouse should change to a little brush ... and a brush with an X to delete"): the mouse is a small
-    brush where a click adds notes and a brush with an X where it removes them (Erase, the right button, a drum square that is
-    on). Drag the brush = a note on every square you pass; drag with the right button = remove every note you pass. One Undo
-    step for each stroke. Dragging a note still moves it, its right edge still changes its length. */
- const CUR=x=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M12.2 11.8 20.6 3.4' stroke='#0b0b14' stroke-width='5.2' stroke-linecap='round'/><path d='M12.2 11.8 20.6 3.4' stroke='#e9d5ff' stroke-width='3' stroke-linecap='round'/><path d='M11.6 12.4 C8.4 11.6 5.6 13.4 5 16.4 4.7 18.2 3.8 20.2 2 22 4.7 21.9 7.4 21.1 9.3 19.4 11.2 17.6 12.1 15 11.6 12.4Z' fill='#a855f7' stroke='#0b0b14' stroke-width='1.3' stroke-linejoin='round'/>${x?"<circle cx='17.6' cy='17.6' r='5.6' fill='#ef4444' stroke='#fff' stroke-width='1.3'/><path d='M15.4 15.4l4.4 4.4M19.8 15.4l-4.4 4.4' stroke='#fff' stroke-width='1.8' stroke-linecap='round'/>":''}</svg>`)}") 2 22,${x?'not-allowed':'crosshair'}`;
- const CUR_B=CUR(0),CUR_X=CUR(1);
- const ptOf=(t,fx,row)=>{const R=rows(t),i=Math.max(0,Math.min(R.length-1,row));return {s:Math.max(0,Math.min(steps()-1,Math.floor(fx))),fx,row:i,v:R[i],t};};
- function along(a,b,f){if(!a){f(b);return;}const n=Math.max(1,Math.ceil(Math.max(Math.abs(b.fx-a.fx),Math.abs(b.row-a.row))*2));for(let i=1;i<=n;i++){const k=i/n;f(ptOf(b.t,a.fx+(b.fx-a.fx)*k,Math.round(a.row+(b.row-a.row)*k)));}} /* every square between two mouse positions */
- const rub=(t,q)=>{const N=st.T[t.id].notes;let j;while((j=hit(t,q))>=0)N.splice(j,1);};
- function brushAt(t,q){const N=st.T[t.id].notes,L=st.len,s=drag.s0+Math.floor((q.s-drag.s0)/L)*L;if(s<0||s>=steps()||N.some(y=>y.n===q.v&&s<y.s+y.l&&y.s<s+L))return;const x={s,l:Math.min(L,steps()-s),n:q.v};N.push(x);monoFix(t,x);if(q.v!==drag.pv){drag.pv=q.v;preview(t,q.v);}}
- const rightBtn=e=>e.button===2||(e.button===0&&e.ctrlKey&&/Mac/i.test(navigator.platform||''));
- function setCur(e){const ed=by('sp3Ed');if(!ed||!e)return;let c='';
-  if(drag)c=drag.mode==='erase'||(drag.mode==='drum'&&!drag.on)?CUR_X:/brush|paint|drum/.test(drag.mode)?CUR_B:/move/.test(drag.mode)?'grabbing':drag.mode==='len'?'ew-resize':'';
-  else if(e.buttons&2||st.tool==='erase')c=CUR_X;
-  else if(st.tool!=='select'&&e.target===ed){const p=at(e),j=hit(p.t,p),x=j>=0?st.T[p.t.id].notes[j]:null;c=p.t.drum?(x?CUR_X:CUR_B):x&&st.tool==='draw'?(p.fx>x.s+x.l-0.35?'ew-resize':'grab'):CUR_B;}
-  if(ed.style.cursor!==c)ed.style.cursor=c;}
- function down(e){if(e.button===1)return;const p=at(e),t=p.t,N=st.T[t.id].notes;e.preventDefault();by('sp3Ed').setPointerCapture?.(e.pointerId);const before=snap();
-  if(rightBtn(e)){rub(t,p);drag={mode:'erase',before,pt:p};setCur(e);draw();return;}
-  if(st.tool==='select'){const j=hit(t,p);if(j>=0){const x=N[j];if(e.shiftKey){st.pick.has(x)?st.pick.delete(x):st.pick.add(x);draw();return;}if(!st.pick.has(x)){st.pick.clear();st.pick.add(x);}
-    drag={mode:'smove',before,s0:p.s,r0:p.row,orig:[...st.pick].map(y=>({y,s:y.s,n:y.n,k:y.k,ri:t.drum?y.k:rows(t).indexOf(y.n)}))};if(!t.drum)preview(t,x.n);draw();return;}
-   if(!e.shiftKey)st.pick.clear();const b=by('sp3Ed').getBoundingClientRect(),bx=e.clientX-b.left+st.x,byy=e.clientY-b.top;drag={mode:'box',before,x0:bx,y0:byy,x1:bx,y1:byy};draw();return;}
-  if(t.drum){const j=hit(t,p),on=j<0;if(on){N.push({s:p.s,k:p.v});preview(t,p.v);}else N.splice(j,1);drag={mode:'drum',on,before,last:p.s+':'+p.v,pt:p};setCur(e);draw();return;}
-  if(st.tool==='erase'){rub(t,p);drag={mode:'erase',before,pt:p};setCur(e);draw();return;}
-  if(st.tool==='paint'){drag={mode:'paint',before,row:p.v,pt:p};paintAt(t,p);setCur(e);draw();return;}
-  const j=hit(t,p);if(j>=0){const x=N[j],edge=p.fx>x.s+x.l-0.35&&x.l>0;drag=edge?{mode:'len',x,before}:{mode:'move',x,before,ds:p.s-x.s,n0:x.n,r0:p.row};if(!edge)preview(t,x.n);setCur(e);draw();return;}
-  const s0=Math.floor(p.s/(st.snap||1))*(st.snap||1); /* 9 Dec: Snap (1/16 = as before) */const x={s:s0,l:Math.min(st.len,steps()-s0),n:p.v};N.push(x);monoFix(t,x);preview(t,p.v);drag={mode:'brush',before,s0,pv:p.v,pt:p};setCur(e);draw();}
- function paintAt(t,p){const N=st.T[t.id].notes,s=Math.floor(p.s/st.len)*st.len;if(N.some(y=>y.n===p.v&&s<y.s+y.l&&y.s<s+st.len))return;const x={s,l:Math.min(st.len,steps()-s),n:p.v};N.push(x);monoFix(t,x);preview(t,p.v);}
- function move(e){if(!drag){setCur(e);return;}const p=at(e),t=p.t,N=st.T[t.id].notes;
-  if(drag.mode==='box'){const b=by('sp3Ed').getBoundingClientRect();drag.x1=e.clientX-b.left+st.x;drag.y1=e.clientY-b.top;draw();return;}
-  if(drag.mode==='smove'){const R=rows(t);let ds=p.s-drag.s0,dr=p.row-drag.r0;
-   drag.orig.forEach(o=>{const L=t.drum?1:o.y.l;ds=Math.max(ds,-o.s);ds=Math.min(ds,steps()-L-o.s);if(o.ri>=0){dr=Math.max(dr,-o.ri);dr=Math.min(dr,(t.drum?DR.length:R.length)-1-o.ri);}});
-   drag.orig.forEach(o=>{o.y.s=o.s+ds;if(o.ri>=0){if(t.drum)o.y.k=o.ri+dr;else o.y.n=R[o.ri+dr];}});if(dr!==drag.lastDr&&!t.drum&&drag.orig[0]){drag.lastDr=dr;preview(t,drag.orig[0].y.n);}draw();return;}
-  if(drag.mode==='drum')along(drag.pt,p,q=>{const k=q.s+':'+q.v;if(k===drag.last)return;drag.last=k;const j=hit(t,q);if(drag.on&&j<0){N.push({s:q.s,k:q.v});preview(t,q.v);}else if(!drag.on&&j>=0)N.splice(j,1);});
-  else if(drag.mode==='erase')along(drag.pt,p,q=>rub(t,q));
-  else if(drag.mode==='paint')along(drag.pt,p,q=>paintAt(t,q));
-  else if(drag.mode==='brush')along(drag.pt,p,q=>brushAt(t,q));
-  else if(drag.mode==='len'){drag.x.l=Math.max(1,Math.min(steps()-drag.x.s,p.s-drag.x.s+1));monoFix(t,drag.x);}
-  else if(drag.mode==='move'){const x=drag.x,q0=st.snap||1,ns=Math.max(0,Math.min(steps()-x.l,Math.round((p.s-drag.ds)/q0)*q0)); /* 9 Dec: Snap */const nn=p.v;if(nn!==x.n)preview(t,nn);x.s=ns;x.n=nn;monoFix(t,x);}
-  drag.pt=p;draw();}
- function up(){if(drag&&drag.mode==='box'){const d=drag;drag=null;const t=TD(st.sel),R=rows(t),c=cw(),rh=RH(t),s0=Math.min(d.x0,d.x1)/c,s1=Math.max(d.x0,d.x1)/c,r0=Math.floor(Math.min(d.y0,d.y1)/rh),r1=Math.floor(Math.max(d.y0,d.y1)/rh);
-   st.T[t.id].notes.forEach(x=>{const ri=t.drum?x.k:R.indexOf(x.n),e=x.s+(t.drum?1:x.l);if(ri>=r0&&ri<=r1&&e>s0&&x.s<s1)st.pick.add(x);});draw();say(st.pick.size?st.pick.size+' note'+(st.pick.size===1?'':'s')+' picked: drag them, arrows move, Delete removes, Ctrl+C / Ctrl+V copy, Ctrl+D doubles.':'Nothing picked.');return;}
-  if(!drag)return;const d=drag;drag=null;if(snap()!==d.before){st.undo.push(d.before);if(st.undo.length>150)st.undo.shift();st.redo=[];btns();
-   const N=st.T[st.sel].notes.length;say(N+' note'+(N===1?'':'s')+' in '+TD(st.sel).name+'.');}}
- /* ---------- note helpers (9 Nov) ---------- */
- const picked=()=>{const N=st.T[st.sel].notes;return st.pick.size?N.filter(x=>st.pick.has(x)):N;};
- function transpose(d){const t=TD(st.sel);if(t.drum)return say('Drums have no pitch - pick Melody, Backing or Bass.');const L=picked();if(!L.length)return say('No notes to move.');push();L.forEach(x=>{x.n=Math.max(t.lo,Math.min(t.hi,x.n+d));});draw();say((st.pick.size?'Picked notes':'The whole '+t.name)+' moved '+(d>0?'up ':'down ')+Math.abs(d)+(Math.abs(d)===12?' (one octave).':' semitone'+(Math.abs(d)>1?'s':'')+'.'));}
- function fillBars(){if(st.bars<=2)return say('Make the length 4 bars or more first, then this copies bars 1-2 into the rest.');const t=TD(st.sel),N=st.T[t.id].notes,base=N.filter(x=>x.s<32);if(!base.length)return say('Bars 1-2 of '+t.name+' are empty.');push();const out=base.map(x=>({...x}));for(let b=32;b<steps();b+=32)base.forEach(x=>{if(x.s+b<steps())out.push({...x,s:x.s+b});});st.T[t.id].notes=out;st.pick.clear();draw();say('Bars 1-2 of '+t.name+' copied into all '+st.bars+' bars.');}
- function copySel(){const L=picked();if(!L.length)return say('Nothing to copy.');const m=Math.min(...L.map(x=>x.s));st.clip={track:st.sel,drum:!!TD(st.sel).drum,span:Math.max(...L.map(x=>x.s+(x.l||1)))-m,notes:L.map(x=>({...x,s:x.s-m}))};say(L.length+' note'+(L.length===1?'':'s')+' copied. Ctrl+V pastes them.');}
- function pasteAt(at){const C=st.clip,t=TD(st.sel);if(!C)return say('Copy some notes first (Ctrl+C).');if(C.drum!==!!t.drum)return say(C.drum?'Those are drum notes - paste them into Drums or Fills.':'Those are pitched notes - paste them into Melody, Backing or Bass.');push();st.pick.clear();const N=st.T[t.id].notes;C.notes.forEach(x=>{const y={...x,s:x.s+at};if(y.s<steps()){if(!t.drum)y.n=Math.max(t.lo,Math.min(t.hi,y.n));N.push(y);st.pick.add(y);}});draw();say('Pasted.');}
- function dupSel(){const L=picked();if(!L.length)return say('Pick notes first (Select tool).');copySel();pasteAt(Math.min(...L.map(x=>x.s))+st.clip.span);}
- function nudge(ds,dr){const t=TD(st.sel),L=[...st.pick];if(!L.length)return;push();L.forEach(x=>{const len=t.drum?1:x.l;x.s=Math.max(0,Math.min(steps()-len,x.s+ds));if(t.drum)x.k=Math.max(0,Math.min(DR.length-1,x.k+dr));else x.n=Math.max(t.lo,Math.min(t.hi,x.n+dr));});draw();}
- /* ---------- Song maker link ---------- */
- const parts=()=>Math.max(1,st.bars/2);
- /* (8 Dec, owner): a layer opened from the Song maker's layer list ("Spark Studio" button) - see fromLayer below.
-    Drum hits Spark has no row for (rim, shaker, crash...) sit on the nearest row and go back as what they were. */
- const NEAR={shaker:'hat',cowbell:'hat',ride:'ohat',crash:'ohat',rim:'clap',timp:'kick',tom1:'snare',tom2:'snare',tom3:'snare'},near=k=>Math.max(0,DR.findIndex(d=>d[0]===(NEAR[k]||k)));
- const LINK={id:null,sig:'',ins:'',song:'',undo:0};
- function useTrack(id,quiet,link){const sa=SA();if(!sa?.setMyPart)return say('The Song maker is not ready yet.'),false;const t=TD(id),N=st.T[id].notes.filter(x=>x.s<steps());
-  if(!link&&LINK.id===id)endLink(); /* (8 Dec, owner): sending the track by hand ends the link to the Song maker's layer */
-  if(!N.length){if(!quiet)say(t.name+' is empty - draw some notes first.');return false;}
-  sa.setMyLen?.(id,parts());
-  if(id==='melody')sa.setMyMelody(N.map(x=>({step:x.s,len:x.l,deg:0,n:x.n})),link&&link.keepIns?undefined:st.T[id].ins[0]); /* (8 Dec, owner): a melody opened from the Song maker keeps the Song maker's instruments */
-  else if(t.drum)sa.setMyPart(id,N.map(x=>({step:x.s,kind:x.o&&near(x.o)===x.k?x.o:DR[x.k][0]})));
-  else sa.setMyPart(id,N.map(x=>({step:x.s,len:x.l,deg:0,n:x.n})));
-  if(!quiet)say('The Song maker now plays your '+t.name+' ('+st.bars+' bars = '+parts()+' part'+(parts()>1?'s':'')+', then it repeats).');return true;}
- function useAll(){const done=TR.filter(t=>useTrack(t.id,true)).map(t=>t.name);say(done.length?'Song maker now plays your '+done.join(', ')+'. Empty tracks stay the Song maker\'s own.':'Draw something first - nothing was changed.');try{done.length&&window.GW?.toast?.('Spark Studio: '+done.join(', ')+' sent to the Song maker');}catch(e){}}
- /* (8 Dec, owner: "Place in Spark Studio"): the Song maker's layer list opens ONE layer here - exactly the notes it plays
-    now, made-up or yours (GW_SONG_ARRANGER.layerNotes), one whole melody loop long. Change anything, then "Back to Song maker"
-    (or the Song maker tab) sends it with useTrack - the normal "Use in Song maker" path - after an undo point in the Song maker.
-    Nothing changes there if you changed nothing, or if that song changed in the meantime. */
- const sigOf=id=>JSON.stringify([st.bars,st.T[id].notes.filter(x=>x.s<steps()).map(x=>TD(id).drum?[x.s,x.k]:[x.s,x.l,x.n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||(a[2]||0)-(b[2]||0))]);
- const songSig=id=>{const S=SA()?.state||{};return JSON.stringify([S.seed,S.parts,S.bpm,S.genre,S.mood,S.tune,S.grid&&S.grid[id],(S.my&&S.my[id])||null,S.myMelody||null,(S.partMeta||[]).map(m=>m&&m.g)]);};
- function endLink(){LINK.id=null;const b=by('sp3Link');if(b)b.hidden=true;by('gwSparkHost')?.removeAttribute('data-linkon');}
- function linkBar(){const R=by('gwSpark3');if(!R)return null;let b=by('sp3Link');if(b)return b;
-  b=document.createElement('div');b.id='sp3Link';b.className='sp3-link';b.hidden=true;b.setAttribute('role','region');b.setAttribute('aria-label','Opened from the Song maker');
-  const hd=by('gwSparkHost')?.querySelector('.gwsh-head');if(hd)hd.after(b);else (R.querySelector('.sp3-top')||R.firstChild).after(b); /* (8 Dec, owner): above Simple AND Advanced, so both views show the same bar */
-  b.addEventListener('click',e=>{const a=e.target.closest('[data-link]')?.dataset.link;if(a==='back')linkBack(true);else if(a==='close'){endLink();say('Closed. The Song maker stays as it was.');}});
-  R.addEventListener('click',e=>{if(!LINK.id)return;const u=e.target.closest('[data-use]');if((u&&u.dataset.use===LINK.id)||e.target.closest('#sp3UseAll,#sp3From,#sp3Last'))endLink();},true);
-  return b;}
- function fromLayer(id){const sa=SA(),t=TD(id),L=sa?.layerNotes?.(id);if(!L)return say('Open the Song maker once first.'),false;push();
-  st.bars=L.parts*2;st.x=0;st.from=0;st.pick.clear();const hs=by('sp3Hs');if(hs)hs.scrollLeft=0;
-  st.T[id].notes=t.drum?L.notes.map(x=>({s:x.step,k:near(x.kind),...(DR.some(d=>d[0]===x.kind)?{}:{o:x.kind})})):L.notes.map(x=>({s:x.step,l:Math.max(1,x.len|0),n:x.n}));
-  if(t.drum){if(['pop','lofi','break','808'].includes(L.kit))st.kit=L.kit;}else if(/^studio:/.test(L.lead||'')&&names().includes(L.lead.slice(7)))st.T[id].ins=[L.lead.slice(7)];
-  Object.assign(LINK,{id,sig:sigOf(id),ins:st.T[id].ins[0],song:songSig(id),undo:st.undo.length,style:sa.editStyle?.()||0}); /* 14 Dec: the Song maker style this layer came from */
-  selTrack(id);syncUI();draw();
-  const b=linkBar();if(b){b.style.setProperty('--c',t.c);b.innerHTML=`<span class="t"><i class="fa-solid fa-bolt" aria-hidden="true"></i><b>${t.name}</b>${LINK.style&&sa.styleName?' ('+sa.styleName(LINK.style)+')':''} from the Song maker: ${st.bars} bars = ${L.parts} part${L.parts>1?'s':''}${L.loop===L.parts?', one whole melody':''}. Change any note, then go back.</span><button type="button" class="use" data-link="back" id="sp3LinkBack" title="Put your ${t.name} into the Song maker and go back. Nothing changes there if you changed nothing. Undo in the Song maker takes it back."><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Song maker</button><button type="button" data-link="close" id="sp3LinkClose" title="Close this bar - the Song maker stays as it was" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;b.hidden=false;}
-  LINK.page=0;LINK.G=t.drum?null:slScale(t);if(isSimple())document.querySelector('#gwSparkHost .gwsh-parts button[data-part="'+id+'"]')?.click();slBox();slDraw(true);slSync();
-  say('Loaded the Song maker\'s '+t.name+': the notes it plays now'+(t.drum?' (on Spark Studio\'s 5 drum rows)':'')+'. Change anything, then press Back to Song maker.');return true;}
- function linkBack(go){const id=LINK.id,sa=SA();if(!id||!sa)return false;const t=TD(id),keepIns=st.T[id].ins[0]===LINK.ins,changed=st.undo.length>=LINK.undo&&sigOf(id)!==LINK.sig,same=songSig(id)===LINK.song;endLink();
-  let msg='',done=false;
-  if(!changed)msg=go?'Nothing changed in Spark Studio - the Song maker keeps its own '+t.name+'.':'';
-  else if(!same)msg='The Song maker\'s song changed since you opened '+t.name+' here, so it was not put in. Use the arrow next to '+t.name+' to send it anyway.';
-  else if(!st.T[id].notes.some(x=>x.s<steps()))msg=t.name+' is empty here, so the Song maker keeps its own. To make it quiet, turn its squares off.';
-  else{const was=sa.state?.tune;sa.pushUndo?.();const w=f=>LINK.style&&sa.withStyle?sa.withStyle(LINK.style,f):f();done=w(()=>useTrack(id,true,{keepIns}));if(done){w(()=>sa.setMyLen?.(id,parts()));if(sa.state)sa.state.tune=was==='mine'?'mine':'mixmine'; /* (8 Dec, owner): Tune -> Mix (old + new + mine), My melody stays */sa.refresh?.();msg='The Song maker now plays your '+t.name+' from Spark Studio. Undo takes it back.';}}
-  if(msg)say(msg);if(go)by('gwSndTab-song')?.click();if(msg){try{sa.status?.(msg);}catch(e){}try{window.GW?.toast?.(msg);}catch(e){}}return done;}
- function fromSong(only){if(only&&TD(only))return fromLayer(only);endLink();const sa=SA();if(!sa)return say('Open the Song maker once first.');push();const my=sa.myParts?.()||{},S=sa.state||{},len=my.len||{};let got=[];
-  const mm=Array.isArray(S.myMelody)&&S.myMelody.length&&(S.tune==='mine'||S.tune==='mixmine')?S.myMelody:null;
-  if(mm&&mm.every(x=>Number.isFinite(x.n))){st.T.melody.notes=mm.map(x=>({s:x.step,l:Math.max(1,x.len),n:x.n}));got.push('Melody');}
-  else{try{const N=[];for(let p=0;p<parts();p++)(sa.melodyNotes?.(p)||[]).forEach(([s,l,n])=>N.push({s:Math.round(s)+32*p,l:Math.max(1,Math.round(l)),n}));if(N.length){st.T.melody.notes=N.filter(x=>x.s<steps());got.push('Melody (the song\'s own tune)');}}catch(e){}}
-  ['backing','bass'].forEach(id=>{if(Array.isArray(my[id])&&my[id].every(x=>Number.isFinite(x.n))){st.T[id].notes=my[id].map(x=>({s:x.step,l:Math.max(1,x.len||1),n:x.n}));got.push(TD(id).name);}});
-  ['drums','fills'].forEach(id=>{if(Array.isArray(my[id])&&my[id].length){st.T[id].notes=my[id].map(x=>({s:x.step,k:Math.max(0,DR.findIndex(d=>d[0]===x.kind))}));got.push(TD(id).name);}});
-  const K=Math.max(1,...Object.values(len).map(v=>v|0));if(K>parts())st.bars=Math.min(16,K*2);syncUI();draw();say(got.length?'Loaded from the Song maker: '+got.join(', ')+'.':'The Song maker has nothing of yours yet - loaded nothing.');}
- /* ---------- (8 Dec, owner: "it only shows on the advanced mode - it should show in both advanced and simple, with the same
-    exact link"): in Simple a layer opened from the Song maker shows on Simple's own squares - 8 rows = the song's scale in the
-    layer's own octave (drums: Spark Studio's 5 drum rows), 16 columns = 2 bars of 8th notes, one page for every 2 bars. It is the
-    SAME music as in Advanced (switching Simple / Advanced keeps it) and the same "Back to Song maker" bar sends it back. Notes you
-    do not touch keep their exact place, length and pitch; a square you tap on is an 8th note, a square you tap off removes the
-    notes that start there. ---------- */
- const SOL=['Do','Re','Mi','Fa','So','La','Ti','Do↑'],isSimple=()=>!document.body.classList.contains('gwsp-adv');
- function slScale(t){const k=key(),sc=(k.scale||[0,2,4,5,7,9,11]).slice(0,7),N=st.T[t.id].notes.map(x=>x.n).sort((a,b)=>a-b),mid=N.length?N[N.length>>1]:Math.round((t.lo+t.hi)/2);
-  let base=k.root+12*Math.floor((mid-k.root)/12);while(base+12>t.hi)base-=12;while(base<t.lo)base+=12;const offs=[...sc,12];return {base,offs,names:sc.length===7?SOL:offs.map(o=>nName(base+o))};}
- const slRow=(G,n)=>{let d=n-G.base;while(d<0)d+=12;while(d>12)d-=12;if(d===12)return G.offs.length-1;let r=0;G.offs.forEach((o,i)=>{if(o<=d&&i<G.offs.length-1)r=i;});return r;};
- function slBox(){let b=by('gwspLink');if(b)return b;const h=by('gwSparkHost');if(!h)return null;
-  b=document.createElement('div');b.id='gwspLink';b.className='gwsp2';b.setAttribute('role','region');b.setAttribute('aria-label','Layer from the Song maker');
-  b.innerHTML=`<div class="gwcm-head"><div><div class="gwcm-title"></div><div class="gwcm-sub">Tap the squares - the same notes as in Advanced. Notes you do not touch keep their exact place and pitch.</div></div><div class="sl-pages" role="group" aria-label="Bars"></div></div>
-   <div class="gwcm-gridwrap"><div class="gwcm-grid" role="grid" aria-label="Layer from the Song maker"></div></div>
-   <div class="gwcm-row"><button type="button" class="gwcm-go" data-sl="play"><i class="fa-solid fa-play" aria-hidden="true"></i> Play</button><button type="button" data-sl="stop"><i class="fa-solid fa-stop" aria-hidden="true"></i> Stop</button><button type="button" data-sl="undo" title="Undo (the same Undo as in Advanced)"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Undo</button><button type="button" data-sl="redo" title="Redo"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Redo</button></div>
-   <div class="gwcm-status" role="status" aria-live="polite"></div>`;
-  (by('gwspAll')&&by('gwspAll').parentElement===h?by('gwspAll'):h.querySelector('.gwsh-parts')||h.lastElementChild).after(b);
-  b.addEventListener('click',e=>{const c=e.target.closest('.gwcm-cell');if(c){slToggle(+c.dataset.col,+c.dataset.row);return;}const pg=e.target.closest('[data-slpage]');if(pg){LINK.page=+pg.dataset.slpage;slDraw();return;}
-   const a=e.target.closest('[data-sl]')?.dataset.sl;if(a==='play')play();else if(a==='stop')stop();else if(a==='undo'){undo();slDraw();}else if(a==='redo'){redo();slDraw();}});
-  return b;}
- function slDraw(force){const b=slBox(),id=LINK.id;if(!b||!id)return;const t=TD(id),G=LINK.G,pages=Math.max(1,st.bars/2),pg=LINK.page=Math.max(0,Math.min(LINK.page||0,pages-1)),R=t.drum?DR.length:G.offs.length;
-  const sig=[id,R,pages,G?G.names.join():''].join('|');
-  if(force||b.__sig!==sig){b.__sig=sig;b.style.setProperty('--pc',t.c);b.querySelector('.gwcm-title').innerHTML=`<i class="fa-solid ${t.icon}" aria-hidden="true"></i> ${t.name}`;
-   b.querySelector('.sl-pages').innerHTML=pages>1?[...Array(pages)].map((_,i)=>`<button type="button" data-slpage="${i}" aria-pressed="false">Bars ${2*i+1}-${2*i+2}</button>`).join(''):'';
-   const g=b.querySelector('.gwcm-grid');g.innerHTML='';
-   for(let r=R-1;r>=0;r--){const lab=document.createElement('div');lab.className='gwcm-lab';lab.textContent=t.drum?DR[r][1]:G.names[r];g.appendChild(lab);
-    for(let c=0;c<16;c++){const x=document.createElement('button');x.type='button';x.className='gwcm-cell'+(c%8===0&&c?' bar':'')+(c%2===0?' beat':'');x.dataset.col=c;x.dataset.row=r;x.setAttribute('aria-label',(t.drum?DR[r][1]:G.names[r])+', step '+(c+1));g.appendChild(x);}}}
-  const on=new Set();st.T[id].notes.forEach(x=>{const s=x.s-pg*32;if(s>=0&&s<32)on.add(Math.floor(s/2)+':'+(t.drum?x.k:slRow(G,x.n)));});
-  b.querySelectorAll('.gwcm-cell').forEach(c=>{const o=on.has(c.dataset.col+':'+c.dataset.row);if(c.classList.contains('on')!==o){c.classList.toggle('on',o);c.setAttribute('aria-pressed',String(o));}});
-  b.querySelectorAll('[data-slpage]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.slpage===pg)));}
- function slToggle(col,row){const id=LINK.id;if(!id)return;const t=TD(id),G=LINK.G,N=st.T[id].notes,s0=LINK.page*32+col*2;
-  const inCell=x=>{const s=x.s-LINK.page*32;return s>=0&&s<32&&Math.floor(s/2)===col&&(t.drum?x.k===row:slRow(G,x.n)===row);};
-  if(N.some(inCell)){push();st.T[id].notes=N.filter(x=>!inCell(x));}
-  else if(s0<steps()){push();if(t.drum){N.push({s:s0,k:row});preview(t,row);}else{const x={s:s0,l:Math.min(2,steps()-s0),n:G.base+G.offs[row]};if(t.mono)N.forEach(y=>{if(y.s<x.s&&y.s+y.l>x.s)y.l=x.s-y.s;}); /* one bass note at a time: a held note ends where the new one starts, like Simple's own bass */N.push(x);monoFix(t,x);preview(t,x.n);}}
-  st.pick.clear();draw();slDraw();}
- function slSync(){const h=by('gwSparkHost');if(!h)return;const sel=h.querySelector('.gwsh-parts button[aria-selected="true"]')?.dataset.part,on=!!LINK.id&&isSimple()&&sel===LINK.id;
-  if(h.hasAttribute('data-linkon')!==on)h.toggleAttribute('data-linkon',on);if(on)slDraw();}
- setInterval(slSync,400);
- document.addEventListener('click',e=>{const m=e.target.closest?.('#gwSparkHost .gwsh-mode button[data-m]');
-  if(m&&m.dataset.m==='simple'&&LINK.id)setTimeout(()=>document.querySelector('#gwSparkHost .gwsh-parts button[data-part="'+LINK.id+'"]')?.click(),0); /* back in Simple: show the linked layer */
-  if(m||e.target.closest?.('#gwSparkHost .gwsh-parts'))setTimeout(slSync,30);
-  if(LINK.id&&isSimple()&&e.target.closest?.('#gwspAll [data-x="use"]'))linkBack(false); /* Simple's "Use all": the opened layer goes back first, like Back to Song maker */},true);
- /* ---------- voice ---------- */
- let rec=null;
- async function record(){const b=by('sp3Rec');if(rec&&rec.state==='recording'){rec.stop();return;}
-  try{const sm=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];rec=new MediaRecorder(sm);rec.ondataavailable=x=>ch.push(x.data);
-   rec.onstop=()=>{sm.getTracks().forEach(t=>t.stop());V.blob=new Blob(ch,{type:rec.mimeType||'audio/webm'});if(V.url)URL.revokeObjectURL(V.url);V.url=URL.createObjectURL(V.blob);V.au=new Audio(V.url);V.au.onloadedmetadata=()=>{V.dur=isFinite(V.au.duration)?V.au.duration:0;draw();};
-    b.setAttribute('aria-pressed','false');b.innerHTML='<i class="fa-solid fa-circle"></i> Record again';say('Voice recorded. It plays with the tracks from bar 1.');draw();};
-   rec.start();b.setAttribute('aria-pressed','true');b.innerHTML='<i class="fa-solid fa-stop"></i> Stop recording';say('Recording... sing now!');}catch(err){say('No microphone found, or it is blocked. Check the Windows microphone privacy settings.');}}
- function saveVoice(){if(!V.blob)return say('Record something first.');try{const f=new File([V.blob],'my voice.webm',{type:V.blob.type}),inp=document.querySelector('input[type=file][accept*="audio"]');
-  if(inp){const dt=new DataTransfer();dt.items.add(f);inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));say('Saved as a sound for this sprite.');}else say('Open the sprite\'s sound list first.');}catch(err){say('Could not save: '+err.message);}}
- /* ---------- UI ---------- */
- const opt=(v,l,s)=>`<option value="${v}"${s?' selected':''}>${l}</option>`;
- function insSel(id,i){const N=names(),cur=st.T[id].ins[i]||'';return `<select data-ins="${id}:${i}" title="${i?'Add another instrument that plays the same notes':'Instrument'}">${i?opt('','+ layer',!cur):''}${N.map(n=>opt(n,n,n===cur)).join('')}</select>`;}
- function headHTML(t){const T=st.T[t.id];return `<div class="sp3-head${st.sel===t.id?' sel':''}" data-sel="${t.id}" style="--c:${t.c}"><b><i class="fa-solid ${t.icon}"></i>${t.name}</b>
-  <span class="sp3-ms"><button type="button" class="m" data-m="${t.id}" aria-pressed="${T.mute}" title="Mute">M</button><button type="button" class="s" data-s="${t.id}" aria-pressed="${T.solo}" title="Solo">S</button></span>
-  <span class="row2">${t.drum?`<select data-kit title="Drum kit">${['pop','lofi','break','808'].map(k=>opt(k,k==='808'?'808 kit':k[0].toUpperCase()+k.slice(1)+' kit',k===st.kit)).join('')}</select>`:insSel(t.id,0)}
-  <input type="range" min="0" max="1" step="0.05" value="${T.vol}" data-v="${t.id}" title="Volume" aria-label="${t.name} volume"><button type="button" data-use="${t.id}" title="Send this track to the Song maker" style="min-height:22px;padding:0 6px;font-size:11px"><i class="fa-solid fa-arrow-right-to-bracket"></i></button></span></div>`;}
- function edInfo(){const t=TD(st.sel),T=st.T[t.id];return `<b style="color:${t.c}" title="${t.drum?'Click or drag across the squares.':'Every key of a piano. Shaded rows are in the song\'s key.'}"><i class="fa-solid ${t.icon}"></i> ${t.name}</b><div class="sp3-mix"><label title="Left or right">Pan<input type="range" min="-1" max="1" step="0.1" value="${T.pan||0}" data-pan="${t.id}" aria-label="${t.name} pan"></label><label title="Echo that follows the song's speed">Echo<input type="range" min="0" max="1" step="0.05" value="${T.echo||0}" data-echo="${t.id}" aria-label="${t.name} echo"></label></div><span class="sp3-whohelp">${t.drum?'Click or drag across the squares.':'Every key of a piano. Shaded rows are in the song\'s key.'}</span>
-  ${t.drum?`<div style="margin-top:6px"><select data-beat><option value="">Start from a beat...</option>${opt('rock','Rock')}${opt('pop','Pop')}${opt('hiphop','Hip-hop')}${opt('house','House')}</select></div>`:`<div style="margin-top:6px;display:flex;flex-direction:column;gap:4px">${insSel(t.id,1)}${insSel(t.id,2)}</div>`}
-  <div style="margin-top:6px"><button type="button" data-clear title="Remove every note in this track"><i class="fa-solid fa-broom"></i> Clear</button></div>`;}
- function syncUI(){const R=by('gwSpark3');if(!R)return;R.querySelector('.sp3-heads-list').innerHTML=TR.map(headHTML).join('');R.querySelector('.sp3-keys .who').innerHTML=edInfo();
-  R.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===st.tool)));by('sp3Bars').value=st.bars;if(by('sp3Swing'))by('sp3Swing').value=st.swing||0;by('sp3Len').value=st.len;by('sp3Scale').setAttribute('aria-pressed',String(st.scaleOnly));
-  by('sp3Loop').setAttribute('aria-pressed',String(st.loop));const k=key();by('sp3Key').textContent='Key: '+k.name+' · '+bpm()+' BPM'+(st.bpm?' (own speed)':' (from the Song maker)');
-  R.querySelectorAll('[data-sel]').forEach(h=>h.classList.toggle('sel',h.dataset.sel===st.sel));R.querySelectorAll('canvas.sp3-lane').forEach(c=>c.setAttribute('aria-selected',String(c.dataset.lane===st.sel)));btns();
-  const vm=by('sp3VM'),vs=by('sp3VS');if(vm)vm.setAttribute('aria-pressed',String(V.mute));if(vs)vs.setAttribute('aria-pressed',String(V.solo));
-  if(by('sp3Old'))by('sp3Old').setAttribute('aria-pressed',String(document.body.classList.contains('gwsp3-old')));}
- function selTrack(id){if(!TD(id))return;const changed=st.sel!==id;if(changed)st.pick.clear();st.sel=id;syncUI();draw();const ed=by('sp3EdWrap');if(changed&&ed&&!TD(id).drum){const R=rows(TD(id)),i=R.findIndex(n=>n<=72);ed.scrollTop=Math.max(0,i*RH(TD(id))-120);}}
- function build(){const studio=by('gwInstrumentStudio');if(!studio||by('gwSpark3'))return;const anchor=by('gwspAll')||by('gwCreateMelody');if(!anchor)return;
-  const R=document.createElement('section');R.id='gwSpark3';R.tabIndex=0;R.setAttribute('aria-label','Spark Studio');
-  R.innerHTML=`<div class="sp3-top"><div class="sp3-title"><i class="fa-solid fa-bolt"></i> Spark Studio</div><span class="sp3-key" id="sp3Key"></span><span class="sp3-sp"></span>
-   <button type="button" id="sp3From" title="Load your parts (or the song's own tune) from the Song maker"><i class="fa-solid fa-file-import"></i> From Song maker</button>
-   <button type="button" id="sp3Last" title="Bring back the music you were making the last time ZapWarp was open" ${(()=>{try{return hasNotes(localStorage.getItem(LASTK))?'':'hidden';}catch(e){return 'hidden';}})()}><i class="fa-solid fa-clock-rotate-left"></i> Last session</button>
-   <button type="button" id="sp3Bounce" title="Play the whole mix once (with pan, echo and swing) and add it to this sprite's sounds. The Voice track is not in it."><i class="fa-solid fa-file-audio"></i> Save as a sound</button>
-   <button type="button" class="use" id="sp3UseAll" title="Every track with notes goes into the Song maker. Empty tracks stay the Song maker's own."><i class="fa-solid fa-wand-magic-sparkles"></i> Use all in Song maker</button>
-   <button type="button" id="sp3Old" title="Show the classic Spark Studio too (Developer mode)"><i class="fa-solid fa-clock-rotate-left"></i> Classic studio</button></div>
-  <div class="sp3-bar"><span class="sp3-grp"><button type="button" class="go" id="sp3Play" title="Play (Space)"><i class="fa-solid fa-play"></i> Play</button><button type="button" id="sp3Stop" title="Stop"><i class="fa-solid fa-stop"></i></button><button type="button" id="sp3Loop" title="Loop"><i class="fa-solid fa-repeat"></i></button><button type="button" id="sp3Metro" aria-pressed="false" title="Metronome (a click on every beat)"><i class="fa-solid fa-stopwatch"></i></button></span>
-   <span class="sp3-grp"><span class="sp3-lbl">Length</span><select id="sp3Bars" title="Pattern length. 2 bars = 1 Song maker part.">${[2,4,8,16].map(b=>opt(b,b+' bars')).join('')}</select><span class="sp3-lbl">Speed</span><input type="number" id="sp3Bpm" min="40" max="220" placeholder="auto" title="Empty = the Song maker's speed"><span class="sp3-lbl">Swing</span><select id="sp3Swing" title="Swing: every second 16th note comes a little later, for a bouncy groove (100% = shuffle)">${[0,25,50,75,100].map(v=>opt(v,v?v+'%':'Off')).join('')}</select></span>
-   <span class="sp3-grp" role="group" aria-label="Tools"><button type="button" data-tool="select" title="Select: drag a box around notes or click one (Shift = add more). Then drag them, use the arrow keys, Delete, Ctrl+C / Ctrl+V, Ctrl+D (S)"><i class="fa-solid fa-arrow-pointer"></i> Select</button><button type="button" data-tool="draw" title="Draw (brush): click = a note, drag = a note on every square you pass, drag a note = move it, drag its right edge = longer. Right button = remove notes (D)"><i class="fa-solid fa-pen"></i> Draw</button><button type="button" data-tool="paint" title="Paint: drag to paint many notes (P)"><i class="fa-solid fa-paintbrush"></i> Paint</button><button type="button" data-tool="erase" title="Erase: drag over notes to remove them (E). The right mouse button removes notes too, with any tool."><i class="fa-solid fa-eraser"></i> Erase</button></span>
-   <span class="sp3-grp"><span class="sp3-lbl">Note</span><select id="sp3Len" title="Length of a new note">${opt(1,'1/16')}${opt(2,'1/8')}${opt(4,'1/4')}${opt(8,'1/2')}${opt(16,'1 bar')}</select><button type="button" id="sp3Scale" title="Show only the notes of the song's key"><i class="fa-solid fa-key"></i> Scale only</button></span>
-   <span class="sp3-grp" title="Move the picked notes (or the whole track) up or down"><span class="sp3-lbl">Pitch</span><button type="button" id="sp3OctDn" title="One octave down">-12</button><button type="button" id="sp3SemiDn" title="One semitone down">-1</button><button type="button" id="sp3SemiUp" title="One semitone up">+1</button><button type="button" id="sp3OctUp" title="One octave up">+12</button></span>
-   <span class="sp3-grp"><button type="button" id="sp3Fill" title="Copy bars 1-2 of this track into all the other bars"><i class="fa-solid fa-clone"></i> Repeat bars 1-2</button></span>
-   <span class="sp3-grp"><button type="button" id="sp3Undo" title="Undo (Ctrl+Z)"><i class="fa-solid fa-rotate-left"></i></button><button type="button" id="sp3Redo" title="Redo (Ctrl+Y)"><i class="fa-solid fa-rotate-right"></i></button></span>
-   <span class="sp3-grp"><button type="button" id="sp3ZoomOut" title="Zoom out"><i class="fa-solid fa-magnifying-glass-minus"></i></button><button type="button" id="sp3ZoomIn" title="Zoom in"><i class="fa-solid fa-magnifying-glass-plus"></i></button></span></div>
-  <div class="sp3-body"><div class="sp3-heads"><div class="sp3-rulerhead">Tracks</div><div class="sp3-heads-list"></div>
-    <div class="sp3-head" style="--c:#f43f5e;cursor:default"><b><i class="fa-solid fa-microphone"></i>Voice</b><span class="sp3-ms"><button type="button" class="m" id="sp3VM" aria-pressed="false" title="Mute">M</button><button type="button" class="s" id="sp3VS" aria-pressed="false" title="Solo">S</button></span>
-     <span class="row2 sp3-voice"><button type="button" class="rec" id="sp3Rec" aria-pressed="false" style="min-height:22px;padding:0 6px;font-size:11px"><i class="fa-solid fa-circle"></i> Record</button><button type="button" id="sp3VSave" title="Save the recording as a sound" style="min-height:22px;padding:0 6px;font-size:11px"><i class="fa-solid fa-floppy-disk"></i></button><input type="range" min="0" max="1" step="0.05" value="${V.vol}" id="sp3VVol" title="Volume" aria-label="Voice volume"></span></div></div>
-   <div class="sp3-view"><canvas class="sp3-ruler" id="sp3Ruler"></canvas>${TR.map(t=>`<canvas class="sp3-lane" id="sp3Lane-${t.id}" data-lane="${t.id}" role="button" tabindex="0" aria-label="${t.name} track - click to edit"></canvas>`).join('')}<canvas class="sp3-lane" id="sp3VLane" aria-label="Voice track" style="cursor:default"></canvas></div></div>
-  <div class="sp3-edwrap" id="sp3EdWrap"><div class="sp3-keys"><div class="who"></div><canvas class="sp3-kb" id="sp3Kb" aria-label="Keyboard - click a key to hear it"></canvas></div><canvas class="sp3-ed" id="sp3Ed" aria-label="Piano roll"></canvas></div>
-  <div class="sp3-hs" id="sp3Hs"><div></div></div>
-  <div class="sp3-foot"><span class="sp3-status" id="sp3Status" role="status" aria-live="polite">Pick a track, then draw notes. Space = play / stop.</span></div>`;
-  anchor.before(R);
-  /* 9 Nov (owner: "it scrolls all the way to the top"): clicking in the studio never scrolls the page to its top */
-  R.addEventListener('pointerdown',e=>{if(!e.target.closest('input,select,button,textarea')&&document.activeElement!==R){try{R.focus({preventScroll:true});}catch(err){}}},true);
-  R.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
-   if(q('#sp3Play'))play();else if(q('#sp3Stop'))stop();else if(q('#sp3Loop')){st.loop=!st.loop;syncUI();}
-   else if(b=q('[data-tool]')){st.tool=b.dataset.tool;syncUI();}else if(q('#sp3Scale')){st.scaleOnly=!st.scaleOnly;syncUI();draw();}
-   else if(q('#sp3Undo'))undo();else if(q('#sp3OctDn'))transpose(-12);else if(q('#sp3SemiDn'))transpose(-1);else if(q('#sp3SemiUp'))transpose(1);else if(q('#sp3OctUp'))transpose(12);else if(q('#sp3Fill'))fillBars();else if(q('#sp3Metro')){st.metro=!st.metro;by('sp3Metro').setAttribute('aria-pressed',String(st.metro));say(st.metro?'Metronome on.':'Metronome off.');}else if(q('#sp3Redo'))redo();else if(q('#sp3ZoomIn')){st.zoom=Math.min(2.5,st.zoom*1.25);draw();}else if(q('#sp3ZoomOut')){st.zoom=Math.max(0.4,st.zoom/1.25);draw();}
-   else if(b=q('[data-m]')){const T=st.T[b.dataset.m];T.mute=!T.mute;mix();syncUI();draw();}else if(b=q('[data-s]')){const T=st.T[b.dataset.s];T.solo=!T.solo;mix();syncUI();}
-   else if(q('#sp3VM')){V.mute=!V.mute;mix();syncUI();draw();}else if(q('#sp3VS')){V.solo=!V.solo;mix();syncUI();}
-   else if(b=q('[data-use]'))useTrack(b.dataset.use);else if(q('#sp3UseAll'))useAll();else if(q('#sp3Bounce'))bounce();else if(q('#sp3From'))fromSong();else if(q('#sp3Last')){if(lastSession()){try{window.GW?.toast?.('Your music from last time is back.');}catch(e){}}}
-   else if(q('#sp3Rec'))record();else if(q('#sp3VSave'))saveVoice();
-   else if(q('#sp3Old')){document.body.classList.toggle('gwsp3-old');syncUI();}
-   else if(q('[data-clear]')){if(st.T[st.sel].notes.length){push();st.T[st.sel].notes=[];draw();say(TD(st.sel).name+' cleared (Undo brings it back).');}}
-   else if(b=q('[data-sel]')){if(!q('button,select,input'))selTrack(b.dataset.sel);}
-   else if(b=q('canvas.sp3-lane[data-lane]'))selTrack(b.dataset.lane);});
-  R.addEventListener('change',e=>{const t=e.target;
-   if(t.id==='sp3Bars'){push();st.bars=+t.value;st.x=0;st.from=Math.min(st.from,steps()-1);by('sp3Hs').scrollLeft=0;draw();say('Length: '+st.bars+' bars ('+parts()+' Song maker part'+(parts()>1?'s':'')+').');}
-   else if(t.id==='sp3Len')st.len=+t.value;
-   else if(t.id==='sp3Bpm'){const v=+t.value;st.bpm=v>=40&&v<=220?v:null;syncUI();}
-   else if(t.dataset.ins){const [id,i]=t.dataset.ins.split(':');const a=st.T[id].ins;a[+i]=t.value;st.T[id].ins=[...new Set(a.filter(Boolean))].slice(0,3);if(!st.T[id].ins.length)st.T[id].ins=[TD(id).ins];try{IS()?.loadInstrumentSamples?.(t.value);}catch(err){}syncUI();}
-   else if(t.dataset.kit!==undefined)st.kit=t.value;
-   else if(t.dataset.beat!==undefined){const B=BEATS[t.value];if(!B)return;push();const N=[];for(let r=0;r<st.bars/2;r++)B.forEach(([s,k])=>N.push({s:s+32*r,k}));st.T[st.sel].notes=N;t.value='';draw();say('Beat loaded - change it any way you like.');}});
-  R.addEventListener('input',e=>{const t=e.target;if(t.dataset.pan){st.T[t.dataset.pan].pan=+t.value;mix();return;}if(t.dataset.echo){st.T[t.dataset.echo].echo=+t.value;mix();return;}if(t.id==='sp3Swing'){st.swing=+t.value;return;}if(t.dataset.v){st.T[t.dataset.v].vol=+t.value;mix();}else if(t.id==='sp3VVol'){V.vol=+t.value;mix();}});
-  R.addEventListener('keydown',e=>{const tag=e.target.tagName;if(/INPUT|SELECT|TEXTAREA/.test(tag))return;const k=e.key.toLowerCase();
-   if((e.ctrlKey||e.metaKey)&&k==='z'&&!e.shiftKey){e.preventDefault();e.stopPropagation();undo();}else if((e.ctrlKey||e.metaKey)&&(k==='y'||(k==='z'&&e.shiftKey))){e.preventDefault();e.stopPropagation();redo();}
-   else if(k===' '){e.preventDefault();st.play?stop():play();}
-   else if((e.ctrlKey||e.metaKey)&&k==='a'){e.preventDefault();e.stopPropagation();st.T[st.sel].notes.forEach(x=>st.pick.add(x));st.tool='select';syncUI();draw();say(st.pick.size+' notes picked.');}
-   else if((e.ctrlKey||e.metaKey)&&k==='c'){e.preventDefault();e.stopPropagation();copySel();}
-   else if((e.ctrlKey||e.metaKey)&&k==='v'){e.preventDefault();e.stopPropagation();pasteAt(st.from||(st.clip?Math.min(steps()-1,(st.pick.size?Math.max(...[...st.pick].map(x=>x.s+(x.l||1))):0)):0));}
-   else if((e.ctrlKey||e.metaKey)&&k==='d'){e.preventDefault();e.stopPropagation();dupSel();}
-   else if((k==='delete'||k==='backspace')&&st.pick.size){e.preventDefault();e.stopPropagation();push();const P=st.pick;st.T[st.sel].notes=st.T[st.sel].notes.filter(x=>!P.has(x));const n=P.size;P.clear();draw();say(n+' note'+(n===1?'':'s')+' removed (Undo brings them back).');}
-   else if(k==='escape'&&st.pick.size){st.pick.clear();draw();}
-   else if(st.pick.size&&/^arrow/.test(k)){e.preventDefault();e.stopPropagation();const t=TD(st.sel),big=e.shiftKey;if(k==='arrowleft')nudge(big?-4:-1,0);else if(k==='arrowright')nudge(big?4:1,0);else{const up=k==='arrowup';nudge(0,t.drum?(up?-1:1):(up?1:-1)*(big?12:1));}}
-   else if(!e.ctrlKey&&!e.metaKey&&({d:'draw',p:'paint',e:'erase',s:'select'})[k]){st.tool=({d:'draw',p:'paint',e:'erase',s:'select'})[k];syncUI();}});
-  const ed=by('sp3Ed');ed.addEventListener('pointerdown',down);ed.addEventListener('pointermove',move);ed.addEventListener('pointerup',e=>{up();setCur(e);});ed.addEventListener('pointercancel',e=>{up();setCur(e);});
-  ed.addEventListener('contextmenu',e=>e.preventDefault()); /* (8 Dec): the right button erases on pointerdown (a stroke), see down() */
-  by('sp3Kb').addEventListener('pointerdown',e=>{const b=e.currentTarget.getBoundingClientRect(),t=TD(st.sel),R=rows(t),i=Math.floor((e.clientY-b.top)/RH(t));if(R[i]!=null)preview(t,R[i]);});
-  by('sp3Ruler').addEventListener('pointerdown',e=>{const b=e.currentTarget.getBoundingClientRect(),s=Math.max(0,Math.min(steps()-1,Math.round((e.clientX-b.left+st.x)/cw()/4)*4));st.from=s;draw();say(s?'Play starts at bar '+(Math.floor(s/16)+1)+', beat '+(Math.floor(s%16/4)+1)+'. Click the very start to reset.':'Play starts at the beginning.');});
-  const hs=by('sp3Hs');hs.addEventListener('scroll',()=>{st.x=hs.scrollLeft;draw(true);});
-  R.querySelector('.sp3-body').addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){e.preventDefault();hs.scrollLeft+=e.deltaX||e.deltaY;}},{passive:false});
-  ed.addEventListener('wheel',e=>{if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();hs.scrollLeft+=e.deltaX||e.deltaY;}},{passive:false});
-  try{new ResizeObserver(()=>draw()).observe(R);}catch(e){}
-  syncUI();setTimeout(()=>{selTrack('melody');draw();},50);}
- setInterval(()=>{build();const R=by('gwSpark3');if(R&&R.offsetParent&&!st.play){const k=by('sp3Key');if(k){const t='Key: '+key().name+' · '+bpm()+' BPM'+(st.bpm?' (own speed)':' (from the Song maker)');if(k.textContent!==t){k.textContent=t;draw();}}}},1000);
- async function bounce(){const S=window.GW_V1570_STUDIO;if(st.bouncing)return;if(!TR.some(t=>st.T[t.id].notes.length))return say('Draw some notes first.');
-  if(!window.MediaRecorder||!S?.addSound)return say('Saving the mix as a sound does not work here.');
-  const a=ac();gains();let dest;try{dest=a.createMediaStreamDestination();G.out.connect(dest);}catch(e){return say('Saving the mix as a sound does not work here.');}
-  const rec=new MediaRecorder(dest.stream),parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
-  const keep={loop:st.loop,from:st.from},ms=Math.round(steps()*stepDur()*1000+1400),btn=by('sp3Bounce');st.bouncing=true;if(btn)btn.disabled=true;
-  try{st.loop=false;st.from=0;const done=new Promise(r=>rec.onstop=r);rec.start();play();say('Recording the mix: '+Math.ceil(ms/1000)+' s…');
-   await new Promise(r=>setTimeout(r,ms));rec.stop();await done;stop(true);
-   const buf=await a.decodeAudioData(await new Blob(parts).arrayBuffer());const asset=S.addSound('Spark mix',buf,{source:'spark'});
-   say(asset?'Saved as the sound “'+asset.name+'” in this sprite’s sounds.':'Could not save the sound.');}
-  catch(e){say('Could not save the mix: '+(e.message||e));}finally{try{G.out.disconnect(dest);}catch(e){}st.loop=keep.loop;st.from=keep.from;st.bouncing=false;if(btn)btn.disabled=false;}}
- /* (8 Dec, owner): going back with the Song maker tab works like "Back to Song maker" */
- document.addEventListener('click',e=>{if(LINK.id&&e.target.closest?.('#gwSndTab-song'))linkBack(false);},true);
- window.GW_SPARK3={bounce,state:st,tracks:TR,play,stop,undo,redo,useTrack,useAll,fromSong,select:selTrack,draw,voice:V,lastSession,link:()=>({...LINK}),back:linkBack,
-  push,gains,mix,cw,say,syncUI,key,steps}; /* 9 Dec: + what gw-spark-pro.js needs (one undo point, the mixer, the grid size, the status line) */
-})();</script>
-<style id="gw-cs-spark-tab-css">
-#gwSparkHost{display:flex;flex-direction:column;gap:14px;padding:4px}
-#gwSparkHost .gwsh-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid #2c2c50;border-radius:14px;background:linear-gradient(135deg,#1a1433,#11111f)}
-#gwSparkHost .gwsh-title{font:900 18px system-ui,sans-serif;color:#fff;display:flex;align-items:center;gap:8px}
-#gwSparkHost .gwsh-title i{color:#facc15}
-#gwSparkHost .gwsh-sub{color:#a3a3c2;font-size:12.5px;flex:1;min-width:200px}
-#gwSparkHost .gwsh-mode{display:inline-flex;padding:3px;border-radius:999px;background:#0d0d18;border:1px solid #2c2c50}
-#gwSparkHost .gwsh-mode button{font:800 13px system-ui,sans-serif;color:#cfcfe6;background:none;border:0;border-radius:999px;padding:7px 16px;cursor:pointer}
-#gwSparkHost .gwsh-mode button[aria-pressed="true"]{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 0 14px rgba(139,92,246,.45)}
-#gwSparkHost .gwsh-mode button:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
-#gwSparkHost #gwSpark3{margin:0}#gwSparkHost #gwSpark3 .sp3-title{display:none}
-</style>
-<script id="gw-cs-spark-tab">/* (9 Nov, owner): Sounds -> "Spark Studio" is its own tab. Simple mode = the classic studio (tap squares),
-   Advanced mode = Spark Studio 3 (tracks, piano roll, mixer). The instrument playground (piano, instrument list, workbench)
-   moved to the "+" tab next to Tone test. The choice is remembered on this computer. The dev "Ideas" button gets a lightbulb
-   so there is only one "+". */
-(()=>{const by=id=>document.getElementById(id),KEY='gw-spark-mode',PKEY='gw-spark-part';
- const PARTS=[['melody','gwCreateMelody','Melody','fa-music','#ef4444'],['backing','gwsp-backing','Backing','fa-layer-group','#a855f7'],['bass','gwsp-bass','Bass','fa-guitar','#3b82f6'],
-  ['drums','gwsp-drums','Drums','fa-drum','#22c55e'],['fills','gwsp-fills','Fills','fa-bolt','#eab308'],['voice','gwspVoice','Voice','fa-microphone','#f43f5e']];
- let part='melody';try{const v=localStorage.getItem(PKEY);if(PARTS.some(p=>p[0]===v))part=v;}catch(e){}
- const filled=k=>{try{if(k==='melody')return (window.GW_CREATE_MELODY?.state?.notes?.size||0)>0;if(k==='voice')return !!(window.GW_SPARK3?.voice?.url);return (window.GW_SPARK_PARTS?.layers?.[k]?.notes?.size||0)>0;}catch(e){return false;}};
- const SPARK=()=>['gwSpark3','gwspAll','gwCreateMelody','gwsp-backing','gwsp-bass','gwsp-drums','gwsp-fills','gwspVoice'].map(by).filter(Boolean);
- let mode='simple';try{mode=localStorage.getItem(KEY)==='advanced'?'advanced':'simple';}catch(e){}
- function setMode(m){mode=m;document.body.classList.toggle('gwsp-adv',m==='advanced');try{localStorage.setItem(KEY,m);}catch(e){}
-  document.querySelectorAll('#gwSparkHost .gwsh-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  if(m==='advanced')setTimeout(()=>{try{window.GW_SPARK3?.draw?.();}catch(e){}},30);}
- function host(){let h=by('gwSparkHost');if(h)return h;const pane=by('gwSndPane-instruments');if(!pane)return null;
-  h=document.createElement('div');h.id='gwSparkHost';
-  h.innerHTML='<div class="gwsh-head"><div class="gwsh-title"><i class="fa-solid fa-bolt" aria-hidden="true"></i>Spark Studio</div><div class="gwsh-sub">Write your own music for the Song maker. <b>Simple</b>: tap squares. <b>Advanced</b>: tracks, a piano roll and a mixer.</div><div class="gwsh-mode" role="group" aria-label="Spark Studio mode"><button type="button" data-m="simple">Simple</button><button type="button" data-m="advanced">Advanced</button></div></div>';
-  h.querySelector('.gwsh-mode').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)setMode(b.dataset.m);});
-  /* 7 Dec 2026 (owner: "Simple simpler, slicker, more beautiful"): Simple shows ONE part at a time - pick it from the row
-     of parts (a dot = that part has notes). "Play them all" still plays every part together. */
-  const parts=document.createElement('div');parts.className='gwsh-parts';parts.setAttribute('role','tablist');parts.setAttribute('aria-label','Parts');
-  parts.innerHTML=PARTS.map(([k,,t,ic,c])=>`<button type="button" role="tab" data-part="${k}" style="--c:${c}" aria-selected="${k===part}"><i class="fa-solid ${ic}" aria-hidden="true"></i>${t}<span class="dot" aria-hidden="true"></span></button>`).join('');
-  parts.addEventListener('click',e=>{const b=e.target.closest('button[data-part]');if(!b)return;part=b.dataset.part;try{localStorage.setItem(PKEY,part);}catch(err){}tick();});
-  h.querySelector('.gwsh-head').after(parts);
-  pane.prepend(h);setMode(mode);return h;}
- function park(){let pk=by('gwInstPark');if(!pk){pk=document.createElement('div');pk.id='gwInstPark';pk.hidden=true;document.body.appendChild(pk);}return pk;}
- function tick(){const h=host(),st=by('gwInstrumentStudio');if(!h||!st)return;
-  if(!st.closest('#gwIdeas')&&st.parentElement!==park())park().appendChild(st);   // the playground opens from the "+" Ideas panel
-  SPARK().forEach(el=>{if(el.parentElement!==h)h.appendChild(el);}); // keep the studios in order inside the Spark Studio tab
-  PARTS.forEach(([k,id])=>{const el=by(id);if(!el)return;if(el.dataset.gwshPart!==k)el.dataset.gwshPart=k;el.classList.toggle('gwsh-on',k===part);});
-  h.querySelectorAll('.gwsh-parts button[data-part]').forEach(b=>{const k=b.dataset.part;b.setAttribute('aria-selected',String(k===part));b.classList.toggle('has',filled(k));});
-}
- /* 9 Nov (owner): switching Sounds tabs (or Simple/Advanced, or leaving the Sounds tab) STOPS whatever music is playing,
-    so the Song maker and Spark Studio never play over each other. */
- function stopAll(){const T=f=>{try{f();}catch(e){}};T(()=>window.GW_SPARK3?.stop?.(true));T(()=>window.GW_SPARK_PARTS?.stop?.());T(()=>window.GW_CREATE_MELODY?.stop?.());
-  T(()=>{const A=window.GW_SONG_ARRANGER;if(A?.stop)A.stop();});T(()=>window.GW_V1580_LOOP?.stop?.());T(()=>window.GW_INSTRUMENT_STUDIO?.stopAll?.());T(()=>window.GW_SOUND_LAB_API?.stop?.());T(()=>{if(window.GW_ANIM?.state?.play)window.GW_ANIM.play(false);});T(()=>{const b=document.getElementById('gwCosPlayBtn');if(b&&/stop/i.test(b.textContent||''))b.click();});} /* 9 Nov: the costume animation preview stops too */
+<script id="gw-spark-tab">/* 26 Dec 2026 (owner: the new Spark Studio look): Sounds -> Spark Studio. This small part makes the header (Simple | Advanced, and
+   next to Advanced a list with Easy studio and Hands-on studio) and loads the studio itself (gw-spark-studio.js + .css and
+   gw-spark-pro.js) the first time the tab is opened, so the app starts lighter. It has no timers: a ResizeObserver tells when the tab
+   opens, closes or changes size. It opens in the full window when the Sounds tab is small, and always for Advanced (it needs the room); "Back to project" goes back.
+   The project keeps the music: toProject / fromProject are called by the project save and open code. */
+(()=>{const by=id=>document.getElementById(id),KEY='gw-spark-mode',KKEY='gw-spark-kind',V='158300';
+ const KINDS=[['easy','Easy studio','Tracks, piano roll, mixer and the 4 levels'],['hands','Hands-on studio','Everything: song timeline, patterns, effects, automation and your own sounds']];
+ let mode='simple',kind='easy',big=null,shown=false,ready=null,wait,ro=null;
+ try{mode=localStorage.getItem(KEY)==='advanced'?'advanced':'simple';kind=localStorage.getItem(KKEY)==='hands'?'hands':'easy';}catch(e){}
+ const S=()=>window.GW_SPARK3,js=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'?v='+V;s.onload=ok;s.onerror=()=>{s.remove();no(new Error(src));};document.head.appendChild(s);});
+ const css=()=>new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';l.href='gw-spark-studio.css?v='+V;l.onload=l.onerror=ok;document.head.appendChild(l);});
+ function park(){const st=by('gwInstrumentStudio');if(!st||st.closest('#gwIdeas'))return;let pk=by('gwInstPark');if(!pk){pk=document.createElement('div');pk.id='gwInstPark';pk.hidden=true;document.body.appendChild(pk);}if(st.parentElement!==pk)pk.appendChild(st);} /* the instrument playground opens from the "+" tab */
+ function load(){return ready||(ready=Promise.all([css(),js('gw-spark-studio.js')]).then(()=>js('gw-spark-pro.js').catch(()=>{})).then(()=>{S().build();window.GW_SPARK_PRO?.host?.();if(wait!==undefined){const w=wait;wait=undefined;S().fromProject(w);}apply();}).catch(e=>{ready=null;const m=by('gwSparkWait');if(m)m.textContent='Spark Studio could not load. Check the connection, then open this tab again.';console.warn('[Spark Studio]',e);}).finally(()=>{if(ready)by('gwSparkWait')?.remove();}));}
+ function host(){let h=by('gwSparkHost');if(h)return h;const pane=by('gwSndPane-instruments');if(!pane)return null;h=document.createElement('div');h.id='gwSparkHost';
+  h.innerHTML='<div class="gwsh-head"><div class="gwsh-title"><i class="fa-solid fa-bolt" aria-hidden="true"></i>Spark Studio</div><span class="gwsh-gap"></span><div class="gwsh-mode" role="group" aria-label="Spark Studio mode"><button type="button" data-m="simple" title="Simple: tap squares to make music">Simple</button><button type="button" data-m="advanced" title="Advanced: tracks, a piano roll, a mixer and more">Advanced</button></div><div class="gwsh-kind" hidden><button type="button" id="gwshKind" aria-haspopup="menu" aria-expanded="false" title="Pick the Easy studio or the Hands-on studio"><span></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="gwsh-menu" id="gwshMenu" role="menu" aria-label="Studio" hidden>'+KINDS.map(k=>'<button type="button" role="menuitemradio" data-kind="'+k[0]+'"><b>'+k[1]+'</b><small>'+k[2]+'</small></button>').join('')+'</div></div><button type="button" id="gwshBig" class="gwsh-big"><i class="fa-solid" aria-hidden="true"></i><span></span></button></div><p id="gwSparkWait" style="color:#cfcfe6;font:600 14px system-ui;padding:16px">Opening Spark Studio...</p>';
+  h.addEventListener('click',e=>{const b=e.target.closest('.gwsh-mode button[data-m]'),k=e.target.closest('[data-kind]');if(b)setMode(b.dataset.m);else if(k&&k.closest('.gwsh-menu')){menu(false,true);setMode('advanced',k.dataset.kind);}else if(e.target.closest('#gwshKind'))menu(by('gwshMenu').hidden);else if(e.target.closest('#gwshBig')){big=!isBig();size();}});
+  h.querySelector('.gwsh-kind').addEventListener('keydown',e=>{const L=[...by('gwshMenu').children],i=L.indexOf(document.activeElement);if(e.key==='Escape'){e.stopPropagation();menu(false,true);}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();if(by('gwshMenu').hidden)menu(true);else L[(i+(e.key==='ArrowDown'?1:L.length-1))%L.length].focus();}});
+  document.addEventListener('pointerdown',e=>{const m=by('gwshMenu');if(m&&!m.hidden&&!e.target.closest?.('.gwsh-kind'))menu(false);},true);
+  pane.prepend(h);ro.observe(h);return h;}
+ function menu(on,back){const m=by('gwshMenu'),b=by('gwshKind');m.hidden=!on;b.setAttribute('aria-expanded',String(!!on));if(on)(m.querySelector('[aria-checked="true"]')||m.firstChild).focus();else if(back)b.focus();}
+ const isBig=()=>{const p=by('gwSndPane-instruments');return big!=null?big:mode==='advanced'||!!p&&(p.clientWidth<760||p.clientHeight<600);};
+ function size(){const h=by('gwSparkHost');if(!h)return;const b=isBig(),g=by('gwshBig');if(b)h.dataset.big='1';else delete h.dataset.big;g.querySelector('i').className='fa-solid '+(b?'fa-down-left-and-up-right-to-center':'fa-up-right-and-down-left-from-center');g.querySelector('span').textContent=b?'Back to project':'Full window';g.title=b?'Back to your project: the studio goes back into the Sounds tab':'Full window: more room for the studio';g.setAttribute('aria-label',g.querySelector('span').textContent);S()?.resized?.(h.clientWidth);}
+ function apply(){const h=by('gwSparkHost');if(!h)return;h.querySelectorAll('.gwsh-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode)));const k=h.querySelector('.gwsh-kind');k.hidden=mode!=='advanced';by('gwshKind').firstChild.textContent=KINDS.find(x=>x[0]===kind)[1];h.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.kind===kind)));size();if(S()){S().view(mode==='advanced'?kind:'simple');S().opened();}}
+ function setMode(m,k){const was=mode;mode=m==='advanced'?'advanced':'simple';if(k==='easy'||k==='hands')kind=k;if(was!==mode)big=null;try{localStorage.setItem(KEY,mode);localStorage.setItem(KKEY,kind);}catch(e){}apply();}
+ function look(){const p=by('gwSndPane-instruments'),on=!!p&&p.classList.contains('active')&&p.offsetParent!==null;
+  if(on&&!shown){shown=true;big=null;host();park();size();if(S()&&by('gwSpark3'))apply();else load();}
+  else if(!on&&shown){shown=false;S()?.closed?.();window.GW_SPARK_PRO?.closed?.();}
+  else if(on)size();}
+ function boot(){const p=by('gwSndPane-instruments');if(!p)return setTimeout(boot,600);ro=new ResizeObserver(()=>requestAnimationFrame(look));ro.observe(p);}
+ /* 9 Nov (owner): switching Sounds tabs (or Simple/Advanced, or leaving the Sounds tab) STOPS whatever music is playing, so the Song
+    maker and Spark Studio never play over each other. */
+ function stopAll(){const T=f=>{try{f();}catch(e){}};T(()=>S()?.stop?.(true));T(()=>{const A=window.GW_SONG_ARRANGER;if(A?.stop)A.stop();});T(()=>window.GW_V1580_LOOP?.stop?.());T(()=>window.GW_INSTRUMENT_STUDIO?.stopAll?.());T(()=>window.GW_SOUND_LAB_API?.stop?.());T(()=>{if(window.GW_ANIM?.state?.play)window.GW_ANIM.play(false);});T(()=>{const b=by('gwCosPlayBtn');if(b&&/stop/i.test(b.textContent||''))b.click();});}
  let lastPane=null;
- document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#gwSndTabs [role=tab], #gwSndTabs .gw7-tab, #gwSparkHost .gwsh-mode button, [role=tab]');if(!t)return;
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#gwSndTabs [role=tab], #gwSndTabs .gw7-tab, #gwSparkHost .gwsh-mode button, [role=tab]');if(!t||t.closest('#gwSpark3'))return;
   const key=t.id||t.dataset.m||t.textContent.trim();if(key===lastPane)return;lastPane=key;stopAll();},true);
- setInterval(tick,500);window.GW_SPARK_TAB={setMode,mode:()=>mode,stopAll};})();</script>
+ window.GW_SPARK_TAB={setMode,mode:()=>mode,kind:()=>kind,stopAll,load,toProject:()=>S()?S().toProject():wait||undefined,fromProject:w=>{if(S())S().fromProject(w);else wait=w&&typeof w==='object'?w:undefined;}};
+ boot();})();</script>
 
 
-<style id="gw-spark-simple-adv">/* 7 Dec 2026 (owner: Spark Studio "Simple simpler, slicker, more beautiful; Advanced really advanced") */
-#gwSparkHost .gwsh-parts{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
-body.gwsp-adv #gwSparkHost .gwsh-parts{display:none}
-#gwSparkHost .gwsh-parts button{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid #2e2b4d;background:#14132a;color:#c7c5e6;font:600 13px system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
-#gwSparkHost .gwsh-parts button i{color:var(--c)}
-#gwSparkHost .gwsh-parts button:hover{border-color:color-mix(in srgb,var(--c) 60%,#2e2b4d)}
-#gwSparkHost .gwsh-parts button[aria-selected="true"]{background:color-mix(in srgb,var(--c) 24%,#14132a);border-color:var(--c);color:#fff}
-#gwSparkHost .gwsh-parts button .dot{width:7px;height:7px;border-radius:50%;background:var(--c);display:none;box-shadow:0 0 6px var(--c)}
-#gwSparkHost .gwsh-parts button.has .dot{display:inline-block}
-body:not(.gwsp-adv) #gwSparkHost > [data-gwsh-part]:not(.gwsh-on){display:none !important}
-body:not(.gwsp-adv) #gwSparkHost > [data-gwsh-part].gwsh-on{animation:gwshIn .18s ease-out}
-@keyframes gwshIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){body:not(.gwsp-adv) #gwSparkHost > [data-gwsh-part].gwsh-on{animation:none}}
-#gwSpark3 .sp3-mix{display:grid;gap:4px;margin:6px 0 2px}
-#gwSpark3 .sp3-mix label{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:6px;font:600 11px system-ui,sans-serif;color:#b9b6dc}
-#gwSpark3 .sp3-mix input[type=range]{width:100%;min-width:0;accent-color:#8b5cf6}
-</style>
 <style id="gw-cs-song-tidy">/* (2 Nov, owner): the classic song generator is gone from the Song maker (hidden - the code stays, so old
    projects still play); and every music slider has the same purple look. */
 #gwClassicGen,#gwProceduralGeneratorCard{display:none !important}
@@ -28251,13 +27485,7 @@ body:not(.gwsp-adv) #gwSparkHost > [data-gwsh-part].gwsh-on{animation:gwshIn .18
 #gwFabCostume.open .gwfab-main{box-shadow:0 4px 14px #0009,0 0 18px 4px #22c55eaa}
 #gwFabCostume .gwfab-main .spk{background:#a855f7;color:#fff}
 #gwGraffy .hd .av{background:radial-gradient(circle at 35% 30%,#86efac,#16a34a 70%)}#gwGraffy .m.me{background:#15803d}
-#gwCreateMelody{border-color:#7f1d1d !important}
-#gwCreateMelody .gwcm-title{color:#fca5a5}
-#gwCreateMelody button:hover{border-color:#ef4444 !important}
-#gwCreateMelody .gwcm-cell.on,#gwSparkParts .gwcm-cell.on.drum{background:#ef4444 !important;border-color:#fecaca !important}
-#gwCreateMelody .gwcm-cell.hold{background:#991b1b !important;border-color:#b91c1c !important}
-#gwCreateMelody button.gwcm-use{background:#dc2626 !important;border-color:#dc2626 !important}
-#gwCreateMelody button[aria-pressed="true"]{background:#450a0a !important;border-color:#ef4444 !important}</style>
+</style>
 <style id="gw-cs-ideas-css">.gwi-plus{font-weight:900 !important;min-width:34px;justify-content:center;border:1px dashed #4ade80 !important;color:#4ade80 !important;background:transparent !important}
 .gwi-plus:hover{background:#4ade8022 !important}
 #gwIdeas{position:fixed;z-index:70;display:none;flex-direction:column;background:#0f1222;border:2px solid #4ade80;border-radius:14px;box-shadow:0 14px 40px #000c;overflow:hidden}
@@ -29851,7 +29079,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
    Two ways: "Blocks" = like the other rows, click the parts where your voice plays (each block plays your recording from its
    start, for one part); "Play along" = your whole recording plays once from the start of the song, as long as it is. */
 (()=>{const by=id=>document.getElementById(id),V={mode:'along',on:new Set([0])};let prev=null,started=false,stopT=0,au=null;
- const voice=()=>{const a=by('gwspVoiceAudio');return a&&a.getAttribute('src')?a:null;};
+ const voice=()=>window.GW_SPARK3?.voice?.audio||null; /* 26 Dec 2026: the recording of the new Spark Studio */
  const SA=()=>window.GW_SONG_ARRANGER,partSec=()=>8*60/((SA()?.state?.bpm)||120),parts=()=>(SA()?.state?.parts)||12;
  let ac=null,gn=null,auto=1;V.vol=1;
  function setG(){if(gn)gn.gain.value=Math.min(12,auto*V.vol);}
@@ -29988,7 +29216,6 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
 </script>
 <script src="gw-svg360.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: SVG 360 (turn a vector costume in 3D). 9 Dec (owner): reworked (2.0.0), for everyone, marked "Preview" -->
 <script src="gw-bigmap.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: Big map (parallax layers / giant maps, plain Scratch code). 9 Dec (owner): a map maker with pieces + a tutorial (2.0.0), for everyone, marked "Preview" -->
-<script src="gw-spark-pro.js?v=15778" onerror="this.remove()"></script>
 <script src="gw-sfx.js?v=15780" onerror="this.remove()"></script><!-- 9 Dec (owner: "more professional, like FL Studio"): Spark Studio's hint bar, velocity, snap / quantize, ghost notes, mixer, pattern tools -->
 <script src="gw-graffy-draw.js?v=15771" onerror="this.remove()"></script><!-- 9 Dec (owner): Graffy draws costumes by itself -->
 <script src="gw-book.js" onerror="this.remove()"></script>
@@ -30443,28 +29670,6 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   refreshSoon();
 })();
 </script>
-<style id="gw-cs-spark-link-css">
-/* (8 Dec, owner: "it should show in both advanced and simple, with the same exact link"): the "Back to Song maker" bar sits
-   above both Spark Studio views; in Simple the opened layer shows on Simple's own squares (#gwspLink, the Simple look). */
-#gwSparkHost>.sp3-link{--panel:#17172a;--txt:#e7e7f5;--sub:#a3a3c2;--acc:#8b5cf6;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 8px 5px 12px;border:1px solid var(--c,var(--acc));border-left-width:4px;border-radius:12px;background:var(--panel);color:var(--txt);font:13px/1.35 system-ui,sans-serif}
-#gwSparkHost>.sp3-link[hidden]{display:none}
-#gwSparkHost>.sp3-link .t{flex:1;min-width:180px;color:var(--sub)}
-#gwSparkHost>.sp3-link .t b{color:var(--txt)}
-#gwSparkHost>.sp3-link .t i{color:#facc15;margin-right:6px}
-#gwSparkHost>.sp3-link button{font:inherit;color:var(--txt);background:#1e1e36;border:1px solid #2c2c50;border-radius:8px;padding:5px 9px;cursor:pointer;min-height:30px}
-#gwSparkHost>.sp3-link button:hover{border-color:#4a4a80}
-#gwSparkHost>.sp3-link button.use{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
-#gwSparkHost>.sp3-link button:focus-visible{outline:2px solid #4ade80;outline-offset:1px}
-#gwspLink{display:none!important}
-body:not(.gwsp-adv) #gwSparkHost[data-linkon]>#gwspLink{display:flex!important}
-body:not(.gwsp-adv) #gwSparkHost[data-linkon]>[data-gwsh-part].gwsh-on{display:none!important}
-#gwspLink .gwcm-head{align-items:center}
-#gwspLink .sl-pages{display:flex;gap:4px;flex-wrap:wrap}
-#gwspLink .sl-pages button{height:26px;padding:0 10px;border-radius:999px;border:1px solid #34344a;background:#1b1d33;color:#e5e7eb;font:700 12px system-ui;cursor:pointer}
-#gwspLink .sl-pages button[aria-pressed="true"]{background:color-mix(in srgb,var(--pc) 30%,#1b1d33)!important;border-color:var(--pc)!important;color:#fff}
-#gwspLink .gwcm-row button{height:30px;padding:0 12px;border-radius:999px;border:1px solid #34344a;background:#1b1d33;color:#e5e7eb;font:800 12px system-ui;cursor:pointer}
-#gwspLink .gwcm-row button.gwcm-go{border-color:#4ade80;color:#4ade80}
-</style>
 <style id="gw-cs-fit-css">
 /* (8 Dec, owner: "remove the giant slider that moves the entire thing up and down so we can have everything fit on the
    screen"): the Song maker and Spark Studio fill the Sounds panel and fit in it - the whole section does not scroll any more.
@@ -30522,80 +29727,6 @@ body:not(.gwsp-adv) #gwSparkHost[data-linkon]>[data-gwsh-part].gwsh-on{display:n
 #gwSndPane-song.gwfit-t .gwarr-legend span{gap:4px}
 #gwSndPane-song.gwfit-t .gwarr-foot{gap:4px 6px}
 /* ---------- Spark Studio (Simple and Advanced) ---------- */
-#gwSndPane-instruments.active>#gwSparkHost{flex:1 1 auto;min-height:0;gap:10px;padding:2px}
-#gwSndPane-instruments #gwSparkHost>*{flex:none;margin-top:0;margin-bottom:0}
-#gwSndPane-instruments #gwSparkHost .gwsh-head{padding:9px 14px}
-#gwSndPane-instruments #gwSparkHost .gwsh-parts{margin:0}
-#gwSndPane-instruments .gwsh-parts button{padding:6px 13px}
-/* Simple: the open part takes the height that is left; its squares grow up to 40 px */
-body:not(.gwsp-adv) #gwSndPane-instruments #gwSparkHost>:is(.gwsh-on,#gwspLink){flex:1 1 auto;min-height:0;max-height:max-content;display:flex;flex-direction:column;margin:0}
-body:not(.gwsp-adv) #gwSndPane-instruments :is(.gwsh-on,#gwspLink)>*{flex:none}
-body:not(.gwsp-adv) #gwSndPane-instruments :is(.gwsh-on,#gwspLink)>.gwcm-gridwrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-body:not(.gwsp-adv) #gwSndPane-instruments :is(.gwsh-on,#gwspLink) .gwcm-grid{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(18px,40px)}
-body:not(.gwsp-adv) #gwSndPane-instruments :is(.gwsh-on,#gwspLink) .gwcm-cell{height:auto;min-height:0}
-#gwSndPane-instruments #gwspAll{margin:0;padding:6px 10px}
-/* Advanced: tracks on top, the piano roll takes the height that is left (it scrolls inside its own box, like before) */
-body.gwsp-adv #gwSndPane-instruments #gwSparkHost>#gwSpark3{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-#gwSndPane-instruments #gwSpark3>*{flex:none}
-#gwSndPane-instruments #gwSpark3{--sp3-lh:48px}
-#gwSndPane-instruments #gwSpark3 .sp3-top{padding:8px 12px 6px;gap:8px}
-#gwSndPane-instruments #gwSpark3 .sp3-bar{padding:4px 12px 8px;gap:5px}
-#gwSndPane-instruments #gwSpark3 .sp3-head{height:var(--sp3-lh);padding:4px 8px 4px 12px;align-content:center}
-#gwSndPane-instruments #gwSpark3 canvas.sp3-lane{height:var(--sp3-lh)}
-#gwSndPane-instruments #gwSpark3 .sp3-edwrap{flex:1 1 0;min-height:150px;max-height:none}
-#gwSndPane-instruments #gwSpark3 .sp3-foot{padding:5px 12px}
-/* tighter */
-#gwSndPane-instruments.gwfit-c #gwSparkHost{gap:8px}
-#gwSndPane-instruments.gwfit-c #gwSparkHost .gwsh-head{padding:6px 12px;gap:10px}
-#gwSndPane-instruments.gwfit-c #gwSparkHost .gwsh-title{font-size:16px}
-#gwSndPane-instruments.gwfit-c #gwSparkHost .gwsh-mode button{padding:5px 14px;font-size:12.5px}
-#gwSndPane-instruments.gwfit-c .gwsh-parts button{padding:4px 11px;font-size:12.5px}
-#gwSndPane-instruments.gwfit-c :is(.gwsh-on,#gwspLink){padding:8px 10px!important;gap:6px!important}
-#gwSndPane-instruments.gwfit-c #gwspAll button,#gwSndPane-instruments.gwfit-c .gwsh-on .gwcm-row button{height:27px}
-#gwSndPane-instruments.gwfit-c .gwsh-on .gwcm-row select,#gwSndPane-instruments.gwfit-c .gwsh-on .gwsp-inst select{padding:3px 8px}
-#gwSndPane-instruments.gwfit-c #gwSpark3{--sp3-lh:42px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-top{padding:6px 10px 4px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-bar{padding:3px 10px 6px;gap:4px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-bar button,#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-bar select,#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-bar input[type=number],#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-top button{min-height:26px;padding:3px 8px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-grp{padding:2px;gap:3px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-head{padding:2px 6px 2px 10px;gap:2px 6px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-head b{font-size:12.5px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-ms button,#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-head select,#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-head .row2 button{min-height:18px!important;height:18px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-edwrap{min-height:130px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-whohelp{display:none}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who{padding:4px 6px;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:3px 6px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who>b{flex:1 1 auto;font-size:13px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who>.sp3-mix{flex:1 1 100%;order:2;margin:0}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who>div[style]{margin-top:0!important}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who>div:has(>[data-clear]){order:1}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who>div:has(select){order:3;flex:1 1 100%;flex-direction:row!important}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who select{min-width:0;flex:1 1 0;width:100%}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who select,#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-keys .who button{min-height:22px;padding:1px 6px;font-size:11.5px}
-#gwSndPane-instruments.gwfit-c #gwSpark3 .sp3-foot{padding:3px 10px}
-/* tightest */
-#gwSndPane-instruments.gwfit-t #gwSparkHost .gwsh-head{padding:3px 10px}
-#gwSndPane-instruments.gwfit-t #gwSparkHost .gwsh-title{font-size:15px}
-#gwSndPane-instruments.gwfit-t #gwSparkHost .gwsh-mode button{padding:4px 12px}
-#gwSndPane-instruments.gwfit-t #gwSpark3{--sp3-lh:30px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-bar>.sp3-grp:nth-child(-n+2){order:-2}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-bar>.sp3-grp:has(#sp3ZoomIn){order:-1}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-bar button{padding:3px 6px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-key{font-size:11px}
-#gwSndPane-instruments.gwfit-c #gwSparkHost>.sp3-link{padding:3px 6px 3px 10px;font-size:12.5px}
-#gwSndPane-instruments.gwfit-c #gwSparkHost>.sp3-link button{min-height:24px;padding:2px 8px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-head b{font-size:12px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-head select{font-size:10.5px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-ms button,#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-head select,#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-head .row2 button{min-height:14px!important;height:14px;line-height:12px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-head{padding:0 6px 0 10px;gap:0 6px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-head b{line-height:14px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 :is([data-tool],#sp3Scale,#sp3Fill,#sp3From,#sp3Bounce,#sp3Last){font-size:0;gap:0}
-#gwSndPane-instruments.gwfit-t #gwSpark3 :is([data-tool],#sp3Scale,#sp3Fill,#sp3From,#sp3Bounce,#sp3Last) i{font-size:12.5px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-edwrap{min-height:96px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-top{padding:4px 10px 3px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-bar{padding:2px 10px 5px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-foot{padding:2px 10px;font-size:11.5px}
-#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-lbl{font-size:11px;padding:0 1px}
-#gwSndPane-instruments.gwfit-t .gwsh-on .gwcm-head{gap:4px}
 </style>
 <style id="gw-cs-songb-css">
 /* (9 Dec, owner picked layout B): ONE top line (title, the song chips, Generate | Play Stop | Undo Redo | Clear all),
@@ -30771,7 +29902,7 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
  window.GW_SONG_LINE={get plain(){return plain;},set};})();</script>
 <script id="gw-cs-fit">/* (8 Dec, owner: everything fits on the screen) - see gw-cs-fit-css. Adds gwfit-c, then gwfit-t to the Song maker /
    Spark Studio panel only while it does not fit, and tries the roomier look again when there is room (window, stage size, view). */
-(()=>{const by=id=>document.getElementById(id),IDS=['gwSndPane-song','gwSndPane-instruments'];let down=false;
+(()=>{const by=id=>document.getElementById(id),IDS=['gwSndPane-song'] /* 26 Dec 2026: Spark Studio has its own layouts now */;let down=false;
  const over=p=>p.scrollHeight>p.clientHeight+1||[...p.querySelectorAll('[data-gwfit-box]')].some(b=>b.offsetParent&&b.scrollHeight>b.clientHeight+1);
  const lv=p=>p.classList.contains('gwfit-t')?2:p.classList.contains('gwfit-c')?1:0;
  const set=(p,k)=>{p.classList.toggle('gwfit-c',k>=1);p.classList.toggle('gwfit-t',k>=2);};
@@ -30782,19 +29913,16 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
      flip back and forth */
   const z=p.clientWidth+'x'+p.clientHeight,now=Date.now();if(fresh===1&&p.__gwfitZ===z)fresh=false;if(fresh&&p.__gwfitStop===z)fresh=false;
   let k=fresh?0:lv(p);const was=lv(p);set(p,k);while(k<2&&over(p))set(p,++k);if(fresh)p.__gwfitZ=z;
-  if(k!==was){const L=(p.__gwfitLog=(p.__gwfitLog||[]).filter(x=>now-x<3000));L.push(now);if(L.length>4)p.__gwfitStop=z; /* changed 5 times in 3 s at one size: keep the tighter look until the size changes */
-   try{window.GW_SPARK3?.draw?.();}catch(e){}}}
+  if(k!==was){const L=(p.__gwfitLog=(p.__gwfitLog||[]).filter(x=>now-x<3000));L.push(now);if(L.length>4)p.__gwfitStop=z; /* changed 5 times in 3 s at one size: keep the tighter look until the size changes */}}
  const all=fresh=>IDS.forEach(id=>fit(by(id),fresh));
  let t=0,pend=false;const soon=(fresh,ms)=>{if(fresh===true||(fresh===1&&pend!==true))pend=fresh;clearTimeout(t);t=setTimeout(()=>{const f=pend;pend=false;all(f);},ms||60);};
  function info(){const h=document.querySelector('#gwArr .gwarr-head h3');if(h&&!h.querySelector('.gwfit-info')&&!by('gwArrHelpBtn')){ /* 9 Dec: the Song maker has its own ? help button */const d=h.parentElement.querySelector('p.gw7-sub'),a=document.querySelector('#gwArr .gwarr-addbar > .gw7-sub');
    const txt=[d&&d.textContent,a&&a.textContent].filter(Boolean).join('\n');const i=document.createElement('i');i.className='fa-solid fa-circle-info gwfit-info';i.tabIndex=0;i.title=txt;i.setAttribute('role','img');i.setAttribute('aria-label',txt);h.appendChild(i);
    d&&d.classList.add('gwfit-help');a&&a.classList.add('gwfit-help');}
-  document.querySelectorAll('#gwSparkHost .gwsh-head,#gwSparkHost .gwcm-head').forEach(hd=>{const t=hd.querySelector('.gwsh-title,.gwcm-title'),d=hd.querySelector('.gwsh-sub,.gwcm-sub');if(!t||!d||t.querySelector('.gwfit-info'))return;
-   const i=document.createElement('i');i.className='fa-solid fa-circle-info gwfit-info';i.tabIndex=0;i.title=d.textContent;i.setAttribute('role','img');i.setAttribute('aria-label',d.textContent);t.appendChild(i);d.classList.add('gwfit-help');});
-  [by('gwArrGridWrap'),by('gwSpark3'),...document.querySelectorAll('#gwSparkHost .gwcm-gridwrap')].forEach(g=>{if(g&&!g.hasAttribute('data-gwfit-box'))g.setAttribute('data-gwfit-box','');});}
+  [by('gwArrGridWrap')].forEach(g=>{if(g&&!g.hasAttribute('data-gwfit-box'))g.setAttribute('data-gwfit-box','');});}
  let ro=null;function boot(){info();if(!ro&&window.ResizeObserver){const ps=IDS.map(by).filter(Boolean);if(ps.length===IDS.length){ro=new ResizeObserver(()=>soon(1,30));ps.forEach(p=>ro.observe(p));}}}
  document.addEventListener('pointerdown',()=>{down=true;},true);document.addEventListener('pointerup',()=>{down=false;soon(false,60);},true);document.addEventListener('pointercancel',()=>{down=false;},true);
- document.addEventListener('click',e=>{if(e.target.closest?.('#gwSndTabs,#gwSparkHost .gwsh-mode,#gwSparkHost .gwsh-parts,#sp3Link,[data-gw154-stage-view]'))soon(true,80);else if(e.target.closest?.('#gwSndPane-song,#gwSndPane-instruments'))soon(1,150);},true);
+ document.addEventListener('click',e=>{if(e.target.closest?.('#gwSndTabs,[data-gw154-stage-view]'))soon(true,80);else if(e.target.closest?.('#gwSndPane-song'))soon(1,150);},true);
  addEventListener('resize',()=>soon(1,120));addEventListener('blur',()=>{down=false;});
  let tick=0;setInterval(()=>{boot();all(++tick%4===0?1:false);},1000); /* a full re-check costs a few layouts: every 4 s; the cheap 'still fits?' every second */
  window.GW_FIT={fit:all};})();</script>
@@ -30829,7 +29957,6 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
 #gwsiEyes button[aria-pressed="false"]:hover{background:rgba(139,92,246,.28);color:#fff}
 #gw360Btn:hover,#gwbmBtn:hover{filter:brightness(1.22)}
 #gwArrGenerate:hover{filter:brightness(1.12)}
-#gwSparkHost .gwsh-mode button:hover,#gwSparkHost .gwsh-help:hover,#gwspAll button:hover,#gwSpark3 .sp3-top button:hover{filter:brightness(1.2)}
 #gw18Anim .gw18-x:hover{background:#2a2f4a;border-color:#8b5cf6}
 #gw18Anim .gw18-bone-row:hover{background:rgba(139,92,246,.14)}
 #gw18Anim .gw18-shape-mv:not(:disabled){cursor:pointer}#gw18Anim .gw18-shape-mv:not(:disabled):hover{border-color:#8b5cf6;color:#fff}

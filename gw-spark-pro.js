@@ -13,9 +13,9 @@
    - Pattern tools: "Double" makes the pattern twice as long (every track copied into the new half); right-click a track:
      copy / paste its pattern into another track, or clear it.
    - Position display (bar : beat : step) and a "Keys" list of every keyboard shortcut.
-   Safe: nothing here changes Spark Studio's data or the "Use in Song maker" path (velocity stays in Spark Studio and its
-   "Save as a sound"); the mixer meters only run while the mixer shows; every hook is wrapped so a problem here can't stop the
-   studio. Kill switch: localStorage['gwarp-off-sparkpro'] = '1'. API: window.GW_SPARK_PRO. */
+   26 Dec 2026: works for the new Easy and Hands-on studios (gw-spark-studio.js draws the buttons and calls the functions here), help for
+   all three, no timers any more (the meters move only while music plays), and velocity now also plays in the Song maker.
+   Safe: every hook is wrapped so a problem here can't stop the studio. Kill switch: localStorage['gwarp-off-sparkpro'] = '1'. API: window.GW_SPARK_PRO. */
 (function () {
   'use strict';
   try { if (localStorage.getItem('gwarp-off-sparkpro') === '1') return; } catch (e) {}
@@ -27,159 +27,94 @@
   function savePref() { try { localStorage.setItem(PK, JSON.stringify(pref)); } catch (e) {} }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  var CSS = '#gwSpark3{--acc:#ef4444}'
-    + '#gwSpark3 button[aria-pressed=true]{background:#3b1220;border-color:#ef4444;color:#fff}'
-    + '#gwSpark3 button.use{background:#7c3aed;border-color:#8b5cf6}'          /* sends to the Song maker: the Song maker's purple */
-    + '#gwSparkHost .gwsh-mode button[aria-pressed="true"]{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 0 14px rgba(239,68,68,.45)}'
-    + '#gwSpark3 .sp3-top,#gwSpark3 .sp3-bar{background:linear-gradient(180deg,#1b1a31,#141427)}#gwSpark3 .sp3-grp{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}'
-    + '#gwSpark3 .sp3-lcd{font:700 12px ui-monospace,SFMono-Regular,Consolas,monospace;color:#fca5a5;background:#0a0a14;border:1px solid #3b1220;border-radius:6px;padding:2px 7px;min-width:58px;text-align:center;letter-spacing:.04em;box-shadow:inset 0 0 8px rgba(239,68,68,.15)}'
-    + '#gwSpark3 .sp3-velrow{display:grid;grid-template-columns:214px minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-top:1px solid var(--line);height:34px;flex:none;overflow:hidden}'
-    + '#gwSparkHost.gwsp-hints #gwSpark3 .sp3-whohelp{display:none}'      /* 9 Dec: that help line is in the "What is this?" bar now (point at the keyboard) */
-    + '#gwSpark3 :is(#sp3Quant,#sp3Ghost,#sp3Double,#sp3KeysBtn,#sp3MixBtn){padding-left:7px;padding-right:7px}'
-    + '#gwSpark3 .sp3-vellab{background:var(--panel);border-right:1px solid var(--line);padding:0 10px;font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}#gwSpark3 .sp3-vellab b{color:var(--txt);font-size:12px}'
-    + '#gwSpark3 canvas.sp3-vel{display:block;width:100%;height:100%;min-height:0;cursor:ns-resize;touch-action:none}'
-    + '#gwSndPane-instruments #gwSparkHost #gwSpark3 .sp3-edwrap{min-height:116px}#gwSndPane-instruments.gwfit-c #gwSparkHost #gwSpark3 .sp3-edwrap{min-height:102px}#gwSndPane-instruments.gwfit-t #gwSparkHost #gwSpark3 .sp3-edwrap{min-height:92px}'
-    + '#gwSndPane-instruments.gwfit-c #gwSparkHost #gwSpark3 .sp3-velrow{height:28px}#gwSndPane-instruments.gwfit-t #gwSparkHost #gwSpark3 .sp3-velrow{height:18px}#gwSndPane-instruments.gwfit-t #gwSparkHost:has(#sp3Link:not([hidden])) #gwSpark3 .sp3-velrow{display:none}#gwSndPane-instruments.gwfit-t #gwSpark3 :is(.sp3-lcd,#sp3SnapLbl,#sp3Snap,#sp3Quant,#sp3Ghost,#sp3Double,#sp3MixBtn,#sp3KeysBtn){display:none}'
-    + '#gwSpark3 #sp3ProBtn{display:none}#gwSndPane-instruments.gwfit-t #gwSpark3 #sp3ProBtn{display:inline-flex}'     /* the smallest window: one "Pro tools" button holds them */
-    + '#gwSpark3 .sp3-pop .pro{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#gwSpark3 .sp3-pop .pro button{min-height:26px}'
-    + '#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-vellab{font-size:0}#gwSndPane-instruments.gwfit-t #gwSpark3 .sp3-vellab b{font-size:11px}'
-
-    + '#gwSpark3 .sp3-mixer{display:flex;gap:6px;padding:6px 10px;background:linear-gradient(180deg,#151528,#0e0e1c);border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;box-sizing:border-box}'
-    + '#gwSpark3 .sp3-mixer[hidden],#gwSpark3 .sp3-body[hidden]{display:none!important}#gwSpark3 button.go[aria-pressed=true]{background:#16a34a;border-color:#4ade80}'
-    + '#gwSpark3 .sp3-mx{flex:1 0 88px;max-width:124px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 4px 6px;border:1px solid #26264a;border-top:3px solid var(--c);border-radius:10px;background:linear-gradient(180deg,#1a1a30,#141426);min-height:0}'
-    + '#gwSpark3 .sp3-mx.master{flex-basis:96px;border-color:#5b2130;border-top-color:#ef4444;background:linear-gradient(180deg,#231425,#161224)}'
-    + '#gwSpark3 .sp3-mx b{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px;display:flex;gap:5px;align-items:center}#gwSpark3 .sp3-mx b i{color:var(--c)}'
-    + '#gwSpark3 .sp3-mx>*{flex:none}#gwSpark3 .sp3-mx .fz{flex:1 1 auto;min-height:30px;display:flex;gap:7px;align-items:stretch;justify-content:center}'
-    + '#gwSpark3 .sp3-mx canvas{width:12px;height:100%;border-radius:3px;background:#0a0a14;display:block}'
-    + '#gwSpark3 .sp3-mx input.fader{writing-mode:vertical-lr;direction:rtl;width:22px;height:100%;margin:0;accent-color:var(--c);cursor:ns-resize}'
+  var CSS = '#gwSpark3 .sp3-mixer{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;flex:none;height:270px}'
+    + '#gwSpark3 .sp3-mx{flex:1 0 78px;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 4px 6px;border-top:3px solid var(--c);border-radius:7px;background:#19192f;min-height:0}#gwSpark3 .sp3-mx.master{--c:#fff}'
+    + '#gwSpark3 .sp3-mx b{font-size:11.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#gwSpark3 .sp3-mx b i{color:var(--c);margin-right:5px}'
+    + '#gwSpark3 .sp3-mx>*{flex:none}#gwSpark3 .sp3-mx .fz{flex:1 1 auto;min-height:30px;display:flex;gap:5px;align-items:stretch;justify-content:center}'
+    + '#gwSpark3 .sp3-mx canvas{width:9px;height:100%;border-radius:2px;background:#0a0a14;display:block}'
+    + '#gwSpark3 .sp3-mx input.fader{writing-mode:vertical-lr;direction:rtl;width:18px!important;height:100%!important;margin:0;accent-color:#fff;cursor:ns-resize}'
     + '#gwSpark3 .sp3-mx .val{font:700 10.5px ui-monospace,Consolas,monospace;color:var(--sub)}'
-    + '#gwSpark3 .sp3-mx .kn{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--sub)}#gwSpark3 .sp3-mx .kn input{width:54px;accent-color:var(--c)}'
-    + '#gwSpark3 .sp3-mx .ms{display:flex;gap:3px}#gwSpark3 .sp3-mx .ms button{min-height:20px;padding:0 7px;font-size:11px;font-weight:800}'
-    + '#gwSpark3 .sp3-mx .ms button.m[aria-pressed=true]{background:#7f1d1d;border-color:#ef4444}#gwSpark3 .sp3-mx .ms button.s[aria-pressed=true]{background:#713f12;border-color:#facc15}'
-    + '#gwSpark3 .sp3-pop{position:absolute;z-index:50;min-width:250px;max-width:340px;background:#17172a;border:1px solid #3b1220;border-radius:10px;box-shadow:0 12px 30px #000a;padding:8px 10px;font-size:12px}'
-    + '#gwSpark3 .sp3-pop h4{margin:0 0 6px;font-size:12.5px;color:#fca5a5}#gwSpark3 .sp3-pop table{border-collapse:collapse;width:100%}#gwSpark3 .sp3-pop td{padding:2px 4px;vertical-align:top}#gwSpark3 .sp3-pop td:first-child{white-space:nowrap;color:#fff;font-weight:700}'
-    + '#gwSpark3 .sp3-pop kbd{font:600 11px ui-monospace,monospace;background:#0a0a14;border:1px solid #33334f;border-radius:4px;padding:0 4px}'
-    + '#gwSpark3 .sp3-menu{position:fixed;z-index:100002;background:#17172a;border:1px solid #33334f;border-radius:10px;box-shadow:0 12px 30px #000a;padding:4px;display:flex;flex-direction:column;min-width:210px}'
-    + '#gwSpark3 .sp3-menu button{justify-content:flex-start;border:0;background:none;text-align:left;padding:6px 10px;display:flex;gap:8px;align-items:center}#gwSpark3 .sp3-menu button:hover,#gwSpark3 .sp3-menu button:focus-visible{background:#2a1424}'
-    + '#gwSparkHost .gwsh-head{position:relative}'
-    + '#gwspHint{position:absolute;display:flex;align-items:center;gap:8px;padding:0 12px;box-sizing:border-box;border-radius:10px;background:linear-gradient(90deg,#1d1226,#16142a);border:1px solid #5b2130;color:#e7e7f5;font:12.5px/1.3 system-ui,sans-serif;pointer-events:none;overflow:hidden;white-space:nowrap;z-index:3}'
-    + '#gwspHint[hidden]{display:none}#gwspHint i{color:#f87171}#gwspHint b{color:#fff;flex:none}#gwspHint span{overflow:hidden;color:#cfcfe6;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:12px}'
-    + '#gwSparkHost .gwsh-help{font:800 13px system-ui,sans-serif;width:30px;height:30px;border-radius:50%;border:1px solid #3b3b60;background:#15152a;color:#cfcfe6;cursor:pointer;flex:none}'
-    + '#gwSparkHost .gwsh-help[aria-expanded="true"]{border-color:#ef4444;color:#fff;background:#3b1220}#gwSparkHost .gwsh-help:focus-visible{outline:2px solid #4ade80;outline-offset:2px}'
+    + '#gwSpark3 .sp3-mx .kn{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--sub);grid-auto-flow:column}#gwSpark3 .sp3-mx .kn input{width:50px}'
+    + '#gwSpark3 .sp3-mx .ms{display:flex;gap:3px}#gwSpark3 .sp3-mx .ms button{height:22px;width:24px;padding:0;font-size:11px;font-weight:800}#gwSpark3 .sp3-mx .ms button.m[aria-pressed=true]{background:#7f1d1d}#gwSpark3 .sp3-mx .ms button.s[aria-pressed=true]{background:#713f12;border-color:#facc15}'
+    /* the small mixer of the Hands-on studio: thin strips with a number, M and S (pan and echo are in the Easy studio's mixer and Effects) */
+    + '#gwSpark3 .sp3-mixer.mini{height:205px;padding:0 0 4px;gap:4px;border:0}#gwSpark3 .mini .sp3-mx{flex:1 0 29px;padding:4px 1px;gap:3px;max-width:46px;border-radius:5px}#gwSpark3 .mini .sp3-mx b{font-size:10.5px}#gwSpark3 .mini .sp3-mx b i{display:none}#gwSpark3 .mini .sp3-mx .fz{gap:1px}#gwSpark3 .mini .sp3-mx .kn,#gwSpark3 .mini .sp3-mx .val{display:none}#gwSpark3 .mini .sp3-mx .ms{flex-direction:column}#gwSpark3 .mini .sp3-mx .ms button{height:18px;font-size:10px;border-radius:5px;padding:0!important}#gwSpark3 .mini .sp3-mx canvas{width:7px}#gwSpark3 .mini .sp3-mx input.fader{width:15px!important}'
+    + '#gwSparkHost .sp3-pop{position:absolute;z-index:50;min-width:250px;max-width:340px;background:#17172c;border:1px solid var(--line2);border-radius:10px;box-shadow:0 16px 40px #000c;padding:10px 12px;font-size:12px;overflow:auto}'
+    + '#gwSparkHost .sp3-pop h4{margin:0 0 6px;font-size:13px;color:#fff}#gwSparkHost .sp3-pop table{border-collapse:collapse;width:100%}#gwSparkHost .sp3-pop td{padding:2px 4px;vertical-align:top}#gwSparkHost .sp3-pop td:first-child{white-space:nowrap;color:#fff;font-weight:700}'
+    + '#gwSparkHost .sp3-pop kbd{font:600 11px ui-monospace,monospace;background:#0a0a14;border:1px solid #33334f;border-radius:4px;padding:0 4px}'
+    + '#gwSparkHost .sp3-menu{position:absolute;z-index:60;background:#17172c;border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 30px #000a;padding:4px;display:flex;flex-direction:column;min-width:210px}'
+    + '#gwSparkHost .sp3-menu button{justify-content:flex-start;border-color:transparent;background:none}#gwSparkHost .sp3-menu button:is(:hover,:focus-visible){background:#2a1424}'
+    + '#gwspHint{position:absolute;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:8px;background:#1d1226;border:1px solid #5b2130;color:#e7e7f5;font:12.5px/1.3 Inter,system-ui,sans-serif;pointer-events:none;overflow:hidden;white-space:nowrap;z-index:3}'
+    + '#gwspHint i{color:#f87171}#gwspHint b{color:#fff;flex:none}#gwspHint span{overflow:hidden;color:#cfcfe6;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;font-size:12px}'
     /* 14 Dec: the help panel */
-    + '#gwspHelpPop{position:fixed;z-index:950;overflow:auto;padding:10px 14px 14px;border:1px solid #ef4444;border-radius:14px;background:#12121f;color:#e5e7eb;box-shadow:0 18px 44px rgba(0,0,0,.6);font:13px/1.45 system-ui,sans-serif;text-align:left}'
+    + '#gwspHelpPop{position:fixed;z-index:950;overflow:auto;padding:10px 14px 14px;border:1px solid #ef4444;border-radius:12px;background:#12121f;color:#e5e7eb;box-shadow:0 18px 44px rgba(0,0,0,.6);font:13px/1.45 Inter,system-ui,sans-serif;text-align:left;box-sizing:border-box}'
     + '#gwspHelpPop[hidden]{display:none}#gwspHelpPop:focus{outline:none}#gwspHelpPop [hidden]{display:none}'
-    + '#gwspHelpPop .t{display:flex;align-items:center;gap:10px;margin:0 0 8px}#gwspHelpPop .t b{font:800 15px system-ui,sans-serif;color:#fff;margin-right:auto}'
-    + '#gwspHelpPop .tabs{display:flex;gap:4px;padding:3px;border:1px solid #3b3b60;border-radius:999px}'
-    + '#gwspHelpPop .tabs button{border:0;border-radius:999px;padding:5px 14px;background:transparent;color:#cfcfe6;font:800 12.5px system-ui,sans-serif;cursor:pointer}'
-    + '#gwspHelpPop .tabs button[aria-selected="true"]{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff}'
-    + '#gwspHelpPop .x{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #3b3b60;background:#15152a;color:#cfcfe6;cursor:pointer}#gwspHelpPop .x:hover{border-color:#ef4444;color:#fff}'
-    + '#gwspHelpPop .hints{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border-radius:10px;background:#1a1a2e;color:#cfcfe6;font-weight:700;cursor:pointer}'
+    + '#gwspHelpPop .t{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 8px}#gwspHelpPop .t b{font:800 15px Inter,system-ui,sans-serif;color:#fff;margin-right:auto}'
+    + '#gwspHelpPop .tabs{display:flex;gap:4px;padding:3px;border:1px solid #3b3b60;border-radius:9px}'
+    + '#gwspHelpPop .tabs button{border:0;border-radius:7px;padding:5px 12px;background:transparent;color:#cfcfe6;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}'
+    + '#gwspHelpPop .tabs button[aria-selected="true"]{background:#dc2c3e;color:#fff}'
+    + '#gwspHelpPop .x{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid #3b3b60;background:#15152a;color:#cfcfe6;cursor:pointer}#gwspHelpPop .x:hover{border-color:#ef4444;color:#fff}'
+    + '#gwspHelpPop .hints{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border-radius:9px;background:#1a1a2e;color:#cfcfe6;font-weight:700;cursor:pointer}'
     + '#gwspHelpPop .hints input{accent-color:#ef4444;width:16px;height:16px;margin:0}'
     + '#gwspHelpPop .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}#gwspHelpPop .grid[hidden]{display:none}'
-    + '#gwspHelpPop section{padding:9px 11px;border:1px solid #2a2a48;border-radius:11px;background:#16162a}#gwspHelpPop section.wide{grid-column:1/-1}'
-    + '#gwspHelpPop h4{display:flex;align-items:center;gap:7px;margin:0 0 4px;font:800 13.5px system-ui,sans-serif;color:#fca5a5}#gwspHelpPop h4 i{color:#ef4444}'
+    + '#gwspHelpPop section{padding:9px 11px;border:1px solid #2a2a48;border-radius:10px;background:#16162a}#gwspHelpPop section.wide{grid-column:1/-1}'
+    + '#gwspHelpPop h4{margin:0 0 4px;font:700 13.5px Inter,system-ui,sans-serif;color:#fca5a5}'
     + '#gwspHelpPop p{margin:0;color:#d4d4e8}#gwspHelpPop button:focus-visible,#gwspHelpPop input:focus-visible{outline:2px solid #4ade80;outline-offset:2px}';
 
   /* ---------- "What is this?" - one line per control ---------- */
-  var HELP = [
-    ['.gwsh-mode [data-m="simple"]', 'Simple', 'Tap squares to make music - quick and easy.'],
-    ['.gwsh-mode [data-m="advanced"]', 'Advanced', 'Tracks, a piano roll and a mixer, like a real music studio.'],
-    ['.gwsh-parts button', 'Part', 'Pick the part you make: melody, backing, bass, drums, fills or voice. A dot means it has notes.'],
-    ['#sp3Play', 'Play (Space)', 'Plays every track from the play line.'],
-    ['#sp3Stop', 'Stop', 'Stops the music.'],
-    ['#sp3Loop', 'Loop', 'When on, the music starts again at the end, again and again.'],
-    ['#sp3Metro', 'Metronome', 'A click on every beat, to help you keep time.'],
-    ['#sp3Lcd', 'Position', 'Where the play line is: bar : beat : step.'],
-    ['#sp3Bars', 'Length', 'How many bars your pattern has. 2 bars = 1 part in the Song maker.'],
-    ['#sp3Bpm', 'Speed (BPM)', 'Beats per minute: higher = faster. Empty = the Song maker\'s speed.'],
-    ['#sp3Swing', 'Swing', 'Every second small note comes a little later, for a bouncy groove.'],
-    ['[data-tool="select"]', 'Select tool (S)', 'Drag a box around notes to pick them; then drag them, use the arrow keys, Delete, Ctrl+C / Ctrl+V.'],
-    ['[data-tool="draw"]', 'Draw tool (D)', 'Click = a note, drag = many notes, drag a note = move it, drag its right edge = longer. The right button removes notes.'],
-    ['[data-tool="paint"]', 'Paint tool (P)', 'Drag along a row to paint many notes.'],
-    ['[data-tool="erase"]', 'Erase tool (E)', 'Drag over notes to remove them.'],
-    ['#sp3Len', 'Note length', 'How long a new note is: 1/16 is very short, 1 bar is very long.'],
-    ['#sp3Snap', 'Snap', 'Where new and moved notes may start: every 1/16, every 1/8, every beat... A bigger snap keeps notes on time.'],
-    ['#sp3Quant', 'Quantize (Q)', 'Puts the picked notes (or the whole track) right on the Snap grid, so they are exactly on time.'],
-    ['#sp3Scale', 'Scale only', 'Shows only the notes of the song\'s key, so every note you draw fits.'],
-    ['#sp3Ghost', 'Ghost notes (G)', 'Shows the other tracks\' notes faintly behind the piano roll, so your parts fit together.'],
-    ['#sp3OctDn', 'Octave down', 'The picked notes (or the whole track) go 12 steps lower.'],
-    ['#sp3SemiDn', 'One step down', 'The picked notes (or the whole track) go one key lower.'],
-    ['#sp3SemiUp', 'One step up', 'The picked notes (or the whole track) go one key higher.'],
-    ['#sp3OctUp', 'Octave up', 'The picked notes (or the whole track) go 12 steps higher.'],
-    ['#sp3Fill', 'Repeat bars 1-2', 'Copies the first 2 bars of this track into all the other bars.'],
-    ['#sp3Double', 'Double', 'Makes the pattern twice as long and copies every track into the new half.'],
-    ['#sp3Undo', 'Undo (Ctrl+Z)', 'Takes back your last change.'],
-    ['#sp3Redo', 'Redo (Ctrl+Y)', 'Puts back what Undo took away.'],
-    ['#sp3ZoomOut', 'Zoom out', 'See more bars at once.'],
-    ['#sp3ZoomIn', 'Zoom in', 'Bigger squares: easier to click.'],
-    ['#sp3From', 'From Song maker', 'Loads the Song maker\'s parts into the tracks so you can change them.'],
-    ['#sp3Last', 'Last session', 'Brings back the music you made the last time ZapWarp was open.'],
-    ['#sp3Bounce', 'Save as a sound', 'Plays the whole mix once and saves it as a sound of this sprite.'],
-    ['#sp3UseAll', 'Use all in Song maker', 'Every track with notes goes into the Song maker. Empty tracks stay the Song maker\'s own.'],
-    ['#sp3MixBtn', 'Mixer (F9)', 'Big faders with level meters, pan and echo for every track - like a real mixing desk.'],
-    ['#sp3KeysBtn', 'Keys', 'Every keyboard shortcut of Spark Studio.'],
-    ['#sp3ProBtn', 'Pro tools', 'Snap, Quantize, Ghost notes, Double, the Mixer and the keyboard shortcuts - in one small box.'],
-    ['#sp3ProPop', 'Pro tools', 'Snap, Quantize, Ghost notes, Double, the Mixer and the keyboard shortcuts.'],
-    ['.sp3-head [data-m]', 'Mute', 'Silences this track. Click again to hear it.'],
-    ['.sp3-head [data-s]', 'Solo', 'Only this track plays (and other solo tracks).'],
-    ['.sp3-head [data-v]', 'Volume', 'How loud this track is.'],
-    ['.sp3-head [data-use]', 'Use in Song maker', 'Sends this track to the Song maker.'],
-    ['.sp3-head select[data-kit]', 'Drum kit', 'Which drum sounds the drums play with.'],
-    ['.sp3-head select', 'Instrument', 'The sound this track plays with.'],
-    ['.sp3-head', 'Track', 'Click to edit this track in the piano roll. Right-click: copy, paste or clear its pattern.'],
-    ['canvas.sp3-lane', 'Track overview', 'Every note of this track at a glance. Click to edit it.'],
-    ['#sp3Ruler', 'Ruler', 'Click to put the play line there: Play starts from it.'],
+  var HELP = [ /* 26 Dec 2026: buttons, lists and sliders say it in their own tooltip; this list is for the drawn parts */
+    ['.zs-grid .zs-c', 'Square', 'Tap = a note, tap again = louder, once more = off. Hold or drag to the right = longer. Higher rows = higher notes.'],
+    ['.sp3-lcd', 'Position', 'Where the play line is: bar : beat : step.'],
+    ['.zs-chips', 'Levels', 'Lit = this track has notes at that level: Quiet, Mid, Intense, Extreme.'],
+    ['canvas.sp3-lane', 'Track overview', 'Every note of this track at this level. Click to edit it.'],
     ['#sp3Kb', 'Keyboard', 'Click a key to hear that note. The song\'s key is shaded.'],
-    ['#sp3Ed', 'Piano roll', 'Each row is a note (high at the top), each column a moment. Lighter rows are in the song\'s key.'],
+    ['#sp3Ed', 'Piano roll', 'Each row is a note (high at the top), each column a moment. Faint = the level below, bright = what this level adds.'],
     ['#sp3Vel', 'Velocity', 'How hard each note is played: drag a bar up = louder, down = softer.'],
-    ['[data-pan]', 'Pan', 'Left or right speaker.'],
-    ['[data-echo]', 'Echo', 'How much echo this track gets.'],
-    ['[data-clear]', 'Clear', 'Removes every note of this track. Undo brings it back.'],
-    ['#sp3Rec', 'Record', 'Record your voice with the microphone; it plays along with the tracks.'],
-    ['#sp3VSave', 'Save the voice', 'Saves the recording as a sound of this sprite.'],
-    ['#sp3VVol', 'Voice volume', 'How loud your recorded voice is.'],
-    ['#sp3VM', 'Mute the voice', 'Silences the voice track.'],
-    ['#sp3VS', 'Solo the voice', 'Only the voice plays.'],
+    ['#zsSong', 'Song timeline', 'Tap an empty place = put the pattern there. Drag a block = move it, its right edge = stretch it. Click a section name to change it.'],
+    ['#zsAuto', 'Automation', 'Tap = a point, drag it. The line changes the sound during the song.'],
     ['.sp3-mx input.fader', 'Fader', 'Drag up = louder, down = softer.'],
     ['.sp3-mx canvas', 'Level meter', 'How loud this track plays right now. Red at the top = too loud.'],
     ['.sp3-mx input.mpan', 'Pan', 'Left or right speaker.'],
     ['.sp3-mx input.mecho', 'Echo', 'How much echo this track gets.'],
-    ['.sp3-mx.master', 'Master', 'The volume of the whole mix.'],
-    ['[data-link="back"]', 'Back to Song maker', 'Sends your changes back into the Song maker and goes there.'],
-    ['#sp3Link', 'Song maker layer', 'This layer came from the Song maker: change it here, then press Back to Song maker.'],
-    ['#gwspAll [data-x="all"]', 'Play them all', 'Plays every part together.'],
-    ['#gwspAll [data-x="stop"]', 'Stop', 'Stops the music.'],
-    ['#gwspAll [data-x="use"]', 'Use all in Song maker', 'Every part with notes goes into the Song maker.'],
-    ['.gwcm-cell', 'Square', 'Tap to turn a note on or off. Higher rows = higher notes, further right = later.'],
-    ['.gwsp-inst select', 'Instrument', 'The sound this part plays with.']
+    ['.sp3-mx.master', 'All', 'The volume of the whole mix.']
   ];
   var hint = null, head = null;
   /* ---------- 14 Dec (owner: "Spark Studio needs a full explanation, the ? should work properly"): the ? opens a help panel that
      explains everything, Simple and Advanced. The point-and-explain bar stays: its switch is in the panel. ---------- */
+  var LVHELP = ['The 4 levels', 'Quiet, Mid, Intense and Extreme are the same as the energy in the Song maker. Pick a level, then change the notes: that level gets its own. A level you never touched follows the one below it, so if you only make one set of notes it plays everywhere. In the Song maker each part of the song plays the level of its energy.'];
   var HELPDOC = {
     simple: [
-      ['How do I start?', 'Pick a part at the top: Melody, Backing, Bass, Drums, Fills or Voice. Tap squares to add notes, then press Play. When you like it, press Use all in Song maker.'],
-      ['The squares', 'Each column is a moment: 16 steps (2 bars), played from left to right. Each row is a note: Do at the bottom, up to Do↑ (the same note, higher) at the top. For Drums and Fills each row is a drum. Tap a square again to remove the note. In the Song maker the notes play in the song\'s own key, so they always fit.'],
-      ['The parts', 'Melody: your tune. Backing: chords, up to 4 notes at a time. Bass: the low line, one note at a time. Drums: kick, snare, hi-hat, clap and open hat. Fills: extra drum hits, like a drum roll. A dot on a part means it has notes.'],
-      ['Sounds and ideas', 'Melody, Backing and Bass can play up to 3 instruments together (+ add). Your notes stay when you change them. Start from an idea (or a beat, for Drums) fills the squares with a ready pattern that you can change.'],
-      ['The buttons', 'Play and Stop. Clear removes every note. Melody also has Hold notes (each note lasts until the next one, for a smooth sound), Loop (plays again and again), Speed (slow, normal or fast) and Save melody: it keeps your tune in a list, click it to load it again.'],
-      ['Voice', 'Press Record and sing, rap or talk into the microphone. Play it back, save it as a sound of this sprite, or delete it and try again. Play them all plays it with the other parts.'],
-      ['All parts', 'Play them all plays every part together, in time. Stop them all stops them. Use all in Song maker sends every part with notes to the Song maker; empty parts stay the Song maker\'s own. Want more control? Advanced has tracks, a piano roll and a mixer.', 1]
+      ['How do I start?', 'Pick a part at the top: Melody, Backing, Bass, Drums, Fills or Voice. Tap squares to add notes (or press Give me a hook), then press Play. When you like it, press Use all in Song maker.'],
+      ['The squares', 'Each column is a 16th note, played from left to right. Each row is a note of the song\'s key: Do at the bottom, up to the next Do at the top, so they always fit. For Drums and Fills each row is a drum. Tap = note, tap again = louder (a white dot), once more = off. Hold the square, or drag to the right, for a longer note.'],
+      LVHELP,
+      ['Make all 4 levels for me', 'Builds the other levels from the one you see: fewer notes for the quieter ones; octaves, echoes and extra hits for the stronger ones. Change anything after it. Undo takes it back.'],
+      ['Sounds and ideas', 'Tap a sound on the left to use and hear it; the + adds a second and a third that play the same notes. Start from an idea (or a beat) fills the squares with a ready pattern. Change it a little moves a few notes.'],
+      ['The other buttons', 'Undo and Redo, Loop, the length (2 to 16 bars, with a page for every 2 bars) and the speed. Hold notes makes every note last until the next one. Save melody keeps a tune in My melodies. The headphones play only the part you see.'],
+      ['Voice', 'Press Record and sing, rap or talk into the microphone. It plays with the other parts. Save it as a sound to keep it: the recording itself is not saved in the project.'],
+      ['Working with the Song maker', 'Use all in Song maker sends every part with notes; empty parts stay the Song maker\'s own. Song so far shows how strong each part of that song is: click one to write its level. In the Song maker, the sound list of a row has a Spark Studio button that opens that row here.', 1]
     ],
-    advanced: [
-      ['How do I start?', 'Click a track in the Tracks list: Melody, Backing, Bass, Drums or Fills. Pick Draw (D) and click in the piano roll to add notes. Press Play or the Space bar. Use all in Song maker puts your tracks in the song.'],
-      ['The piano roll', 'Each row is a note, high notes at the top; click a key on the left to hear it. Lighter rows are in the song\'s key, and Scale only hides the other notes. Each column is a moment. Click the ruler on top to move the play line. Velocity, at the bottom: drag a bar up for a louder note, down for a softer one.'],
-      ['Tools', 'Select (S): drag a box around notes, then drag them, use the arrow keys, Delete, or Ctrl+C and Ctrl+V. Draw (D): click for a note, drag for many, drag a note to move it, drag its right edge to make it longer; right-click removes it. Paint (P): drag along a row. Erase (E): drag over notes.'],
-      ['The top bar', 'Play (Space), Stop, Loop and the Metronome. The numbers show bar : beat : step. Length: 2 to 16 bars (2 bars = 1 part in the Song maker). Speed: beats per minute; auto = the Song maker\'s speed. Swing: a bouncy groove.'],
-      ['Changing notes', 'Note: how long a new note is. Snap: where notes may start, and Quantize (Q) puts them right on it. Pitch: -12 and +12 move the picked notes (or the whole track) an octave, -1 and +1 one key. Repeat bars 1-2 copies the start into every bar. Double makes the pattern twice as long. Undo (Ctrl+Z), Redo (Ctrl+Y), Zoom - and +.'],
-      ['Tracks', 'M mutes a track, S solos it (only it plays). Pick its instrument or drum kit and its volume; the arrow button sends it to the Song maker. Under the tracks: Pan (left or right speaker), Echo, up to 2 more layers (3 instruments at once) and Clear. Right-click a track to copy, paste or clear its pattern.'],
-      ['Mixer, ghost notes and keys', 'Mixer (F9): big faders with level meters, pan and echo for every track, and a master fader. Ghost notes (G): the other tracks\' notes show faintly, so your parts fit together. The keyboard button lists every shortcut.'],
-      ['Voice', 'Press Record on the Voice track and sing, rap or talk into the microphone: it plays along with the tracks. Use its volume, M and S, and the save button to keep it as a sound of this sprite.'],
-      ['Working with the Song maker', 'From Song maker loads the song\'s parts into the tracks. Use all in Song maker sends every track with notes back; empty tracks stay the Song maker\'s own. Save as a sound plays the whole mix once and saves it to this sprite. In the Song maker, the instrument menu of a row has a Spark Studio button: it opens that row here, with a bar on top that says which part (and which style) it is. Press Back to Song maker when you are done.', 1]
+    easy: [
+      ['How do I start?', 'Click a track on the left: Melody, Backing, Bass, Drums or Fills. With Draw, click in the piano roll below to add notes. Press Play or the Space bar. Use in Song maker puts your tracks in the song.'],
+      LVHELP,
+      ['Faint and bright notes', 'Faint notes are the same as in the level below. Bright notes, in the colour of the level, are what this level adds. Dashed notes are in the level below, but not in this one. Copy from starts a level with the notes of the one below it. Same at all 4 levels makes one set of notes again. The 4 little bars next to a track show which levels have notes.'],
+      ['Build it up', 'Fills the higher levels from the notes that are there, for every track: each level keeps the notes below it and adds more. It uses only notes of the song\'s key.'],
+      ['The piano roll', 'Each row is a note, high notes at the top; click a key on the left to hear it. Click the ruler above the tracks to move the play line. Velocity, at the bottom: drag a bar up for a louder note, down for a softer one.'],
+      ['Tools', 'Draw (D): click for a note, drag for many, drag a note to move it, drag its right edge to make it longer; the right button removes it. Select (S): drag a box around notes, then drag them, use the arrow keys, Delete, or Ctrl+C and Ctrl+V. Erase (E): drag over notes. Scale only hides the notes that do not fit the key.'],
+      ['More tools', 'Paint, Snap (where notes may start) and Quantize, the other tracks behind the notes, pitch, Repeat bars 1-2, Double, swing, the metronome, zoom, every keyboard shortcut, From Song maker, Last session and Save as a sound.'],
+      ['Tracks and mixer', 'M mutes a track, S solos it. The box on the left has the sounds (up to 3 at once), volume, pan and echo. Mixer (F9) shows big faders with level meters. Right-click a track to copy, paste or clear its notes.']
+    ],
+    hands: [
+      ['How do I start?', 'Make patterns in the box at the bottom, then put them on the song timeline: tap an empty place in the row of a track. Or press Arrange it for me. Song plays the whole song, Pattern only the one you edit.'],
+      ['Song timeline', 'Drag a block to move it, drag its right edge to stretch it (it repeats), right-click to remove it. Copy, Split and Delete work on the picked block. Click a section name (Intro, Verse, Drop...) to change its name, length and level: the blocks under it play that level.'],
+      ['Patterns', 'Every track can have more patterns: My patterns, New pattern. Each pattern has its own 4 levels. Tap a pattern to edit it, or drag it onto the song.'],
+      LVHELP,
+      ['Beat steps, Piano roll, Automation', 'Beat steps are big squares, one bar at a time. The piano roll has every note, plus Chop (short pieces), Slide (glide from the note before) and Chords. Automation draws a line over the song: a filter that opens into the drop, a volume that fades, more echo.'],
+      ['Knobs, mixer and effects', 'The knobs change the sound of the picked track: drag up or down, double-click = as it was. The mixer has a fader, M and S for every track. Add an effect: echo, room, tone, chorus, lo-fi, low cut, punch or phone.'],
+      ['Sounds', 'On the left: instruments, drum kits, all ready melodies, your patterns, effects and your own sounds. Tap to use it on the picked track, or drag it onto the song. The + next to My sounds adds a file; any sound of your sprites works as an instrument too.'],
+      ['Record and Play with keys', 'Play with keys opens a piano; the computer keys A to ; play it, Z and X change the octave. Record plays the pattern with a click and writes what you play, in time. On the Voice row it records the microphone.'],
+      ['Extra tracks', 'Add up to 16 tracks. The Song maker has 5 rows, so extra tracks, the timeline, effects and your own sounds play here and in Save song, which makes one finished sound for your sprite.', 1]
     ]
-  };
-  function helpMode() { var b = document.querySelector('#gwSparkHost .gwsh-mode [aria-pressed="true"]'); return b && b.getAttribute('data-m') === 'advanced' ? 'advanced' : 'simple'; }
+  }, MODES = [['simple', 'Simple'], ['easy', 'Easy studio'], ['hands', 'Hands-on studio']];
+  function helpMode() { var s = st(); return s ? s.view : 'simple'; }
   function helpTab(m) {
     var p = by('gwspHelpPop'); if (!p) return;
     [].forEach.call(p.querySelectorAll('[data-h]'), function (b) { var on = b.getAttribute('data-h') === m; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
@@ -193,20 +128,19 @@
   }
   function helpBuild() {
     var p = by('gwspHelpPop'); if (p) return p;
-    var sec = function (L) { return L.map(function (q) { return '<section' + (q[2] ? ' class="wide"' : '') + '><h4><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>' + esc(q[0]) + '</span></h4><p>' + esc(q[1]) + '</p></section>'; }).join(''); };
+    var sec = function (L) { return L.map(function (q) { return '<section' + (q[2] ? ' class="wide"' : '') + '><h4>' + esc(q[0]) + '</h4><p>' + esc(q[1]) + '</p></section>'; }).join(''); };
     p = document.createElement('div'); p.id = 'gwspHelpPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Spark Studio help'); p.tabIndex = -1; p.hidden = true;
     p.innerHTML = '<div class="t"><b>Spark Studio help</b><div class="tabs" role="tablist" aria-label="Help for">'
-      + '<button type="button" role="tab" data-h="simple" aria-controls="gwspHelpSimple">Simple</button><button type="button" role="tab" data-h="advanced" aria-controls="gwspHelpAdvanced">Advanced</button></div>'
+      + MODES.map(function (m) { return '<button type="button" role="tab" data-h="' + m[0] + '" aria-controls="gwspHelp_' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>'
       + '<button type="button" class="x" aria-label="Close help" title="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
       + '<label class="hints"><input type="checkbox"> Explain each button when I point at it (in the bar at the top)</label>'
-      + '<div class="grid" id="gwspHelpSimple" data-for="simple" role="tabpanel" aria-label="Simple">' + sec(HELPDOC.simple) + '</div>'
-      + '<div class="grid" id="gwspHelpAdvanced" data-for="advanced" role="tabpanel" aria-label="Advanced">' + sec(HELPDOC.advanced) + '</div>';
+      + MODES.map(function (m) { return '<div class="grid" id="gwspHelp_' + m[0] + '" data-for="' + m[0] + '" role="tabpanel" aria-label="' + m[1] + '">' + sec(HELPDOC[m[0]]) + '</div>'; }).join('');
     document.body.appendChild(p);
     p.addEventListener('click', function (e) { var t = e.target.closest('[data-h]'); if (t) helpTab(t.getAttribute('data-h')); if (e.target.closest('.x')) helpShow(false, true); });
     p.addEventListener('keydown', function (e) {
       e.stopPropagation(); /* the studio's keys (Space = play...) wait while the help is open */
       if (e.key === 'Escape') helpShow(false, true);
-      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.closest('[data-h]')) { var m = e.target.getAttribute('data-h') === 'simple' ? 'advanced' : 'simple'; helpTab(m); p.querySelector('[data-h="' + m + '"]').focus(); }
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.closest('[data-h]')) { var i = MODES.findIndex(function (x) { return x[0] === e.target.getAttribute('data-h'); }), m = MODES[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3][0]; helpTab(m); p.querySelector('[data-h="' + m + '"]').focus(); }
     });
     var cb = p.querySelector('.hints input');
     cb.addEventListener('change', function () { pref.hints = cb.checked; savePref(); var host = by('gwSparkHost'); if (host) host.classList.toggle('gwsp-hints', pref.hints); showHint(pref.hints ? { n: 'What is this?', t: 'Point at any button and this bar tells you what it does.' } : null); });
@@ -225,7 +159,7 @@
     if (t && t.closest && t.closest('#gwspHelp')) return null; /* 14 Dec: the ? stays visible when you point at it */
     for (var a = t; a && a !== host && a.nodeType === 1; a = a.parentElement) {
       for (var i = 0; i < HELP.length; i++) { try { if (a.matches(HELP[i][0])) return { n: HELP[i][1], t: HELP[i][2] }; } catch (e) {} }
-      var ti = a.getAttribute('title'); if (ti && /^(BUTTON|SELECT|INPUT|CANVAS|LABEL|A)$/.test(a.tagName)) return { n: a.getAttribute('aria-label') || (a.textContent || '').trim().slice(0, 30) || 'This', t: ti };
+      var ti = a.getAttribute('title'); if (ti && /^(BUTTON|SELECT|INPUT|CANVAS|LABEL|A|SPAN)$/.test(a.tagName)) return { n: a.getAttribute('aria-label') || (a.tagName !== 'LABEL' && (a.textContent || '').trim().slice(0, 30)) || (a.querySelector && a.querySelector('[aria-label]') || a).getAttribute('aria-label') || 'This', t: ti };
     }
     return null;
   }
@@ -247,10 +181,10 @@
     var host = by('gwSparkHost'); head = host && host.querySelector('.gwsh-head'); if (!head || by('gwspHint')) return !!head;
     hint = document.createElement('div'); hint.id = 'gwspHint'; hint.hidden = true; hint.setAttribute('aria-hidden', 'true'); head.appendChild(hint);
     var b = document.createElement('button'); b.type = 'button'; b.id = 'gwspHelp'; b.className = 'gwsh-help'; b.textContent = '?';
-    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'gwspHelpPop'); b.setAttribute('aria-label', 'Spark Studio help'); b.title = 'Help: how everything in Spark Studio works, Simple and Advanced';
+    b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'gwspHelpPop'); b.setAttribute('aria-label', 'Spark Studio help'); b.title = 'Help: how everything in Spark Studio works';
     host.classList.toggle('gwsp-hints', pref.hints);
     b.addEventListener('click', function () { helpShow(); }); helpBuild();
-    (head.querySelector('.gwsh-mode') || head).after(b);
+    (head.querySelector('.gwsh-kind') || head).after(b);
     host.addEventListener('pointerover', function (e) { showHint(hintFor(e.target, host)); });
     host.addEventListener('focusin', function (e) { showHint(hintFor(e.target, host)); });
     host.addEventListener('pointerleave', function () { showHint(null); });
@@ -263,7 +197,7 @@
   function steps() { var s = st(); return s ? s.bars * 16 : 32; }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
   function picked() { var s = st(), N = s.T[s.sel].notes; return s.pick.size ? N.filter(function (x) { return s.pick.has(x); }) : N; }
-  function push() { try { S3().push(); } catch (e) {} }
+  function push(tag) { try { S3().push(tag); } catch (e) {} }
   function redraw() { try { S3().draw(); } catch (e) {} }
   function quantize() {
     var s = st(), t = S3().tracks.filter(function (x) { return x.id === s.sel; })[0], L = picked(), q = s.snap || 1;
@@ -282,74 +216,35 @@
     s.bars *= 2; try { S3().syncUI(); } catch (e) {} redraw(); say('The pattern is ' + s.bars + ' bars long now' + (any ? ', every track copied into the new half.' : '.'));
   }
   var SNAPS = { 1: '1/16', 2: '1/8', 4: 'beat', 8: 'half bar', 16: 'bar' }, SHORT = { 1: '1/16', 2: '1/8', 4: 'Beat', 8: '1/2 bar', 16: 'Bar' };
-  function addControls(R) {
-    if (R.dataset.gwPro) return; R.dataset.gwPro = '1';
-    var s = st(); if (s) { s.snap = pref.snap; s.ghost = pref.ghost; }
-    var met = by('sp3Metro'); if (met) met.after(el('<span class="sp3-lcd" id="sp3Lcd" title="Position: bar : beat : step">1:1:1</span>'));
-    var len = by('sp3Len');
-    if (len) {
-      var lb = el('<span class="sp3-lbl" id="sp3SnapLbl">Snap</span>'), sn = el('<select id="sp3Snap" title="Snap: where new and moved notes may start" aria-label="Snap">' + [1, 2, 4, 8, 16].map(function (v) { return '<option value="' + v + '"' + (v === pref.snap ? ' selected' : '') + '>' + SHORT[v] + '</option>'; }).join('') + '</select>');
-      var qb = el('<button type="button" id="sp3Quant" title="Quantize (Q): put the notes on the Snap grid" aria-label="Quantize"><i class="fa-solid fa-magnet"></i></button>');
-      len.after(lb); lb.after(sn); sn.after(qb);
-      sn.addEventListener('change', function () { pref.snap = +sn.value; savePref(); var x = st(); if (x) x.snap = pref.snap; say('Snap: notes start on every ' + SNAPS[pref.snap] + '.'); });
-      qb.addEventListener('click', quantize);
-    }
-    var len2 = by('sp3Quant'); if (len2) { var pb = el('<button type="button" id="sp3ProBtn" aria-expanded="false" aria-label="Pro tools" title="Pro tools: snap, quantize, ghost notes, double, mixer, keys"><i class="fa-solid fa-ellipsis"></i></button>'); len2.after(pb); pb.addEventListener('click', function (e) { e.stopPropagation(); proPop(pb); }); }
-    var sc = by('sp3Scale'); if (sc) { var gb = el('<button type="button" id="sp3Ghost" aria-pressed="' + pref.ghost + '" aria-label="Ghost notes" title="Ghost notes (G): the other tracks faintly behind the piano roll"><i class="fa-solid fa-ghost"></i></button>'); sc.after(gb); gb.addEventListener('click', toggleGhost); }
-    var fill = by('sp3Fill'); if (fill) { var db = el('<button type="button" id="sp3Double" aria-label="Double the pattern" title="Double: twice as long, every track copied into the new half"><i class="fa-solid fa-angles-right"></i></button>'); fill.after(db); db.addEventListener('click', double); }
-    var from = by('sp3From');      /* two small buttons in the top row (the tool bar keeps its rows; the hint bar names them) */
-    if (from) {
-      var mb = el('<button type="button" id="sp3MixBtn" aria-pressed="false" aria-label="Mixer" title="Mixer (F9): faders, level meters, pan and echo"><i class="fa-solid fa-sliders"></i></button>');
-      var kb = el('<button type="button" id="sp3KeysBtn" aria-expanded="false" aria-label="Keyboard shortcuts" title="Every keyboard shortcut (?)"><i class="fa-solid fa-keyboard"></i></button>');
-      from.before(mb); from.before(kb); mb.addEventListener('click', toggleMixer); kb.addEventListener('click', function (e) { e.stopPropagation(); keysPop(kb); });
-    }
-    var ew = by('sp3EdWrap');
-    if (ew) {
-      var vr = el('<div class="sp3-velrow" id="sp3VelRow"><div class="sp3-vellab"><b>Velocity</b> how hard</div><canvas class="sp3-vel" id="sp3Vel" aria-label="Velocity of the notes: drag up = louder, down = softer"></canvas></div>');
-      ew.after(vr); velEvents(by('sp3Vel'));
-    }
+  function addControls(R) { /* 26 Dec 2026: the buttons themselves are in gw-spark-studio.js; here are the keys of these tools */
+    if (R.dataset.gwPro) return; R.dataset.gwPro = '1'; var s = st(); if (s) { s.snap = pref.snap; s.ghost = pref.ghost; }
+    var typing = function (e) { return /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || s.keys || s.view === 'simple'; };
     R.addEventListener('keydown', function (e) {
-      if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
       var k = e.key;
       if (k === 'q' || k === 'Q') { e.preventDefault(); e.stopPropagation(); quantize(); }
       else if (k === 'g' || k === 'G') { e.preventDefault(); e.stopPropagation(); toggleGhost(); }
-      else if (k === 'F9') { e.preventDefault(); e.stopPropagation(); toggleMixer(); }
+      else if (k === 'F9' && s.view === 'easy') { e.preventDefault(); e.stopPropagation(); S3().act('mixer'); }
       else if (k === '?') { e.preventDefault(); e.stopPropagation(); keysPop(by('sp3KeysBtn')); }
     });
-    /* Alt + up / down: the picked notes (or the whole track) 10% louder / softer - also where the velocity lane has no room */
+    /* Alt + up / down: the picked notes (or the whole track) 10% louder / softer */
     R.addEventListener('keydown', function (e) {
-      if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || typing(e)) return;
       e.preventDefault(); e.stopPropagation(); var L = picked(); if (!L.length) return say('Draw some notes first.');
-      push(); var d = e.key === 'ArrowUp' ? 0.1 : -0.1; L.forEach(function (x) { x.v = Math.round(Math.max(0.05, Math.min(1, (x.v == null ? 1 : x.v) + d)) * 100) / 100; });
+      push('vel'); var d = e.key === 'ArrowUp' ? 0.1 : -0.1; L.forEach(function (x) { x.v = Math.round(Math.max(0.05, Math.min(1, (x.v == null ? 1 : x.v) + d)) * 100) / 100; });
       redraw(); say('Velocity ' + Math.round((L[0].v) * 100) + '%' + (L.length > 1 ? ' (' + L.length + ' notes)' : '') + '.');
     }, true);
-    R.addEventListener('contextmenu', function (e) { var h = e.target.closest && e.target.closest('.sp3-head[data-sel]'); if (!h) return; e.preventDefault(); trackMenu(h.dataset.sel, e.clientX, e.clientY); });
-    document.addEventListener('pointerdown', function (e) { var m = by('sp3Menu'); if (m && !m.contains(e.target)) m.remove(); var p = by('sp3KeysPop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('#sp3KeysBtn,#sp3ProBtn'))) { p.remove(); var b = by('sp3KeysBtn'); b && b.setAttribute('aria-expanded', 'false'); } var q = by('sp3ProPop'); if (q && !q.contains(e.target) && !(e.target.closest && e.target.closest('#sp3ProBtn'))) { q.remove(); var b2 = by('sp3ProBtn'); b2 && b2.setAttribute('aria-expanded', 'false'); } }, true);
-    redraw();
+    document.addEventListener('pointerdown', function (e) { var m = by('sp3Menu'); if (m && !m.contains(e.target)) m.remove(); var p = by('sp3KeysPop'); if (p && !p.contains(e.target) && !(e.target.closest && e.target.closest('#sp3KeysBtn'))) { p.remove(); var b = by('sp3KeysBtn'); b && b.setAttribute('aria-expanded', 'false'); } }, true);
   }
   function toggleGhost() { pref.ghost = !pref.ghost; savePref(); var s = st(); if (s) s.ghost = pref.ghost; var b = by('sp3Ghost'); b && b.setAttribute('aria-pressed', String(pref.ghost)); redraw(); say(pref.ghost ? 'Ghost notes on: the other tracks show faintly.' : 'Ghost notes off.'); }
   function keysPop(btn) {
     var old = by('sp3KeysPop'); if (old) { old.remove(); btn && btn.setAttribute('aria-expanded', 'false'); return; }
-    var R = by('gwSpark3'); if (!R || !btn) return;
+    var R = by('gwSparkHost'), v = by('gwSpark3'); if (!R) return; if (!btn || !btn.offsetParent) btn = v.querySelector('.zs-v:not([hidden]) .sp3-lcd') || v; /* the More tools row is closed */
     var K = [['Space', 'Play / stop'], ['D P E S', 'Draw, Paint, Erase, Select tool'], ['Q', 'Quantize'], ['G', 'Ghost notes on / off'], ['F9', 'Mixer'], ['Ctrl+Z / Ctrl+Y', 'Undo / Redo'], ['Ctrl+A', 'Pick every note'], ['Ctrl+C / Ctrl+V', 'Copy / paste notes'], ['Ctrl+D', 'Duplicate the picked notes'], ['Delete', 'Remove the picked notes'], ['Arrow keys', 'Move the picked notes (Shift = more)'], ['Alt+Up / Alt+Down', 'Picked notes louder / softer (velocity)'], ['Esc', 'Unpick'], ['Right button', 'Remove notes'], ['?', 'This list']];
     var p = el('<div class="sp3-pop" id="sp3KeysPop" role="dialog" aria-label="Keyboard shortcuts"><h4>Keyboard shortcuts</h4><table>' + K.map(function (k) { return '<tr><td>' + k[0].split(' / ').map(function (x) { return '<kbd>' + esc(x) + '</kbd>'; }).join(' / ') + '</td><td>' + esc(k[1]) + '</td></tr>'; }).join('') + '</table></div>');
-    if (getComputedStyle(R).position === 'static') R.style.position = 'relative'; R.appendChild(p);
-    var rb = R.getBoundingClientRect(), bb = btn.getBoundingClientRect(); p.style.top = (bb.bottom - rb.top + 6) + 'px'; p.style.left = Math.max(6, Math.min(rb.width - 350, bb.left - rb.left)) + 'px';
-    btn.setAttribute('aria-expanded', 'true');
-  }
-  /* the smallest window: the pro tools in one small box (the same functions as the buttons on a bigger screen) */
-  function proPop(btn) {
-    var old = by('sp3ProPop'); if (old) { old.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
-    var R = by('gwSpark3'); if (!R) return;
-    var p = el('<div class="sp3-pop" id="sp3ProPop" role="dialog" aria-label="Pro tools"><h4>Pro tools</h4><div class="pro"><span class="sp3-lbl">Snap</span><select aria-label="Snap">' + [1, 2, 4, 8, 16].map(function (v) { return '<option value="' + v + '"' + (v === pref.snap ? ' selected' : '') + '>' + SHORT[v] + '</option>'; }).join('') + '</select>'
-      + '<button type="button" data-p="q"><i class="fa-solid fa-magnet"></i> Quantize</button><button type="button" data-p="g" aria-pressed="' + pref.ghost + '"><i class="fa-solid fa-ghost"></i> Ghosts</button><button type="button" data-p="d"><i class="fa-solid fa-angles-right"></i> Double</button>'
-      + '<button type="button" data-p="m" aria-pressed="' + MX.on + '"><i class="fa-solid fa-sliders"></i> Mixer</button><button type="button" data-p="k"><i class="fa-solid fa-keyboard"></i> Keys</button></div></div>');
-    if (getComputedStyle(R).position === 'static') R.style.position = 'relative'; R.appendChild(p);
-    var rb = R.getBoundingClientRect(), bb = btn.getBoundingClientRect(); p.style.top = (bb.bottom - rb.top + 6) + 'px'; p.style.left = Math.max(6, Math.min(rb.width - 350, bb.left - rb.left - 120)) + 'px';
-    btn.setAttribute('aria-expanded', 'true');
-    p.querySelector('select').addEventListener('change', function (e) { var v = by('sp3Snap'); if (v) { v.value = e.target.value; v.dispatchEvent(new Event('change', { bubbles: true })); } });
-    p.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; var a = b.dataset.p; p.remove(); btn.setAttribute('aria-expanded', 'false');
-      if (a === 'q') quantize(); else if (a === 'g') toggleGhost(); else if (a === 'd') double(); else if (a === 'm') toggleMixer(); else if (a === 'k') keysPop(btn); });
+    R.appendChild(p);
+    var rb = R.getBoundingClientRect(), bb = btn.getBoundingClientRect(), T = Math.max(8, Math.min(bb.bottom - rb.top + 6, rb.height - p.offsetHeight - 8)); p.style.maxHeight = (rb.height - 16) + 'px'; p.style.top = T + 'px'; p.style.left = Math.max(6, Math.min(rb.width - p.offsetWidth - 8, bb.left - rb.left)) + 'px';
+    if (btn.id === 'sp3KeysBtn') btn.setAttribute('aria-expanded', 'true'); p.tabIndex = -1; p.focus({ preventScroll: true }); p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); p.remove(); btn.focus({ preventScroll: true }); } });
   }
   var clip = null;
   function trackMenu(id, x, y) {
@@ -363,9 +258,9 @@
     item('fa-paste', clip ? 'Paste ' + clip.name + ' here (replace)' : 'Paste (copy a pattern first)', function () { paste(id, t, true); }, !ok);
     item('fa-layer-group', clip ? 'Paste ' + clip.name + ' here (add)' : 'Paste and add', function () { paste(id, t, false); }, !ok);
     item('fa-broom', 'Clear ' + t.name, function () { if (!N.length) return; push(); s.T[id].notes = []; redraw(); say(t.name + ' cleared (Undo brings it back).'); }, !N.length);
-    if (clip && !ok) m.appendChild(el('<div style="padding:4px 10px;color:#a3a3c2;font-size:11.5px;max-width:220px">' + (clip.drum ? 'Drum patterns paste into Drums or Fills.' : 'Note patterns paste into Melody, Backing or Bass.') + '</div>'));
-    var R = by('gwSpark3'); R.appendChild(m);
-    m.style.left = Math.min(innerWidth - 230, x) + 'px'; m.style.top = Math.min(innerHeight - m.offsetHeight - 8, y) + 'px';
+    if (clip && !ok) m.appendChild(el('<div style="padding:4px 10px;color:#a3a3c2;font-size:11.5px;max-width:220px">' + (clip.drum ? 'Drum patterns paste into drum tracks.' : 'Note patterns paste into tracks with notes.') + '</div>'));
+    var R = by('gwSparkHost'), H = R.getBoundingClientRect(); R.appendChild(m);
+    m.style.left = Math.max(4, Math.min(H.width - m.offsetWidth - 8, x - H.left)) + 'px'; m.style.top = Math.max(4, Math.min(H.height - m.offsetHeight - 8, y - H.top) + R.scrollTop) + 'px';
     var f = m.querySelector('button:not([disabled])'); f && f.focus();
     m.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); m.remove(); } });
   }
@@ -413,93 +308,84 @@
       g.beginPath(); g.arc(X + Math.max(3, Math.min(6, c - 4)) / 2, h - 3 - bh, 3, 0, 7); g.fillStyle = pk ? '#fff' : t.c; g.fill(); g.globalAlpha = 1;
     });
   }
-  function lcd() {
-    var e = by('sp3Lcd'), s = st(); if (!e || !s) return;
-    var P = s.play, i = s.from || 0;
-    try { if (P) { var a = window.Engine && Engine.audioCtx, sd = 60 / ((s.bpm || (S3().key ? S3().key().bpm : 120) || 120)) / 4; if (a) i = Math.max(0, Math.floor(((a.currentTime - P.t0) / sd) % steps())); } } catch (x) {}
-    var txt = (Math.floor(i / 16) + 1) + ':' + (Math.floor(i % 16 / 4) + 1) + ':' + (i % 4 + 1); if (e.textContent !== txt) e.textContent = txt;
-  }
-  /* called by Spark Studio at the end of every drawing (also every frame while it plays) */
-  function after() { try { drawVel(); lcd(); } catch (e) {} }
+  /* called by Spark Studio at the end of every drawing of the piano roll */
+  function after() { try { drawVel(); } catch (e) {} }
   /* called by Spark Studio after the grid of the piano roll, before its notes: the other tracks, faintly */
-  function ghost(g, t, R, rh, c) {
+  function ghost(g, t, R, rh, c, X) {
     var s = st(); if (!s || !pref.ghost || t.drum) return;
     S3().tracks.forEach(function (o) {
-      if (o.id === t.id || o.drum) return; g.strokeStyle = o.c; g.lineWidth = 1; g.globalAlpha = 0.45;
-      s.T[o.id].notes.forEach(function (x) { if (x.s >= steps()) return; var i = R.indexOf(x.n); if (i < 0) return; var X = x.s * c - s.x; g.strokeRect(X + 1.5, i * rh + 2.5, Math.max(3, x.l * c - 3), rh - 5); });
+      if (o.id === t.id || o.drum) return; g.strokeStyle = o.c; g.lineWidth = 1; g.globalAlpha = 0.35;
+      s.T[o.id].notes.forEach(function (x) { if (x.s >= steps()) return; var i = R.indexOf(x.n); if (i < 0) return; g.strokeRect(X(x.s) + 1.5, i * rh + 2.5, Math.max(3, x.l * c - 3), rh - 5); });
       g.globalAlpha = 1;
     });
   }
 
   /* ---------- the mixer ---------- */
   var MX = { on: false, raf: 0, an: {}, peak: {}, ctx: null };
-  function toggleMixer() {
-    var R = by('gwSpark3'), body = R && R.querySelector('.sp3-body'); if (!body) return;
-    var m = by('sp3Mixer');
-    if (!m) { m = el('<div class="sp3-mixer" id="sp3Mixer" role="region" aria-label="Mixer" hidden></div>'); body.after(m); }
-    MX.on = !MX.on; var b = by('sp3MixBtn'); b && b.setAttribute('aria-pressed', String(MX.on));
-    if (MX.on) { m.style.height = Math.max(150, body.offsetHeight) + 'px'; body.hidden = true; m.hidden = false; buildMixer(m); taps(true); loop(); say('Mixer: drag the faders. The meters show how loud each track plays (press Play).'); }
-    else { m.hidden = true; body.hidden = false; taps(false); cancelAnimationFrame(MX.raf); try { S3().syncUI(); } catch (e) {} redraw(); say('Back to the tracks.'); }
+  function toggleMixer(on) { /* Easy studio: the mixer takes the place of the tracks */
+    var body = by('zsBody'), m = by('sp3Mixer'); if (!body || !m) return; on = !!on; body.hidden = on; m.hidden = !on;
+    if (on) { mixerIn(m); say('Mixer: drag the faders. The meters show how loud each track plays (press Play).'); } else { mixerOff(); say('Back to the tracks.'); }
   }
-  function strip(id, name, icon, c, master) {
-    return '<div class="sp3-mx' + (master ? ' master' : '') + '" style="--c:' + c + '" data-mx="' + id + '"><b><i class="fa-solid ' + icon + '" aria-hidden="true"></i>' + esc(name) + '</b>'
+  function mixerOff() { MX.on = false; cancelAnimationFrame(MX.raf); MX.raf = 0; var b = by('zsBody'), m = by('sp3Mixer'); if (b) b.hidden = false; if (m) m.hidden = true; }
+  function mixerIn(m) { if (!m) return; MX.box = m; MX.on = true; buildMixer(m); loop(); }
+  function refreshMixer() { if (MX.on && MX.box) [].forEach.call(MX.box.querySelectorAll('.sp3-mx'), function (x) { x.__show && x.__show(); }); }
+  function playing(on) { if (on && MX.on) loop(); dj(); }
+  function strip(id, name, icon, c, master, short) {
+    return '<div class="sp3-mx' + (master ? ' master' : '') + '" style="--c:' + c + '" data-mx="' + id + '"><b title="' + esc(name) + '"><i class="fa-solid ' + icon + '" aria-hidden="true"></i>' + esc(short || name) + '</b>'
       + '<div class="fz"><canvas aria-hidden="true"></canvas><input type="range" class="fader" min="0" max="' + (master ? 1.5 : 1) + '" step="0.01" aria-label="' + esc(name) + ' volume"></div><span class="val"></span>'
       + (master || id === 'voice' ? '' : '<label class="kn">L<input type="range" class="mpan" min="-1" max="1" step="0.05" aria-label="' + esc(name) + ' pan">R</label><label class="kn">Echo<input type="range" class="mecho" min="0" max="1" step="0.05" aria-label="' + esc(name) + ' echo"></label>')
-      + (master ? '' : '<span class="ms"><button type="button" class="m" aria-pressed="false" title="Mute">M</button><button type="button" class="s" aria-pressed="false" title="Solo">S</button></span>') + '</div>';
+      + (master ? '' : '<span class="ms"><button type="button" class="m" aria-pressed="false" title="Mute ' + esc(name) + '" aria-label="Mute ' + esc(name) + '">M</button><button type="button" class="s" aria-pressed="false" title="Solo: only ' + esc(name) + ' plays" aria-label="Solo ' + esc(name) + '">S</button></span>') + '</div>';
   }
   function buildMixer(m) {
     var A = S3(), s = A.state, V = A.voice || {};
-    m.innerHTML = A.tracks.map(function (t) { return strip(t.id, t.name, t.icon, t.c); }).join('') + strip('voice', 'Voice', 'fa-microphone', '#f43f5e') + strip('master', 'Master', 'fa-bolt', '#ef4444', true);
+    var mini = m.classList.contains('mini');
+    m.innerHTML = A.tracks.map(function (t, i) { return strip(t.id, t.name, t.icon, t.c, false, mini ? String(i + 1) : ''); }).join('') + strip('voice', 'Voice', 'fa-microphone', '#f43f5e', false, mini ? 'Mic' : '') + strip('master', 'Whole mix', 'fa-bolt', '#fff', true, 'All');
     [].forEach.call(m.querySelectorAll('.sp3-mx'), function (x) {
-      var id = x.dataset.mx, T = s.T[id], f = x.querySelector('.fader'), val = x.querySelector('.val'), p = x.querySelector('.mpan'), ec = x.querySelector('.mecho'), mu = x.querySelector('.m'), so = x.querySelector('.s');
-      function show() { var v = id === 'master' ? (MX.master == null ? 1 : MX.master) : id === 'voice' ? V.vol : T.vol; f.value = v; val.textContent = Math.round(v * 100) + '%'; if (p) p.value = T.pan || 0; if (ec) ec.value = T.echo || 0; if (mu) mu.setAttribute('aria-pressed', String(id === 'voice' ? !!V.mute : !!T.mute)); if (so) so.setAttribute('aria-pressed', String(id === 'voice' ? !!V.solo : !!T.solo)); }
-      f.addEventListener('input', function () { var v = +f.value; if (id === 'master') { MX.master = v; master(); } else if (id === 'voice') { V.vol = v; A.mix(); } else { T.vol = v; A.mix(); } val.textContent = Math.round(v * 100) + '%'; });
-      if (p) p.addEventListener('input', function () { T.pan = +p.value; A.mix(); });
-      if (ec) ec.addEventListener('input', function () { T.echo = +ec.value; A.mix(); });
-      if (mu) mu.addEventListener('click', function () { if (id === 'voice') V.mute = !V.mute; else T.mute = !T.mute; A.mix(); refresh(); });
-      if (so) so.addEventListener('click', function () { if (id === 'voice') V.solo = !V.solo; else T.solo = !T.solo; A.mix(); refresh(); });
+      var id = x.dataset.mx, T = id === 'voice' ? V : s.T[id], f = x.querySelector('.fader'), val = x.querySelector('.val'), p = x.querySelector('.mpan'), ec = x.querySelector('.mecho'), mu = x.querySelector('.m'), so = x.querySelector('.s');
+      function show() { T = id === 'voice' ? V : s.T[id]; var v = id === 'master' ? s.master : T ? T.vol : 0; f.value = v; val.textContent = Math.round(v * 100) + '%'; if (p) p.value = T.pan || 0; if (ec) ec.value = T.echo || 0; if (mu) mu.setAttribute('aria-pressed', String(id === 'voice' ? !!V.mute : !!T.mute)); if (so) so.setAttribute('aria-pressed', String(id === 'voice' ? !!V.solo : !!T.solo)); }
+      f.addEventListener('input', function () { var v = +f.value; if (id === 'master') { A.push('master'); s.master = v; A.mix(); } else if (id === 'voice') { V.vol = v; A.mix(); } else { A.push('vol'); T = s.T[id]; T.vol = v; A.mix(); } val.textContent = Math.round(v * 100) + '%'; });
+      if (p) p.addEventListener('input', function () { A.push('pan'); T = s.T[id]; T.pan = +p.value; A.mix(); });
+      if (ec) ec.addEventListener('input', function () { A.push('echo'); T = s.T[id]; T.echo = +ec.value; A.mix(); });
+      if (mu) mu.addEventListener('click', function () { if (id === 'voice') V.mute = !V.mute; else T.mute = !T.mute; A.mix(); refresh(); heads(id); });
+      if (so) so.addEventListener('click', function () { if (id === 'voice') V.solo = !V.solo; else T.solo = !T.solo; A.mix(); refresh(); heads(id); });
       x.__show = show; show();
     });
+    function heads(id) { var T = id === 'voice' ? V : s.T[id]; [].forEach.call(document.querySelectorAll('#gwSpark3 [data-act="mute"][data-id="' + id + '"],#gwSpark3 [data-act="solo"][data-id="' + id + '"]'), function (b) { b.setAttribute('aria-pressed', String(!!(b.dataset.act === 'mute' ? T.mute : T.solo))); }); }
     function refresh() { [].forEach.call(m.querySelectorAll('.sp3-mx'), function (x) { x.__show && x.__show(); }); }
   }
   function gainsOf() { try { return S3().gains(); } catch (e) { return null; } }
-  function master() { var G = gainsOf(); if (G && G.master) try { G.master.gain.value = MX.master == null ? 1 : MX.master; } catch (e) {} }
-  function taps(on) {
-    var G = gainsOf(); if (!G) return;
-    Object.keys(MX.an).forEach(function (id) { try { (id === 'master' ? G.master : G[id]).disconnect(MX.an[id]); } catch (e) {} }); MX.an = {};
-    if (!on) return; MX.ctx = G.ctx;
-    S3().tracks.map(function (t) { return t.id; }).concat(['master']).forEach(function (id) { var src = id === 'master' ? G.master : G[id]; if (!src) return; try { var a = G.ctx.createAnalyser(); a.fftSize = 512; src.connect(a); MX.an[id] = a; } catch (e) {} });
-    master();
+  function taps(G) { /* one meter on every track; a new desk (every Play) gets new ones */
+    MX.an = {}; MX.ctx = G; S3().tracks.map(function (t) { return t.id; }).concat(['voice', 'master']).forEach(function (id) { var src = G[id]; if (!src) return; try { var a = G.ctx.createAnalyser(); a.fftSize = 512; src.connect(a); MX.an[id] = a; } catch (e) {} });
   }
   var buf = null;
-  function loop() {
-    if (!MX.on) return; MX.raf = requestAnimationFrame(loop);
-    var G = gainsOf(); if (G && G.ctx !== MX.ctx) taps(true);
-    var m = by('sp3Mixer'); if (!m || m.hidden || !m.offsetParent) return;
+  function loop() { /* 26 Dec 2026: moves only while music plays (and until the meters are down again) */
+    cancelAnimationFrame(MX.raf); MX.raf = 0; var m = MX.box, s = st(); if (!MX.on || !m || !m.offsetParent) return;
+    var on = !!s.play, any = false; if (on) { var G = gainsOf(); if (G && G !== MX.ctx) taps(G); } else if (MX.ctx) { MX.an = {}; }
     [].forEach.call(m.querySelectorAll('.sp3-mx'), function (x) {
       var id = x.dataset.mx, cv = x.querySelector('canvas'), an = MX.an[id], lvl = 0;
       if (an) { buf = buf && buf.length === an.fftSize ? buf : new Float32Array(an.fftSize); an.getFloatTimeDomainData(buf); for (var i = 0; i < buf.length; i++) lvl = Math.max(lvl, Math.abs(buf[i])); }
-      var pk = MX.peak[id] = Math.max(lvl, (MX.peak[id] || 0) * 0.92), r = fit(cv), g = r[0], w = r[1], h = r[2];
+      var pk = MX.peak[id] = Math.max(lvl, (MX.peak[id] || 0) * 0.92); if (pk > 0.002) any = true; var r = fit(cv), g = r[0], w = r[1], h = r[2];
       g.fillStyle = '#0a0a14'; g.fillRect(0, 0, w, h);
       var db = pk > 0.0001 ? 20 * Math.log10(pk) : -60, f = Math.max(0, Math.min(1, (db + 48) / 51)), bh = f * h;
       var gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#22c55e'); gr.addColorStop(0.7, '#facc15'); gr.addColorStop(0.92, '#ef4444'); g.fillStyle = gr; g.fillRect(1, h - bh, w - 2, bh);
       for (var y = 4; y < h; y += 4) { g.fillStyle = 'rgba(10,10,20,.55)'; g.fillRect(0, y, w, 1); }
     });
+    if (on || any) MX.raf = requestAnimationFrame(loop);
   }
 
-  /* ---------- start: wait for Spark Studio (it builds itself when the Sounds tab first shows) ---------- */
-  function boot() {
-    if (!by('gwspProCss') && document.body) { var s = document.createElement('style'); s.id = 'gwspProCss'; s.textContent = CSS; document.body.appendChild(s); }
-    hostSetup();
-    var hp = by('gwspHelpPop'), hh = by('gwSparkHost'); if (hp && !hp.hidden && !(hh && hh.offsetParent)) helpShow(false);
-    var R = by('gwSpark3'); if (R && S3() && S3().push) addControls(R);
+  /* ---------- start: called once by the Spark Studio tab, after the studio is built ---------- */
+  function host() {
+    if (!by('gwspProCss')) { var s = document.createElement('style'); s.id = 'gwspProCss'; s.textContent = CSS; document.head.appendChild(s); }
+    hostSetup(); var R = by('gwSpark3'); if (R) addControls(R);
   }
-  setInterval(function () { try { boot(); } catch (e) {} }, 800);
-  window.GW_SPARK_PRO = { version: '1.0.0', after: after, ghost: ghost, quantize: quantize, double: double, toggleMixer: toggleMixer, toggleGhost: toggleGhost, help: HELP, hintFor: hintFor, pref: pref, mixer: MX };
+  function dj() { try { window.GW_SPARK_DJ && window.GW_SPARK_DJ(); } catch (e) {} }
+  function closed() { if (by('gwspHelpPop') && !by('gwspHelpPop').hidden) helpShow(false); }
+  function setSnap(v) { pref.snap = v; savePref(); say('Snap: notes start on every ' + SNAPS[v] + '.'); }
+  window.GW_SPARK_PRO = { version: '2.0.0', host: host, closed: closed, after: after, ghost: ghost, quantize: quantize, double: double, toggleMixer: toggleMixer, mixerIn: mixerIn, mixerOff: mixerOff, refreshMixer: refreshMixer, playing: playing, viewChanged: dj, setSnap: setSnap, velocity: velEvents, keysPop: keysPop, trackMenu: trackMenu, toggleGhost: toggleGhost, help: HELP, hintFor: hintFor, pref: pref, mixer: MX };
 })();
-/* 14 Dec 2026 (owner): a little DJ at a table with a laptop, at the right end of Spark Studio's toolbar (Advanced), next to the zoom
-   - and +. He types when you scroll or type in Spark Studio, and he nods along while it plays. Only a picture: it never takes a
-   click, and it hides when the toolbar has no room for it. */
+/* 14 Dec 2026 (owner): a little DJ at a table with a laptop, at the right end of the Easy studio's play bar. He types when you scroll or
+   type in Spark Studio, and he nods along while it plays. Only a picture: it never takes a click, and it hides when the bar has no
+   room for it. 26 Dec 2026: he looks only when something happens (it was 3 times a second, all the time). */
 (() => {
   const by = id => document.getElementById(id);
   const CSS = `#gwSparkDj{position:absolute;right:6px;bottom:1px;width:66px;height:48px;pointer-events:none;z-index:1}
@@ -539,13 +425,12 @@ body.gw-calm #gwSparkDj *{animation:none!important}`;
  <rect x="1" y="34.6" width="64" height="3.6" rx="1.5" fill="#3a2a33" stroke="#ef4444" stroke-width="1"/>
  <rect x="5" y="38.2" width="3" height="9.8" fill="#241a20"/><rect x="58" y="38.2" width="3" height="9.8" fill="#241a20"/>
 </svg>`;
-  let typeUntil = 0;
+  let typeUntil = 0, typeT = 0;
   function mount() {
-    const z = by('sp3ZoomIn'), bar = z && z.closest('.sp3-bar'); if (!bar || !z.offsetParent) return null;
-    let w = by('gwSparkDj'); if (w && bar.contains(w)) return w; if (w) w.remove();
+    const bar = by('gwSpark3')?.querySelector('.zs-v[data-v="easy"] .zs-row'); if (!bar || !bar.offsetParent) return null;
+    let w = by('gwSparkDj'); if (w) return w;
     if (!by('gw-spark-dj-css')) { const s = document.createElement('style'); s.id = 'gw-spark-dj-css'; s.textContent = CSS; document.head.appendChild(s); }
-    if (getComputedStyle(bar).position === 'static') bar.style.position = 'relative';
-    w = document.createElement('span'); w.id = 'gwSparkDj'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = SVG; bar.appendChild(w); return w;
+    bar.style.position = 'relative'; w = document.createElement('span'); w.id = 'gwSparkDj'; w.setAttribute('aria-hidden', 'true'); w.innerHTML = SVG; bar.appendChild(w); return w;
   }
   const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   function paint() {
@@ -554,9 +439,9 @@ body.gw-calm #gwSparkDj *{animation:none!important}`;
     const cls = [Date.now() < typeUntil ? 'type' : '', window.GW_SPARK3?.state?.play ? 'listen' : ''].filter(Boolean).join(' ');
     if (w.className !== cls) w.className = cls;
   }
-  const busy = e => { const t = e.target; if (t instanceof Element && t.closest('#gwSndPane-instruments')) { typeUntil = Date.now() + 700; paint(); } };
+  const busy = e => { const t = e.target; if (t instanceof Element && t.closest('#gwSndPane-instruments')) { typeUntil = Date.now() + 700; paint(); clearTimeout(typeT); typeT = setTimeout(paint, 720); } };
   document.addEventListener('wheel', busy, { capture: true, passive: true });
   document.addEventListener('keydown', busy, true);
   document.addEventListener('scroll', busy, { capture: true, passive: true });
-  setInterval(paint, 300);
+  addEventListener('resize', () => requestAnimationFrame(paint)); window.GW_SPARK_DJ = () => setTimeout(paint, 60);
 })();
