@@ -23791,7 +23791,7 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
       h('p', { className: 'gw46-bug-small', textContent: 'You need a GitHub account to send it. Under 13? Ask a parent first. Your project is never attached.' }));
     const go = () => { const r = build(ta.value.trim(), cb.checked); const url = `${REPO}?labels=bug&title=${encodeURIComponent(r.title)}&body=${encodeURIComponent(r.body)}`; window.open(url, '_blank', 'noopener'); };
     const copy = async () => { const r = build(ta.value.trim(), cb.checked); try { await navigator.clipboard.writeText(r.title + '\n\n' + r.body); } catch {} };
-    if (window.GW_DIALOG) window.GW_DIALOG({ id: 'gw46Bug', title: 'Report a bug', body, wide: true, buttons: [{ text: 'Copy text', value: 'copy' }, { text: 'Open GitHub to send', value: 'go', cls: 'primary' }] }).then(v => { if (v === 'go') go(); else if (v === 'copy') copy(); });
+    if (window.GW_DIALOG) window.GW_DIALOG({ id: 'gw46Bug', title: 'Report a bug', body, wide: true, buttons: [{ text: 'Complain on Scratch', value: 'talk' }, { text: 'Copy text', value: 'copy' }, { text: 'Open GitHub to send', value: 'go', cls: 'primary' }] }).then(v => { if (v === 'go') go(); else if (v === 'copy') copy(); else if (v === 'talk') window.open('https://scratch.mit.edu/users/creapter_teter/', '_blank', 'noopener'); }); // 26 Dec 2026 (owner): complaints go to his Scratch page
     setTimeout(() => ta.focus(), 50);
   }
   function addItem() {
