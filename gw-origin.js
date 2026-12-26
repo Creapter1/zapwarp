@@ -3,7 +3,7 @@
    On another website, a small bar with a close button links to the original. It is not shown on the real site, on your own computer or
    network (localhost, a home IP address, a downloaded copy, the desktop app) or on the play-only page. It sends nothing anywhere. */
 (() => {
-  const HOME = 'https://creapter1.github.io/zapwarp/', h = location.hostname;
+  const HOME = 'https://playzapwarp.com/', h = location.hostname;
   console.info('ZapWarp, created by Creapter. The original: ' + HOME);
   const real = /^(creapter1\.github\.io|(www\.)?playzapwarp\.com)$/.test(h), own = !/^https?:$/.test(location.protocol) || !h || !h.includes('.') || h.includes(':') || /\.(local|localhost|test|lan|home)$/.test(h) || /^(127|10)\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(h);
   let framed = false; try { framed = !!(window.parent !== window && window.parent.GW_PHONE); } catch (_) {} // the phone page shows the bar itself

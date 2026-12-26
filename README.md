@@ -2,7 +2,7 @@
 
 **Make games, animations and music with blocks, right in your browser. Free, no account needed.**
 
-### [Try it now](https://creapter1.github.io/zapwarp/app.html) · [Website](https://creapter1.github.io/zapwarp/) · [Docs](https://creapter1.github.io/zapwarp/docs/index.html)
+### [Try it now](https://playzapwarp.com/app.html) · [Website](https://playzapwarp.com/) · [Docs](https://playzapwarp.com/docs/index.html)
 
 ![ZapWarp tour: editor, Song maker, Effect maker, Spark Studio, big map](site/tour.gif)
 
@@ -52,7 +52,7 @@ Creapter1 makes ZapWarp, owns every decision and approves every release. Nothing
 
 ## If you copy ZapWarp
 
-ZapWarp was created by Creapter. The original is https://creapter1.github.io/zapwarp/. You may build your own editor from this code. Keep the copyright notice and the [MIT License](LICENSE), use your own name, logo and mascots, and say it is based on ZapWarp by Creapter. More: [Copying ZapWarp](docs/terms.html#copying).
+ZapWarp was created by Creapter. The original is https://playzapwarp.com/. You may build your own editor from this code. Keep the copyright notice and the [MIT License](LICENSE), use your own name, logo and mascots, and say it is based on ZapWarp by Creapter. More: [Copying ZapWarp](docs/terms.html#copying).
 
 ## Licence and independence
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://creapter1.github.io/zapwarp/sitemap.xml
+Sitemap: https://playzapwarp.com/sitemap.xml

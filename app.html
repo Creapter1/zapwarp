@@ -5088,7 +5088,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.27',label:'Beta v15.82.27',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.82.28',label:'Beta v15.82.28',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -9551,7 +9551,7 @@ window.GW_SONG_HOST = {
 };
 </script>
 <script src="gw-song-library.js?v=15774"></script>
-<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15826"></script>
+<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15828"></script>
 <script id="gw-v1571-blocks">
 (() => {
   'use strict';
@@ -12031,7 +12031,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       h('p', { class: 'gw8-legal', text: 'Scratch is a project of the Scratch Foundation, in collaboration with the Lifelong Kindergarten Group at the MIT Media Lab. ZapWarp is an independent project and is not affiliated with, endorsed by, or sponsored by the Scratch Foundation, MIT or TurboWarp.' }),
       h('p', { class: 'gw8-legal', text: 'The ZapWarp code is free under the MIT License. The name ZapWarp, the G logo and the mascots (G-Spark, Graffy, Grapher and Griffy) belong to Creapter1 and are not part of that license: if you build your own app from the code, give it your own name, logo and mascots (see TRADEMARK.md).' }));
     const terms = h('div', { class: 'gw8-about', 'data-tab': 'agreement' },
-      h('p', { class: 'gw8-draft', text: 'This is the short version. The full Terms of Service are at creapter1.github.io/zapwarp/docs/terms.html' }),
+      h('p', { class: 'gw8-draft', text: 'This is the short version. The full Terms of Service are at playzapwarp.com/docs/terms.html' }),
       h('h3', { text: 'ZapWarp User Agreement' }),
       h('ol', {}, [
         'You can use ZapWarp for free to make, play and share your own projects.',
@@ -20200,7 +20200,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
      this browser for the next start and for offline use. An extension's own code is downloaded only when it is added. */
   const GALLERY = [];
   window.GW_EXT_CATALOG = (() => {
-    const KEY = 'gw-ext-catalog', HOME = 'https://creapter1.github.io/zapwarp/extensions/catalog.json';
+    const KEY = 'gw-ext-catalog', HOME = 'https://playzapwarp.com/extensions/catalog.json';
     const places = () => { const a = []; try { if (/^https?:$/.test(location.protocol)) a.push(new URL('extensions/catalog.json', location.href).href); } catch {} if (!a.includes(HOME)) a.push(HOME); return a; };
     const keyOf = g => g.src + '|' + (g.slug || g.url);
     const use = (list, base) => { const seen = new Set(), keep = GALLERY.filter(g => g.unverified); GALLERY.length = 0;
@@ -23647,7 +23647,7 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
 /* 15 Dec 2026 (owner): Customization panel. gw-customize.js (and each option in customize/) loads only when the panel is opened
    or something in it is switched on, so with nothing switched on the app makes no extra request. Local file first, then GitHub. */
 (() => { let p = null; const v = () => (window.GW_BUILD && window.GW_BUILD.version) || '1';
-  const load = () => p || (p = new Promise((ok, no) => { const add = (u, next) => { const s = document.createElement('script'); s.src = u + '?v=' + v(); s.onload = ok; s.onerror = () => { s.remove(); if (next) add(next); else { p = null; no(new Error('gw-customize.js')); } }; document.head.appendChild(s); }; add('gw-customize.js', 'https://creapter1.github.io/zapwarp/gw-customize.js'); }));
+  const load = () => p || (p = new Promise((ok, no) => { const add = (u, next) => { const s = document.createElement('script'); s.src = u + '?v=' + v(); s.onload = ok; s.onerror = () => { s.remove(); if (next) add(next); else { p = null; no(new Error('gw-customize.js')); } }; document.head.appendChild(s); }; add('gw-customize.js', 'https://playzapwarp.com/gw-customize.js'); }));
   window.GW_CUSTOMIZE_OPEN = cat => load().then(() => window.GW_CUSTOMIZE?.open?.(cat)).catch(() => window.GW?.toast?.('Customization could not load. Check the internet and try again.'));
   window.GW_CUSTOMIZE_OPEN_FILE = file => load().then(() => window.GW_CUSTOMIZE?.importFile?.(file)).catch(() => window.GW?.toast?.('Customization could not load. Check the internet and try again.')); // 15 Dec 2026: a .cb3 customization file (G menu → Open)
   try { const c = JSON.parse(localStorage.getItem('zw-customize') || 'null'); if (c && c.active) load();
@@ -26275,7 +26275,7 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
   const icon = n => h('i', { class: 'fa-solid ' + n, 'aria-hidden': 'true' });
   const title = () => (by('projectTitle')?.value || 'Untitled ZapWarp Game').trim() || 'Untitled ZapWarp Game';
   const fileName = () => title().replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80) + (window.GW_PROJECT_EXT ? window.GW_PROJECT_EXT() : '.sb3');
-  const home = () => { const u = location.href.split('#')[0].split('?')[0]; return /^https?:/.test(u) ? u : 'https://creapter1.github.io/zapwarp/'; };
+  const home = () => { const u = location.href.split('#')[0].split('?')[0]; return /^https?:/.test(u) ? u : 'https://playzapwarp.com/'; };
   function open() {
     if (by('gwWebShareDlg')) return;
     let file = null;

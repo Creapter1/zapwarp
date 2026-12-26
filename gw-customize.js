@@ -13,7 +13,7 @@
 (() => {
   'use strict';
   if (window.GW_CUSTOMIZE) return;
-  const KEY = 'zw-customize', HOME = 'https://creapter1.github.io/zapwarp/';
+  const KEY = 'zw-customize', HOME = 'https://playzapwarp.com/';
   const VER = () => (window.GW_BUILD && window.GW_BUILD.version) || '1';
   const by = id => document.getElementById(id);
   const h = (tag, props = {}, ...kids) => {

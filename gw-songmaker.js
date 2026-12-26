@@ -19,7 +19,7 @@
      out of app.html, the code unchanged), its melodies and song data in gw-song-library.js. Everything it needs from the app around
      it comes through window.GW_SONG_HOST (app.html, ZapWarp 3D and songmaker.html each give one) - see the end of this file. */
   const HOST = window.GW_SONG_HOST || {};
-  const LIB_URL = 'https://creapter1.github.io/zapwarp/songmaker/gw-song-library.js', LIB_KEY = 'gw-song-library'; // the newest library (website)
+  const LIB_URL = 'https://playzapwarp.com/songmaker/gw-song-library.js', LIB_KEY = 'gw-song-library'; // the newest library (website)
   const LIB = songLibrary(); // gw-song-library.js + a newer copy cached from LIB_URL
   const by = id => document.getElementById(id);
   const IS = () => HOST.studio?.(), VOICE = () => HOST.voice?.(), NSC = () => HOST.notScratch?.();

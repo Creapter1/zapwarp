@@ -24,7 +24,7 @@ We will reply as soon as we can, keep you updated while we work on a fix, and cr
 
 ## Supported versions
 
-Only the current version is supported: the live website (https://creapter1.github.io/zapwarp/), which is the `main` branch of this repository. Older versions are not fixed separately.
+Only the current version is supported: the live website (https://playzapwarp.com/), which is the `main` branch of this repository. Older versions are not fixed separately.
 
 ## In scope
 
