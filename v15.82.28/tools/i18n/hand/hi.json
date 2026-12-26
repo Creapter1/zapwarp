@@ -1,0 +1,519 @@
+{
+"blocks": {
+"angle_costume": [
+"%1 को कोणों %3 से सबसे पास वाले %2 पर बदलें"
+],
+"behavior_change_attr": [
+"व्यवहार गुण %1 को %2 से बदलें"
+],
+"behavior_event_actor_name": [
+"टकराने वाले पात्र का नाम"
+],
+"behavior_event_tile": [
+"टकराने वाली टाइल की आईडी"
+],
+"behavior_get_attr": [
+"व्यवहार गुण %1"
+],
+"behavior_set_attr": [
+"व्यवहार गुण %1 को %2 रखें"
+],
+"cam_change_x": [
+"कैमरा x को %1 से बदलें"
+],
+"cam_change_y": [
+"कैमरा y को %1 से बदलें"
+],
+"cam_change_zoom": [
+"कैमरा ज़ूम को %1 से बदलें"
+],
+"cam_dir": [
+"कैमरे की दिशा"
+],
+"cam_goto": [
+"कैमरे को %1 पर ले जाएँ"
+],
+"cam_move": [
+"कैमरे को %1 कदम चलाएँ"
+],
+"cam_set_col": [
+"पृष्ठभूमि का रंग %1 रखें"
+],
+"cam_set_dir": [
+"कैमरे की दिशा %1 रखें"
+],
+"cam_set_x": [
+"कैमरा x को %1 रखें"
+],
+"cam_set_xy": [
+"कैमरे को x: %1 y: %2 पर रखें"
+],
+"cam_set_y": [
+"कैमरा y को %1 रखें"
+],
+"cam_set_zoom": [
+"कैमरा ज़ूम %1 % रखें"
+],
+"cam_turn_ccw": [
+"कैमरे को ↺ %1 डिग्री घुमाएँ"
+],
+"cam_turn_cw": [
+"कैमरे को ↻ %1 डिग्री घुमाएँ"
+],
+"cam_x": [
+"कैमरा x"
+],
+"cam_y": [
+"कैमरा y"
+],
+"cam_zoom": [
+"कैमरा ज़ूम"
+],
+"change_backdrop_color": [
+"मंच की पृष्ठभूमि का रंग %1 रखें"
+],
+"current_time": [
+"अभी का समय"
+],
+"ext_set_layer": [
+"%1 की परत %2 रखें"
+],
+"key_sim": [
+"कुंजी %1 को %2 सेकंड दबाएँ %3"
+],
+"phys_bounce": [
+"उछाल %1 रखें"
+],
+"phys_bounce_n": [
+"उछाल %1 रखें"
+],
+"phys_change_scroll": [
+"स्क्रॉल को x: %1 y: %2 से बदलें"
+],
+"phys_change_vel": [
+"वेग को sx: %1 sy: %2 से बदलें"
+],
+"phys_density": [
+"घनत्व %1 रखें"
+],
+"phys_density_n": [
+"घनत्व %1 रखें"
+],
+"phys_disable": [
+"इस स्प्राइट के लिए भौतिकी बंद करें"
+],
+"phys_enable": [
+"%1 के लिए चालू करें मोड %2"
+],
+"phys_friction": [
+"घर्षण %1 रखें"
+],
+"phys_friction_n": [
+"घर्षण %1 रखें"
+],
+"phys_props": [
+"घनत्व %1 खुरदरापन %2 उछाल %3 रखें"
+],
+"phys_push": [
+"बल %1 से दिशा %2 में धक्का दें"
+],
+"phys_set_fixed": [
+"स्थिर %1 रखें"
+],
+"phys_set_gravity": [
+"गुरुत्व x: %1 y: %2 रखें"
+],
+"phys_set_pos": [
+"x: %1 y: %2 पर जाएँ %3"
+],
+"phys_set_scroll": [
+"स्क्रॉल x: %1 y: %2 रखें"
+],
+"phys_set_spin": [
+"कोणीय वेग %1 रखें"
+],
+"phys_set_stage": [
+"मंच तैयार करें %1"
+],
+"phys_set_tickrate": [
+"सिमुलेशन दर %1 /से रखें"
+],
+"phys_set_vel": [
+"वेग sx: %1 sy: %2 रखें"
+],
+"phys_spin": [
+"बल %1 से घुमाएँ"
+],
+"phys_tick": [
+"सिमुलेशन एक कदम आगे"
+],
+"rt_set_fps": [
+"फ़्रेम दर %1 रखें"
+],
+"rt_set_size": [
+"मंच का आकार चौड़ाई: %1 ऊँचाई: %2 रखें"
+],
+"snd_loop": [
+"%1 को %2 सेकंड से लूप में बजाएँ"
+],
+"snd_stop_one": [
+"ध्वनि %1 रोकें"
+],
+"snd_unloop": [
+"%1 का लूप खत्म करें"
+],
+"tile_at": [
+"पंक्ति %1 कॉलम %2 की टाइल %3"
+],
+"tile_clear_layer": [
+"टाइल नक्शे की परत %1 साफ़ करें"
+],
+"tile_is_solid": [
+"पंक्ति %1 कॉलम %2 की टाइल ठोस है? %3"
+],
+"tile_set": [
+"पंक्ति %1 कॉलम %2 पर टाइल %3 रखें %4"
+],
+"touching_tile": [
+"टाइल छू रहा है?"
+]
+},
+"ui": {
+"+ New List": "+ नई सूची",
+"+ New Variable": "+ नया वेरिएबल",
+"+ add": "+ जोड़ें",
+"30 FPS (like Scratch)": "30 FPS (Scratch जैसा)",
+"60 FPS (ZapWarp default)": "60 FPS (ZapWarp का डिफ़ॉल्ट)",
+": tap squares.": ": खानों पर टैप करें।",
+": tracks, a piano roll and a mixer.": ": ट्रैक, पियानो रोल और मिक्सर।",
+"</> Source & license": "</> सोर्स और लाइसेंस",
+"= highest number": "= सबसे बड़ा नंबर",
+"??? Still hidden": "??? अभी भी छिपा है",
+"About": "परिचय",
+"About ZapWarp": "ZapWarp के बारे में",
+"About ZapWarp and the User Agreement": "ZapWarp और उपयोगकर्ता अनुबंध के बारे में",
+"About gallery extensions, pictures and licenses": "गैलरी एक्सटेंशन, चित्रों और लाइसेंस के बारे में",
+"Add a backdrop: hover for Paint / Upload": "पृष्ठभूमि जोड़ें: पेंट / अपलोड के लिए माउस ऊपर रखें",
+"Add a sprite: hover for Paint / Upload": "स्प्राइट जोड़ें: पेंट / अपलोड के लिए माउस ऊपर रखें",
+"Add another instrument that plays the same notes": "एक और वाद्य जोड़ें जो वही सुर बजाए",
+"Addons": "ऐड-ऑन",
+"Addons…": "ऐड-ऑन…",
+"Advanced": "उन्नत",
+"Advanced settings": "उन्नत सेटिंग्स",
+"Advanced settings…": "उन्नत सेटिंग्स…",
+"All parts": "सभी भाग",
+"All safety levels": "सभी सुरक्षा स्तर",
+"Animation: bones and frames for a vector costume": "एनिमेशन: वेक्टर पोशाक के लिए हड्डियाँ और फ़्रेम",
+"Answer clicks and keys at once": "क्लिक और कुंजियों का एक साथ जवाब दें",
+"Anthem": "गान",
+"Anti-freeze for no-refresh blocks (warp timer)": "बिना स्क्रीन रिफ़्रेश वाले खण्डों के लिए अटकने से बचाव (warp timer)",
+"As fast as the screen": "स्क्रीन जितना तेज़",
+"As fast as the screen (no limit)": "स्क्रीन जितना तेज़ (कोई सीमा नहीं)",
+"Back": "वापस",
+"Backing": "संगत",
+"Backward": "पीछे की ओर",
+"Basics: how ZapWarp works (1/5)": "बुनियादी बातें: ZapWarp कैसे काम करता है (1/5)",
+"Bass": "बेस",
+"Bassoon": "बैसून",
+"Big map": "बड़ा नक्शा",
+"Block Palette": "खण्ड पैलेट",
+"Block counter": "खण्ड गिनती",
+"Bounce": "उछाल",
+"Brush (B)": "ब्रश (B)",
+"Bug Hunter trophies": "बग हंटर ट्रॉफ़ियाँ",
+"Calm motion": "शांत गति",
+"Cello": "चेलो",
+"Centre": "बीच",
+"Choir": "कोरस",
+"Circle (C)": "गोला (C)",
+"Clarinet": "क्लैरिनेट",
+"Clean Up": "सजाएँ",
+"Clean up: put all scripts in a neat column": "सजाएँ: सारी स्क्रिप्ट एक साफ़ कॉलम में रखें",
+"Clear": "साफ़ करें",
+"Clear workspace": "कोड क्षेत्र खाली करें",
+"Clear: remove all notes of your melody": "साफ़ करें: अपनी धुन के सारे सुर हटाएँ",
+"Click a sound to edit it.": "किसी ध्वनि को बदलने के लिए उस पर क्लिक करें।",
+"Click the G for File: new, open, save…": "फ़ाइल के लिए G पर क्लिक करें: नया, खोलें, सेव…",
+"Climb": "चढ़ाई",
+"Clone counter": "क्लोन गिनती",
+"Cloud variables": "क्लाउड वेरिएबल",
+"Cloud variables: not connected (press Start)": "क्लाउड वेरिएबल: जुड़े नहीं हैं (शुरू करें दबाएँ)",
+"Cloud variables…": "क्लाउड वेरिएबल…",
+"Code editor": "कोड एडिटर",
+"Colours and tool options": "रंग और टूल के विकल्प",
+"Connect now": "अभी जोड़ें",
+"Copy (Ctrl+C)": "कॉपी (Ctrl+C)",
+"Copy ZapWarp’s web address": "ZapWarp का वेब पता कॉपी करें",
+"Copy text": "टेक्स्ट कॉपी करें",
+"Costume editor": "पोशाक एडिटर",
+"Costume tools": "पोशाक टूल",
+"Costumes for this sprite": "इस स्प्राइट की पोशाकें",
+"Credits & licenses — who made what": "श्रेय और लाइसेंस: किसने क्या बनाया",
+"Custom…": "अपना…",
+"Dangerous": "खतरनाक",
+"Dark bounce": "डार्क उछाल",
+"Delete (Delete key)": "हटाएँ (Delete कुंजी)",
+"Docs": "दस्तावेज़",
+"Download the project file": "प्रोजेक्ट फ़ाइल डाउनलोड करें",
+"Draw and edit costumes": "पोशाकें बनाएँ और बदलें",
+"Drawing tools": "ड्रॉइंग टूल",
+"Drop Here To Delete": "हटाने के लिए यहाँ छोड़ें",
+"Drop or choose a newer ZapWarp HTML file": "ZapWarp की नई HTML फ़ाइल यहाँ छोड़ें या चुनें",
+"Drop the new ZapWarp .html file here": "ZapWarp की नई .html फ़ाइल यहाँ छोड़ें",
+"Drums": "ड्रम",
+"Edit a sound: cut, trim, louder/softer, effects": "ध्वनि बदलें: काटें, छाँटें, तेज़/धीमी, इफ़ेक्ट",
+"Edit sound": "ध्वनि बदलें",
+"Effect maker": "इफ़ेक्ट मेकर",
+"Electric": "इलेक्ट्रिक",
+"Electric Guitar": "इलेक्ट्रिक गिटार",
+"Electric Piano": "इलेक्ट्रिक पियानो",
+"Eraser (E)": "रबर (E)",
+"Extension library": "एक्सटेंशन लाइब्रेरी",
+"Extensions": "एक्सटेंशन",
+"Falling star": "टूटता तारा",
+"Fanfare": "फ़ैनफ़ेयर",
+"Fast": "तेज़",
+"File menu": "फ़ाइल मेनू",
+"Fill (F)": "भरें (F)",
+"Fill colour": "भरने का रंग",
+"Fills": "फ़िल",
+"Find in scripts": "स्क्रिप्ट में खोजें",
+"Fit": "फ़िट",
+"Fit the stage to the space it has": "मंच को उपलब्ध जगह में फ़िट करें",
+"Flute": "बाँसुरी",
+"Forward": "आगे की ओर",
+"Frame rate": "फ़्रेम दर",
+"Front": "सबसे आगे",
+"Full screen": "पूरी स्क्रीन",
+"G-Spark AI: type what you want to make": "G-Spark AI: लिखें कि आप क्या बनाना चाहते हैं",
+"G-Spark’s sounds": "G-Spark की ध्वनियाँ",
+"Game volume": "गेम की आवाज़",
+"Game volume: 100%. Click to turn the sound off": "गेम की आवाज़: 100%. आवाज़ बंद करने के लिए क्लिक करें",
+"Gamepad": "गेमपैड",
+"Gandi IDE gallery": "Gandi IDE गैलरी",
+"Graffy - click to say hi": "Graffy: नमस्ते कहने के लिए क्लिक करें",
+"Group (Ctrl+G)": "समूह बनाएँ (Ctrl+G)",
+"Guitar": "गिटार",
+"Help & info": "मदद और जानकारी",
+"Hide": "छिपाएँ",
+"Hide the block list until I click a category": "जब तक मैं कोई श्रेणी न चुनूँ, खण्डों की सूची छिपाएँ",
+"Hide the sprite": "स्प्राइट छिपाएँ",
+"Hint: Break ZapWarp itself, not just your game.": "संकेत: सिर्फ़ अपना गेम नहीं, ZapWarp को ही तोड़ें।",
+"Hint: Find a game that keeps hiccuping.": "संकेत: ऐसा गेम खोजें जो बार-बार अटकता हो।",
+"Hint: Make ZapWarp stop answering for a second.": "संकेत: ZapWarp को एक सेकंड के लिए जवाब देना बंद करवा दें।",
+"Hint: Make a project crawl.": "संकेत: किसी प्रोजेक्ट को बहुत धीमा कर दें।",
+"Hint: Make saving go wrong.": "संकेत: सेव करना गड़बड़ कर दें।",
+"Hold notes": "सुर लंबे करें",
+"Host this project on Wi-Fi…": "इस प्रोजेक्ट को Wi-Fi पर होस्ट करें…",
+"Infinite clones": "असीमित क्लोन",
+"Instruments (up to 3):": "वाद्य (3 तक):",
+"Keep on this computer": "इस कंप्यूटर पर रखें",
+"Large": "बड़ा",
+"Large stage": "बड़ा मंच",
+"Late night": "देर रात",
+"Layout": "परतें",
+"Limits & safety": "सीमाएँ और सुरक्षा",
+"Line (L)": "रेखा (L)",
+"Line up": "सीध में करें",
+"Lists": "सूचियाँ",
+"Load": "लोड करें",
+"Load a project from the web": "वेब से प्रोजेक्ट लोड करें",
+"Load from Scratch…": "Scratch से लोड करें…",
+"Load from your computer…": "अपने कंप्यूटर से लोड करें…",
+"Look like Scratch": "Scratch जैसा दिखे",
+"Loop": "लूप",
+"Loop maker": "लूप मेकर",
+"Loop: play your melody again and again": "लूप: अपनी धुन बार-बार बजाएँ",
+"Lullaby": "लोरी",
+"Main instrument": "मुख्य वाद्य",
+"Marimba": "मरिम्बा",
+"Max quality render (HQ)": "सबसे अच्छी क्वालिटी (HQ)",
+"Melody": "धुन",
+"Melody grid: 8 notes by 16 steps": "धुन ग्रिड: 8 सुर × 16 कदम",
+"Moderate": "मध्यम",
+"More tools": "और टूल",
+"More: Instrument Playground": "और: वाद्यों का खेल का मैदान",
+"Mouse position": "माउस की जगह",
+"Music Box": "म्यूज़िक बॉक्स",
+"Mute and project volume": "म्यूट और प्रोजेक्ट की आवाज़",
+"Never use the cloud server (all projects)": "क्लाउड सर्वर कभी इस्तेमाल न करें (सभी प्रोजेक्ट)",
+"New project": "नया प्रोजेक्ट",
+"New window": "नई विंडो",
+"Next": "आगे",
+"No sounds yet": "अभी कोई ध्वनि नहीं",
+"Normal": "सामान्य",
+"Normal stage size": "मंच का सामान्य आकार",
+"Number keys pick a sprite": "नंबर कुंजियाँ स्प्राइट चुनती हैं",
+"Off": "बंद",
+"On": "चालू",
+"Onion skin": "प्याज़ की परत",
+"Open GitHub to send": "भेजने के लिए GitHub खोलें",
+"Organ": "ऑर्गन",
+"Outline colour": "किनारे का रंग",
+"Outline thickness in pixels": "किनारे की मोटाई (पिक्सेल में)",
+"Outline width": "किनारे की चौड़ाई",
+"Parts": "भाग",
+"Paste (Ctrl+V)": "चिपकाएँ (Ctrl+V)",
+"Pause": "रोकें",
+"Pause / Resume": "रोकें / फिर चलाएँ",
+"PenguinMod gallery": "PenguinMod गैलरी",
+"Performance": "परफ़ॉर्मेंस",
+"Piano": "पियानो",
+"Picture & helpers": "चित्र और सहायक",
+"Pizzicato": "पिज़िकातो",
+"Play them all": "सब बजाएँ",
+"Play together": "साथ खेलें",
+"Play your melody": "अपनी धुन बजाएँ",
+"Pop hook": "पॉप हुक",
+"Power lines": "बिजली की लाइनें",
+"Press P to pause": "रोकने के लिए P दबाएँ",
+"Preview": "पूर्वावलोकन",
+"Private display name": "निजी दिखने वाला नाम",
+"Project link or number": "प्रोजेक्ट लिंक या नंबर",
+"Project title": "प्रोजेक्ट का नाम",
+"Project volume": "प्रोजेक्ट की आवाज़",
+"Question & answer": "सवाल और जवाब",
+"Recommended settings": "सुझाई गई सेटिंग्स",
+"Rectangle (R)": "आयत (R)",
+"Redo (Ctrl+Shift+Z)": "फिर से करें (Ctrl+Shift+Z)",
+"Remove fencing": "किनारे की सीमा हटाएँ",
+"Remove miscellaneous limits": "बाकी सीमाएँ हटाएँ",
+"Report a bug": "बग की रिपोर्ट करें",
+"Report a bug…": "बग की रिपोर्ट करें…",
+"Report a problem…": "समस्या की रिपोर्ट करें…",
+"Reset to recommended": "सुझाई गई सेटिंग्स पर लौटें",
+"Reset zoom": "ज़ूम रीसेट करें",
+"Reset zoom to 100%": "ज़ूम 100% पर रीसेट करें",
+"Reshape (A)": "आकार बदलें (A)",
+"Restore a previous version": "पिछला संस्करण वापस लाएँ",
+"Restore a previous version…": "पिछला संस्करण वापस लाएँ…",
+"Riff": "रिफ़",
+"Runs scripts as fast as possible.": "स्क्रिप्ट को जितना हो सके तेज़ चलाता है।",
+"Safe": "सुरक्षित",
+"Save as…": "इस नाम से सेव करें…",
+"Save melody": "धुन सेव करें",
+"Save the melody as a sound of this sprite": "धुन को इस स्प्राइट की ध्वनि के रूप में सेव करें",
+"Saved": "सेव हो गया",
+"Saxophone": "सैक्सोफ़ोन",
+"Search blocks to add here": "यहाँ जोड़ने के लिए खण्ड खोजें",
+"Search blocks to add…": "जोड़ने के लिए खण्ड खोजें…",
+"Search blocks…": "खण्ड खोजें…",
+"Search extensions": "एक्सटेंशन खोजें",
+"Search extensions…": "एक्सटेंशन खोजें…",
+"Search sprites": "स्प्राइट खोजें",
+"Search sprites…": "स्प्राइट खोजें…",
+"See exactly what will be shared": "देखें कि ठीक-ठीक क्या साझा होगा",
+"Select (S)": "चुनें (S)",
+"Settings": "सेटिंग्स",
+"Share this project": "यह प्रोजेक्ट साझा करें",
+"Share your project": "अपना प्रोजेक्ट साझा करें",
+"Show FPS on the stage": "मंच पर FPS दिखाएँ",
+"Show a grid": "ग्रिड दिखाएँ",
+"Show extensions by safety level": "सुरक्षा स्तर के अनुसार एक्सटेंशन दिखाएँ",
+"Show only drums instruments": "सिर्फ़ ड्रम वाद्य दिखाएँ",
+"Show the sprite": "स्प्राइट दिखाएँ",
+"Show this variable on the stage": "यह वेरिएबल मंच पर दिखाएँ",
+"Show “answer” on the stage": "मंच पर “उत्तर” दिखाएँ",
+"Show “backdrop #” on the stage": "मंच पर “पृष्ठभूमि #” दिखाएँ",
+"Show “backdrop name” on the stage": "मंच पर “पृष्ठभूमि का नाम” दिखाएँ",
+"Show “costume #” on the stage": "मंच पर “पोशाक #” दिखाएँ",
+"Show “costume name” on the stage": "मंच पर “पोशाक का नाम” दिखाएँ",
+"Show “current” on the stage": "मंच पर “अभी का” दिखाएँ",
+"Show “days since 2000” on the stage": "मंच पर “2000 से दिन” दिखाएँ",
+"Show “direction” on the stage": "मंच पर “दिशा” दिखाएँ",
+"Show “mouse x” on the stage": "मंच पर “माउस x” दिखाएँ",
+"Show “mouse y” on the stage": "मंच पर “माउस y” दिखाएँ",
+"Show “size” on the stage": "मंच पर “आकार” दिखाएँ",
+"Show “timer” on the stage": "मंच पर “टाइमर” दिखाएँ",
+"Show “username” on the stage": "मंच पर “यूज़रनेम” दिखाएँ",
+"Show “volume” on the stage": "मंच पर “आवाज़” दिखाएँ",
+"Show “x position” on the stage": "मंच पर “x स्थिति” दिखाएँ",
+"Show “y position” on the stage": "मंच पर “y स्थिति” दिखाएँ",
+"Simple": "आसान",
+"Size in % (100 = normal size)": "आकार % में (100 = सामान्य आकार)",
+"Slow": "धीमा",
+"Small stage (more room for code)": "छोटा मंच (कोड के लिए ज़्यादा जगह)",
+"Smooth motion": "चिकनी गति",
+"Snap shapes to the grid": "आकृतियों को ग्रिड पर चिपकाएँ",
+"Song maker": "गाना मेकर",
+"Song maker play line": "गाना मेकर की चलती रेखा",
+"Sound editor": "ध्वनि एडिटर",
+"Sound tools": "ध्वनि टूल",
+"Sounds for this sprite": "इस स्प्राइट की ध्वनियाँ",
+"Spark Studio - Melody": "Spark Studio - धुन",
+"Spark Studio help": "Spark Studio मदद",
+"Spark Studio mode": "Spark Studio मोड",
+"Speed": "गति",
+"Speed of your melody": "आपकी धुन की गति",
+"Sprite sounds": "स्प्राइट की ध्वनियाँ",
+"Stage and Sprite panel": "मंच और स्प्राइट पैनल",
+"Start": "शुरू करें",
+"Start (green flag)": "शुरू करें (हरा झंडा)",
+"Start from": "यहाँ से शुरू करें",
+"Start from a ready tune idea, then change it": "एक तैयार धुन से शुरू करें, फिर उसे बदलें",
+"Steel Drum": "स्टील ड्रम",
+"Stop All Scripts": "सभी स्क्रिप्ट रोकें",
+"Stop them all": "सब रोकें",
+"Store these settings in this project": "ये सेटिंग्स इस प्रोजेक्ट में रखें",
+"Synth Lead": "सिंथ लीड",
+"Synth Pad": "सिंथ पैड",
+"Synth lead": "सिंथ लीड",
+"Tap a square, or start from an idea.": "किसी खाने पर टैप करें, या किसी आइडिया से शुरू करें।",
+"Text (T)": "टेक्स्ट (T)",
+"Thanks": "धन्यवाद",
+"The sprite name": "स्प्राइट का नाम",
+"This project": "यह प्रोजेक्ट",
+"Tiles": "टाइलें",
+"Tiles needs an empty sprite": "टाइलों के लिए खाली स्प्राइट चाहिए",
+"Tiles: only for an empty sprite (no costumes)": "टाइलें: सिर्फ़ खाली स्प्राइट के लिए (बिना पोशाक)",
+"Tone test": "सुर जाँच",
+"Tools": "टूल",
+"Trombone": "ट्रॉम्बोन",
+"TurboWarp gallery": "TurboWarp गैलरी",
+"Tutorial: make a song": "ट्यूटोरियल: एक गाना बनाएँ",
+"Tutorial: the basics": "ट्यूटोरियल: बुनियादी बातें",
+"Tutorial: your first script": "ट्यूटोरियल: आपकी पहली स्क्रिप्ट",
+"Type part of a sprite name to find it": "स्प्राइट ढूँढने के लिए उसके नाम का कुछ हिस्सा लिखें",
+"Undo (Ctrl+Z)": "पूर्ववत करें (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "समूह तोड़ें (Ctrl+Shift+G)",
+"Unverified": "जाँचा नहीं गया",
+"Unverified only": "सिर्फ़ बिना जाँचे",
+"Update ZapWarp": "ZapWarp अपडेट करें",
+"Update ZapWarp…": "ZapWarp अपडेट करें…",
+"Use all in Song maker": "सब गाना मेकर में इस्तेमाल करें",
+"User Agreement": "उपयोगकर्ता अनुबंध",
+"Variable manager": "वेरिएबल मैनेजर",
+"Vibraphone": "वाइब्राफ़ोन",
+"Voice": "आवाज़",
+"Wave": "लहर",
+"Welcome": "स्वागत है",
+"What can it do?": "यह क्या कर सकता है?",
+"What is ZapWarp?": "ZapWarp क्या है?",
+"Why we made it": "हमने इसे क्यों बनाया",
+"Wooden Flute": "लकड़ी की बाँसुरी",
+"Write your own music for the Song maker.": "गाना मेकर के लिए अपना संगीत लिखें।",
+"Your project name - click to rename it": "आपके प्रोजेक्ट का नाम: नाम बदलने के लिए क्लिक करें",
+"Your sprites": "आपके स्प्राइट",
+"Zoom": "ज़ूम",
+"Zoom in": "ज़ूम इन",
+"Zoom out": "ज़ूम आउट",
+"Zoom the code area": "कोड क्षेत्र का ज़ूम",
+"an idea…": "एक आइडिया…",
+"can read personal information": "निजी जानकारी पढ़ सकता है",
+"drag to change": "बदलने के लिए खींचें",
+"find on stage": "मंच पर खोजें",
+"for G-Spark": "G-Spark के लिए",
+"new folder…": "नया फ़ोल्डर…",
+"not checked by ZapWarp yet": "ZapWarp ने अभी जाँच नहीं की",
+"or click to choose it": "या चुनने के लिए क्लिक करें",
+"uses the internet": "इंटरनेट इस्तेमाल करता है",
+"works by itself": "अपने आप चलता है",
+"x position (left - right)": "x स्थिति (बाएँ - दाएँ)",
+"x: left (-240) to right (240). 0 is the middle": "x: बाएँ (-240) से दाएँ (240)। 0 बीच में है",
+"y position (down - up)": "y स्थिति (नीचे - ऊपर)",
+"y: bottom (-180) to top (180). 0 is the middle": "y: नीचे (-180) से ऊपर (180)। 0 बीच में है",
+"● Moderate only": "● सिर्फ़ मध्यम",
+"⚠ Dangerous only": "⚠ सिर्फ़ खतरनाक",
+"✓ Safe only": "✓ सिर्फ़ सुरक्षित"
+}
+}

@@ -1,0 +1,1650 @@
+{
+"angle_costume": {
+"opts": [],
+"rows": [
+"switch %1 to closest %2 using angles %3"
+],
+"sec": "gw9-ext"
+},
+"answer": {
+"opts": [],
+"rows": [
+"answer"
+],
+"sec": "sensing"
+},
+"ask": {
+"opts": [],
+"rows": [
+"ask %1 and wait"
+],
+"sec": "sensing"
+},
+"backdrop_name": {
+"opts": [],
+"rows": [
+"backdrop name"
+],
+"sec": "stage"
+},
+"backdrop_number": {
+"opts": [],
+"rows": [
+"backdrop #"
+],
+"sec": "stage"
+},
+"behavior_change_attr": {
+"opts": [],
+"rows": [
+"change behavior attribute %1 by %2"
+],
+"sec": "behaviors"
+},
+"behavior_event_actor_name": {
+"opts": [],
+"rows": [
+"colliding actor name"
+],
+"sec": "behaviors"
+},
+"behavior_event_tile": {
+"opts": [],
+"rows": [
+"colliding tile id"
+],
+"sec": "behaviors"
+},
+"behavior_get_attr": {
+"opts": [],
+"rows": [
+"behavior attribute %1"
+],
+"sec": "behaviors"
+},
+"behavior_set_attr": {
+"opts": [],
+"rows": [
+"set behavior attribute %1 to %2"
+],
+"sec": "behaviors"
+},
+"bounce": {
+"opts": [],
+"rows": [
+"if on edge, bounce"
+],
+"sec": "motion"
+},
+"broadcast": {
+"opts": [
+[
+"message1",
+"message2"
+]
+],
+"rows": [
+"broadcast %1"
+],
+"sec": "events"
+},
+"broadcast_wait": {
+"opts": [
+[
+"message1",
+"message2"
+]
+],
+"rows": [
+"broadcast %1 and wait"
+],
+"sec": "events"
+},
+"call_custom": {
+"opts": [],
+"rows": [
+"call %1 args %2"
+],
+"sec": "myblocks"
+},
+"cam_change_x": {
+"opts": [],
+"rows": [
+"change camera x by %1"
+],
+"sec": "motion"
+},
+"cam_change_y": {
+"opts": [],
+"rows": [
+"change camera y by %1"
+],
+"sec": "motion"
+},
+"cam_change_zoom": {
+"opts": [],
+"rows": [
+"change camera zoom by %1"
+],
+"sec": "motion"
+},
+"cam_dir": {
+"opts": [],
+"rows": [
+"camera direction"
+],
+"sec": "motion"
+},
+"cam_goto": {
+"opts": [
+[
+"myself"
+]
+],
+"rows": [
+"move camera to %1"
+],
+"sec": "motion"
+},
+"cam_move": {
+"opts": [],
+"rows": [
+"move camera %1 steps"
+],
+"sec": "motion"
+},
+"cam_set_col": {
+"opts": [],
+"rows": [
+"set background color to %1"
+],
+"sec": "gw9-ext"
+},
+"cam_set_dir": {
+"opts": [],
+"rows": [
+"set camera direction to %1"
+],
+"sec": "motion"
+},
+"cam_set_x": {
+"opts": [],
+"rows": [
+"set camera x to %1"
+],
+"sec": "motion"
+},
+"cam_set_xy": {
+"opts": [],
+"rows": [
+"set camera to x: %1 y: %2"
+],
+"sec": "motion"
+},
+"cam_set_y": {
+"opts": [],
+"rows": [
+"set camera y to %1"
+],
+"sec": "motion"
+},
+"cam_set_zoom": {
+"opts": [],
+"rows": [
+"set camera zoom to %1 %"
+],
+"sec": "motion"
+},
+"cam_turn_ccw": {
+"opts": [],
+"rows": [
+"turn camera ↺ %1 degrees"
+],
+"sec": "motion"
+},
+"cam_turn_cw": {
+"opts": [],
+"rows": [
+"turn camera ↻ %1 degrees"
+],
+"sec": "motion"
+},
+"cam_x": {
+"opts": [],
+"rows": [
+"camera x"
+],
+"sec": "motion"
+},
+"cam_y": {
+"opts": [],
+"rows": [
+"camera y"
+],
+"sec": "motion"
+},
+"cam_zoom": {
+"opts": [],
+"rows": [
+"camera zoom"
+],
+"sec": "motion"
+},
+"change_backdrop_color": {
+"opts": [],
+"rows": [
+"set backdrop color to %1"
+],
+"sec": "stage"
+},
+"change_effect": {
+"opts": [
+[
+"color",
+"fisheye",
+"whirl",
+"pixelate",
+"mosaic",
+"brightness",
+"ghost"
+]
+],
+"rows": [
+"change %1 effect by %2"
+],
+"sec": "looks"
+},
+"change_ghost": {
+"opts": [],
+"rows": [
+"change ghost effect by %1 %"
+],
+"sec": "looks"
+},
+"change_size": {
+"opts": [],
+"rows": [
+"change size by %1"
+],
+"sec": "looks"
+},
+"change_var": {
+"opts": [],
+"rows": [
+"change %1 by %2"
+],
+"sec": "variables"
+},
+"change_volume": {
+"opts": [],
+"rows": [
+"change volume by %1"
+],
+"sec": "sound"
+},
+"change_x": {
+"opts": [],
+"rows": [
+"change x by %1"
+],
+"sec": "motion"
+},
+"change_y": {
+"opts": [],
+"rows": [
+"change y by %1"
+],
+"sec": "motion"
+},
+"clear_effects": {
+"opts": [],
+"rows": [
+"clear graphic effects"
+],
+"sec": "looks"
+},
+"color_touching": {
+"opts": [],
+"rows": [
+"color %1 is touching %2 ?"
+],
+"sec": "sensing"
+},
+"costume_name": {
+"opts": [],
+"rows": [
+"costume name"
+],
+"sec": "looks"
+},
+"costume_number": {
+"opts": [],
+"rows": [
+"costume #"
+],
+"sec": "looks"
+},
+"create_clone": {
+"opts": [
+[
+"myself"
+]
+],
+"rows": [
+"create clone of %1"
+],
+"sec": "control"
+},
+"current_part": {
+"opts": [
+[]
+],
+"rows": [
+"current %1"
+],
+"sec": "sensing"
+},
+"current_time": {
+"opts": [],
+"rows": [
+"current time"
+],
+"sec": "sensing"
+},
+"days_since_2000": {
+"opts": [],
+"rows": [
+"days since 2000"
+],
+"sec": "sensing"
+},
+"define_custom": {
+"opts": [],
+"rows": [
+"define %1 args %2"
+],
+"sec": "myblocks"
+},
+"delete_clone": {
+"opts": [],
+"rows": [
+"delete this clone"
+],
+"sec": "control"
+},
+"direction": {
+"opts": [],
+"rows": [
+"direction"
+],
+"sec": "motion"
+},
+"distance_to": {
+"opts": [
+[
+"mouse-pointer"
+]
+],
+"rows": [
+"distance to %1"
+],
+"sec": "sensing"
+},
+"ext_set_layer": {
+"opts": [
+[
+"myself"
+]
+],
+"rows": [
+"set layer of %1 to %2"
+],
+"sec": "gw9-ext"
+},
+"forever": {
+"opts": [],
+"rows": [
+"forever"
+],
+"sec": "control"
+},
+"get_var": {
+"opts": [],
+"rows": [
+"%1"
+],
+"sec": "variables"
+},
+"glide_target": {
+"opts": [
+[
+"random position",
+"mouse-pointer"
+]
+],
+"rows": [
+"glide %1 secs to %2"
+],
+"sec": "motion"
+},
+"glide_xy": {
+"opts": [],
+"rows": [
+"glide %1 secs to x: %2 y: %3"
+],
+"sec": "motion"
+},
+"go_front_back": {
+"opts": [
+[
+"front",
+"back"
+]
+],
+"rows": [
+"go to %1 layer"
+],
+"sec": "looks"
+},
+"go_layers": {
+"opts": [
+[
+"forward",
+"backward"
+]
+],
+"rows": [
+"go %1 %2 layers"
+],
+"sec": "looks"
+},
+"goto_random": {
+"opts": [],
+"rows": [
+"go to random position"
+],
+"sec": "motion"
+},
+"goto_target": {
+"opts": [
+[
+"random position",
+"mouse-pointer"
+]
+],
+"rows": [
+"go to %1"
+],
+"sec": "motion"
+},
+"goto_xy": {
+"opts": [],
+"rows": [
+"go to x: %1 y: %2"
+],
+"sec": "motion"
+},
+"hide": {
+"opts": [],
+"rows": [
+"hide"
+],
+"sec": "looks"
+},
+"hide_var": {
+"opts": [],
+"rows": [
+"hide variable %1"
+],
+"sec": "variables"
+},
+"if": {
+"opts": [],
+"rows": [
+"if %1 then"
+],
+"sec": "control"
+},
+"if_else": {
+"opts": [],
+"rows": [
+"if %1 then",
+"else"
+],
+"sec": "control"
+},
+"key_pressed": {
+"opts": [
+[
+"space",
+"up arrow",
+"down arrow",
+"left arrow",
+"right arrow",
+"any",
+"a",
+"b",
+"c",
+"d",
+"e",
+"f",
+"g",
+"h",
+"i",
+"j",
+"k",
+"l",
+"m",
+"n",
+"o",
+"p",
+"q",
+"r",
+"s",
+"t",
+"u",
+"v",
+"w",
+"x",
+"y",
+"z",
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9"
+]
+],
+"rows": [
+"key %1 pressed?"
+],
+"sec": "sensing"
+},
+"key_sim": {
+"opts": [
+[
+"space"
+],
+[
+"without waiting",
+"and wait"
+]
+],
+"rows": [
+"press key %1 for %2 seconds %3"
+],
+"sec": "gw9-ext"
+},
+"list_add": {
+"opts": [],
+"rows": [
+"add %1 to %2"
+],
+"sec": "lists"
+},
+"list_clear": {
+"opts": [],
+"rows": [
+"delete all of %1"
+],
+"sec": "lists"
+},
+"list_contains": {
+"opts": [
+[
+"my list"
+]
+],
+"rows": [
+"%1 contains %2 ?"
+],
+"sec": "lists"
+},
+"list_contents": {
+"opts": [
+[
+"my list"
+]
+],
+"rows": [
+"%1"
+],
+"sec": "lists"
+},
+"list_delete": {
+"opts": [],
+"rows": [
+"delete item %1 of %2"
+],
+"sec": "lists"
+},
+"list_hide": {
+"opts": [],
+"rows": [
+"hide list %1"
+],
+"sec": "lists"
+},
+"list_insert": {
+"opts": [],
+"rows": [
+"insert %1 at %2 of %3"
+],
+"sec": "lists"
+},
+"list_item": {
+"opts": [
+[
+"my list"
+]
+],
+"rows": [
+"item %1 of %2"
+],
+"sec": "lists"
+},
+"list_itemnum": {
+"opts": [
+[
+"my list"
+]
+],
+"rows": [
+"item # of %1 in %2"
+],
+"sec": "lists"
+},
+"list_length": {
+"opts": [
+[
+"my list"
+]
+],
+"rows": [
+"length of %1"
+],
+"sec": "lists"
+},
+"list_replace": {
+"opts": [],
+"rows": [
+"replace item %1 of %2 with %3"
+],
+"sec": "lists"
+},
+"list_show": {
+"opts": [],
+"rows": [
+"show list %1"
+],
+"sec": "lists"
+},
+"mouse_down": {
+"opts": [],
+"rows": [
+"mouse down?"
+],
+"sec": "sensing"
+},
+"mouse_x": {
+"opts": [],
+"rows": [
+"mouse x"
+],
+"sec": "sensing"
+},
+"mouse_y": {
+"opts": [],
+"rows": [
+"mouse y"
+],
+"sec": "sensing"
+},
+"move": {
+"opts": [],
+"rows": [
+"move %1 steps"
+],
+"sec": "motion"
+},
+"next_backdrop": {
+"opts": [],
+"rows": [
+"next backdrop"
+],
+"sec": "stage"
+},
+"next_costume": {
+"opts": [],
+"rows": [
+"next costume"
+],
+"sec": "looks"
+},
+"op_abs": {
+"opts": [],
+"rows": [
+"abs %1"
+],
+"sec": "operators"
+},
+"op_add": {
+"opts": [],
+"rows": [
+"%1 + %2"
+],
+"sec": "operators"
+},
+"op_and": {
+"opts": [],
+"rows": [
+"%1 and %2"
+],
+"sec": "operators"
+},
+"op_contains": {
+"opts": [],
+"rows": [
+"%1 contains %2 ?"
+],
+"sec": "operators"
+},
+"op_div": {
+"opts": [],
+"rows": [
+"%1 ÷ %2"
+],
+"sec": "operators"
+},
+"op_eq": {
+"opts": [],
+"rows": [
+"%1 = %2"
+],
+"sec": "operators"
+},
+"op_gt": {
+"opts": [],
+"rows": [
+"%1 > %2"
+],
+"sec": "operators"
+},
+"op_join": {
+"opts": [],
+"rows": [
+"join %1 %2"
+],
+"sec": "operators"
+},
+"op_length": {
+"opts": [],
+"rows": [
+"length of %1"
+],
+"sec": "operators"
+},
+"op_letter": {
+"opts": [],
+"rows": [
+"%1 letter of %2"
+],
+"sec": "operators"
+},
+"op_lt": {
+"opts": [],
+"rows": [
+"%1 < %2"
+],
+"sec": "operators"
+},
+"op_mathop": {
+"opts": [
+[
+"abs",
+"floor",
+"ceiling",
+"sqrt",
+"sin",
+"cos",
+"tan",
+"asin",
+"acos",
+"atan",
+"ln",
+"log",
+"e ^",
+"10 ^"
+]
+],
+"rows": [
+"%1 of %2"
+],
+"sec": "operators"
+},
+"op_mod": {
+"opts": [],
+"rows": [
+"%1 mod %2"
+],
+"sec": "operators"
+},
+"op_mul": {
+"opts": [],
+"rows": [
+"%1 × %2"
+],
+"sec": "operators"
+},
+"op_not": {
+"opts": [],
+"rows": [
+"not %1"
+],
+"sec": "operators"
+},
+"op_or": {
+"opts": [],
+"rows": [
+"%1 or %2"
+],
+"sec": "operators"
+},
+"op_random": {
+"opts": [],
+"rows": [
+"pick random %1 to %2"
+],
+"sec": "operators"
+},
+"op_round": {
+"opts": [],
+"rows": [
+"round %1"
+],
+"sec": "operators"
+},
+"op_sub": {
+"opts": [],
+"rows": [
+"%1 − %2"
+],
+"sec": "operators"
+},
+"phys_bounce": {
+"opts": [
+[]
+],
+"rows": [
+"set bounce %1"
+],
+"sec": "gw9-ext"
+},
+"phys_bounce_n": {
+"opts": [],
+"rows": [
+"set bounce to %1"
+],
+"sec": "gw9-ext"
+},
+"phys_change_scroll": {
+"opts": [],
+"rows": [
+"change scroll by x: %1 y: %2"
+],
+"sec": "gw9-ext"
+},
+"phys_change_vel": {
+"opts": [],
+"rows": [
+"change velocity by sx: %1 sy: %2"
+],
+"sec": "gw9-ext"
+},
+"phys_density": {
+"opts": [
+[]
+],
+"rows": [
+"set density %1"
+],
+"sec": "gw9-ext"
+},
+"phys_density_n": {
+"opts": [],
+"rows": [
+"set density to %1"
+],
+"sec": "gw9-ext"
+},
+"phys_disable": {
+"opts": [],
+"rows": [
+"disable physics for this sprite"
+],
+"sec": "gw9-ext"
+},
+"phys_enable": {
+"opts": [
+[],
+[
+"normal"
+]
+],
+"rows": [
+"enable for %1 mode %2"
+],
+"sec": "gw9-ext"
+},
+"phys_friction": {
+"opts": [
+[]
+],
+"rows": [
+"set friction %1"
+],
+"sec": "gw9-ext"
+},
+"phys_friction_n": {
+"opts": [],
+"rows": [
+"set friction to %1"
+],
+"sec": "gw9-ext"
+},
+"phys_props": {
+"opts": [
+[],
+[],
+[]
+],
+"rows": [
+"set density %1 roughness %2 bounce %3"
+],
+"sec": "gw9-ext"
+},
+"phys_push": {
+"opts": [],
+"rows": [
+"push with force %1 in direction %2"
+],
+"sec": "gw9-ext"
+},
+"phys_set_fixed": {
+"opts": [
+[]
+],
+"rows": [
+"set fixed %1"
+],
+"sec": "gw9-ext"
+},
+"phys_set_gravity": {
+"opts": [],
+"rows": [
+"set gravity to x: %1 y: %2"
+],
+"sec": "gw9-ext"
+},
+"phys_set_pos": {
+"opts": [
+[
+"relative"
+]
+],
+"rows": [
+"go to x: %1 y: %2 %3"
+],
+"sec": "gw9-ext"
+},
+"phys_set_scroll": {
+"opts": [],
+"rows": [
+"set scroll x: %1 y: %2"
+],
+"sec": "gw9-ext"
+},
+"phys_set_spin": {
+"opts": [],
+"rows": [
+"set angular velocity to %1"
+],
+"sec": "gw9-ext"
+},
+"phys_set_stage": {
+"opts": [
+[]
+],
+"rows": [
+"setup stage %1"
+],
+"sec": "gw9-ext"
+},
+"phys_set_tickrate": {
+"opts": [],
+"rows": [
+"set simulation rate to %1 /s"
+],
+"sec": "gw9-ext"
+},
+"phys_set_vel": {
+"opts": [],
+"rows": [
+"set velocity to sx: %1 sy: %2"
+],
+"sec": "gw9-ext"
+},
+"phys_spin": {
+"opts": [],
+"rows": [
+"spin with force %1"
+],
+"sec": "gw9-ext"
+},
+"phys_tick": {
+"opts": [],
+"rows": [
+"step simulation"
+],
+"sec": "gw9-ext"
+},
+"play_sound": {
+"opts": [
+[
+"Zap",
+"Pop"
+]
+],
+"rows": [
+"play sound %1 until done"
+],
+"sec": "sound"
+},
+"point_direction": {
+"opts": [],
+"rows": [
+"point in direction %1"
+],
+"sec": "motion"
+},
+"point_towards": {
+"opts": [
+[
+"mouse-pointer",
+"random direction"
+]
+],
+"rows": [
+"point towards %1"
+],
+"sec": "motion"
+},
+"repeat": {
+"opts": [],
+"rows": [
+"repeat %1"
+],
+"sec": "control"
+},
+"repeat_until": {
+"opts": [],
+"rows": [
+"repeat until %1"
+],
+"sec": "control"
+},
+"reset_timer": {
+"opts": [],
+"rows": [
+"reset timer"
+],
+"sec": "sensing"
+},
+"rt_set_fps": {
+"opts": [],
+"rows": [
+"set frame rate to %1"
+],
+"sec": "gw9-ext"
+},
+"rt_set_size": {
+"opts": [],
+"rows": [
+"set stage size width: %1 height: %2"
+],
+"sec": "gw9-ext"
+},
+"say": {
+"opts": [],
+"rows": [
+"say %1 for %2 secs"
+],
+"sec": "looks"
+},
+"say_only": {
+"opts": [],
+"rows": [
+"say %1"
+],
+"sec": "looks"
+},
+"set_backdrop": {
+"opts": [],
+"rows": [
+"switch backdrop to %1"
+],
+"sec": "stage"
+},
+"set_backdrop_wait": {
+"opts": [
+[
+"stage1"
+]
+],
+"rows": [
+"switch backdrop to %1 and wait"
+],
+"sec": "stage"
+},
+"set_drag_mode": {
+"opts": [
+[
+"draggable",
+"not draggable"
+]
+],
+"rows": [
+"set drag mode %1"
+],
+"sec": "sensing"
+},
+"set_effect": {
+"opts": [
+[
+"color",
+"fisheye",
+"whirl",
+"pixelate",
+"mosaic",
+"brightness",
+"ghost"
+]
+],
+"rows": [
+"set %1 effect to %2"
+],
+"sec": "looks"
+},
+"set_ghost": {
+"opts": [],
+"rows": [
+"set ghost effect to %1 %"
+],
+"sec": "looks"
+},
+"set_rotation_style": {
+"opts": [
+[
+"left-right",
+"don't rotate",
+"all around"
+]
+],
+"rows": [
+"set rotation style %1"
+],
+"sec": "motion"
+},
+"set_size": {
+"opts": [],
+"rows": [
+"set size to %1 %"
+],
+"sec": "looks"
+},
+"set_var": {
+"opts": [],
+"rows": [
+"set %1 to %2"
+],
+"sec": "variables"
+},
+"set_volume": {
+"opts": [],
+"rows": [
+"set volume to %1 %"
+],
+"sec": "sound"
+},
+"set_x": {
+"opts": [],
+"rows": [
+"set x to %1"
+],
+"sec": "motion"
+},
+"set_y": {
+"opts": [],
+"rows": [
+"set y to %1"
+],
+"sec": "motion"
+},
+"show": {
+"opts": [],
+"rows": [
+"show"
+],
+"sec": "looks"
+},
+"show_var": {
+"opts": [],
+"rows": [
+"show variable %1"
+],
+"sec": "variables"
+},
+"size_reporter": {
+"opts": [],
+"rows": [
+"size"
+],
+"sec": "looks"
+},
+"snd_change_effect": {
+"opts": [
+[
+"pitch"
+]
+],
+"rows": [
+"change %1 effect by %2"
+],
+"sec": "sound"
+},
+"snd_clear_effects": {
+"opts": [],
+"rows": [
+"clear sound effects"
+],
+"sec": "sound"
+},
+"snd_loop": {
+"opts": [
+[
+""
+]
+],
+"rows": [
+"start looping %1 from %2 s"
+],
+"sec": "gw9-ext"
+},
+"snd_set_effect": {
+"opts": [
+[
+"pitch"
+]
+],
+"rows": [
+"set %1 effect to %2"
+],
+"sec": "sound"
+},
+"snd_stop_one": {
+"opts": [
+[
+""
+]
+],
+"rows": [
+"stop sound %1"
+],
+"sec": "gw9-ext"
+},
+"snd_unloop": {
+"opts": [
+[
+""
+]
+],
+"rows": [
+"end looping %1"
+],
+"sec": "gw9-ext"
+},
+"sprite_prop": {
+"opts": [
+[
+"x position",
+"y position",
+"direction",
+"costume #",
+"costume name",
+"size",
+"volume",
+"backdrop #",
+"backdrop name"
+],
+[]
+],
+"rows": [
+"%1 of %2"
+],
+"sec": "sensing"
+},
+"start_sound": {
+"opts": [
+[
+"Zap",
+"Pop"
+]
+],
+"rows": [
+"start sound %1"
+],
+"sec": "sound"
+},
+"stop": {
+"opts": [
+[
+"all",
+"this script",
+"other scripts in sprite"
+]
+],
+"rows": [
+"stop %1"
+],
+"sec": "control"
+},
+"stop_all_sounds": {
+"opts": [],
+"rows": [
+"stop all sounds"
+],
+"sec": "sound"
+},
+"switch_costume": {
+"opts": [
+[
+"costume1"
+]
+],
+"rows": [
+"switch costume to %1"
+],
+"sec": "looks"
+},
+"think": {
+"opts": [],
+"rows": [
+"think %1"
+],
+"sec": "looks"
+},
+"think_secs": {
+"opts": [],
+"rows": [
+"think %1 for %2 secs"
+],
+"sec": "looks"
+},
+"tile_at": {
+"opts": [
+[
+"solid",
+"background",
+"foreground"
+]
+],
+"rows": [
+"tile at row %1 col %2 %3"
+],
+"sec": "tilemap"
+},
+"tile_clear_layer": {
+"opts": [
+[
+"solid",
+"background",
+"foreground"
+]
+],
+"rows": [
+"clear tilemap layer %1"
+],
+"sec": "tilemap"
+},
+"tile_is_solid": {
+"opts": [
+[
+"solid",
+"background",
+"foreground"
+]
+],
+"rows": [
+"tile at row %1 col %2 is solid? %3"
+],
+"sec": "tilemap"
+},
+"tile_set": {
+"opts": [
+[]
+],
+"rows": [
+"set tile at row %1 col %2 to tile %3 %4"
+],
+"sec": "tilemap"
+},
+"timer": {
+"opts": [],
+"rows": [
+"timer"
+],
+"sec": "sensing"
+},
+"touching_color": {
+"opts": [],
+"rows": [
+"touching color %1 ?"
+],
+"sec": "sensing"
+},
+"touching_pointer": {
+"opts": [
+[
+"mouse-pointer",
+"edge"
+]
+],
+"rows": [
+"touching %1 ?"
+],
+"sec": "sensing"
+},
+"touching_sprite": {
+"opts": [
+[
+"mouse-pointer",
+"edge"
+]
+],
+"rows": [
+"touching sprite %1 ?"
+],
+"sec": "sensing"
+},
+"touching_tile": {
+"opts": [],
+"rows": [
+"touching a tile?"
+],
+"sec": "tilemap"
+},
+"turn_ccw": {
+"opts": [],
+"rows": [
+"turn %1 %2 degrees"
+],
+"sec": "motion"
+},
+"turn_cw": {
+"opts": [],
+"rows": [
+"turn %1 %2 degrees"
+],
+"sec": "motion"
+},
+"username": {
+"opts": [],
+"rows": [
+"username"
+],
+"sec": "sensing"
+},
+"volume_reporter": {
+"opts": [],
+"rows": [
+"volume"
+],
+"sec": "sound"
+},
+"wait": {
+"opts": [],
+"rows": [
+"wait %1 seconds"
+],
+"sec": "control"
+},
+"wait_until": {
+"opts": [],
+"rows": [
+"wait until %1"
+],
+"sec": "control"
+},
+"when_backdrop": {
+"opts": [
+[
+"stage1"
+]
+],
+"rows": [
+"when backdrop switches to %1"
+],
+"sec": "events"
+},
+"when_broadcast": {
+"opts": [
+[
+"message1",
+"message2"
+]
+],
+"rows": [
+"when I receive %1"
+],
+"sec": "events"
+},
+"when_clicked": {
+"opts": [],
+"rows": [
+"when this sprite clicked"
+],
+"sec": "events"
+},
+"when_clone": {
+"opts": [],
+"rows": [
+"when I start as a clone"
+],
+"sec": "events"
+},
+"when_flag": {
+"opts": [],
+"rows": [
+"when %1 clicked"
+],
+"sec": "events"
+},
+"when_key": {
+"opts": [
+[
+"space",
+"up arrow",
+"down arrow",
+"right arrow",
+"left arrow",
+"any",
+"a",
+"b",
+"c",
+"d",
+"e",
+"f",
+"g",
+"h",
+"i",
+"j",
+"k",
+"l",
+"m",
+"n",
+"o",
+"p",
+"q",
+"r",
+"s",
+"t",
+"u",
+"v",
+"w",
+"x",
+"y",
+"z",
+"0",
+"1",
+"2",
+"3",
+"4",
+"5",
+"6",
+"7",
+"8",
+"9"
+]
+],
+"rows": [
+"when key %1 pressed"
+],
+"sec": "events"
+},
+"when_stage_clicked": {
+"opts": [],
+"rows": [
+"when stage clicked"
+],
+"sec": "events"
+},
+"x_position": {
+"opts": [],
+"rows": [
+"x position"
+],
+"sec": "motion"
+},
+"y_position": {
+"opts": [],
+"rows": [
+"y position"
+],
+"sec": "motion"
+}
+}

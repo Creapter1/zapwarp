@@ -67,3 +67,4 @@
 | before-crackle-fix | 2026-12-24 | 080ea1a | v15.82.25: Song maker - Surprise me no longer uses more and more memory |
 | v15.82.26 | 2026-12-24 | 4a8e24f | v15.82.26: Song maker - far fewer clicks, drums that hit together; pages easier to find |
 | v15.82.27 | 2026-12-26 | 3904a55 | v15.82.27: visitor count starts again, each device once; privacy, terms and changelog updated |
+| v15.82.28 | 2026-12-26 | 2aa6209 | v15.82.28: ZapWarp moves to playzapwarp.com |

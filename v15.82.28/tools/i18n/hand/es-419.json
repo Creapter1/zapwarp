@@ -1,0 +1,609 @@
+{
+"blocks": {
+"angle_costume": [
+"cambiar %1 al más cercano %2 usando ángulos %3"
+],
+"behavior_change_attr": [
+"cambiar atributo de comportamiento %1 en %2"
+],
+"behavior_event_actor_name": [
+"nombre del actor que choca"
+],
+"behavior_event_tile": [
+"id del mosaico que choca"
+],
+"behavior_get_attr": [
+"atributo de comportamiento %1"
+],
+"behavior_set_attr": [
+"fijar atributo de comportamiento %1 a %2"
+],
+"cam_change_x": [
+"cambiar x de la cámara en %1"
+],
+"cam_change_y": [
+"cambiar y de la cámara en %1"
+],
+"cam_change_zoom": [
+"cambiar zoom de la cámara en %1"
+],
+"cam_dir": [
+"dirección de la cámara"
+],
+"cam_goto": [
+"mover la cámara a %1"
+],
+"cam_move": [
+"mover la cámara %1 pasos"
+],
+"cam_set_col": [
+"fijar color de fondo a %1"
+],
+"cam_set_dir": [
+"fijar dirección de la cámara a %1"
+],
+"cam_set_x": [
+"fijar x de la cámara a %1"
+],
+"cam_set_xy": [
+"fijar la cámara en x: %1 y: %2"
+],
+"cam_set_y": [
+"fijar y de la cámara a %1"
+],
+"cam_set_zoom": [
+"fijar zoom de la cámara a %1 %"
+],
+"cam_turn_ccw": [
+"girar la cámara ↺ %1 grados"
+],
+"cam_turn_cw": [
+"girar la cámara ↻ %1 grados"
+],
+"cam_x": [
+"x de la cámara"
+],
+"cam_y": [
+"y de la cámara"
+],
+"cam_zoom": [
+"zoom de la cámara"
+],
+"change_backdrop_color": [
+"fijar color del fondo a %1"
+],
+"current_time": [
+"hora actual"
+],
+"ext_set_layer": [
+"fijar capa de %1 a %2"
+],
+"key_sim": [
+"presionar tecla %1 durante %2 segundos %3"
+],
+"phys_bounce": [
+"fijar rebote %1"
+],
+"phys_bounce_n": [
+"fijar rebote a %1"
+],
+"phys_change_scroll": [
+"cambiar desplazamiento en x: %1 y: %2"
+],
+"phys_change_vel": [
+"cambiar velocidad en sx: %1 sy: %2"
+],
+"phys_density": [
+"fijar densidad %1"
+],
+"phys_density_n": [
+"fijar densidad a %1"
+],
+"phys_disable": [
+"desactivar la física para este objeto"
+],
+"phys_enable": [
+"activar para %1 modo %2"
+],
+"phys_friction": [
+"fijar fricción %1"
+],
+"phys_friction_n": [
+"fijar fricción a %1"
+],
+"phys_props": [
+"fijar densidad %1 rugosidad %2 rebote %3"
+],
+"phys_push": [
+"empujar con fuerza %1 en dirección %2"
+],
+"phys_set_fixed": [
+"fijar fijo %1"
+],
+"phys_set_gravity": [
+"fijar gravedad a x: %1 y: %2"
+],
+"phys_set_pos": [
+"ir a x: %1 y: %2 %3"
+],
+"phys_set_scroll": [
+"fijar desplazamiento x: %1 y: %2"
+],
+"phys_set_spin": [
+"fijar velocidad angular a %1"
+],
+"phys_set_stage": [
+"preparar escenario %1"
+],
+"phys_set_tickrate": [
+"fijar ritmo de simulación a %1 /s"
+],
+"phys_set_vel": [
+"fijar velocidad a sx: %1 sy: %2"
+],
+"phys_spin": [
+"girar con fuerza %1"
+],
+"phys_tick": [
+"avanzar la simulación"
+],
+"rt_set_fps": [
+"fijar fotogramas por segundo a %1"
+],
+"rt_set_size": [
+"fijar tamaño del escenario ancho: %1 alto: %2"
+],
+"snd_loop": [
+"repetir %1 en bucle desde %2 s"
+],
+"snd_stop_one": [
+"detener sonido %1"
+],
+"snd_unloop": [
+"terminar bucle de %1"
+],
+"tile_at": [
+"mosaico en fila %1 columna %2 %3"
+],
+"tile_clear_layer": [
+"borrar capa del mapa de mosaicos %1"
+],
+"tile_is_solid": [
+"¿mosaico en fila %1 columna %2 es sólido? %3"
+],
+"tile_set": [
+"poner en fila %1 columna %2 el mosaico %3 %4"
+],
+"touching_tile": [
+"¿tocando un mosaico?"
+]
+},
+"ui": {
+"+ New List": "+ Nueva lista",
+"+ New Variable": "+ Nueva variable",
+"+ add": "+ añadir",
+"30 FPS (like Scratch)": "30 FPS (como Scratch)",
+"60 FPS (ZapWarp default)": "60 FPS (predeterminado de ZapWarp)",
+"60 FPS, every limit back on, sharp picture. Changes the boxes here — press Save to keep them.": "60 FPS, todos los límites activados de nuevo, imagen nítida. Cambia las opciones de aquí: presiona Guardar para conservarlas.",
+": tap squares.": ": toca los cuadros.",
+": tracks, a piano roll and a mixer.": ": pistas, un piano roll y un mezclador.",
+"</> Source & license": "</> Código y licencia",
+"= highest number": "= número más alto",
+"??? Still hidden": "??? Todavía oculto",
+"A \"run without screen refresh\" block that works a long time pauses after 0.15 s (not 0.5 s) when you click or press a key, so Stop works at once. A heavy 3D game can show a half-drawn picture more often. Off = like Scratch and TurboWarp.": "Un bloque «ejecutar sin refrescar pantalla» que tarda mucho se pausa después de 0,15 s (no 0,5 s) cuando haces clic o presionas una tecla, así Detener funciona al instante. Un juego 3D pesado puede mostrar una imagen a medio dibujar más a menudo. Apagado = como Scratch y TurboWarp.",
+"A small frames-per-second counter in the corner of the stage.": "Un pequeño contador de fotogramas por segundo en la esquina del escenario.",
+"About": "Acerca de",
+"About ZapWarp": "Acerca de ZapWarp",
+"About ZapWarp and the User Agreement": "Acerca de ZapWarp y el Acuerdo de usuario",
+"About gallery extensions, pictures and licenses": "Sobre las extensiones de la galería, las imágenes y las licencias",
+"Add a backdrop: hover for Paint / Upload": "Añadir un fondo: pasa el ratón para Pintar / Subir",
+"Add a sprite: hover for Paint / Upload": "Añadir un objeto: pasa el ratón para Pintar / Subir",
+"Add another instrument that plays the same notes": "Añadir otro instrumento que toque las mismas notas",
+"Addons": "Complementos",
+"Addons…": "Complementos…",
+"Adds a “Variables” button to the code area. It opens a list of every variable and list with its value right now. Search by name; type in a box to change a value.": "Añade un botón «Variables» al área de código. Abre una lista de todas las variables y listas con su valor actual. Busca por nombre; escribe en un cuadro para cambiar un valor.",
+"Advanced": "Avanzado",
+"Advanced settings": "Configuración avanzada",
+"Advanced settings…": "Configuración avanzada…",
+"All parts": "Todas las partes",
+"All safety levels": "Todos los niveles de seguridad",
+"Animation: bones and frames for a vector costume": "Animación: huesos y cuadros para un disfraz vectorial",
+"Answer clicks and keys at once": "Responder a clics y teclas a la vez",
+"Anthem": "Himno",
+"Anti-freeze for no-refresh blocks (warp timer)": "Antibloqueo para bloques sin refresco (warp timer)",
+"As fast as the screen": "Tan rápido como la pantalla",
+"As fast as the screen (no limit)": "Tan rápido como la pantalla (sin límite)",
+"Back": "Atrás",
+"Backing": "Acompañamiento",
+"Backward": "Hacia atrás",
+"Basics: how ZapWarp works (1/5)": "Lo básico: cómo funciona ZapWarp (1/5)",
+"Bass": "Bajo",
+"Bassoon": "Fagot",
+"Big map": "Mapa grande",
+"Big map (Preview): build a big scrolling world - layers, your own pieces, a player - with the code in plain Scratch blocks": "Mapa grande (vista previa): construye un mundo grande que se desplaza, con capas, tus propias piezas y un jugador, con el código en bloques de Scratch normales",
+"Block Palette": "Paleta de bloques",
+"Block counter": "Contador de bloques",
+"Bounce": "Rebote",
+"Brush (B)": "Pincel (B)",
+"Bug Hunter trophies": "Trofeos de cazador de errores",
+"Calm motion": "Movimiento tranquilo",
+"Cello": "Violonchelo",
+"Centre": "Centro",
+"Changes here save straight away — you do not need to press anything.": "Los cambios de aquí se guardan al instante: no necesitas presionar nada.",
+"Choir": "Coro",
+"Circle (C)": "Círculo (C)",
+"Clarinet": "Clarinete",
+"Clean Up": "Ordenar",
+"Clean up: put all scripts in a neat column": "Ordenar: pon todos los programas en una columna",
+"Clear": "Borrar",
+"Clear workspace": "Limpiar el área de código",
+"Clear: remove all notes of your melody": "Borrar: quita todas las notas de tu melodía",
+"Click a sound to edit it.": "Haz clic en un sonido para editarlo.",
+"Click the G for File: new, open, save…": "Haz clic en la G para Archivo: nuevo, abrir, guardar…",
+"Click to select the Stage (its backdrops and scripts)": "Haz clic para seleccionar el escenario (sus fondos y programas)",
+"Climb": "Subir",
+"Clone counter": "Contador de clones",
+"Cloud variables": "Variables en la nube",
+"Cloud variables: not connected (press Start)": "Variables en la nube: sin conexión (presiona Empezar)",
+"Cloud variables…": "Variables en la nube…",
+"Code editor": "Editor de código",
+"Code with Scratch-style blocks, including your own “My Blocks”.": "Programa con bloques al estilo de Scratch, incluidos tus propios «Mis bloques».",
+"Colours and tool options": "Colores y opciones de la herramienta",
+"Connect now": "Conectar ahora",
+"Copy (Ctrl+C)": "Copiar (Ctrl+C)",
+"Copy ZapWarp’s web address": "Copiar la dirección web de ZapWarp",
+"Copy text": "Copiar texto",
+"Costume editor": "Editor de disfraces",
+"Costume tools": "Herramientas de disfraces",
+"Costumes for this sprite": "Disfraces de este objeto",
+"Credits & licenses — who made what": "Créditos y licencias: quién hizo qué",
+"Ctrl+click (⌘+click on Mac) the green flag to mute or unmute the project. Set the volume below.": "Ctrl+clic (⌘+clic en Mac) en la bandera verde para silenciar o activar el sonido del proyecto. Ajusta el volumen abajo.",
+"Custom…": "Personalizado…",
+"Dangerous": "Peligrosa",
+"Dark bounce": "Rebote oscuro",
+"Delete (Delete key)": "Eliminar (tecla Supr)",
+"Direction it points: 90 = right, -90 = left, 0 = up, 180 = down": "Dirección a la que apunta: 90 = derecha, -90 = izquierda, 0 = arriba, 180 = abajo",
+"Docs": "Documentación",
+"Download the project file": "Descargar el archivo del proyecto",
+"Draw and edit costumes": "Dibuja y edita disfraces",
+"Draw costumes, record or upload sounds, and make full songs with the Song maker.": "Dibuja disfraces, graba o sube sonidos y crea canciones completas con el creador de canciones.",
+"Drawing tools": "Herramientas de dibujo",
+"Draws the stage at your screen’s full sharpness, up to 4× (1920 × 1440): sharp pen lines, vector costumes, text and bubbles — like TurboWarp’s “High quality pen”, for the whole stage. Best in Large or full screen. Big projects may run slower; turn it off if they lag. Also the HQ button above the stage.": "Dibuja el escenario con toda la nitidez de tu pantalla, hasta 4× (1920 × 1440): líneas de lápiz nítidas, disfraces vectoriales, texto y globos, como el «lápiz de alta calidad» de TurboWarp, para todo el escenario. Mejor en grande o en pantalla completa. Los proyectos grandes pueden ir más lentos; apágalo si se traban. También es el botón HQ sobre el escenario.",
+"Drop Here To Delete": "Suelta aquí para eliminar",
+"Drop or choose a newer ZapWarp HTML file": "Suelta o elige un archivo HTML más nuevo de ZapWarp",
+"Drop the new ZapWarp .html file here": "Suelta aquí el nuevo archivo .html de ZapWarp",
+"Drums": "Batería",
+"Edit a sound: cut, trim, louder/softer, effects": "Edita un sonido: cortar, recortar, más fuerte/más suave, efectos",
+"Edit sound": "Editar sonido",
+"Effect maker": "Creador de efectos",
+"Electric": "Eléctrica",
+"Electric Guitar": "Guitarra eléctrica",
+"Electric Piano": "Piano eléctrico",
+"Eraser (E)": "Borrador (E)",
+"Every part you made goes into the Song maker. Parts you left empty stay the Song maker's own.": "Cada parte que hiciste va al creador de canciones. Las partes que dejaste vacías se quedan como las del creador de canciones.",
+"Extension library": "Biblioteca de extensiones",
+"Extensions": "Extensiones",
+"Extra tools: tilemaps, behaviors, the G-Spark AI helper and local collaboration.": "Herramientas extra: mapas de mosaicos, comportamientos, el ayudante G-Spark AI y colaboración local.",
+"Falling star": "Estrella fugaz",
+"Fanfare": "Fanfarria",
+"Fast": "Rápido",
+"Fewer moving effects: the electricity, the running-block dot and other block animations stand still. Off = full ZapWarp animations.": "Menos efectos en movimiento: la electricidad, el punto del bloque en ejecución y otras animaciones de bloques se quedan quietas. Apagado = todas las animaciones de ZapWarp.",
+"File menu": "Menú Archivo",
+"File menu: new, open, save, restore, play together on Wi-Fi, quit": "Menú Archivo: nuevo, abrir, guardar, restaurar, jugar juntos por Wi-Fi, salir",
+"Fill (F)": "Relleno (F)",
+"Fill colour": "Color de relleno",
+"Fills": "Redobles",
+"Find in scripts": "Buscar en los programas",
+"Fit": "Ajustar",
+"Fit the stage to the space it has": "Ajustar el escenario al espacio que tiene",
+"Flute": "Flauta",
+"Forward": "Hacia adelante",
+"Frame rate": "Velocidad de fotogramas",
+"Front": "Al frente",
+"Full screen": "Pantalla completa",
+"G-Spark AI: type what you want to make": "G-Spark AI: escribe lo que quieres crear",
+"G-Spark’s sounds": "Sonidos de G-Spark",
+"Gallery extensions are made by other people and downloaded from their own websites when you add them (you need the internet). Each card links to its creator, license, docs and source code. Extensions can do anything a web page can; the TurboWarp and PenguinMod galleries check theirs. Projects that need an extension load it by themselves.": "Las extensiones de la galería las hacen otras personas y se descargan de sus propios sitios web cuando las añades (necesitas internet). Cada tarjeta enlaza a su creador, licencia, documentación y código fuente. Las extensiones pueden hacer todo lo que puede hacer una página web; las galerías de TurboWarp y PenguinMod revisan las suyas. Los proyectos que necesitan una extensión la cargan solos.",
+"Gallery extensions are made by other people. Each card shows its creator (linked to their page), its license, its docs and its source code. Use those links to learn the blocks and to see the license.": "Las extensiones de la galería las hacen otras personas. Cada tarjeta muestra a su creador (con un enlace a su página), su licencia, su documentación y su código fuente. Usa esos enlaces para aprender los bloques y ver la licencia.",
+"Game volume": "Volumen del juego",
+"Game volume: 100%. Click to turn the sound off": "Volumen del juego: 100%. Haz clic para quitar el sonido",
+"Gamepad": "Control de juego",
+"Gandi IDE gallery": "Galería de Gandi IDE",
+"Graffy (costume AI): click to chat · hover for Paint / Upload / Play": "Graffy (IA de disfraces): haz clic para chatear · pasa el ratón para Pintar / Subir / Jugar",
+"Graffy - click to say hi": "Graffy: haz clic para saludar",
+"Graffy: click to ask for a drawing, hover for Paint / Upload / Play": "Graffy: haz clic para pedir un dibujo, pasa el ratón para Pintar / Subir / Jugar",
+"Grapher (music): click for the Song maker · hover for Upload / Record / more": "Grapher (música): haz clic para el creador de canciones · pasa el ratón para Subir / Grabar / más",
+"Grapher: click for the Song maker, hover for Upload / Record / more": "Grapher: haz clic para el creador de canciones, pasa el ratón para Subir / Grabar / más",
+"Group (Ctrl+G)": "Agrupar (Ctrl+G)",
+"Guitar": "Guitarra",
+"Help & info": "Ayuda e información",
+"Help: how everything in Spark Studio works, Simple and Advanced": "Ayuda: cómo funciona todo en Spark Studio, Simple y Avanzado",
+"Hide": "Ocultar",
+"Hide the block list until I click a category": "Ocultar la lista de bloques hasta que haga clic en una categoría",
+"Hide the sprite": "Ocultar el objeto",
+"Hint: Break ZapWarp itself, not just your game.": "Pista: rompe ZapWarp, no solo tu juego.",
+"Hint: Feed a block something it really doesn’t expect.": "Pista: dale a un bloque algo que de verdad no espera.",
+"Hint: Find a game that keeps hiccuping.": "Pista: encuentra un juego que se trabe una y otra vez.",
+"Hint: Make ZapWarp stop answering for a second.": "Pista: haz que ZapWarp deje de responder un segundo.",
+"Hint: Make a project crawl.": "Pista: haz que un proyecto vaya muy lento.",
+"Hint: Make saving go wrong.": "Pista: haz que guardar salga mal.",
+"Hint: Open a project with a block ZapWarp doesn’t know yet.": "Pista: abre un proyecto con un bloque que ZapWarp todavía no conoce.",
+"Hold notes": "Mantener notas",
+"Host this project on Wi-Fi…": "Compartir este proyecto por Wi-Fi…",
+"How many times per second the stage updates. Scratch projects are made for 30; at 60, a project without delta time runs twice as fast. Now:": "Cuántas veces por segundo se actualiza el escenario. Los proyectos de Scratch están hechos para 30; a 60, un proyecto sin tiempo delta va el doble de rápido. Ahora:",
+"Infinite clones": "Clones infinitos",
+"Instruments (up to 3):": "Instrumentos (hasta 3):",
+"Keep on this computer": "Guardar en esta computadora",
+"Large": "Grande",
+"Large stage": "Escenario grande",
+"Late night": "Medianoche",
+"Layout": "Diseño",
+"Layout: see which sprite is in front (highest number) and which is at the back (1). Drag to change it.": "Diseño: mira qué objeto está al frente (el número más alto) y cuál está atrás (1). Arrastra para cambiarlo.",
+"Lets a project make more than 300 clones. Very many clones can make the project slow.": "Permite que un proyecto haga más de 300 clones. Muchísimos clones pueden hacer lento el proyecto.",
+"Lets sprites go fully off the stage. Scratch keeps a little of every sprite on the stage; leave this off for Scratch projects.": "Permite que los objetos salgan por completo del escenario. Scratch deja un poco de cada objeto en el escenario; déjalo apagado para proyectos de Scratch.",
+"Like TurboWarp: frame rate, turbo, smooth motion, clones, fencing, limits and max quality are saved inside the project when you save it, and come back when it is opened (TurboWarp reads them too). Untick to remove them from the project.": "Como TurboWarp: la velocidad de fotogramas, turbo, movimiento suave, clones, bordes, límites y calidad máxima se guardan dentro del proyecto cuando lo guardas, y vuelven cuando se abre (TurboWarp también los lee). Desmarca para quitarlos del proyecto.",
+"Like TurboWarp: pen size has no upper limit (normally 1–1200) and mouse x/y keep decimals instead of being rounded. Leave this off for Scratch projects.": "Como TurboWarp: el tamaño del lápiz no tiene límite superior (normalmente 1–1200) y la x/y del ratón conservan los decimales en vez de redondearse. Déjalo apagado para proyectos de Scratch.",
+"Like TurboWarp’s “interpolation”: sprites glide between steps, so a 30 FPS project looks smooth on a fast screen. The project itself runs exactly the same. Turn it off if a project looks odd.": "Como la «interpolación» de TurboWarp: los objetos se deslizan entre pasos, así un proyecto de 30 FPS se ve suave en una pantalla rápida. El proyecto funciona exactamente igual. Apágalo si un proyecto se ve raro.",
+"Limits & safety": "Límites y seguridad",
+"Line (L)": "Línea (L)",
+"Line up": "Alinear",
+"Line up the costumes of this animation/folder that would jump (orange !): their feet go on the same spot as the first one": "Alinea los disfraces de esta animación/carpeta que saltarían (! naranja): sus pies van en el mismo lugar que el primero",
+"Lists": "Listas",
+"Load": "Cargar",
+"Load a project from the web": "Cargar un proyecto de la web",
+"Load from Scratch…": "Cargar desde Scratch…",
+"Load from your computer…": "Cargar desde tu computadora…",
+"Look like Scratch": "Verse como Scratch",
+"Loop": "Bucle",
+"Loop maker": "Creador de bucles",
+"Loop maker: turn a song or beat into a sound that repeats": "Creador de bucles: convierte una canción o un ritmo en un sonido que se repite",
+"Loop: play your melody again and again": "Bucle: toca tu melodía una y otra vez",
+"Lullaby": "Canción de cuna",
+"Main instrument": "Instrumento principal",
+"Make blocks look like Scratch (solid C-blocks, white text). ZapWarp works the same either way.": "Hace que los bloques se vean como en Scratch (bloques C sólidos, texto blanco). ZapWarp funciona igual de las dos formas.",
+"Make your own blocks for this sprite. They show up here.": "Crea tus propios bloques para este objeto. Aparecen aquí.",
+"Marimba": "Marimba",
+"Max quality render (HQ)": "Calidad máxima (HQ)",
+"Max quality render: draw the stage at your screen’s full sharpness (sharp pen, vector costumes and text). Big projects may run slower.": "Calidad máxima: dibuja el escenario con toda la nitidez de tu pantalla (lápiz, disfraces vectoriales y texto nítidos). Los proyectos grandes pueden ir más lentos.",
+"Melody": "Melodía",
+"Melody grid: 8 notes by 16 steps": "Cuadrícula de melodía: 8 notas por 16 pasos",
+"Moderate": "Moderada",
+"More room for your code. Click a category to see its blocks, click it again to hide them. Off = the block list is always open.": "Más espacio para tu código. Haz clic en una categoría para ver sus bloques y otra vez para ocultarlos. Apagado = la lista de bloques siempre está abierta.",
+"More tools": "Más herramientas",
+"More: Instrument Playground": "Más: Patio de instrumentos",
+"More: the Instrument Playground (and ideas in Developer mode)": "Más: el Patio de instrumentos (e ideas en el modo de desarrollo)",
+"Mouse position": "Posición del ratón",
+"Music Box": "Caja de música",
+"Mute and project volume": "Silencio y volumen del proyecto",
+"Names and descriptions on the cards come from the galleries and belong to the creators. The pictures on the cards are drawn by ZapWarp (not the creators’ pictures). “Show the galleries’ own pictures” loads theirs from their websites (TurboWarp’s are GPL-3.0, PenguinMod’s are MIT).": "Los nombres y las descripciones de las tarjetas vienen de las galerías y pertenecen a sus creadores. Las imágenes de las tarjetas las dibuja ZapWarp (no son las de los creadores). «Mostrar las imágenes de las galerías» carga las suyas desde sus sitios web (las de TurboWarp son GPL-3.0, las de PenguinMod son MIT).",
+"Never use the cloud server (all projects)": "No usar nunca el servidor en la nube (todos los proyectos)",
+"New project": "Proyecto nuevo",
+"New window": "Ventana nueva",
+"Next": "Siguiente",
+"No copies yet. The first one is made about 3 minutes after you change something.": "Todavía no hay copias. La primera se hace unos 3 minutos después de que cambies algo.",
+"No sounds yet": "Todavía no hay sonidos",
+"Normal": "Normal",
+"Normal stage size": "Tamaño normal del escenario",
+"Number keys pick a sprite": "Las teclas de números eligen un objeto",
+"Off": "Apagado",
+"On": "Encendido",
+"On: every note lasts until the next one (smooth). Off: short notes.": "Encendido: cada nota dura hasta la siguiente (suave). Apagado: notas cortas.",
+"Onion skin": "Papel cebolla",
+"Onion skin: see the costume before (violet) and after (green) behind your drawing": "Papel cebolla: ve el disfraz anterior (violeta) y el siguiente (verde) detrás de tu dibujo",
+"Only real ZapWarp bugs count: lag, stutter, freezes, crashes, errors, blocks ZapWarp can’t do yet and failed saves. What a project is allowed to do (many clones, long lists, dividing by zero) is not a bug. After an update, each kind can be found again. Kept in this browser only. Nothing is sent anywhere.": "Solo cuentan los errores reales de ZapWarp: lentitud, tirones, congelamientos, cierres, errores, bloques que ZapWarp todavía no puede hacer y guardados que fallan. Lo que un proyecto puede hacer (muchos clones, listas largas, dividir entre cero) no es un error. Después de una actualización, cada tipo se puede encontrar de nuevo. Se guarda solo en este navegador. No se envía nada a ningún lado.",
+"Open GitHub to send": "Abrir GitHub para enviar",
+"Open Scratch projects (.sb3) and keep working on them.": "Abre proyectos de Scratch (.sb3) y sigue trabajando en ellos.",
+"Organ": "Órgano",
+"Other players see this randomly generated name when you host on Wi-Fi.": "Los demás jugadores ven este nombre generado al azar cuando compartes por Wi-Fi.",
+"Outline colour": "Color del contorno",
+"Outline thickness in pixels": "Grosor del contorno en píxeles",
+"Outline width": "Ancho del contorno",
+"Parts": "Partes",
+"Paste (Ctrl+V)": "Pegar (Ctrl+V)",
+"Paste a Scratch project link or number (the project must be shared), a TurboWarp project link, or a link to an .sb3 file. ZapWarp downloads it like TurboWarp does.": "Pega el enlace o el número de un proyecto de Scratch (el proyecto debe estar compartido), un enlace de un proyecto de TurboWarp o un enlace a un archivo .sb3. ZapWarp lo descarga como lo hace TurboWarp.",
+"Pause": "Pausa",
+"Pause / Resume": "Pausa / Seguir",
+"PenguinMod gallery": "Galería de PenguinMod",
+"PenguinMod gallery: extension code is MIT or LGPL-3.0 (MIT when a file names none); the gallery website, pictures and docs are MIT.": "Galería de PenguinMod: el código de las extensiones es MIT o LGPL-3.0 (MIT cuando un archivo no indica ninguna); el sitio web de la galería, las imágenes y la documentación son MIT.",
+"Performance": "Rendimiento",
+"Piano": "Piano",
+"Picture & helpers": "Imagen y ayudantes",
+"Pizzicato": "Pizzicato",
+"Play them all": "Tocarlos todos",
+"Play together": "Jugar juntos",
+"Play with a game controller: left stick and d-pad = arrow keys, right stick = W A S D, A = space, B = X, X = Z, Y = C, Start = Enter.": "Juega con un control de juego: palanca izquierda y cruceta = teclas de flecha, palanca derecha = W A S D, A = espacio, B = X, X = Z, Y = C, Start = Enter.",
+"Play your melody": "Toca tu melodía",
+"Playing together on the same Wi-Fi (Host / Join) does not work in a browser yet.": "Jugar juntos en la misma red Wi-Fi (Compartir / Unirse) todavía no funciona en un navegador.",
+"Pop hook": "Gancho pop",
+"Power lines": "Líneas de energía",
+"Press 1–9 to jump to that sprite in “Your sprites”. Handy when a project has lots of sprites.": "Presiona 1–9 para saltar a ese objeto en «Tus objetos». Útil cuando un proyecto tiene muchos objetos.",
+"Press Ctrl+F in the code area to find blocks by their words; Enter jumps to the next one.": "Presiona Ctrl+F en el área de código para buscar bloques por sus palabras; Enter salta al siguiente.",
+"Press P to pause": "Presiona P para pausar",
+"Press P while a project runs to pause or resume it, like a game. Typing in a text box is never paused.": "Presiona P mientras un proyecto se ejecuta para pausarlo o seguir, como en un juego. Escribir en un cuadro de texto nunca se pausa.",
+"Preview": "Vista previa",
+"Private display name": "Nombre privado",
+"Project link or number": "Enlace o número del proyecto",
+"Project title": "Título del proyecto",
+"Project volume": "Volumen del proyecto",
+"Put the centre (the point the costume turns around) in the middle of the drawing": "Pon el centro (el punto alrededor del cual gira el disfraz) en el medio del dibujo",
+"Question & answer": "Pregunta y respuesta",
+"Recommended settings": "Configuración recomendada",
+"Rectangle (R)": "Rectángulo (R)",
+"Redo (Ctrl+Shift+Z)": "Rehacer (Ctrl+Shift+Z)",
+"Remove fencing": "Quitar el límite de bordes",
+"Remove miscellaneous limits": "Quitar otros límites",
+"Report a bug": "Informar de un error",
+"Report a bug…": "Informar de un error…",
+"Report a problem…": "Informar de un problema…",
+"Reset to recommended": "Volver a lo recomendado",
+"Reset zoom": "Restablecer zoom",
+"Reset zoom to 100%": "Restablecer el zoom al 100%",
+"Reshape (A)": "Remodelar (A)",
+"Restore a previous version": "Restaurar una versión anterior",
+"Restore a previous version…": "Restaurar una versión anterior…",
+"Riff": "Riff",
+"Right-click a My Block inside a script and pick “Go to definition” (or Shift+click it, or click it with the mouse wheel) to jump to the place where it is made.": "Haz clic derecho en un bloque de Mis bloques dentro de un programa y elige «Ir a la definición» (o Mayús+clic, o clic con la rueda del ratón) para saltar al lugar donde se crea.",
+"Runs scripts as fast as possible.": "Ejecuta los programas lo más rápido posible.",
+"SVG 360 (Preview): turn this vector costume in 3D and make turning costumes": "SVG 360 (vista previa): gira este disfraz vectorial en 3D y crea disfraces que giran",
+"Safe": "Segura",
+"Same job as TurboWarp’s “warp timer”: if a “run without screen refresh” block runs too long, ZapWarp lets the screen refresh so the tab never freezes, and G-Spark AI shows you the block.": "Hace lo mismo que el «warp timer» de TurboWarp: si un bloque «ejecutar sin refrescar pantalla» tarda demasiado, ZapWarp deja que la pantalla se refresque para que la pestaña nunca se congele, y G-Spark AI te muestra el bloque.",
+"Save as…": "Guardar como…",
+"Save melody": "Guardar melodía",
+"Save the melody as a sound of this sprite": "Guardar la melodía como un sonido de este objeto",
+"Saved": "Guardado",
+"Saxophone": "Saxofón",
+"Scratch is a project of the Scratch Foundation, in collaboration with the Lifelong Kindergarten Group at the MIT Media Lab. ZapWarp is an independent project and is not affiliated with, endorsed by, or sponsored by the Scratch Foundation, MIT or TurboWarp.": "Scratch es un proyecto de la Scratch Foundation, en colaboración con el grupo Lifelong Kindergarten del MIT Media Lab. ZapWarp es un proyecto independiente y no está afiliado, respaldado ni patrocinado por la Scratch Foundation, el MIT ni TurboWarp.",
+"Scratch projects are made by the Scratch community (license CC BY-SA 2.0): the author and a link are kept in the project health report. ZapWarp is not made by or endorsed by Scratch. PenguinMod links work too (for example penguinmod.com/#123456): the author is kept in the health report.": "Los proyectos de Scratch los hace la comunidad de Scratch (licencia CC BY-SA 2.0): el autor y un enlace se guardan en el informe de salud del proyecto. ZapWarp no está hecho ni respaldado por Scratch. Los enlaces de PenguinMod también funcionan (por ejemplo penguinmod.com/#123456): el autor se guarda en el informe de salud.",
+"Scratch projects are made for 30 FPS. Higher rates make games smoother but can be faster than the game expects.": "Los proyectos de Scratch están hechos para 30 FPS. Velocidades más altas hacen los juegos más suaves, pero pueden ir más rápido de lo que el juego espera.",
+"Search blocks to add here": "Busca bloques para añadir aquí",
+"Search blocks to add…": "Buscar bloques para añadir…",
+"Search blocks…": "Buscar bloques…",
+"Search extensions": "Buscar extensiones",
+"Search extensions…": "Buscar extensiones…",
+"Search sprites": "Buscar objetos",
+"Search sprites…": "Buscar objetos…",
+"See exactly what will be shared": "Ver exactamente lo que se compartirá",
+"Select (S)": "Seleccionar (S)",
+"Send your project to a friend. They open the file in ZapWarp (or in Scratch or TurboWarp, if it only uses their blocks).": "Envía tu proyecto a un amigo. Lo abre en ZapWarp (o en Scratch o TurboWarp, si solo usa sus bloques).",
+"Server: TurboWarp’s cloud server, run for free by volunteers (cloud-server, MIT). Their rules: no chat, numbers only, data is temporary.": "Servidor: el servidor en la nube de TurboWarp, mantenido gratis por voluntarios (cloud-server, MIT). Sus reglas: nada de chat, solo números, los datos son temporales.",
+"Settings": "Configuración",
+"Share this project": "Compartir este proyecto",
+"Share your project": "Comparte tu proyecto",
+"Show FPS on the stage": "Mostrar FPS en el escenario",
+"Show a grid": "Mostrar una cuadrícula",
+"Show extensions by safety level": "Mostrar extensiones por nivel de seguridad",
+"Show only drums instruments": "Mostrar solo instrumentos de batería",
+"Show the galleries’ own pictures (loaded from their websites; TurboWarp’s are GPL-3.0, PenguinMod’s are MIT)": "Mostrar las imágenes de las galerías (cargadas desde sus sitios web; las de TurboWarp son GPL-3.0, las de PenguinMod son MIT)",
+"Show the sprite": "Mostrar el objeto",
+"Show this variable on the stage": "Mostrar esta variable en el escenario",
+"Show “answer” on the stage": "Mostrar «respuesta» en el escenario",
+"Show “backdrop #” on the stage": "Mostrar «n.º de fondo» en el escenario",
+"Show “backdrop name” on the stage": "Mostrar «nombre del fondo» en el escenario",
+"Show “costume #” on the stage": "Mostrar «n.º de disfraz» en el escenario",
+"Show “costume name” on the stage": "Mostrar «nombre del disfraz» en el escenario",
+"Show “current” on the stage": "Mostrar «actual» en el escenario",
+"Show “days since 2000” on the stage": "Mostrar «días desde 2000» en el escenario",
+"Show “direction” on the stage": "Mostrar «dirección» en el escenario",
+"Show “mouse x” on the stage": "Mostrar «posición x del ratón» en el escenario",
+"Show “mouse y” on the stage": "Mostrar «posición y del ratón» en el escenario",
+"Show “size” on the stage": "Mostrar «tamaño» en el escenario",
+"Show “timer” on the stage": "Mostrar «cronómetro» en el escenario",
+"Show “username” on the stage": "Mostrar «nombre de usuario» en el escenario",
+"Show “volume” on the stage": "Mostrar «volumen» en el escenario",
+"Show “x position” on the stage": "Mostrar «posición en x» en el escenario",
+"Show “y position” on the stage": "Mostrar «posición en y» en el escenario",
+"Shows how many blocks and scripts are in the code area, so a project that has grown huge is easy to spot.": "Muestra cuántos bloques y programas hay en el área de código, para notar fácilmente un proyecto que creció mucho.",
+"Shows how many clones exist, next to the stage, while a project runs. Many clones can make a game slow.": "Muestra cuántos clones hay, al lado del escenario, mientras un proyecto se ejecuta. Muchos clones pueden hacer lento un juego.",
+"Shows the x and y of the mouse pointer in the corner of the stage while the pointer is over it.": "Muestra la x y la y del puntero del ratón en la esquina del escenario mientras el puntero está encima.",
+"Simple": "Simple",
+"Size in % (100 = normal size)": "Tamaño en % (100 = tamaño normal)",
+"Slow": "Lento",
+"Small helpers like TurboWarp’s addons. Turn on the ones you like; your choice is remembered.": "Pequeños ayudantes como los complementos de TurboWarp. Activa los que te gusten; tu elección se recuerda.",
+"Small stage (more room for code)": "Escenario pequeño (más espacio para el código)",
+"Smooth motion": "Movimiento suave",
+"Snap shapes to the grid": "Ajustar las formas a la cuadrícula",
+"Song maker": "Creador de canciones",
+"Song maker play line": "Línea de reproducción del creador de canciones",
+"Song maker: make a whole song from parts (melody, backing, bass, drums, fills)": "Creador de canciones: haz una canción entera con partes (melodía, acompañamiento, bajo, batería, redobles)",
+"Song maker: the playing line is an electric beam between two little carts (Electric) or a plain red line (Plain).": "Creador de canciones: la línea de reproducción es un rayo eléctrico entre dos carritos (Eléctrica) o una simple línea roja (Simple).",
+"Sound editor": "Editor de sonido",
+"Sound tools": "Herramientas de sonido",
+"Sounds for this sprite": "Sonidos de este objeto",
+"Spark Studio - Melody": "Spark Studio - Melodía",
+"Spark Studio help": "Ayuda de Spark Studio",
+"Spark Studio mode": "Modo de Spark Studio",
+"Spark Studio: write your own melody, backing, bass and drums (Simple or Advanced)": "Spark Studio: escribe tu propia melodía, acompañamiento, bajo y batería (Simple o Avanzado)",
+"Speed": "Velocidad",
+"Speed of your melody": "Velocidad de tu melodía",
+"Sprite sounds": "Sonidos del objeto",
+"Stage and Sprite panel": "Panel de escenario y objetos",
+"Start": "Empezar",
+"Start (green flag)": "Empezar (bandera verde)",
+"Start from": "Empezar desde",
+"Start from a ready tune idea, then change it": "Empieza con una idea de melodía lista y luego cámbiala",
+"Steel Drum": "Tambor metálico",
+"Stop All Scripts": "Detener todos los programas",
+"Stop them all": "Detenerlos todos",
+"Store these settings in this project": "Guardar esta configuración en este proyecto",
+"Synth Lead": "Sintetizador principal",
+"Synth Pad": "Colchón de sintetizador",
+"Synth lead": "Sintetizador principal",
+"Tap a square, or start from an idea.": "Toca un cuadro o empieza con una idea.",
+"Tap the squares to write your own tune (2 bars). Pick up to 3 instruments below - the tune stays when you change them. Then use it in the Song maker.": "Toca los cuadros para escribir tu propia melodía (2 compases). Elige hasta 3 instrumentos abajo: la melodía se queda cuando los cambias. Luego úsala en el creador de canciones.",
+"Tell us what went wrong. ZapWarp opens a ready-made bug report on GitHub; you check it and press “Submit”. Nothing is sent until you do.": "Cuéntanos qué salió mal. ZapWarp abre un informe de error listo en GitHub; tú lo revisas y presionas «Submit». No se envía nada hasta que lo hagas.",
+"Text (T)": "Texto (T)",
+"Thanks": "Gracias",
+"The ZapWarp code is free under the MIT License. The name ZapWarp, the G logo and the mascots (G-Spark, Graffy, Grapher and Griffy) belong to Creapter1 and are not part of that license: if you build your own app from the code, give it your own name, logo and mascots (see TRADEMARK.md).": "El código de ZapWarp es libre bajo la licencia MIT. El nombre ZapWarp, el logo G y las mascotas (G-Spark, Graffy, Grapher y Griffy) pertenecen a Creapter1 y no son parte de esa licencia: si haces tu propia aplicación con el código, ponle tu propio nombre, logo y mascotas (mira TRADEMARK.md).",
+"The costume name. Blocks use this name (\"switch costume to …\")": "El nombre del disfraz. Los bloques usan este nombre («cambiar disfraz a …»)",
+"The red G button below adds sounds: upload, record or make a song.": "El botón G rojo de abajo añade sonidos: subir, grabar o hacer una canción.",
+"The sprite name": "El nombre del objeto",
+"This project": "Este proyecto",
+"This project has no cloud variables. Make one with Make a Variable → “Cloud variable”.": "Este proyecto no tiene variables en la nube. Crea una con Crear una variable → «Variable en la nube».",
+"Tiles": "Mosaicos",
+"Tiles needs an empty sprite": "Mosaicos necesita un objeto vacío",
+"Tiles: only for an empty sprite (no costumes)": "Mosaicos: solo para un objeto vacío (sin disfraces)",
+"Tip: next time, open the new file you downloaded directly.": "Consejo: la próxima vez, abre directamente el archivo nuevo que descargaste.",
+"To give young creators a fast, friendly studio that grows with them: easy enough for a first project, with power tools for bigger ones, while staying close to Scratch so moving between them is easy.": "Para dar a los jóvenes creadores un estudio rápido y amigable que crece con ellos: lo bastante fácil para un primer proyecto, con herramientas potentes para los más grandes, y cerca de Scratch para que pasar de uno a otro sea fácil.",
+"Tone test": "Prueba de tono",
+"Tone test: hear a pure tone (check your speakers / headphones)": "Prueba de tono: escucha un tono puro (revisa tus altavoces / auriculares)",
+"Tools": "Herramientas",
+"Trombone": "Trombón",
+"TurboWarp gallery": "Galería de TurboWarp",
+"TurboWarp gallery: each extension’s code has its own license (written at the top of its file); the gallery website and its pictures are GPL-3.0.": "Galería de TurboWarp: el código de cada extensión tiene su propia licencia (escrita al principio de su archivo); el sitio web de la galería y sus imágenes son GPL-3.0.",
+"Tutorial: make a song": "Tutorial: haz una canción",
+"Tutorial: the basics": "Tutorial: lo básico",
+"Tutorial: your first script": "Tutorial: tu primer programa",
+"Type part of a sprite name to find it": "Escribe parte del nombre de un objeto para encontrarlo",
+"Undo (Ctrl+Z)": "Deshacer (Ctrl+Z)",
+"Ungroup (Ctrl+Shift+G)": "Desagrupar (Ctrl+Shift+G)",
+"Unverified": "Sin verificar",
+"Unverified only": "Solo sin verificar",
+"Unverified: ZapWarp has not checked this extension yet. Use it at your own risk.": "Sin verificar: ZapWarp todavía no revisó esta extensión. Úsala bajo tu propio riesgo.",
+"Update ZapWarp": "Actualizar ZapWarp",
+"Update ZapWarp…": "Actualizar ZapWarp…",
+"Use all in Song maker": "Usar todo en el creador de canciones",
+"User Agreement": "Acuerdo de usuario",
+"Variable manager": "Administrador de variables",
+"Vibraphone": "Vibráfono",
+"Voice": "Voz",
+"Wave": "Ola",
+"Welcome": "Bienvenida",
+"What can it do?": "¿Qué puede hacer?",
+"What is ZapWarp?": "¿Qué es ZapWarp?",
+"While a project runs, show glowing wires from \"broadcast\" to \"when I receive\" and from your blocks to their \"define\". Start blocks spark when they start.": "Mientras un proyecto se ejecuta, muestra cables brillantes de «enviar» a «al recibir» y de tus bloques a su «definir». Los bloques de inicio echan chispas cuando empiezan.",
+"Why we made it": "Por qué lo hicimos",
+"Wooden Flute": "Flauta de madera",
+"Write your own music for the Song maker.": "Escribe tu propia música para el creador de canciones.",
+"You need a GitHub account to send it. Under 13? Ask a parent first. Your project is never attached.": "Necesitas una cuenta de GitHub para enviarlo. ¿Tienes menos de 13 años? Pregúntale primero a tu madre, padre o tutor. Tu proyecto nunca se adjunta.",
+"Your project name - click to rename it": "El nombre de tu proyecto: haz clic para cambiarlo",
+"Your sprites": "Tus objetos",
+"ZapWarp does not copy their code into ZapWarp: an extension is downloaded from its own gallery website when you add it or when a project needs it, and keeps its own license. Projects that use it get a credit line in the project health report.": "ZapWarp no copia su código dentro de ZapWarp: una extensión se descarga desde el sitio web de su galería cuando la añades o cuando un proyecto la necesita, y conserva su propia licencia. Los proyectos que la usan reciben una línea de créditos en el informe de salud del proyecto.",
+"ZapWarp is a free, block-based creative coding studio. Snap blocks together to make games, animations, stories and music, then play them right on the stage. It runs in your web browser from a single file, even without the internet.": "ZapWarp es un estudio de programación creativa con bloques, gratis. Une bloques para crear juegos, animaciones, historias y música, y luego juega con ellos en el escenario. Funciona en tu navegador desde un solo archivo, incluso sin internet.",
+"ZapWarp is inspired by Scratch and TurboWarp. It uses Tailwind CSS, Font Awesome and JSZip, and was built with help from AI coding assistants.": "ZapWarp está inspirado en Scratch y TurboWarp. Usa Tailwind CSS, Font Awesome y JSZip, y se hizo con ayuda de asistentes de programación con IA.",
+"ZapWarp keeps a copy of your project every 3 minutes when it changed (and when you switch to another window) (the last 10). Pick one to go back to it. Your current project is copied first, so you can come back.": "ZapWarp guarda una copia de tu proyecto cada 3 minutos si cambió (y cuando pasas a otra ventana) (las últimas 10). Elige una para volver a ella. Antes se copia tu proyecto actual, así puedes regresar.",
+"ZapWarp works like Scratch: the same blocks give the same results. It has its own look. Press Next to go on, or Close at any time.": "ZapWarp funciona como Scratch: los mismos bloques dan los mismos resultados. Tiene su propio estilo. Presiona Siguiente para continuar, o Cerrar cuando quieras.",
+"ZapWarp’s own extensions, the library and the pictures are made for ZapWarp. ZapWarp is not made by or endorsed by Scratch, TurboWarp or PenguinMod.": "Las extensiones propias de ZapWarp, la biblioteca y las imágenes están hechas para ZapWarp. ZapWarp no está hecho ni respaldado por Scratch, TurboWarp ni PenguinMod.",
+"Zoom": "Zoom",
+"Zoom in": "Acercar",
+"Zoom out": "Alejar",
+"Zoom the code area": "Zoom del área de código",
+"an idea…": "una idea…",
+"can read personal information": "puede leer información personal",
+"drag to change": "arrastra para cambiar",
+"find on stage": "buscar en el escenario",
+"for G-Spark": "para G-Spark",
+"new folder…": "nueva carpeta…",
+"not checked by ZapWarp yet": "ZapWarp todavía no la revisó",
+"or click to choose it": "o haz clic para elegirlo",
+"uses the internet": "usa internet",
+"works by itself": "funciona sola",
+"x position (left - right)": "posición en x (izquierda - derecha)",
+"x: left (-240) to right (240). 0 is the middle": "x: de izquierda (-240) a derecha (240). 0 es el centro",
+"y position (down - up)": "posición en y (abajo - arriba)",
+"y: bottom (-180) to top (180). 0 is the middle": "y: de abajo (-180) a arriba (180). 0 es el centro",
+"— uses the internet. Only numbers are sent; your name is never sent. Kids: ask a grown-up first.": "— usa internet. Solo se envían números; tu nombre nunca se envía. Niños: pregunten primero a un adulto.",
+"● Moderate only": "● Solo moderadas",
+"⚠ Dangerous only": "⚠ Solo peligrosas",
+"✓ Safe only": "✓ Solo seguras"
+}
+}
