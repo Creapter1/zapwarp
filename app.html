@@ -2650,7 +2650,12 @@ window.GW_LOADER=(function(){
     const wait = Math.max(0, 1200 - (performance.now() - t0));
     setTimeout(() => { if (!/scratch=|project=|#open/.test(location.hash)) return done();
       const t1 = performance.now(), look = () => (document.getElementById('gw8ImportBusy') || performance.now() - t1 > 3000) ? done() : setTimeout(look, 100); look(); }, wait); }));
-  if (document.readyState === 'complete') after(); else addEventListener('load', after);
+  // 26 Dec 2026: the editor works once the page is read (DOMContentLoaded); a slow computer no longer waits here for every last picture too
+  let went = 0; const once = () => { if (!went) { went = 1; after(); } };
+  if (document.readyState === 'complete') once(); else { addEventListener('load', once); document.addEventListener('DOMContentLoaded', () => setTimeout(once, 2500)); }
+  /* 26 Dec 2026 (owner: a slow computer looked stuck here): after 8 s the text says it is still working, and the moving picture rests so the
+     computer can use its power for opening the app. */
+  setTimeout(() => { const b = el.querySelector('b'); if (!el.isConnected || !b) return; b.textContent = 'Still loading… slow computers can need a minute'; window.GW_LOADER?.stop(el); }, 8000);
   setTimeout(done, 30000); })();</script>
 <script id="gw-v1562-wav-adpcm">/* v15.62.0 (28 Oct 2026): read IMA-ADPCM WAV sounds.
    Scratch projects can carry a WAV compressed with IMA ADPCM - the usual way a long music track fits in a project.
@@ -7712,10 +7717,11 @@ nodes.push(el);cur=b.next;}return nodes;};
     stabilize();
     [80,200,500,900,1400].forEach(ms=>setTimeout(stabilize,ms));
     const stopAt=2200;
+    let owed=0; // 26 Dec 2026 (owner: slow computers get stuck on Loading): once for a group of changes, not once for each change
     const obs=new MutationObserver(()=>{
       // Only enforce the stage contract during startup; normal editor mutations continue afterward.
-      protectStageDock();
-      lockStageLayers();
+      if(owed)return;
+      owed=setTimeout(()=>{owed=0;protectStageDock();lockStageLayers();},60);
     });
     obs.observe(document.body,{subtree:true,childList:true});
     setTimeout(()=>obs.disconnect(),stopAt);
@@ -8717,7 +8723,10 @@ nodes.push(el);cur=b.next;}return nodes;};
       h('button', { type: 'button', class: 'gw7-btn', id: 'gwfxUpdate', hidden: '', onclick: () => fxSave(true) }),
       h('button', { type: 'button', class: 'gw7-btn sound', onclick: () => fxSave(false), html: '<i class="fa-solid fa-plus"></i> Save to sprite' }),
       h('button', { type: 'button', class: 'gw7-btn', title: 'Download as a .wav file', onclick: () => { const b = fxBuffer(fxCur()), a = h('a', { href: wavUrl(b), download: ((by('gwfxName')?.value || 'effect').replace(/[\\/:*?"<>|]+/g, '_')) + '.wav' }); document.body.appendChild(a); a.click(); a.remove(); }, html: '<i class="fa-solid fa-download"></i> .wav' })));
-    setTimeout(() => { if (!REAL()) FXS.mode = 'retro'; else if (!FXS.rp) { FXS.rp = REAL().make('zombie'); const nm = by('gwfxName'); if (nm && !FXS.edit) nm.value = 'zombie'; } fxSync(); fxWave(FXS.buf = fxBuffer(fxCur())); }, 0);
+    setTimeout(() => { if (!REAL()) FXS.mode = 'retro'; else if (!FXS.rp) { FXS.rp = REAL().make('zombie'); const nm = by('gwfxName'); if (nm && !FXS.edit) nm.value = 'zombie'; } fxSync();
+      // 26 Dec 2026 (owner: slow computers): the first sound and its picture are made when the Effects page is first seen, not while the app opens
+      const cv = by('gwfxWave'), draw = () => fxWave(FXS.buf = fxBuffer(fxCur())); if (!cv || !window.IntersectionObserver) return draw();
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); if (!FXS.buf) draw(); } }); io.observe(cv); }, 0);
     return wrap;
   }
   window.GW_EFFECT_MAKER = { real: () => REAL(), render: p => (p && p.v === 2 && REAL() ? REAL().render(p) : fxRender(p)), kinds: () => FX_KINDS.map(k => k[0]), make: id => { const k = FX_KINDS.find(x => x[0] === id); return k ? fxClamp(k[3]()) : null; } };
