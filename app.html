@@ -23773,9 +23773,9 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
   const by = id => document.getElementById(id), KEY = 'zw-clip', E = () => window.Engine;
   const toast = m => { try { window.GW?.toast?.(m); } catch {} };
   const on = () => { try { return !!window.GW_ADDONS?.on?.('copypaste'); } catch { return false; } };
-  let last = null, px = -1, py = -1, mem = null;
+  let last = null, px = -1, py = -1, mem = null, home = null, nth = -1; // home + nth: a reporter is drawn again when you click it, so it is found again by its place
   document.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true, capture: true });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest) return; if (e.target.closest('#blockContextMenu,#gw35Menu,.gw4950-menu')) return; last = e.target.closest('#workspaceCanvas .gw7-chip, #workspaceCanvas .scratch-block'); }, true);
+  document.addEventListener('pointerdown', e => { if (!e.target.closest) return; if (e.target.closest('#blockContextMenu,#gw35Menu,.gw4950-menu')) return; last = e.target.closest('#workspaceCanvas .gw7-chip, #workspaceCanvas .scratch-block'); home = last && last.classList.contains('gw7-chip') ? last.closest('.scratch-block') : null; nth = home ? [...home.querySelectorAll('.gw7-chip')].indexOf(last) : -1; }, true);
   const isChip = b => b.classList.contains('gw7-chip') && !b.classList.contains('scratch-block');
   // the block and the blocks under it (like Duplicate); a reporter inside a block is copied alone
   function part(b) {
@@ -23813,7 +23813,7 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
   }
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || mem; } catch { return mem; } };
   const has = () => !!load();
-  const target = () => (last && last.isConnected && last.closest('#workspaceCanvas') ? last : null);
+  const target = () => { if (last && !last.isConnected && home?.isConnected) last = home.querySelectorAll('.gw7-chip')[nth] || home; return last && last.isConnected && last.closest('#workspaceCanvas') ? last : null; };
   function copy(b = target(), quiet) {
     if (!b) { toast('Click a block first, then copy it.'); return false; }
     const pk = take(b); if (!pk) return false; mem = pk; try { localStorage.setItem(KEY, JSON.stringify(pk)); } catch {}
