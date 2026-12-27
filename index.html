@@ -161,6 +161,8 @@ h1,h2,h3,.blk{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.15;m
 .logo{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font:700 21px/1 "Chakra Petch",system-ui,sans-serif}.logo img{width:40px;height:36px}
 .links{display:flex;gap:4px 20px;flex-wrap:wrap;margin-left:auto}.links a{color:var(--muted);text-decoration:none;padding:6px 0;white-space:nowrap}.links a:hover{color:#fff;text-decoration:underline}
 .power{display:flex;gap:7px}
+.vid{position:relative;max-width:1080px;margin-top:22px;border:3px solid #9966ff;border-radius:10px;overflow:hidden;background:#0b0b14}.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#17123a}.vbar button{font:700 16px/1.2 system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #6f5bd6;background:#241c55;color:#fff;cursor:pointer}.vbar button:hover{filter:brightness(1.15)}.vbar #vidSound{background:#4ade80;border-color:#4ade80;color:#052e16}.vbar button[aria-pressed="true"]{border-color:#facc15}
 .btn{display:inline-block;font:700 17px/1.2 system-ui,sans-serif;padding:14px 22px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
 .go{background:var(--wire);color:#052e16;box-shadow:0 5px 0 #1f8a47}.out{background:var(--paper2);color:#fff;box-shadow:0 5px 0 #0e0a28}.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #0e0a28}
 .btns{display:flex;flex-wrap:wrap;gap:14px}.small{font-size:15px;color:var(--muted)}
@@ -260,6 +262,14 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
 <!-- 24 Dec 2026 (owner): the page script starts with its own hat block; the green button in it opens the app -->
 <div class="blk hat ev fv start">when <svg class="flag" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><path d="M6 3c5-2 7 3 13 0v11c-6 3-8-2-13 0z" fill="#16a34a"/></svg> <a class="mk" href="app.html" target="_blank" rel="noopener">make something</a> clicked</div><br>
 <div class="blk ct fv" aria-hidden="true">forever</div>
+
+<!-- 26 Dec 2026 (owner): the video, first thing on the page. Muted by itself; the sound button is the visitor's choice -->
+<section class="sec" id="what" data-w="code"><span class="spine" aria-hidden="true"></span>
+<div class="hd"><div class="stk"><button type="button" class="blk call" data-do="what" title="A My Block. Click it to run it">play the video</button>
+<h2 class="blk lo">what is ZapWarp?</h2></div><div class="blk def" aria-hidden="true">define <span>play the video</span></div></div>
+<div class="vid" id="vid"><video id="vidEl" muted loop playsinline preload="none" poster="site/video/what-is-zapwarp.webp" width="1920" height="1080" aria-label="What is ZapWarp? A video of two and a half minutes"><source src="site/video/what-is-zapwarp.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="site/video/what-is-zapwarp.vtt"></video>
+<div class="vbar"><button type="button" id="vidPlay" aria-pressed="false">Play</button><button type="button" id="vidSound" aria-pressed="false">Turn sound on</button><button type="button" id="vidCc" aria-pressed="false">Captions</button></div></div>
+</section>
 
 <section class="sec" id="songmaker" data-w="music"><span class="spine" aria-hidden="true"></span>
 <div class="hd"><div class="stk"><button type="button" class="blk call" data-do="songmaker" title="A My Block. Click it to run it">surprise me</button>
@@ -513,7 +523,7 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
 
   // 1b. My Blocks (26 Dec 2026, owner): a line from every block to its "define"; a click runs the block
   const NS = 'http://www.w3.org/2000/svg', DO = {
-    songmaker: () => $('.gen')?.click(), anim: () => { const b = $('#anim .at-play'); if (b && !b.classList.contains('on')) b.click(); }, extensions: () => { const L = $$('#extensions .labels button'); if (L.length) { const i = L.findIndex(b => b.getAttribute('aria-pressed') === 'true'); L[(i + 1) % L.length].click(); } },
+    what: () => window.GW_VID?.(), songmaker: () => $('.gen')?.click(), anim: () => { const b = $('#anim .at-play'); if (b && !b.classList.contains('on')) b.click(); }, extensions: () => { const L = $$('#extensions .labels button'); if (L.length) { const i = L.findIndex(b => b.getAttribute('aria-pressed') === 'true'); L[(i + 1) % L.length].click(); } },
     projects: () => $('#openUrl')?.focus({ preventScroll: true }), crew: () => $$('.mate').forEach((m, i) => setTimeout(() => { m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop'); }, i * 160)),
     speed: () => { const r = $('.race'); if (r) { r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); } }, faq: () => { const L = $$('#faq details'), i = L.findIndex(d => d.open); L.forEach(d => { d.open = false; }); if (L.length) L[(i + 1) % L.length].open = true; } };
   const heads = $$('.hd').map(hd => { const v = document.createElementNS(NS, 'svg'); v.setAttribute('class', 'mbw'); v.setAttribute('aria-hidden', 'true'); v.innerHTML = '<path class="g"/><path class="c"/><circle r="4"/><circle class="sp" r="0"/>'; hd.append(v); return { hd, v, a: $('.call', hd), b: $('.def', hd) }; });
@@ -660,5 +670,26 @@ html:not(.pw-code) [data-w=code] .spine:after,html:not(.pw-music) [data-w=music]
 </script>
 <script src="gw-stats.js" defer></script>
 <script src="gw-origin.js" defer></script>
+<script>
+/* 26 Dec 2026 (owner): the video starts muted, by itself, 20 seconds after you arrive or as soon as you point at it, and it loops
+   without an end. Sound is only ever switched on by you. When you scroll away it goes silent but keeps playing. It is downloaded
+   only when it is about to play, and it waits for your click on "save data" or "less motion" devices. */
+(() => {
+  const box = document.getElementById('vid'), v = document.getElementById('vidEl'), P = document.getElementById('vidPlay'), S = document.getElementById('vidSound'), C = document.getElementById('vidCc'); if (!box || !v) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData; let stopped = calm, near = false, ready = false;
+  const paint = () => { P.textContent = v.paused ? 'Play' : 'Pause'; P.setAttribute('aria-pressed', !v.paused); S.textContent = v.muted ? 'Turn sound on' : 'Mute'; S.setAttribute('aria-pressed', !v.muted); };
+  const play = () => { if (v.paused) v.play().catch(() => {}); }, auto = () => { if (!stopped) play(); };
+  const sound = on => { v.muted = !on; if (on) { stopped = false; play(); } paint(); };
+  setTimeout(() => { ready = true; if (near) auto(); }, 20000);
+  box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') auto(); });
+  new IntersectionObserver(es => { near = es.at(-1).intersectionRatio >= .25; if (near) { if (ready) auto(); } else if (!v.muted) sound(false); }, { threshold: [0, .25] }).observe(box);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !v.muted) sound(false); });
+  P.onclick = () => { if (v.paused) { stopped = false; play(); } else { stopped = true; v.pause(); } };
+  S.onclick = () => sound(v.muted); v.onclick = () => sound(v.muted);
+  const tr = () => v.textTracks[0]; C.onclick = () => { const on = tr().mode !== 'showing'; tr().mode = on ? 'showing' : 'hidden'; C.setAttribute('aria-pressed', on); };
+  ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, paint)); paint();
+  window.GW_VID = () => { stopped = false; play(); box.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); };
+})();
+</script>
 </body>
 </html>

@@ -17,7 +17,8 @@ html.zwc-accent body .gwfab-main{background:radial-gradient(circle at 35% 30%,va
   on(k) {
     const c = C[k.pick('red')] || C.red, r = document.documentElement;
     r.style.setProperty('--zwc-ac', c[0]); r.style.setProperty('--zwc-ac2', c[1]);
-    k.undo(() => { r.style.removeProperty('--zwc-ac'); r.style.removeProperty('--zwc-ac2'); });
+    window.GW_WIRE?.ai(c[0]);   // 26 Dec 2026 (owner): G-Spark's electricity follows ZapWarp's own colour
+    k.undo(() => { window.GW_WIRE?.ai(null); r.style.removeProperty('--zwc-ac'); r.style.removeProperty('--zwc-ac2'); });
   }
 });
 })();

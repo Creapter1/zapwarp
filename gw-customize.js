@@ -313,7 +313,7 @@ html.zwc-light .zwc-legend{color:#a36d00}
 .zwc-pv .pv-b.hat{border-radius:9px 9px 4px 4px}
 .zwc-pv .pv-c{margin-bottom:2px}
 .zwc-pv .pv-c .pv-b{margin:0}
-.zwc-pv .pv-mouth{margin-left:0;padding:2px 0 2px 8px;border-left:3px dashed #4ade80}
+.zwc-pv .pv-mouth{margin-left:0;padding:2px 0 2px 8px;border-left:3px dashed var(--gw8-el,#4ade80)}
 .zwc-pv .pv-foot{width:46px;height:6px;border-radius:0 0 4px 4px}
 .zwc-pv.scratch-blocks .pv-b{box-shadow:none;border-radius:3px}
 .zwc-pv.scratch-blocks .pv-b.hat{border-radius:10px 10px 3px 3px}

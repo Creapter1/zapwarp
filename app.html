@@ -246,7 +246,7 @@ window.GW_FONTS = (() => {
             padding: 0 !important;
             background-color: transparent !important;
             box-shadow: none !important;
-            border: none !important;
+            border-style: none !important; border-width: 0 !important; /* 26 Dec 2026: not "border: none", that also blocks the border image */
             margin-bottom: 4px;
             width: auto !important;
         }
@@ -1819,7 +1819,7 @@ body.gw8-user-mode .gw8-dev-only{display:none !important}
 /* the plugs: the prongs go into the header (top) and into the footer / “else” bar (bottom) */
 .scratch-block.block-c-shape > .block-c-body::after{content:"";position:absolute;left:0;top:-4px;bottom:-4px;width:14px;background:var(--gw8-plug-top) no-repeat 0 0/14px 14px,var(--gw8-plug-bottom) no-repeat 0 100%/14px 14px;pointer-events:none;z-index:8}
 body.gw8-running #workspaceCanvas .scratch-block.block-c-shape.gw8-live > .block-c-body::before{background-repeat:no-repeat repeat;animation:gw8Flow .55s linear infinite} /* 8 Nov (owner): electricity flows only into the C-blocks that hold the block running right now */
-body.gw8-running #workspaceCanvas .scratch-block.block-c-shape.gw8-live > .block-c-body::after{filter:drop-shadow(0 0 3px rgba(74,222,128,.9))}
+body.gw8-running #workspaceCanvas .scratch-block.block-c-shape.gw8-live > .block-c-body::after{filter:drop-shadow(0 0 3px var(--gw8-el,#4ade80))}
 @keyframes gw8Flow{from{background-position:0 0}to{background-position:0 24px}}
 /* v15.53.0: the electricity follows G-Warp's own "Calm motion" setting (off by default), not the computer's "reduce animations" (owner: the electricity had stopped) */
 body.gw-calm.gw8-running #workspaceCanvas .scratch-block.block-c-shape > .block-c-body::before{animation:none}
@@ -5110,7 +5110,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.83.1',label:'Beta v15.83.1',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.84.0',label:'Beta v15.84.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -10095,7 +10095,7 @@ window.GW_SONG_HOST = {
     const made = [];
     groups.forEach(blocks => {
       const st = h('div', { class: 'block-stack' }); st.dataset.owner = String(idx); st.style.left = (ws.scrollLeft + 40) + 'px'; st.style.top = top + 'px';
-      blocks.forEach(b => st.appendChild(b)); ws.appendChild(st); made.push(st); top += st.offsetHeight + 30;
+      blocks.forEach(b => st.appendChild(b)); ws.appendChild(st); made.push(st); top += st.offsetHeight + 56;
     });
     try { G8()?.decorate?.(); } catch {}
     rehydrate();
@@ -24161,23 +24161,23 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
 .gw-pl-w .core{stroke-width:2.2;opacity:.34;stroke-dasharray:3 9;animation:gwPLflow .9s linear infinite;transition:opacity .25s,stroke-width .25s}
 .gw-pl-w.hot .glow{opacity:.32}
 .gw-pl-w.hot .core{opacity:1;stroke-width:2.8;stroke-dasharray:16 5;animation-duration:.3s}
-.gw-pl-bc .core,.gw-pl-bc .glow{stroke:#4ade80}
+.gw-pl-bc .core,.gw-pl-bc .glow{stroke:var(--gw8-el,#4ade80)}
 .gw-pl-mb .core{stroke:#a78bfa}.gw-pl-mb .glow{stroke:#8b5cf6}
 .gw-pl-plug{opacity:.5;transition:opacity .25s}.gw-pl-w.hot .gw-pl-plug{opacity:1}
-.gw-pl-bc .gw-pl-plug{fill:#4ade80}.gw-pl-mb .gw-pl-plug{fill:#a78bfa}
-.gw-pl-tag{font:700 10px Inter,system-ui,sans-serif;fill:#4ade80;opacity:.55;paint-order:stroke;stroke:#0b0b14;stroke-width:3px;transition:opacity .25s}
+.gw-pl-bc .gw-pl-plug{fill:var(--gw8-el,#4ade80)}.gw-pl-mb .gw-pl-plug{fill:#a78bfa}
+.gw-pl-tag{font:700 10px Inter,system-ui,sans-serif;fill:var(--gw8-el,#4ade80);opacity:.55;paint-order:stroke;stroke:#0b0b14;stroke-width:3px;transition:opacity .25s}
 .gw-pl-w.hot .gw-pl-tag{opacity:1}
 @keyframes gwPLflow{to{stroke-dashoffset:-12}}
 .gw-pl-pole line,.gw-pl-pole path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .gw-pl-pole .wood{stroke:#8b5cf6;stroke-width:2;opacity:.6}
 .gw-pl-pole .cap{fill:#8b5cf6;opacity:.6}
 .gw-pl-pole .zap{stroke:#eafff1;stroke-width:1.6;opacity:0}
-.gw-pl-pole .ring{fill:none;stroke:#4ade80;stroke-width:2;opacity:0}
-.gw-pl-pole.hot .wood{stroke:#4ade80;opacity:1;filter:drop-shadow(0 0 3px #4ade80)}
-.gw-pl-pole.hot .cap{fill:#4ade80;opacity:1}
-.gw-pl-pole.hot .zap{opacity:1;filter:drop-shadow(0 0 3px #4ade80)}
-.gw-pl-pole.hot .ring{opacity:.85;filter:drop-shadow(0 0 5px #4ade80)}
-.gw-pl-spark{fill:#f0fff4;filter:drop-shadow(0 0 4px #4ade80) drop-shadow(0 0 2px #4ade80)}
+.gw-pl-pole .ring{fill:none;stroke:var(--gw8-el,#4ade80);stroke-width:2;opacity:0}
+.gw-pl-pole.hot .wood{stroke:var(--gw8-el,#4ade80);opacity:1;filter:drop-shadow(0 0 3px var(--gw8-el,#4ade80))}
+.gw-pl-pole.hot .cap{fill:var(--gw8-el,#4ade80);opacity:1}
+.gw-pl-pole.hot .zap{opacity:1;filter:drop-shadow(0 0 3px var(--gw8-el,#4ade80))}
+.gw-pl-pole.hot .ring{opacity:.85;filter:drop-shadow(0 0 5px var(--gw8-el,#4ade80))}
+.gw-pl-spark{fill:#f0fff4;filter:drop-shadow(0 0 4px var(--gw8-el,#4ade80)) drop-shadow(0 0 2px var(--gw8-el,#4ade80))}
 .gw-pl-mb.gw-pl-spark{filter:drop-shadow(0 0 4px #a78bfa) drop-shadow(0 0 2px #8b5cf6)}
 body.gw-calm .gw-pl-w .core{animation:none}
 `;
@@ -25922,10 +25922,10 @@ body.gw-calm .gw-pl-w .core{animation:none}
   function setCalm(on) { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch {} document.body.classList.toggle('gw-calm', on); paint(); }
   const css = document.createElement('style');
   css.textContent = `.gw1553-layer{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}
-    .gw1553-dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#4ade80 45%,rgba(74,222,128,0) 72%);
-    box-shadow:0 0 8px 3px rgba(74,222,128,.75);pointer-events:none;z-index:30;transition:left .12s linear,top .12s linear,opacity .2s;opacity:0}
+    .gw1553-dot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,var(--gw8-el,#4ade80) 45%,transparent 72%);
+    box-shadow:0 0 8px 3px color-mix(in srgb,var(--gw8-el,#4ade80) 75%,transparent);pointer-events:none;z-index:30;transition:left .12s linear,top .12s linear,opacity .2s;opacity:0}
     .gw1553-dot.on{opacity:1;animation:gw1553pulse .5s ease-in-out infinite alternate}
-    @keyframes gw1553pulse{to{box-shadow:0 0 14px 6px rgba(74,222,128,.95);transform:scale(1.25)}}
+    @keyframes gw1553pulse{to{box-shadow:0 0 14px 6px var(--gw8-el,#4ade80);transform:scale(1.25)}}
     body.gw-calm .gw1553-dot.on{animation:none}`;
   document.head.appendChild(css);
   /* ---- the running-block dots ---- */
@@ -26039,14 +26039,15 @@ body.gw-calm .gwsb-pop, body.gw-calm #gwSparkBar.open { animation: none; }
   function build(rec, q) {
     const made = A().addRecipe(rec.id);
     if (!made || !made.length) { out('I couldn’t build “' + esc(rec.title) + '” here: a block it needs is missing.', 'warn'); return; }
-    lastMade = made; pop(made);
+    lastMade = made; if (!window.GW_SPARK_FLY?.(made)) pop(made);
     const spr = window.Engine?.sprites?.[window.Engine.activeSpriteIndex]?.name || 'your sprite';
-    out('<i class="fa-solid fa-circle-check" aria-hidden="true"></i> <b><i class="fa-solid ' + window.GW_EMOJI_FA(rec.emoji) + '" aria-hidden="true"></i> ' + esc(rec.title) + '</b> added to ' + esc(spr) + '. Press the green flag to try it. <span style="color:#c4b5fd">(Purple electricity = made with G-Spark\'s help.)</span> ' +
+    out('<i class="fa-solid fa-circle-check" aria-hidden="true"></i> <b><i class="fa-solid ' + window.GW_EMOJI_FA(rec.emoji) + '" aria-hidden="true"></i> ' + esc(rec.title) + '</b> added to ' + esc(spr) + '. Press the green flag to try it. <span style="color:var(--gwai-el,#a855f7)">Electricity in this colour = made with G-Spark\'s help.</span> ' +
       '<button type="button" data-act="undo">Undo</button>', 'ok');
   }
   function ask(q) {
     const api = A(); if (!api?.match) { out('The helper is still loading - try again in a second.', 'warn'); return; }
     if (!q) return;
+    if (window.GW_SPARK_REVIEW?.wants(q)) { window.GW_SPARK_REVIEW.show(by('gwSparkOut')); return; } // 26 Dec 2026: a real review, no hints
     const list = api.match(q), best = list[0];
     if (!best) {
       const ideas = (api.recipes || []).slice(0, 4);
@@ -26105,12 +26106,29 @@ body.gw-calm .gwsb-pop, body.gw-calm #gwSparkBar.open { animation: none; }
 })();
 </script>
 <style id="gw-v1556-ai-purple-css">
-/* blocks made by G-Spark AI: PURPLE electricity (the user's own blocks keep the green) */
+/* blocks made by G-Spark AI: PURPLE electricity (the user's own blocks keep their own colour, green unless they pick another) */
 #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .block-c-body::before { background-image: var(--gwai-wire, var(--gw8-wire)); }
 #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .block-c-body::after { background-image: var(--gwai-plug-top, var(--gw8-plug-top)), var(--gwai-plug-bottom, var(--gw8-plug-bottom)); }
-body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .block-c-body::after { filter: drop-shadow(0 0 3px rgba(168, 85, 247, .95)); }
-/* blocks without a wire get a thin purple spark line on the left, so every helped block can be seen */
-#workspaceCanvas .scratch-block[data-gw-ai]:not(.block-c-shape) { box-shadow: inset 3px 0 0 #a855f7, -2px 0 6px -2px #a855f7aa; }
+body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .block-c-body::after { filter: drop-shadow(0 0 3px var(--gwai-el, #a855f7)); }
+/* blocks without a wire get a thin spark line on the left, so every helped block can be seen */
+#workspaceCanvas .scratch-block[data-gw-ai]:not(.block-c-shape) { box-shadow: inset 3px 0 0 var(--gwai-el, #a855f7), -2px 0 6px -2px var(--gwai-el, #a855f7); }
+/* 26 Dec 2026 (owner: "right next to the blocks designed by the AI, that section alone is purple; the part you coded is green"):
+   when one mouth holds blocks of both, the one long wire is hidden and every block draws the piece of wire next to it, in the
+   colour of whoever made that block. It is a border image outside the block's left edge, so nothing in the project changes and
+   it follows dragging, undo and zoom by itself. */
+#workspaceCanvas .scratch-block { --gw-seg: var(--gw8-wire); --gw-seg1: var(--gw8-wire1); --gw-seg2: var(--gw8-wire2); --gw-seg3: var(--gw8-wire3); }
+#workspaceCanvas .scratch-block[data-gw-ai] { --gw-seg: var(--gwai-wire); --gw-seg1: var(--gwai-wire1); --gw-seg2: var(--gwai-wire2); --gw-seg3: var(--gwai-wire3); }
+body:is(:not(.gw32-cblocks), .gw8-running) #workspaceCanvas .scratch-block.block-c-shape:not([data-gw-ai], [data-type="define_custom"]) > .block-c-body:has(> .scratch-block[data-gw-ai])::before,
+body:is(:not(.gw32-cblocks), .gw8-running) #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai]:not([data-type="define_custom"]) > .block-c-body:has(> .scratch-block:not([data-gw-ai]))::before { background-image: none; }
+body:is(:not(.gw32-cblocks), .gw8-running) #workspaceCanvas .scratch-block.block-c-shape:not([data-gw-ai], [data-type="define_custom"]) > .block-c-body:has(> .scratch-block[data-gw-ai]) > .scratch-block,
+body:is(:not(.gw32-cblocks), .gw8-running) #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai]:not([data-type="define_custom"]) > .block-c-body:has(> .scratch-block:not([data-gw-ai])) > .scratch-block {
+  border-image: var(--gw-seg) 0 0 0 14 / var(--gw-seg-t) 0 var(--gw-seg-b) 14px / 0 0 0 var(--gw8-arm, 18px) round; }
+#workspaceCanvas .block-c-body > .scratch-block { --gw-seg-t: 0px; --gw-seg-b: 0px; }
+#workspaceCanvas .block-c-body > .scratch-block:first-child { --gw-seg-t: 9px; }
+#workspaceCanvas .block-c-body > .scratch-block:last-child { --gw-seg-b: 9px; }
+body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8-live:not([data-gw-ai], [data-type="define_custom"]) > .block-c-body:has(> .scratch-block[data-gw-ai]) > .scratch-block,
+body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8-live[data-gw-ai]:not([data-type="define_custom"]) > .block-c-body:has(> .scratch-block:not([data-gw-ai])) > .scratch-block { animation: gwSegFlow .55s step-end infinite; }
+@keyframes gwSegFlow { 0% { border-image-source: var(--gw-seg); } 25% { border-image-source: var(--gw-seg1); } 50% { border-image-source: var(--gw-seg2); } 75% { border-image-source: var(--gw-seg3); } }
 </style>
 <script id="gw-v1556-ai-purple">
 /* G-Warp Beta v15.56.0. Owner, 2026-10-26: "anything created by G-Spark AI will always be purple electricity. Anything
@@ -26123,14 +26141,33 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
    one with the greens swapped for G-Warp violets. */
 (() => {
   'use strict';
-  const SWAP = { '052e16': '2e1065', '16a34a': '7e22ce', '22c55e': '9333ea', '4ade80': 'a855f7', 'bbf7d0': 'e9d5ff', 'f0fdf4': 'faf5ff' };
+  /* 26 Dec 2026 (owner: "the electricity can be changed colour"): every wire picture is painted here from the green original.
+     GW_WIRE.own('#hex')  your electricity (null = green)     GW_WIRE.ai('#hex')  G-Spark's electricity, which follows the accent
+     colour of ZapWarp (null = purple). When both would look alike, G-Spark goes back to purple, so you can always tell them apart. */
+  const PURPLE = { '052e16': '2e1065', '16a34a': '7e22ce', '22c55e': '9333ea', '4ade80': 'a855f7', 'bbf7d0': 'e9d5ff', 'f0fdf4': 'faf5ff' };
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), hex = c => c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const mix = (h, to, t) => hex(rgb(h).map(v => v + (to - v) * t));
+  const shades = h => ({ '052e16': mix(h, 0, .78), '16a34a': mix(h, 0, .3), '22c55e': mix(h, 0, .12), '4ade80': mix(h, 0, 0), 'bbf7d0': mix(h, 255, .65), 'f0fdf4': mix(h, 255, .92), 'c9f7d8': mix(h, 255, .7), 'eafff1': mix(h, 255, .9) });
+  const hue = h => { const [r, g, b] = rgb(h).map(v => v / 255), M = Math.max(r, g, b), d = M - Math.min(r, g, b); return d < .12 ? -1 : (60 * (M === r ? (g - b) / d : M === g ? 2 + (b - r) / d : 4 + (r - g) / d) + 360) % 360; };
+  const alike = (a, b) => { const x = hue(a), y = hue(b); if (x < 0 || y < 0) return x < 0 && y < 0; const d = Math.abs(x - y); return Math.min(d, 360 - d) < 28; };
+  const swap = (v, map) => map ? v.replace(/%23([0-9a-fA-F]{6})/g, (m, k) => '%23' + (map[k.toLowerCase()] || k)) : v;
+  const shift = (v, n) => v.replace(/(%3Csvg[^]*?%3E)([^]*)(%3C\/svg%3E)/, (m, a, inner, z) => a + [n, n - 24].map(y => "%3Cg transform='translate(0," + y + ")'%3E" + inner + '%3C/g%3E').join('') + z); // the same wire a bit further on: the 4 pictures of the flow
+  let green = null, own = null, ai = null;
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
   function paint() {
-    const cs = getComputedStyle(document.documentElement), root = document.documentElement.style;
-    [['--gw8-wire', '--gwai-wire'], ['--gw8-plug-top', '--gwai-plug-top'], ['--gw8-plug-bottom', '--gwai-plug-bottom']].forEach(([from, to]) => {
-      const v = cs.getPropertyValue(from).trim(); if (!v) return;
-      root.setProperty(to, v.replace(/%23([0-9a-fA-F]{6})/g, (m, hex) => '%23' + (SWAP[hex.toLowerCase()] || hex)));
-    });
+    const el = document.documentElement, root = el.style;
+    if (!green) { const cs = getComputedStyle(el), get = k => cs.getPropertyValue(k).trim(); green = { wire: get('--gw8-wire'), 'plug-top': get('--gw8-plug-top'), 'plug-bottom': get('--gw8-plug-bottom'), tower: get('--gw-tower') }; }
+    if (!green.wire) { green = null; return; }
+    const mine = own ? shades(own) : null, mineEl = own || '#4ade80', its = ai && !alike(ai, mineEl) ? ai : null, robot = its ? shades(its) : PURPLE;
+    for (const [who, map] of [['--gw8-', mine], ['--gwai-', robot]]) {
+      const w = swap(green.wire, map);
+      for (const k of ['wire', 'plug-top', 'plug-bottom']) root.setProperty(who + k, swap(green[k], map));
+      [1, 2, 3].forEach(i => root.setProperty(who + 'wire' + i, shift(w, i * 6)));
+    }
+    if (green.tower) { if (mine) root.setProperty('--gw-tower', swap(green.tower, mine)); else root.removeProperty('--gw-tower'); }
+    root.setProperty('--gw8-el', mineEl); root.setProperty('--gwai-el', its || '#a855f7');
   }
+  window.GW_WIRE = { own(h) { own = isHex(h) ? h : null; paint(); }, ai(h) { ai = isHex(h) ? h : null; paint(); }, now: () => ({ own: own || '#4ade80', ai: document.documentElement.style.getPropertyValue('--gwai-el') }) };
   function mark(stacks) {
     let n = 0; (stacks || []).forEach(st => st && st.querySelectorAll && st.querySelectorAll('.scratch-block').forEach(b => { b.dataset.gwAi = '1'; n++; }));
     try { window.GW8?.scheduleHistory?.('G-Spark AI blocks'); } catch (e) {}
@@ -26148,6 +26185,7 @@ body.gw8-running #workspaceCanvas .scratch-block.block-c-shape[data-gw-ai] > .bl
 </script>
 <script id="gw-v1558-visits" src="gw-stats.js" defer></script><!-- v15.58.0: visit + online-now counter, only on the real site, numbers only (owner 2026-10-26) -->
 <!-- gw-extra-slot -->
+<script src="gw-spark-review.js?v=15840" defer></script><!-- 26 Dec 2026: "review my project" -->
 <script src="gspark-draw.js"></script>
 <script src="gw-perf.js?v=15820" onerror="this.remove()"></script><!-- all speed / performance work goes in this file (owner, 3 Nov) -->
 <script src="lan-live.js"></script><!-- 9 Nov (owner): LAN Live - everyone edits the same project at the same time, plus a temporary chat --><script src="lan-share.js?v=15771"></script>
