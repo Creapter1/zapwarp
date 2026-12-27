@@ -2195,7 +2195,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     ['#gwArrUndo', 'Undo and Redo, if you change your mind.', '.gwarr-grp'],
     ['#gwArrSave', 'Save song to sprite puts the song in your sprite\'s sounds.'],
     ['#gwArrDownload', 'Download saves the song as a WAV file.'],
-    ['#gwArrHelpBtn', 'Click the ? any time for help, or double-click it to see me again. Have fun!']
+    ['#gwArrHelpBtn', 'Click the ? any time for help. Show me around in there brings me back. Have fun!']
   ];
   const T = { on: false, i: 0, arm: null, hand: null, ring: null, bubble: null, timer: 0, raf: 0, seg: null };
   const calm = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.body.classList.contains('gw-calm');
@@ -2262,7 +2262,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
   function moved() { const [sel, , big] = STEPS[T.i], hit = find(sel); if (!sel) return; const r = hit && seenPart((big && hit.closest(big)) || hit), k = r ? [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join() : ''; if (k !== T.key) draw(); }
   function draw() { // the current step, also after a resize or scroll
     const [sel, text, big] = STEPS[T.i], hit = find(sel), el = (big && hit?.closest(big)) || hit, b = bubble(), last = T.i === STEPS.length - 1;
-    b.querySelector('[data-t]').textContent = text; b.querySelector('[data-n]').textContent = (T.i + 1) + ' / ' + STEPS.length;
+    b.querySelector('[data-t]').textContent = text; b.querySelector('[data-n]').textContent = T.i ? T.i + ' / ' + (STEPS.length - 1) : '';
     const hi = T.i === 0 && T.hello; b.querySelector('[data-b]').disabled = T.i === 0 && !hi; b.querySelector('[data-b]').textContent = hi ? 'No thanks' : 'Back'; b.querySelector('[data-f]').textContent = hi ? 'Show me' : last ? 'Done' : 'Next';
     const r = el ? seenPart(el) : null; ring(r); T.key = r ? [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join() : '';
     if (!r || sel === '#gwGrapher') hideArm(); else pointTo(r);

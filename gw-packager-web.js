@@ -82,7 +82,7 @@
     const S = await player(); say(55, 'Putting your project in…'); await tick();
     const ld = o.loading || {}, st = o.stage || {}, loading = { kind: ['image', 'text'].includes(ld.kind) ? ld.kind : 'tower', text: String(ld.text || '').slice(0, 200), bg: /^#[0-9a-f]{6}$/i.test(ld.bg || '') ? ld.bg : '#05070f' };
     if (loading.kind === 'image') { const m = { '.png': 'image/png', '.gif': 'image/gif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.bmp': 'image/bmp' }[String(ld.ext || '').toLowerCase()]; if (ld.bytes && m) loading.src = await b64(ld.bytes, m); else loading.kind = 'tower'; }
-    const title = String(o.name || 'My ZapWarp Game').slice(0, 60), icon = o.iconPng ? await b64(await get(o.iconPng, 'bytes'), 'image/png') : '';
+    const title = String(o.name || 'My ZapWarp Game').slice(0, 60), icon = o.iconPng ? await b64(await get(o.iconPng, 'bytes'), 'image/png') : await b64(await get('site/mascots/G-Spark.svg', 'bytes'), 'image/svg+xml');
     const info = { title, file: 'project' + (o.ext === '.gb3' ? '.gb3' : '.sb3'), icon, fullscreen: !!st.fullscreen, fullButton: st.fullButton !== false, test: !!test, options: { ...o.options, warpTimer: o.options.warpTimer !== false }, loading };
     const project = await b64(o.project), tune = o.music ? await sounds() : null, licence = (id, t) => `<script id="${id}" type="text/plain">${t.replace(/<\/script/gi, '<\\/script')}</script>\n`; say(80, 'Putting your project in…'); await tick();
     let after = S.after.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>` + (icon ? `<link rel="icon" href="${icon}">` : ''));

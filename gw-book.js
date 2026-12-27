@@ -22,7 +22,7 @@
   const escT = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const VOID = { input: 1, br: 1, img: 1, hr: 1 };
   // page details that are only "how it looks right now", never part of the project
-  const LIVE_CLASS = new Set(['gw8-live', 'gw8-running-block', 'gw-dragging', 'ghost-delete', 'gw10-find-hit', 'gw8-bp-hit', 'gw-remote-drag', 'gw-remote-locked', 'gw8-other-sprite', 'gw-glow', 'has-expr', 'gwsb-pop', 'zwcFlyWait', 'zwcFlyHid', 'zwcFlyLand', 'gwOlWait', 'gwOlHidden', 'gwOlLand']);
+  const LIVE_CLASS = new Set(['gw8-live', 'gw-tw-run', 'gw8-running-block', 'gw-dragging', 'ghost-delete', 'gw10-find-hit', 'gw8-bp-hit', 'gw-remote-drag', 'gw-remote-locked', 'gw8-other-sprite', 'gw-glow', 'has-expr', 'gwsb-pop', 'zwcFlyWait', 'zwcFlyHid', 'zwcFlyLand', 'gwOlWait', 'gwOlHidden', 'gwOlLand']);
   const LIVE_ATTR = new Set(['data-gw9-opts', 'data-gw-thin', 'data-dragging', 'data-expr', 'data-reporter', 'value', 'data-gwz']);
   const DERIVED = el => el.classList.contains('gw-expr-chip'); // the picture of what sits in a slot: always drawn again from the slot's data note
   const ids = new WeakMap(); let nextId = 1;
