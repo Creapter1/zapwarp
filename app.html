@@ -5110,7 +5110,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.85.0',label:'Beta v15.85.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.86.0',label:'Beta v15.86.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -9598,7 +9598,7 @@ window.GW_SONG_HOST = {
 };
 </script>
 <script src="gw-song-library.js?v=15774"></script>
-<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=158300"></script>
+<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=158600"></script>
 <script id="gw-v1571-blocks">
 (() => {
   'use strict';
@@ -21694,7 +21694,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
       ids: ['gw10OpenWeb', 'gw10Restore'] },
     { key: 'tools', label: 'Tools', icon: 'fa-toolbox', ids: ['extra-menu-lan-targets', 'extra-tools-clear'] },
     { key: 'settings', label: 'Settings', icon: 'fa-gear', ids: ['gw9AdvancedBtn', 'gw10AddonsBtn', 'gw8WarpGuardToggle', 'gw8DevToggle'] },
-    { key: 'help', label: 'Help & info', icon: 'fa-circle-question', ids: ['gwUxTour-basics', 'gwUxTour-code', 'gwUxTour-music', 'gw8AboutBtn', 'gw8AgreementBtn', 'gw8UpdateBtn'] }, // 10 Dec (ux): tutorials first
+    { key: 'help', label: 'Help & info', icon: 'fa-circle-question', ids: ['gwUxTour-welcome', 'gwUxTour-costumes', 'gwUxTour-song', 'gwUxTour-spark', 'gwUxTour-basics', 'gwUxTour-code', 'gwUxTour-music', 'gw8AboutBtn', 'gw8AgreementBtn', 'gw8UpdateBtn'] }, // 10 Dec (ux): tutorials first
     { key: 'dev', label: 'Developer', icon: 'fa-code', devOnly: true, ids: ['extra-menu-dev-targets'] }
   ];
   // Repeats: hidden from the menu, still in the page. dupOf = the item that does the same job.
@@ -26193,6 +26193,7 @@ body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8
 </script>
 <script id="gw-v1558-visits" src="gw-stats.js" defer></script><!-- v15.58.0: visit + online-now counter, only on the real site, numbers only (owner 2026-10-26) -->
 <!-- gw-extra-slot -->
+<script src="gw-tours.js?v=15860" defer></script><!-- 27 Dec 2026: the mascots show you around -->
 <script src="gw-spark-review.js?v=15840" defer></script><!-- 26 Dec 2026: "review my project" -->
 <script src="gspark-draw.js"></script>
 <script src="gw-perf.js?v=15820" onerror="this.remove()"></script><!-- all speed / performance work goes in this file (owner, 3 Nov) -->
@@ -27414,7 +27415,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
    opens, closes or changes size. Opening the Sounds tab never covers the project: the studio starts inside the tab, and takes the full window
    when you press "Full window" or pick Advanced (it needs the room); "Back to project" goes back.
    The project keeps the music: toProject / fromProject are called by the project save and open code. */
-(()=>{const by=id=>document.getElementById(id),KEY='gw-spark-mode',KKEY='gw-spark-kind',V='158300';
+(()=>{const by=id=>document.getElementById(id),KEY='gw-spark-mode',KKEY='gw-spark-kind',V='158600';
  const KINDS=[['easy','Easy studio','Tracks, piano roll, mixer and the 4 levels'],['hands','Hands-on studio','Everything: song timeline, patterns, effects, automation and your own sounds']];
  let mode='simple',kind='easy',big=null,shown=false,ready=null,wait,ro=null;
  try{mode=localStorage.getItem(KEY)==='advanced'?'advanced':'simple';kind=localStorage.getItem(KKEY)==='hands'?'hands':'easy';}catch(e){}

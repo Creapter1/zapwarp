@@ -53,7 +53,7 @@
     + '#gwspHelpPop .tabs button{border:0;border-radius:7px;padding:5px 12px;background:transparent;color:#cfcfe6;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}'
     + '#gwspHelpPop .tabs button[aria-selected="true"]{background:#dc2c3e;color:#fff}'
     + '#gwspHelpPop .x{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid #3b3b60;background:#15152a;color:#cfcfe6;cursor:pointer}#gwspHelpPop .x:hover{border-color:#ef4444;color:#fff}'
-    + '#gwspHelpPop .hints{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border-radius:9px;background:#1a1a2e;color:#cfcfe6;font-weight:700;cursor:pointer}'
+    + '#gwspHelpPop .tour{padding:6px 12px;border-radius:8px;border:1px solid #ef4444;background:#1f1b33;color:#fff;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer}#gwspHelpPop .hints{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 10px;border-radius:9px;background:#1a1a2e;color:#cfcfe6;font-weight:700;cursor:pointer}'
     + '#gwspHelpPop .hints input{accent-color:#ef4444;width:16px;height:16px;margin:0}'
     + '#gwspHelpPop .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}#gwspHelpPop .grid[hidden]{display:none}'
     + '#gwspHelpPop section{padding:9px 11px;border:1px solid #2a2a48;border-radius:10px;background:#16162a}#gwspHelpPop section.wide{grid-column:1/-1}'
@@ -132,11 +132,12 @@
     p = document.createElement('div'); p.id = 'gwspHelpPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Spark Studio help'); p.tabIndex = -1; p.hidden = true;
     p.innerHTML = '<div class="t"><b>Spark Studio help</b><div class="tabs" role="tablist" aria-label="Help for">'
       + MODES.map(function (m) { return '<button type="button" role="tab" data-h="' + m[0] + '" aria-controls="gwspHelp_' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>'
+      + (window.GW_TOURS ? '<button type="button" class="tour" data-gw-tour="spark">Show me around</button>' : '')
       + '<button type="button" class="x" aria-label="Close help" title="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
       + '<label class="hints"><input type="checkbox"> Explain each button when I point at it (in the bar at the top)</label>'
       + MODES.map(function (m) { return '<div class="grid" id="gwspHelp_' + m[0] + '" data-for="' + m[0] + '" role="tabpanel" aria-label="' + m[1] + '">' + sec(HELPDOC[m[0]]) + '</div>'; }).join('');
     document.body.appendChild(p);
-    p.addEventListener('click', function (e) { var t = e.target.closest('[data-h]'); if (t) helpTab(t.getAttribute('data-h')); if (e.target.closest('.x')) helpShow(false, true); });
+    p.addEventListener('click', function (e) { var t = e.target.closest('[data-h]'); if (t) helpTab(t.getAttribute('data-h')); if (e.target.closest('.x,.tour')) helpShow(false, true); });
     p.addEventListener('keydown', function (e) {
       e.stopPropagation(); /* the studio's keys (Space = play...) wait while the help is open */
       if (e.key === 'Escape') helpShow(false, true);

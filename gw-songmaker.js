@@ -1978,7 +1978,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
       li(h('span', { class: 'gwarr-qa-mark' }, h('i', { class: 'fa-solid fa-plus', 'aria-hidden': 'true' })), 'Twist', 'a new tune'));
     if (!helpShow.on) { helpShow.on = 1; document.addEventListener('pointerdown', e => { const p = by('gwArrHelp'); if (p && !p.hidden && !e.target.closest?.('#gwArrHelp,#gwArrHelpBtn')) helpShow(false); }, true); }
     return h('div', { class: 'gwarr-helppop', id: 'gwArrHelp', role: 'dialog', 'aria-label': 'Song maker help', tabindex: '-1', hidden: '', onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); helpShow(false, true); } } },
-      h('div', { class: 'gwarr-helptop' }, h('b', { text: 'Song maker help' }), h('button', { type: 'button', class: 'gw7-btn gwarr-helpx', 'aria-label': 'Close help', title: 'Close', html: '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', onclick: () => helpShow(false, true) })),
+      h('div', { class: 'gwarr-helptop' }, h('b', { text: 'Song maker help' }), h('button', { type: 'button', class: 'gw7-btn', style: 'margin-left:auto', text: 'Show me around', onclick: () => window.GW_SONG_TOUR?.start() }), h('button', { type: 'button', class: 'gw7-btn gwarr-helpx', 'aria-label': 'Close help', title: 'Close', html: '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', onclick: () => helpShow(false, true) })),
       h('div', { class: 'gwarr-helpgrid' },
         q('How do I start?', '', h('p', { text: 'Pick a genre, mood and theme: the sounds change at once. Then press Generate for a new song. Or click the DJ for a surprise song: a random melody, backing, bass and drums. Double-click the ? and the DJ shows you around.' })),
         q('What can I make?', '', h('p', { text: `${GENRES.length} genres, ${MOODS.length} moods and ${THEMES.length} themes. Combine up to ${MAX_TAGS} of each with "+". The Melody box has ${MEL_LIB.filter(shown).length} ready melodies, sorted by mood and style.` })),
@@ -2169,28 +2169,30 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
 /* 14 Dec 2026 (owner): a tour of the Song maker. Double-click the ? and the DJ stands up, says hi and sits back down. Then his pointing
    hand reaches out to each control while a speech bubble explains it, with Back, Next and an X to stop. Esc stops it, and the arrow
    keys go back and forward while the bubble has focus. A control that is not on the screen is skipped. Without the DJ (the Song maker
-   in its own window) the bubble and the yellow ring show the way. */
+   in its own window) the bubble and the yellow ring show the way.
+   27 Dec 2026 (owner: "some highlighted squares are out of their correct spot"): the ring goes around the whole control with its name
+   (the third item of a step = that bigger part), it follows when things move, and a part you must scroll to is scrolled into view. */
 (() => {
   const by = id => document.getElementById(id);
   const STEPS = [
-    ['', 'Hi! I\'m Grapher, the Song maker DJ. Let me show you around.'],
-    ['#gwArrGenre', 'Genre: the style of the music, like rock, trap or lo-fi.'],
-    ['#gwArrMood', 'Mood: how the song feels, like happy, chill or dark.'],
-    ['#gwArrTheme', 'Theme: how the song rises and falls, like gaming or cinematic.'],
+    ['', 'Hi! I\'m Grapher, the DJ. Here you make a whole song without playing a note: pick a style, press Generate, then change what you like. Let me show you around.'],
+    ['#gwArrGenre', 'Genre: the style of the music, like rock, trap or lo-fi.', '.gwarr-field'],
+    ['#gwArrMood', 'Mood: how the song feels, like happy, chill or dark.', '.gwarr-field'],
+    ['#gwArrTheme', 'Theme: how the song rises and falls, like gaming or cinematic.', '.gwarr-field'],
     ['#gwArrGenerate', 'Generate makes a brand-new song with these settings.'],
     ['#gwGrapher', 'Or click me for a surprise song: a random melody, backing, bass and drums.'],
     ['#gwArrPlay', 'Play starts the song from the beginning.'],
     ['#gwArrStop', 'Stop ends it.'],
-    ['#gwArrLib', 'Melody: start from a ready-made melody. They are sorted by mood and style.'],
-    ['#gwArrBpm', 'Speed: make the song slower or faster.'],
-    ['#gwArrRoot', 'Key: the notes the song uses. Minor sounds darker, major sounds brighter.'],
-    ['#gwArrSpace', 'Space: normal stereo, or 3D and 8D sound that moves around your head. Try it with headphones.'],
-    ['#gwArrVol', 'Volume: how loud the whole song is. The arrow next to it gives each part its own volume.'],
+    ['#gwArrLib', 'Melody: start from a ready-made melody. They are sorted by mood and style.', '.gwarr-field'],
+    ['#gwArrBpm', 'Speed: make the song slower or faster.', '.gwarr-field'],
+    ['#gwArrRoot', 'Key: the notes the song uses. Minor sounds darker, major sounds brighter.', '.gwarr-field'],
+    ['#gwArrSpace', 'Space: normal stereo, or 3D and 8D sound that moves around your head. Try it with headphones.', '.gwarr-field'],
+    ['#gwArrVol', 'Volume: how loud the whole song is. The arrow next to it gives each part its own volume.', '.gwarr-field'],
     ['#gwArrGrid [data-cell]', 'Each square is one part of an instrument row. Click it again and again: light, medium, hard, extreme, then off.'],
     ['#gwArrGrid [data-energy]', 'Click an energy icon and that whole part gets one step wilder.'],
     ['#gwArrGrid .gwarr-layerbtn', 'Click an instrument to change it. Stack up to 3, hear each one, or open it in Spark Studio.'],
-    ['#gwArrAddPart', 'Add a phrase to make the song longer. The buttons next to it copy or remove the parts you picked.'],
-    ['#gwArrUndo', 'Undo and Redo, if you change your mind.'],
+    ['#gwArrAddPart', 'Add a phrase to make the song longer. The buttons next to it copy or remove the parts you picked.', '.gwarr-grp'],
+    ['#gwArrUndo', 'Undo and Redo, if you change your mind.', '.gwarr-grp'],
     ['#gwArrSave', 'Save song to sprite puts the song in your sprite\'s sounds.'],
     ['#gwArrDownload', 'Download saves the song as a WAV file.'],
     ['#gwArrHelpBtn', 'Click the ? any time for help, or double-click it to see me again. Have fun!']
@@ -2235,7 +2237,7 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     b.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><b style="color:#fca5a5;font-size:12.5px">Grapher</b><span data-n style="color:#a1a1aa;font-size:12px"></span>'
       + '<button type="button" data-x aria-label="Stop the tour" title="Stop the tour" style="margin-left:auto;width:26px;height:26px;border-radius:8px;border:1px solid #3f3f46;background:#1f1b33;color:#e4e4e7;cursor:pointer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>'
       + '<p data-t aria-live="polite" style="margin:0 0 10px"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="gw7-btn" data-b>Back</button><button type="button" class="gw7-btn" data-f>Next</button></div>';
-    b.querySelector('[data-x]').onclick = () => end(); b.querySelector('[data-b]').onclick = () => show(T.i - 1, -1); b.querySelector('[data-f]').onclick = () => show(T.i + 1, 1);
+    b.querySelector('[data-x]').onclick = () => end(); b.querySelector('[data-b]').onclick = () => T.i ? show(T.i - 1, -1) : end(); b.querySelector('[data-f]').onclick = () => show(T.i + 1, 1);
     document.body.appendChild(b); return b;
   }
   const crosses = (x, y, w, h, a, e) => { // does the arm (a line from a to e) pass through the box? (Liang-Barsky)
@@ -2253,11 +2255,16 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     const arm = ([x, y]) => !!T.seg && crosses(x - 4, y - 4, bw + 8, bh + 8, T.seg.a, T.seg.e), all = c.map(fit);
     const p = all.find(q => !hit(q) && !arm(q)) || all.find(q => !hit(q)) || all[all.length - 2]; b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px';
   }
+  function seenPart(el) { // the part you can see: never a ring outside a scrolling list
+    const q = el.getBoundingClientRect(); let l = q.left, t = q.top, r = q.right, d = q.bottom;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowX === 'visible' && s.overflowY === 'visible') continue; const c = p.getBoundingClientRect(); l = Math.max(l, c.left); t = Math.max(t, c.top); r = Math.min(r, c.right); d = Math.min(d, c.bottom); }
+    return r - l > 2 && d - t > 2 ? { left: l, top: t, right: r, bottom: d, width: r - l, height: d - t } : null; }
+  function moved() { const [sel, , big] = STEPS[T.i], hit = find(sel); if (!sel) return; const r = hit && seenPart((big && hit.closest(big)) || hit), k = r ? [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join() : ''; if (k !== T.key) draw(); }
   function draw() { // the current step, also after a resize or scroll
-    const [sel, text] = STEPS[T.i], el = find(sel), b = bubble(), last = T.i === STEPS.length - 1;
+    const [sel, text, big] = STEPS[T.i], hit = find(sel), el = (big && hit?.closest(big)) || hit, b = bubble(), last = T.i === STEPS.length - 1;
     b.querySelector('[data-t]').textContent = text; b.querySelector('[data-n]').textContent = (T.i + 1) + ' / ' + STEPS.length;
-    b.querySelector('[data-b]').disabled = T.i === 0; b.querySelector('[data-f]').textContent = last ? 'Done' : 'Next';
-    const r = el ? el.getBoundingClientRect() : null; ring(r);
+    const hi = T.i === 0 && T.hello; b.querySelector('[data-b]').disabled = T.i === 0 && !hi; b.querySelector('[data-b]').textContent = hi ? 'No thanks' : 'Back'; b.querySelector('[data-f]').textContent = hi ? 'Show me' : last ? 'Done' : 'Next';
+    const r = el ? seenPart(el) : null; ring(r); T.key = r ? [r.left, r.top, r.width, r.height, innerWidth, innerHeight].map(Math.round).join() : '';
     if (!r || sel === '#gwGrapher') hideArm(); else pointTo(r);
     place(r);
   }
@@ -2265,18 +2272,18 @@ ownWinBtn(), h('p', { class: 'gw7-sub', text: 'Pick a genre, mood and theme (the
     if (!T.on) return; if (i >= STEPS.length) return end();
     while (i > 0 && i < STEPS.length && !find(STEPS[i][0])) i += dir || 1;
     if (i >= STEPS.length) return end();
-    T.i = Math.max(0, i); draw(); if (STEPS[T.i][0] === '#gwGrapher') hop();
+    T.i = Math.max(0, i); find(STEPS[T.i][0])?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); draw(); if (STEPS[T.i][0] === '#gwGrapher') hop();
     T.bubble.querySelector('[data-f]').focus({ preventScroll: true });
   }
   const onKey = e => { if (!T.on) return; if (e.key === 'Escape') { e.stopPropagation(); end(); return; }
     if (!T.bubble || !T.bubble.contains(document.activeElement)) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); show(T.i + 1, 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); show(T.i - 1, -1); } };
   const onMove = () => { if (T.on) { cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(draw); } };
-  function start() {
-    end(); const p = by('gwArrHelp'); if (p && !p.hidden) { p.hidden = true; by('gwArrHelpBtn')?.setAttribute('aria-expanded', 'false'); }
+  function start(hello) {
+    end(); T.hello = hello === true; const p = by('gwArrHelp'); if (p && !p.hidden) { p.hidden = true; by('gwArrHelpBtn')?.setAttribute('aria-expanded', 'false'); }
     T.on = true; T.i = 0; stand(true); wave(); setTimeout(() => { if (T.on) sit(); }, 1700);
     document.addEventListener('keydown', onKey, true); addEventListener('resize', onMove); addEventListener('scroll', onMove, true);
-    T.timer = setInterval(() => { if (!vis(by('gwArr'))) end(); }, 500); /* another tab: the tour stops */
+    T.timer = setInterval(() => { if (!vis(by('gwArr'))) end(); else if (T.on) moved(); }, 250); /* another tab: the tour stops */
     show(0, 1);
   }
   function end() {
