@@ -71,3 +71,4 @@
 | before-15.83.1 | 2026-12-26 | f96fc1b | Visitor count: a device counts only when somebody really uses the page |
 | before-15.84.0 | 2026-12-26 | f9cb0a3 | Plugs fit on every block, and extension blocks get their shape from their kind |
 | before-15.85.0 | 2026-12-27 | 732ab2e | Home page video: new cut and captions |
+| before-15.86.0 | 2026-12-27 | 3cf401b | ZapWarp 15.85.0: G Packager on the website makes a game you can download |
