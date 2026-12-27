@@ -25011,6 +25011,21 @@
 "where": "app.html"
 },
 {
+"s": "G Packager (make a game to download)…",
+"p": 3,
+"where": "app.html"
+},
+{
+"s": "G Packager: make this project into a game you can download",
+"p": 3,
+"where": "app.html"
+},
+{
+"s": "Your browser blocked the new tab. Allow pop-ups for ZapWarp and try again.",
+"p": 3,
+"where": "app.html"
+},
+{
 "s": "G Packager could not get the project:",
 "p": 3,
 "where": "app.html"

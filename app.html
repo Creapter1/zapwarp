@@ -5110,7 +5110,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.84.0',label:'Beta v15.84.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.85.0',label:'Beta v15.85.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -8281,7 +8281,7 @@ nodes.push(el);cur=b.next;}return nodes;};
 })();
 </script>
 
-<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15831"></script>
+<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15850"></script>
 
 
 <script id="gw-v1561-viewport-stage-fix-js">
@@ -16275,7 +16275,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       item('gw10OpenWeb', 'fa-globe', 'Load from the web…', '', openFromWeb),
       item('gw10Save', 'fa-floppy-disk', 'Save', 'Ctrl+S', () => save(false)),
       item('gw10SaveAs', 'fa-file-arrow-down', 'Save as…', 'Ctrl+Shift+S', () => save(true)),
-      ...(window.gwApp?.openPackager ? [item('gw10Packager', 'fa-box-open', 'G Packager (make a Windows app)…', '', openPackager)] : window.gwApp?.exportExe ? [item('gw10Exe', 'fa-box-archive', 'Make a Windows app (.exe)…', '', makeExe)] : []),   // 6-7 Dec: desktop only; G Packager replaces the old dialog
+      ...(PACK ? [item('gw10Packager', 'fa-box-open', PACK === WEBPACK ? 'G Packager (make a game to download)…' : 'G Packager (make a Windows app)…', '', openPackager)] : window.gwApp?.exportExe ? [item('gw10Exe', 'fa-box-archive', 'Make a Windows app (.exe)…', '', makeExe)] : []),   // 6-7 Dec: desktop only; G Packager replaces the old dialog
       item('gw10Restore', 'fa-clock-rotate-left', 'Restore a previous version…', '', openRestore),
       h('div', { class: 'gw10-file-note', id: 'gw10FileNote', text: '' }));
     first.before(sec, wrap);
@@ -16497,18 +16497,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   /* 7 Dec 2026 (owner: "G Packager ... a separate pop-up, outside of the project"): G Packager opens in its own window with
      this project already in it (saved to a .sb3 / .gb3 in memory first, so it gets the newest version, tile maps included). */
+  /* 27 Dec 2026 (owner: "let's throw it online too, in a separate tab"): on the website G Packager is packager.html in its own tab. The
+     project goes to it with a message inside this website; nothing is uploaded. */
+  const WEBPACK = !window.gwApp && /^https?:$/.test(location.protocol) ? (() => { const tabs = new Map(); let n = 0;
+    addEventListener('message', e => { const t = e.origin === location.origin && tabs.get(e.data?.gwpkReady); if (!t || t.w !== e.source) return; t.ready = true; send(t); });
+    const send = t => { if (t.ready && t.P) { t.w.postMessage({ gwpk: t.id, project: t.P }, location.origin); tabs.delete(t.id); } };
+    return { openPackager: p => { const id = 'p' + Date.now().toString(36) + n++, w = window.open('packager.html#p=' + id, '_blank'); if (!w) { toast('Your browser blocked the new tab. Allow pop-ups for ZapWarp and try again.'); return 'blocked'; } const t = { id, w }; tabs.set(id, t); if (!p?.pending) { t.P = p; } return id; },
+      packagerProject: (id, P) => { const t = tabs.get(id); if (!t) return id === 'blocked'; if (t.w.closed) { tabs.delete(id); return true; } t.P = P; send(t); return true; } }; })() : null;
+  const PACK = window.gwApp?.openPackager ? window.gwApp : WEBPACK;
   async function openPackager() {
-    if (!window.gwApp?.openPackager) return;
+    if (!PACK) return;
     const name = title() + projExt(); let token = null;
-    if (window.gwApp.packagerProject) { try { token = await window.gwApp.openPackager({ pending: true, name, title: title() }); } catch {} }   // the window opens at once
+    if (PACK.packagerProject) { try { token = await PACK.openPackager({ pending: true, name, title: title() }); } catch {} }   // the window opens at once
     const busy = openBusy(), bt = busy?.querySelector('b'); if (bt) bt.textContent = 'Getting the project ready for G Packager…';
     try {
       const { blob } = await buildSb3();
       let settings = null; try { settings = { ...(window.GW_PROJECT_SETTINGS?.snapshot?.() || {}), warpTimer: window.GW_WARP_GUARD ? window.GW_WARP_GUARD.isOn() : true }; } catch {}
       const P = { bytes: new Uint8Array(await blob.arrayBuffer()), name, title: title(), settings };
-      if (token != null && await window.gwApp.packagerProject(token, P)) return;
-      await window.gwApp.openPackager(P);   // that window was closed meanwhile: a new one
-    } catch (e) { toast('G Packager could not get the project: ' + (e.message || e)); if (token != null) window.gwApp.packagerProject?.(token, { error: String(e?.message || e) }); }
+      if (token != null && await PACK.packagerProject(token, P)) return;
+      await PACK.openPackager(P);   // that window was closed meanwhile: a new one
+    } catch (e) { toast('G Packager could not get the project: ' + (e.message || e)); if (token != null) PACK.packagerProject?.(token, { error: String(e?.message || e) }); }
     finally { closeBusy(busy); }
   }
   window.GW_OPEN_PACKAGER = openPackager;
@@ -20269,7 +20277,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
         window.dispatchEvent(new CustomEvent('gwarp-ext-gallery-updated', { detail: { catalog: true } })); return true; } catch {} }
       p = null; return GALLERY.length > 0; })(); return p; };
     const ready = () => Promise.race([load(), new Promise(r => setTimeout(() => r(GALLERY.length > 0), 6000))]);
-    setTimeout(() => load(), 2500);
+    if (!window.gwPlayer?.html) setTimeout(() => load(), 2500);   // 27 Dec 2026: a game from G Packager on the website asks for the list only when it needs it
     return { load, ready, get list() { return GALLERY; } };
   })();
   window.GW_EXT_GALLERY = GALLERY;
@@ -29502,12 +29510,12 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
 })();
 </script>
 <script id="gw-packager-btn">/* 7 Dec 2026 (owner: G Packager opens from a button in G-Warp's top bar, with the project already in it).
-   G-Warp Desktop only (the website and game apps have no G Packager). */
+   27 Dec 2026: also on the website (game apps have none). */
 (() => {
-  if (!window.gwApp?.openPackager || window.gwPlayer) return;
+  if (!window.GW_OPEN_PACKAGER || window.gwPlayer || (window.gwApp && !window.gwApp.openPackager)) return;
   const add = () => {
     const right = document.querySelector('.header-right'); if (!right) return false; if (document.getElementById('gwPackagerBtn')) return true;
-    const b = document.createElement('button'); b.className = 'menu-btn'; b.id = 'gwPackagerBtn'; b.type = 'button'; b.title = 'G Packager: make this game into a Windows app (.exe)';
+    const b = document.createElement('button'); b.className = 'menu-btn'; b.id = 'gwPackagerBtn'; b.type = 'button'; b.title = window.gwApp ? 'G Packager: make this game into a Windows app (.exe)' : 'G Packager: make this project into a game you can download';
     b.innerHTML = '<span class="menu-icon"><i class="fa-solid fa-box-open" aria-hidden="true"></i></span><span class="menu-label">G Packager</span>';
     b.addEventListener('click', () => window.GW_OPEN_PACKAGER?.());
     right.insertBefore(b, right.querySelector('.extra-menu-wrap')); return true;
@@ -29592,7 +29600,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   // "Close the window when the project stops" (on by default): a "stop all" block, or the project no longer running
   function closeWhenStopped() {
     let armed = false, quiet = 0;
-    const bye = () => { if (!armed) return; armed = false; setTimeout(() => { try { P.quit ? P.quit() : window.close(); } catch { window.close(); } }, 60); };
+    const bye = () => { if (!armed) return; armed = false; if (P.again) { setTimeout(() => P.again().then(() => { by('greenFlagBtn')?.click(); quiet = 0; setTimeout(() => { armed = true; }, 1200); }), 60); return; } setTimeout(() => { try { P.quit ? P.quit() : window.close(); } catch { window.close(); } }, 60); };
     try { window.GW_EXT_BRIDGE?.runtime?.on?.('PROJECT_STOP_ALL', bye); } catch {}
     setTimeout(() => { armed = true; }, 1200);
     setInterval(() => { if (!armed) return; const E = window.Engine; quiet = E && !E.isRunning ? quiet + 1 : 0; if (quiet >= 2) bye(); }, 250);
@@ -29616,7 +29624,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       pct(100);
       fit(); sharp(); document.documentElement.classList.add('gw-player-ready');
       try { document.activeElement?.blur?.(); window.focus(); } catch {}
-      if (P.web) webBar(info, pjName); else by('greenFlagBtn')?.click();   // 15 Dec 2026: the web player waits for its green flag
+      if (P.web) webBar(info, pjName); else { if (P.start) { await P.start(); fit(); } by('greenFlagBtn')?.click(); }   // 27 Dec 2026: a game made as a web page waits for its Play button (sound needs a click); 15 Dec 2026: the web player waits for its green flag
       if (info?.options?.closeWhenStopped !== false) closeWhenStopped();
       await wait(150);
       if (load) { load.style.opacity = '0'; setTimeout(() => { try { window.GW_LOADER?.stop?.(load); } catch {} load.remove(); }, 260); } else L.hide();
