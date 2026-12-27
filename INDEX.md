@@ -69,3 +69,4 @@
 | v15.82.27 | 2026-12-26 | 3904a55 | v15.82.27: visitor count starts again, each device once; privacy, terms and changelog updated |
 | v15.82.28 | 2026-12-26 | 2aa6209 | v15.82.28: ZapWarp moves to playzapwarp.com |
 | before-15.83.1 | 2026-12-26 | f96fc1b | Visitor count: a device counts only when somebody really uses the page |
+| before-15.84.0 | 2026-12-26 | f9cb0a3 | Plugs fit on every block, and extension blocks get their shape from their kind |
