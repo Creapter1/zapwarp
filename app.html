@@ -311,6 +311,8 @@ window.GW_FONTS = (() => {
             box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12);
         }
 
+        /* 27 Dec 2026 (kid test): the text box of a block grows with what you type, like in Scratch (GAME OVER! was cut off) */
+        @supports (field-sizing: content) { #workspaceCanvas .block-input[type=text], #paletteBlocks .block-input[type=text] { field-sizing: content; width: auto !important; min-width: 42px; max-width: 260px; } }
         .block-select {
             background: rgba(0, 0, 0, 0.2);
             color: #ffffff;
@@ -2388,7 +2390,7 @@ body #paletteContainer > div.p-3 span{font-size:12px!important}
 #gw28Menu button:hover,#gw28Menu button:focus-visible{background:#7c3aed;color:#fff;outline:none}
 #gw28Menu button.gw28-danger{color:#fca5a5}
 #gw28Menu button.gw28-danger:hover{background:#b91c1c;color:#fff}
-#gw28Notice{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:10001;display:flex;gap:10px;align-items:center;background:#1e293b;border:1px solid #475569;border-radius:10px;padding:8px 10px 8px 14px;color:#f1f5f9;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#gw28Notice{position:fixed;left:50%;bottom:72px;transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:10001;display:flex;gap:10px;align-items:center;background:#1e293b;border:1px solid #475569;border-radius:10px;padding:8px 10px 8px 14px;color:#f1f5f9;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #gw28Notice.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #gw28Restore{background:#7c3aed;color:#fff;border:0;border-radius:7px;padding:5px 12px;font-weight:800;font-size:13px;cursor:pointer}
 #gw28Notice .gw28-x{background:none;border:0;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer;padding:0 4px}
@@ -5454,7 +5456,7 @@ window.GW_LOADER=(function(){
       }
       block.querySelectorAll('.gw-input-slot').forEach(slot=>{
         if(!slot.hasAttribute('title'))slot.title='Click to build a nested reporter / boolean expression';
-        slot.addEventListener('dblclick',e=>{e.stopPropagation();GW8.openExprMenu(slot);});
+        slot.addEventListener('dblclick',e=>{if(e.target.closest('input,select,textarea'))return;/* 27 Dec 2026: a double-click in a text box selects the word */e.stopPropagation();GW8.openExprMenu(slot);});
       });
       block.dataset.gwSlotsReady='1';
     });
@@ -5630,7 +5632,7 @@ window.GW_LOADER=(function(){
   try{['pointerdown','keydown','drop','input','change'].forEach(t=>document.addEventListener(t,e=>{const x=e.target;if(x&&x.closest&&x.closest('#workspace, #paletteContainer'))GW8.__editAt=performance.now();},true));}catch(e){}
   GW8.scheduleHistory=function(reason){GW8.historyPending=true;clearTimeout(GW8.historyTimer);const fire=()=>{if(Engine.isRunning)GW8.__ran=true;if(window.GW_HISTORY_WAITS!==false&&Engine.isRunning&&!Engine.isPaused&&performance.now()-(GW8.__editAt||-1e9)>2000){GW8.historyTimer=setTimeout(fire,500);return;}GW8._sched=true;try{GW8.pushHistory(reason);}finally{GW8._sched=false;}};GW8.historyTimer=setTimeout(fire,300);};
   GW8.restore=async function(snap){GW8.historyMute=true;try{GW8.__restoreAt=performance.now();{const _pt=document.getElementById('projectTitle');if(_pt)_pt.value=snap.title||'';}Engine.variables=snap.variables||{};Engine.variableVisible=snap.variableVisible||{};Engine.lists=GW8.undoListsBack(snap.lists)||{};Engine.listVisible=snap.listVisible||{};Engine.backdrops=snap.backdrops||[{name:'stage1',color:'#fff'}];Engine.activeBackdrop=snap.activeBackdrop||0;const wc=document.getElementById('workspaceCanvas');if(snap.bk){GW8.__bkBuilt=window.GW_BOOK.unsnap(snap.bk,wc,window.GW_UNDO_BOOK_ALL===true);}else wc.innerHTML=snap.workspace||'<div id="snapPreviewLine"></div>';if(!snap.bk)[...wc.querySelectorAll('.block-stack')].forEach((st,i)=>{st.style.left=snap.stacks?.[i]?.left||st.style.left;st.style.top=snap.stacks?.[i]?.top||st.style.top;if(snap.stacks?.[i]?.owner!==undefined)st.dataset.owner=snap.stacks[i].owner;});GW.refreshBlockMenus?.();GW.refreshVariableMonitors?.();GW.refreshListMonitors?.();GW8.decorate();GW8.indexCustomProcedures();}finally{GW8.historyMute=false;}/* the MutationObserver reports this restore's DOM writes after it returns: mute history for a moment so they do not clear Redo */clearTimeout(GW8.historyTimer);GW8.historyMute=true;setTimeout(()=>{GW8.historyMute=false;},400);};
-  GW8.undo=async()=>{if(GW8.history.length<=1)return;const cur=GW8.history.pop();GW8.future.push(cur);const prev=GW8.history[GW8.history.length-1];if(prev)await GW8.restore(prev.state);toast('Undo');};
+  GW8.undo=async()=>{if(GW8.history.length<=1){window.GW_UNDELETE?.();return;}/* 27 Dec 2026 (kid test): Ctrl+Z brings a deleted sprite back */const cur=GW8.history.pop();GW8.future.push(cur);const prev=GW8.history[GW8.history.length-1];if(prev)await GW8.restore(prev.state);toast('Undo');};
   GW8.redo=async()=>{const next=GW8.future.pop();if(!next)return;GW8.history.push(next);await GW8.restore(next.state);toast('Redo');};
 
   // ------------------------- Experimental SB3 core interchange -------------------------
@@ -5755,7 +5757,7 @@ window.GW_LOADER=(function(){
   GW9.makeExprSocket=function(kind,node){const el=document.createElement('span');el.className='gw-expr-slot '+(kind==='boolean'?'block-slot-boolean':'');el.dataset.exprKind=kind; if(node)el.classList.add('has-expr'); GW9.renderSocketContent(el,node); return {el,node:node||{type:kind==='boolean'?'key_pressed':'literal',...(kind==='boolean'?{key:'space'}:{value:''})}};};
   GW9.renderSocketContent=function(el,node){ el.innerHTML=''; if(!node){el.textContent=(el.dataset.exprKind==='boolean'?'condition':'value');return;} const s=document.createElement('span');s.textContent=GW9.labelFor(node.type);s.className='gw-expr-label';el.appendChild(s); };
   GW9.bindExprSocket=function(sock,parent,path,rootSlot){
-    sock.el.ondblclick=e=>{e.stopPropagation();GW9.openNestedMenu(sock.el,parent,path,rootSlot);};
+    sock.el.ondblclick=e=>{if(e.target.closest('input,select,textarea'))return;e.stopPropagation();GW9.openNestedMenu(sock.el,parent,path,rootSlot);};
     sock.el.title='Double-click to choose a nested reporter';
   };
   GW9.getByPath=(obj,path)=>path.split('.').reduce((a,k)=>a?.[k],obj);
@@ -5822,7 +5824,7 @@ window.GW_LOADER=(function(){
   GW8.resolveInput=function(thread,block,index,fallback=''){const v=GW9.readSlot(block,index,fallback);if(typeof v==='number'||typeof v==='boolean')return v;const s=String(v??'').trim();/* v15.70.3 (found with the real Scratch engine): when the slot holds a block, its ANSWER is plain text - never looked up as a variable name ('item 1 of list' = "a" gave the value of variable a) */const gwEp=window.GW?.__wsEpoch;let gwQ=block?block.__gwQS:null;if(block&&(!gwQ||gwQ.ep!==gwEp))gwQ=block.__gwQS={ep:gwEp,m:{}};/* v15.70.5 (speed): this slot is looked up once until the code area changes */const gwSl=!block?null:(index in gwQ.m?gwQ.m[index]:(gwQ.m[index]=block.querySelector?.(`.gw-input-slot[data-slot-index="${index}"]`)||null)),gwHas=!!(gwSl&&GW9.slotNode(gwSl))||window.GW?.__sb3Project===true; /* and a project that came from a .sb3 never treats typed text as a variable name (Scratch has no such thing) */const scoped=gwHas?'':GW9.scopedValue(thread,s);if(s!==''&&scoped!=='')return scoped;const n=Number(s);return Number.isFinite(n)&&s!==''?n:v;};
   GW8.evalReporter=function(node,ownerBlock){const nodeType=node?.dataset?.reporterType||ownerBlock?.dataset?.reporter;if(nodeType)return GW9.evalNode(ownerBlock?.__thread||null,{type:nodeType},'value',ownerBlock);return '';};
   const baseDecorateV9 = GW8.decorate;
-  GW9.decorate = ()=>{ baseDecorateV9(); document.querySelectorAll('#workspaceCanvas .gw-input-slot').forEach(slot=>{if(!slot._gw9Bound){slot._gw9Bound=true;slot.ondblclick=e=>{e.stopPropagation();GW8.openExprMenu(slot);};}}); };
+  GW9.decorate = ()=>{ baseDecorateV9(); document.querySelectorAll('#workspaceCanvas .gw-input-slot').forEach(slot=>{if(!slot._gw9Bound){slot._gw9Bound=true;slot.ondblclick=e=>{if(e.target.closest('input,select,textarea'))return;e.stopPropagation();GW8.openExprMenu(slot);};}}); };
   GW8.decorate=GW9.decorate;
   // Replace expression menu with the typed AST menu, while retaining a simple one-click path.
   GW8.openExprMenu=function(slot){let menu=document.getElementById('gwExprMenu');if(!menu){menu=document.createElement('div');menu.id='gwExprMenu';document.body.appendChild(menu);}const kind=slot.dataset.slotKind==='boolean'?'boolean':'value';menu.innerHTML='<div class="text-[10px] font-black uppercase tracking-wider text-violet-300 px-2 py-1">Typed nested '+kind+'</div>';for(const [type,label] of GW9.exprDefs[kind]||[]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{GW9.setSlotNode(slot,GW9.defaultNode(type));menu.classList.remove('open');GW8.scheduleHistory('nested expression change');};menu.appendChild(b);}const c=document.createElement('button');c.textContent='Clear';c.onclick=()=>{GW9.setSlotNode(slot,null);menu.classList.remove('open');GW8.scheduleHistory('clear nested expression');};menu.appendChild(c);const r=slot.getBoundingClientRect();menu.style.left=Math.min(window.innerWidth-320,Math.max(8,r.left))+'px';menu.style.top=Math.min(window.innerHeight-360,Math.max(8,r.bottom+5))+'px';menu.classList.add('open');};
@@ -6994,7 +6996,7 @@ nodes.push(el);cur=b.next;}return nodes;};
           </div>
           <div class="gw-v15-toolrow" id="gwBitmapToolsV15" style="display:none"><button data-bitmap-tool="brush" class="gw-costume-actions-btn active">Brush</button><button data-bitmap-tool="eraser">Eraser</button><button data-bitmap-tool="bucket">Fill</button><button data-bitmap-tool="marquee">Marquee</button><button id="gwPixelGridV15">Pixel Grid</button></div>
         </div>
-        <div class="gw-costume-actions"><label class="text-[10px] text-slate-400">Fill <input type="color" id="gwVectorFillV15" value="#9966ff"></label><label class="text-[10px] text-slate-400">Stroke <input type="color" id="gwVectorStrokeV15" value="#ffffff"></label><label class="text-[10px] text-slate-400">Width <input type="number" id="gwVectorStrokeWidthV15" value="2" min="0" max="20" style="width:45px;background:#0b0b12;color:#fff;border:1px solid #334155;border-radius:4px"></label><button id="gwCostumeSaveV15">Save to Sprite</button></div>
+        <div class="gw-costume-actions"><label class="text-[10px] text-slate-400">Fill <input type="color" id="gwVectorFillV15" value="#9966ff"></label><label class="text-[10px] text-slate-400">Stroke <input type="color" id="gwVectorStrokeV15" value="#ffffff" data-first="1"></label><label class="text-[10px] text-slate-400">Width <input type="number" id="gwVectorStrokeWidthV15" value="2" min="0" max="20" style="width:45px;background:#0b0b12;color:#fff;border:1px solid #334155;border-radius:4px"></label><button id="gwCostumeSaveV15">Save to Sprite</button></div>
       </div>
       <div id="gwCostumeStageV15">
         <div id="gwCostumeObjectPanel"><div class="gw-v15-small-label">Objects</div><div id="gwSvgObjectListV15" class="mt-2 grid gap-1"></div><div class="mt-3 gw-v15-small-label">Selection</div><div id="gwSvgSelectionInfoV15" class="text-[10px] text-slate-500 mt-1">Nothing selected</div></div>
@@ -7005,7 +7007,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     const svg=by('gwVectorCanvasV15'),bmp=by('gwBitmapCanvasV15');
     const setMode=mode=>{state.costumeMode=mode;ed.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));by('gwSvgToolsV15').style.display=mode==='vector'?'flex':'none';by('gwBitmapToolsV15').style.display=mode==='bitmap'?'flex':'none';svg.style.display=mode==='vector'?'block':'none';bmp.style.display=mode==='bitmap'?'block':'none';if(mode==='bitmap')loadBitmapFromSprite();else loadVectorFromSprite();};
     ed.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-    ed.querySelectorAll('[data-svg-tool]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.svgTool==='front'){if(state.selectedSvg)svg.appendChild(state.selectedSvg);return;}if(b.dataset.svgTool==='back'){if(state.selectedSvg)svg.insertBefore(state.selectedSvg,svg.firstChild);return;}if(b.dataset.svgTool==='group'){groupSelected();return;}state.svgTool=b.dataset.svgTool;ed.querySelectorAll('[data-svg-tool]').forEach(x=>x.classList.toggle('active',x===b));}));
+    ed.querySelectorAll('[data-svg-tool]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.svgTool==='front'){if(state.selectedSvg)svg.appendChild(state.selectedSvg);return;}if(b.dataset.svgTool==='back'){if(state.selectedSvg)svg.insertBefore(state.selectedSvg,svg.firstChild);return;}if(b.dataset.svgTool==='group'){groupSelected();return;}state.svgTool=b.dataset.svgTool;{const o=by('gwVectorStrokeV15');if(state.svgTool==='line'&&o?.dataset.first&&o.value==='#ffffff'){delete o.dataset.first;o.value='#000000';o.dispatchEvent(new Event('change',{bubbles:true}));}}/* 27 Dec 2026 (kid test): the first line was white, so it looked like nothing was drawn */ed.querySelectorAll('[data-svg-tool]').forEach(x=>x.classList.toggle('active',x===b));}));
     ed.querySelectorAll('[data-bitmap-tool]').forEach(b=>b.addEventListener('click',()=>{state.bitmapTool=b.dataset.bitmapTool;ed.querySelectorAll('[data-bitmap-tool]').forEach(x=>x.classList.toggle('active',x===b));}));
     by('gwPixelGridV15')?.addEventListener('click',()=>bmp.classList.toggle('gw-pixel-grid'));
     by('gwVectorToBitmapV15')?.addEventListener('click',rasterizeVector);
@@ -7042,7 +7044,20 @@ nodes.push(el);cur=b.next;}return nodes;};
   function bitmapUp(){state.bitmapDrawing=false;state.lastBitmap=null;}
   function drawBitmapSelection(){const c=by('gwBitmapCanvasV15');loadBitmapFromCurrentData();const ctx=c.getContext('2d');const r=state.selectionRect;if(r){ctx.save();ctx.strokeStyle='#2563eb';ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.restore();}}
   function loadBitmapFromCurrentData(){const s=activeSprite(),cost=s?.costumes?.[s.activeCostume],c=by('gwBitmapCanvasV15');if(!cost||!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const gm=window.GW_VECTOR_EDITOR?.mapFor?.(cost)||{ox:64,oy:0,w:80,h:80,k:4.8};ctx.drawImage(cost.canvas,gm.ox,gm.oy,gm.w*gm.k,gm.h*gm.k);} /* v15.17.1: real proportions */
-  function bucketFill(x,y){const c=by('gwBitmapCanvasV15'),ctx=c.getContext('2d'),w=c.width,h=c.height,img=ctx.getImageData(0,0,w,h),data=img.data,idx=(y*w+x)*4,target=[data[idx],data[idx+1],data[idx+2],data[idx+3]],fill=(hx=>{hx=String(hx||'#9966ff').replace('#','');return [parseInt(hx.slice(0,2),16),parseInt(hx.slice(2,4),16),parseInt(hx.slice(4,6),16),255];})(by('gwVectorFillV15')?.value);const same=(i)=>data[i]===target[0]&&data[i+1]===target[1]&&data[i+2]===target[2]&&data[i+3]===target[3];if(fill.every((v,i)=>v===target[i]))return;const stack=[[x,y]],seen=new Uint8Array(w*h);while(stack.length){const [cx,cy]=stack.pop(),i=cy*w+cx;if(cx<0||cy<0||cx>=w||cy>=h||seen[i])continue;const p=i*4;if(!same(p))continue;seen[i]=1;data[p]=fill[0];data[p+1]=fill[1];data[p+2]=fill[2];data[p+3]=fill[3];stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);}ctx.putImageData(img,0,0);}
+  /* 27 Dec 2026 (kid test): the bucket left a ring of dots in the old colour around round shapes, because their soft edge is a mix of two
+     colours. Now nearly the same colour counts as the same, and the soft edge gets the new colour in the same mix. */
+  function bucketFill(x,y){const c=by('gwBitmapCanvasV15'),ctx=c.getContext('2d'),w=c.width,h=c.height;x|=0;y|=0;if(x<0||y<0||x>=w||y>=h)return;
+    const img=ctx.getImageData(0,0,w,h),data=img.data,hx=String(by('gwVectorFillV15')?.value||'#9966ff').replace('#',''),fill=[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16)).concat(255);
+    const old=new Uint8ClampedArray(data),at=i=>{const p=i*4,a=old[p+3]/255;return[old[p]*a,old[p+1]*a,old[p+2]*a,old[p+3]];},T=at(y*w+x),t0=(y*w+x)*4;if(fill.every((v,i)=>v===old[t0+i]))return;
+    const same=i=>{const p=i*4,a=old[p+3]/255;return Math.abs(old[p+3]-T[3])<=10&&Math.abs(old[p]*a-T[0])<=10&&Math.abs(old[p+1]*a-T[1])<=10&&Math.abs(old[p+2]*a-T[2])<=10;};
+    const seen=new Uint8Array(w*h),list=[y*w+x];seen[list[0]]=1;for(let q=0;q<list.length;q++){const i=list[q],cx=i%w,cy=(i/w)|0;for(const [n,ok] of [[i+1,cx<w-1],[i-1,cx>0],[i+w,cy<h-1],[i-w,cy>0]])if(ok&&!seen[n]&&same(n)){seen[n]=1;list.push(n);}}
+    for(const i of list){const p=i*4;data[p]=fill[0];data[p+1]=fill[1];data[p+2]=fill[2];data[p+3]=255;}
+    const err=new Float32Array(w*h).fill(1e9);
+    for(const i of list){const cx=i%w,cy=(i/w)|0;for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){if(!dx&&!dy)continue;const px=k=>{const X=cx+dx*k,Y=cy+dy*k;return X<0||Y<0||X>=w||Y>=h?-1:Y*w+X;};const n1=px(1);if(n1<0||seen[n1])continue;
+      let far=-1;for(let k=4;k>=2;k--){const n=px(k);if(n>=0&&!seen[n]){far=n;break;}}if(far<0)continue;const F=at(far),d=T.map((v,j)=>v-F[j]),L=d.reduce((m,v)=>m+v*v,0);if(L<400)continue;
+      for(let k=1;k<=3;k++){const n=px(k);if(n<0||seen[n]||n===far)break;const P=at(n),m=Math.max(0,Math.min(1,P.reduce((q,v,j)=>q+(v-F[j])*d[j],0)/L)),e=Math.hypot(...P.map((v,j)=>v-F[j]-m*d[j]));if(m<.02||e>60)break;if(e>=err[n])continue;err[n]=e;
+        const A=F[3]*(1-m)+255*m,p=n*4;for(let j=0;j<3;j++)data[p+j]=A?(F[j]*(1-m)+fill[j]*m)*255/A:0;data[p+3]=A;}}}
+    ctx.putImageData(img,0,0);}
 
   function init(){setupRegions();setupWorkspaceTools();by('gwMainTabCode')?.addEventListener('click',()=>setMainTab('code'));by('gwMainTabCostumes')?.addEventListener('click',()=>setMainTab('costumes'));by('gwMainTabSounds')?.addEventListener('click',()=>setMainTab('sounds'));autoExpandWorkspace();applyZoom();}
   window.switchMainTabV15=setMainTab;
@@ -8675,10 +8690,10 @@ nodes.push(el);cur=b.next;}return nodes;};
     for (const k in dis) by('gwfx-' + k)?.closest('.gwfx-sl')?.classList.toggle('off', dis[k]);
     const upd = by('gwfxUpdate'); if (upd) { upd.hidden = !FXS.edit; if (FXS.edit) upd.innerHTML = '<i class="fa-solid fa-rotate"></i> Update “' + h('b', { text: FXS.edit.name }).innerHTML + '”'; }
   }
-  function fxKind(id) { const k = FX_KINDS.find(x => x[0] === id); if (!k) return; FXS.kind = id; FXS.p = fxClamp(k[3]()); const nm = by('gwfxName'); if (nm && !FXS.edit) nm.value = k[2].toLowerCase(); fxSync(); fxPlay(); }
+  function fxKind(id) { const k = FX_KINDS.find(x => x[0] === id); if (!k) return; FXS.kind = id; FXS.p = fxClamp(k[3]()); const nm = by('gwfxName'); if (nm && !nm.dataset.typed) nm.value = k[2].toLowerCase(); fxSync(); fxPlay(); }
   function fxReal(id) { /* a realistic kind: a new take each press */
     if (!REAL()) return; if (id === 'random') { const o = REAL().order; id = o[Math.floor(Math.random() * o.length)]; }
-    FXS.mode = 'real'; FXS.rp = REAL().make(id); const nm = by('gwfxName'); if (nm && !FXS.edit) nm.value = REAL().kind(id).label.toLowerCase(); fxSync(); fxPlay();
+    FXS.mode = 'real'; FXS.rp = REAL().make(id); const nm = by('gwfxName'); if (nm && !nm.dataset.typed) nm.value = REAL().kind(id).label.toLowerCase(); fxSync(); fxPlay();
   }
   function fxTake() { if (REAL() && FXS.rp) { FXS.rp = REAL().make(FXS.rp.kind, FXS.rp); fxSync(); fxPlay(); } } /* same sliders, a new take */
   function fxMode(m) { FXS.mode = m === 'real' && REAL() ? 'real' : 'retro'; if (FXS.mode === 'real' && !FXS.rp) FXS.rp = REAL().make('zombie'); fxSync(); fxWave(FXS.buf = fxBuffer(fxCur())); }
@@ -8688,10 +8703,10 @@ nodes.push(el);cur=b.next;}return nodes;};
     const s = spr(); if (!s) { status('Pick a sprite first.'); return; }
     const real = fxCur() !== FXS.p, b = fxBuffer(fxCur()), name = (by('gwfxName')?.value || '').trim().slice(0, 50) || (real ? REAL().kind(FXS.rp.kind).label : (FX_KINDS.find(k => k[0] === FXS.kind)?.[2] || 'effect')).toLowerCase(), recipe = real ? { ...FXS.rp } : { ...FXS.p, kind: FXS.kind || 'custom', v: 1 };
     if (update && FXS.edit) { const snd = (s.sounds || []).find(x => x.assetId === FXS.edit.id); if (snd) { Object.assign(snd, { dataUrl: wavUrl(b), duration: b.duration, sampleRate: b.sampleRate, channels: 1, gwSfx: recipe }); refreshBlocks(); SS.sig = ''; renderSoundList(true); status('Updated “' + snd.name + '”.'); return; } }
-    const a = addSound(name, b, { gwSfx: recipe, source: 'effect-maker' }); if (a) { FXS.edit = { id: a.assetId, name: a.name }; fxSync(); status('Saved “' + a.name + '” to ' + s.name + '. Use it with the “start sound” block.'); }
+    const a = addSound(name, b, { gwSfx: recipe, source: 'effect-maker' }); if (a) { FXS.edit = { id: a.assetId, name: a.name }; delete by('gwfxName')?.dataset.typed; /* 27 Dec 2026 (kid test): the next kind you pick names the next sound */ fxSync(); status('Saved “' + a.name + '” to ' + s.name + '. Use it with the “start sound” block.'); }
   }
   function fxOpen(snd) { const g = snd.gwSfx || {}; if (g.v === 2 && REAL()) { FXS.mode = 'real'; FXS.rp = REAL().fix(g); } else { FXS.mode = 'retro'; FXS.p = fxClamp(g); FXS.kind = g.kind || ''; }
-    FXS.edit = { id: snd.assetId, name: snd.name }; showPane('sfx'); const nm = by('gwfxName'); if (nm) nm.value = snd.name; fxSync(); fxWave(FXS.buf = fxBuffer(fxCur())); }
+    FXS.edit = { id: snd.assetId, name: snd.name }; showPane('sfx'); const nm = by('gwfxName'); if (nm) { nm.value = snd.name; nm.dataset.typed = '1'; } fxSync(); fxWave(FXS.buf = fxBuffer(fxCur())); }
   function buildSfx() {
     if (!by('gwfxCss')) document.head.appendChild(h('style', { id: 'gwfxCss', text: `
 #gwfx{display:flex;flex-direction:column;gap:12px}
@@ -8766,7 +8781,7 @@ nodes.push(el);cur=b.next;}return nodes;};
         h('div', { class: 'gwfx-card' }, h('h4', { id: 'gwfrCharT', text: 'Character' }), rs('a', 'Character', 0, 1, 0.01), rs('b', 'Character', 0, 1, 0.01), rs('c', 'Character', 0, 1, 0.01)),
         h('div', { class: 'gwfx-card' }, h('h4', { text: 'Place' }), sl('tone'), sl('room'), sl('dist')))); }
     wrap.appendChild(h('div', { class: 'gw7-savebar gwfx-save' },
-      h('input', { type: 'text', id: 'gwfxName', value: 'effect', maxlength: '50', 'aria-label': 'Sound name' }),
+      h('input', { type: 'text', id: 'gwfxName', value: 'effect', maxlength: '50', 'aria-label': 'Sound name', oninput: e => { if (e.target.value.trim()) e.target.dataset.typed = '1'; else delete e.target.dataset.typed; } }),
       h('button', { type: 'button', class: 'gw7-btn', id: 'gwfxUpdate', hidden: '', onclick: () => fxSave(true) }),
       h('button', { type: 'button', class: 'gw7-btn sound', onclick: () => fxSave(false), html: '<i class="fa-solid fa-plus"></i> Save to sprite' }),
       h('button', { type: 'button', class: 'gw7-btn', title: 'Download as a .wav file', onclick: () => { const b = fxBuffer(fxCur()), a = h('a', { href: wavUrl(b), download: ((by('gwfxName')?.value || 'effect').replace(/[\\/:*?"<>|]+/g, '_')) + '.wav' }); document.body.appendChild(a); a.click(); a.remove(); }, html: '<i class="fa-solid fa-download"></i> .wav' })));
@@ -10016,6 +10031,10 @@ window.GW_SONG_HOST = {
   const ifKey = (key, body) => cblk('if', body, [], { type: 'key_pressed', key });
   const ifEdge = body => cblk('if', body, [], { type: 'touching_edge' });
   const firstSound = () => { const E = Eng(); return E.sprites?.[E.activeSpriteIndex]?.sounds?.[0]?.name || 'Zap'; };
+  let madeVar = null; // the variable the last recipe made: its Undo takes it away again
+  const scoreVar = () => Object.keys(Eng().variables || {}).find(n => n.toLowerCase() === 'score');
+  const otherSprite = () => { const E = Eng(), me = E.sprites?.[E.activeSpriteIndex]; return (E.sprites || []).find(s => s && s !== me && !s.isClone && !s.stageProxy)?.name; };
+  const undoVar = () => { const v = madeVar; madeVar = null; if (v && ![...document.querySelectorAll('#workspaceCanvas select')].some(x => x.value === v)) { try { window.GW?.deleteVariable?.(v); } catch {} } };
   const RECIPES = [
     { id: 'arrows', emoji: '🕹️', title: 'Move with the arrow keys', keys: ['arrow', 'arrows', 'move', 'walk', 'control', 'controls', 'keyboard', 'left', 'right', 'up', 'down', 'player', 'steer', 'drive', 'run'],
       steps: ['When the green flag is clicked, the sprite keeps checking forever.', 'If an arrow key is pressed, it changes x or y a little.', 'Press Start, then use the arrow keys.'],
@@ -10032,10 +10051,13 @@ window.GW_SONG_HOST = {
     { id: 'hello', emoji: '👋', title: 'Say hello when clicked', keys: ['click', 'clicked', 'say', 'talk', 'hello', 'hi', 'speak', 'message', 'greet', 'tap'],
       steps: ['When someone clicks the sprite…', 'it says “Hello!” for 2 seconds.'],
       build: () => [[blk('when_clicked'), blk('say', ['Hello!', '2'])]] },
-    { id: 'score', emoji: '⭐', title: 'Keep score', keys: ['score', 'points', 'point', 'count', 'counter', 'variable', 'coins', 'collect', 'game'],
+    { id: 'score', emoji: '⭐', title: 'Keep score', keys: ['score', 'points', 'point', 'count', 'counter', 'variable', 'coins', 'collect'],
       steps: ['Make a variable called score.', 'Set it to 0 when the game starts and show it.', 'Add 1 every time the sprite is clicked.'],
-      prep: () => { try { if (!Object.prototype.hasOwnProperty.call(Eng().variables || {}, 'score')) window.GW?.createVariable?.('score'); } catch {} },
-      build: () => [[blk('when_flag'), blk('set_var', ['0'], ['score']), blk('show_var', [], ['score'])], [blk('when_clicked'), blk('change_var', ['1'], ['score'])]] },
+      prep: () => { try { if (!scoreVar()) { window.GW?.createVariable?.('score'); madeVar = 'score'; } } catch {} },
+      build: () => { const v = scoreVar() || 'score'; return [[blk('when_flag'), blk('set_var', ['0'], [v]), blk('show_var', [], [v])], [blk('when_clicked'), blk('change_var', ['1'], [v])]]; } },
+    { id: 'gameover', emoji: '⭐', title: 'Game over when touching', keys: ['over', 'gameover', 'lose', 'loses', 'lost', 'die', 'dies', 'dead', 'touches'], /* 27 Dec 2026 (kid test): "game over when the bird touches a pipe" gave a score */
+      steps: ['Keep checking forever.', 'If the sprite touches the other sprite, it says “Game over!”', 'and everything stops.'],
+      build: () => [[blk('when_flag'), cblk('forever', [cblk('if', [blk('say', ['Game over!', '1']), blk('stop', [], ['all'])], [], (t => t ? { type: 'touching_sprite', target: t } : { type: 'touching_edge' })(otherSprite()))])]] },
     { id: 'music', emoji: '🎵', title: 'Play music forever', keys: ['music', 'song', 'sound', 'sounds', 'background', 'loop', 'melody', 'beat', 'play'],
       steps: ['When the game starts…', 'play the sprite’s first sound until it ends,', 'and repeat forever. Make your own song in Sounds → Song maker.'],
       build: () => [[blk('when_flag'), cblk('forever', [blk('play_sound', [], [firstSound()])])]] },
@@ -10108,7 +10130,7 @@ window.GW_SONG_HOST = {
     const s = by('gwAiStatus'); if (!s) return;
     s.innerHTML = ''; s.dataset.kind = kind || ''; s.appendChild(h('span', { text: msg }));
     if (undo) s.appendChild(h('button', { type: 'button', class: 'gw7-ai-undo', text: 'Undo', onclick: () => {
-      const gone = (lastAdded || []).filter(st => st.isConnected); gone.forEach(st => st.remove()); lastAdded = null;
+      const gone = (lastAdded || []).filter(st => st.isConnected); gone.forEach(st => st.remove()); lastAdded = null; undoVar();
       try { G8()?.pushHistory?.('undo G-Spark AI recipe'); } catch {}
       s.innerHTML = ''; s.dataset.kind = ''; if (gone.length) toast('Removed the blocks I added');
     } }));
@@ -10118,7 +10140,7 @@ window.GW_SONG_HOST = {
     const r = RECIPE[id] || RECIPES.find(x => x.id === id); if (!r) return null; /* v15.49.0: pack recipes */
     by('gwMainTabCode')?.click();
     try {
-      r.prep?.(); const made = placeStacks(r.build()); lastAdded = made;
+      madeVar = null; r.prep?.(); const made = placeStacks(r.build()); lastAdded = made;
       say(`Added “${r.title}” to ${Eng().sprites?.[Eng().activeSpriteIndex]?.name || 'your sprite'}. Press Start to try it.`, 'ok', true);
       return made;
     } catch (e) { console.error('[GWrap AI]', e); say('I couldn’t build that one: a block it needs is missing from the palette.', 'warn'); return null; }
@@ -10199,7 +10221,7 @@ window.GW_SONG_HOST = {
     d.pass = d.helper && d.recipes >= 12 && d.recipesBuild && d.evaluatorExtended && d.rendererInstalled && d.conditionReadsTypedSlots && d.filterFn && d.filterHookedToDoubleClick && d.badgeRule;
     return d;
   }
-  window.GW_V1571 = { blk, cblk, blocks: { blk, cblk, ifEdge, firstSound }, showAnswer, nodeFromBlock, blockFromNode, fillOpSlots, nestInto, addRecipe, match, checkProject, showAll, rehydrate, recipes: RECIPES, tips: TIPS, diagnostics, parts: PARTS, bool: BOOL, value: VALUE, argkind: ARGKIND, words: WORD };
+  window.GW_V1571 = { blk, cblk, blocks: { blk, cblk, ifEdge, firstSound }, showAnswer, nodeFromBlock, blockFromNode, fillOpSlots, nestInto, addRecipe, undoVar, match, checkProject, showAll, rehydrate, recipes: RECIPES, tips: TIPS, diagnostics, parts: PARTS, bool: BOOL, value: VALUE, argkind: ARGKIND, words: WORD };
   window.GW_RUN_V1571_BLOCKS_TEST = diagnostics;
   let tries = 0;
   const boot = () => {
@@ -10798,7 +10820,7 @@ window.GW_SONG_HOST = {
   // the sprite list never shows clones or the hidden stage helper
   if (typeof renderSpritesGrid === 'function') {
     const base = renderSpritesGrid;
-    renderSpritesGrid = function () { const r = base.apply(this, arguments); const g = document.getElementById('spritesGrid'); if (g) [...g.children].forEach((card, i) => { const s = Engine.sprites[i]; if (s?.isClone) card.remove(); }); return r; };
+    renderSpritesGrid = function () { const r = base.apply(this, arguments); const g = document.getElementById('spritesGrid'); if (g) [...g.children].forEach((card, i) => { const s = Engine.sprites[i]; card.dataset.gwIdx = i; if (s?.stageProxy) card.classList.add('gw30-proxy-tile'); /* 27 Dec 2026 (kid test): the Stage never sits between the sprites */ if (s?.isClone) card.remove(); }); return r; };
   }
   /* ---------- extra Scratch blocks + Scratch-style edge bounce ---------- */
   const PAL = [
@@ -11862,7 +11884,7 @@ window.GW_SONG_HOST = {
   const BUILD = () => window.GW_BUILD || { version: '15.8.0', label: 'v15.8.0' };
 
   /* ---------- shared dialogs ---------- */
-  function dialog({ title, body, buttons, id, wide }) {
+  function dialog({ title, body, buttons, id, wide, check }) { // check: returns false to keep the box open (27 Dec 2026 (kid test))
     by(id)?.remove();
     const prev = document.activeElement;
     return new Promise(resolve => {
@@ -11872,8 +11894,8 @@ window.GW_SONG_HOST = {
         h('div', { class: 'gw8-dlg' + (wide ? ' wide' : '') },
           h('div', { class: 'gw8-dlg-head' }, h('span', { class: 'gw7-ai-logo', 'aria-hidden': 'true', text: 'G' }), h('b', { text: title }), h('button', { type: 'button', class: 'gw8-dlg-x', 'aria-label': 'Close', html: '<i class="fa-solid fa-xmark"></i>', onclick: () => close(false) })),
           h('div', { class: 'gw8-dlg-body' }, body),
-          buttons?.length ? h('div', { class: 'gw8-dlg-foot' }, buttons.map(b => h('button', { type: 'button', class: 'gw7-btn ' + (b.cls || ''), text: b.text, onclick: () => close(b.value) }))) : null));
-      ov.addEventListener('pointerdown', e => { if (e.target === ov) close(false); });
+          buttons?.length ? h('div', { class: 'gw8-dlg-foot' }, buttons.map(b => h('button', { type: 'button', class: 'gw7-btn ' + (b.cls || ''), text: b.text, onclick: () => { if (b.value && check && check() === false) return; close(b.value); } }))) : null));
+      ov.addEventListener('pointerdown', e => { if (e.target === ov && ![...ov.querySelectorAll('input[type=text],input:not([type]),textarea')].some(i => i.value !== i.defaultValue)) close(false); }); // 27 Dec 2026 (kid test): a click next to the box doesn't throw away what you typed
       document.body.appendChild(ov); document.addEventListener('keydown', onKey, true);
       setTimeout(() => (ov.querySelector('.gw8-dlg-foot .primary') || ov.querySelector('button'))?.focus(), 30);
     });
@@ -11899,6 +11921,7 @@ window.GW_SONG_HOST = {
       version: 12, format: 'gwarp-json-v15.8', gwarp: BUILD().version, title,
       gwSpark: (() => { try { return window.GW_SPARK_TAB?.toProject?.(); } catch (e) { return undefined; } })(), // 26 Dec 2026: Spark Studio's music
       variables: window.GW_VARS ? GW_VARS.globals() : Engine.variables, variableVisible: Engine.variableVisible, lists: window.GW_VARS ? GW_VARS.globalLists() : Engine.lists, listVisible: Engine.listVisible, backdrops: Engine.backdrops, activeBackdrop: Engine.activeBackdrop,
+      monitors: light ? undefined : (() => { try { return window.GW_MONITORS?.toProject?.({ GV: window.GW_VARS ? GW_VARS.globals() : Engine.variables, GL: window.GW_VARS ? GW_VARS.globalLists() : Engine.lists, E: Engine, vid: n => n, lid: n => n }); } catch (e) { return undefined; } })(), // 27 Dec 2026: the score boxes on the stage
       sprites: Engine.sprites.filter(s => !s.isClone).map(s => ({
         name: s.name, x: s.x, y: s.y, size: s.size, direction: s.direction, visible: s.visible, activeCostume: s.activeCostume, volume: s.volume,
         rotationStyle: s.rotationStyle || 'all around', layer: s.layer, draggable: !!s.draggable, stageProxy: !!s.stageProxy, collisionGroup: s.collisionGroup || 'Actors',
@@ -11963,6 +11986,8 @@ window.GW_SONG_HOST = {
         { let q = 0; const lane = async () => { while (q < jobs.length) { const f = jobs[q++]; try { await f(); } catch (e) {} } }; await Promise.all(Array.from({ length: window.GW_LOAD_LANES === 1 ? 1 : 6 }, lane)); }
         if (lazy.length) LZ(lazy);
         Engine.tileMaps = data.tileMaps && typeof data.tileMaps === 'object' && !Array.isArray(data.tileMaps) ? data.tileMaps : null;   // 5 Dec: tile sprites' maps
+        /* 27 Dec 2026 (kid test: the downloaded game had no score): the boxes on the stage come back; older files show every variable that was ticked */
+        try { if (Array.isArray(data.monitors)) window.GW_MONITORS?.fromProject?.(data.monitors); else { const show = () => Object.keys(data.variableVisible || {}).forEach(n => { if (data.variableVisible[n] === true && window.GW_VARS?.globals?.()?.[n] !== undefined) GW.ensureMonitor?.('var', n); }); show(); setTimeout(show, 500); } } catch (e) { console.warn('[score boxes]', e); }
         (data.extensionsAgreed || []).forEach(x => agreed.add(x));
         // v15.10.0: the project's extensions and TurboWarp settings come back too
         if (window.GW) { GW.__projectExt = data.projectExt || null; const pr = data.projectRuntime || {}; GW.__notScratch = pr.notScratch === true; GW.__twLists = pr.twLists === true; GW.__projectFence = pr.fence === false ? false : undefined; GW.__sb3Project = !!pr.sb3; GW.__projectMiscLimits = pr.miscLimits === false ? false : undefined; GW.__projectHQ = pr.hq === true ? true : undefined; GW.__projectTwConfig = window.GW_PROJECT_SETTINGS?.parse?.(pr.twConfig) || null; window.GW_SETTINGS?.setProjectFps?.(pr.fps == null ? null : pr.fps); const preference = window.GW_SETTINGS?.get?.().infiniteClones ? Infinity : 300; Engine.cloneLimit = pr.cloneLimit == null ? preference : (pr.cloneLimit > 1e300 ? Infinity : pr.cloneLimit); }
@@ -13398,14 +13423,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       h('div', { class: 'gw9-scope', role: 'radiogroup', 'aria-label': 'Who can use it?' }, h('label', {}, all, 'For all sprites'), h('label', {}, one, `For this sprite only${me ? ` (${me.name})` : ''}`)), cloudRow, msg);
     body.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); by('gw9VarDlg')?.querySelector('.gw8-dlg-foot .primary')?.click(); } });
     setTimeout(() => name.focus(), 50);
-    const ok = await dialog({ id: 'gw9VarDlg', title: isList ? 'New List' : 'New Variable', body, buttons: [{ text: 'Cancel', value: false }, { text: 'OK', value: true, cls: 'ai primary' }] });
-    if (!ok) return;
-    let n = name.value.trim(); if (!n) return toast('Type a name first.');
-    if (!isList && cloud.checked && !one.checked) n = '☁ ' + n.replace(/^☁\s*/, ''); // Scratch names cloud variables “☁ name”
-    const local = one.checked && me;
+    /* 27 Dec 2026 (kid test): a missing or taken name is said inside the box, which stays open with what you typed */
+    const read = () => { let n = name.value.trim(); if (n && !isList && cloud.checked && !one.checked) n = '☁ ' + n.replace(/^☁\s*/, ''); return n; }; // Scratch names cloud variables “☁ name”
     /* 8 Nov (review P2, like Scratch): a 'this sprite only' name may repeat in OTHER sprites; it only clashes with a global or this sprite's own. A global clashes with any sprite's local. */
-    const taken = isList ? (n in GL || (local ? hasOwn(me.localLists, n) : E.sprites.some(s => hasOwn(s.localLists, n)))) : (n in GV || (local ? hasOwn(me.localVars, n) : E.sprites.some(s => hasOwn(s.localVars, n))));
-    if (taken) return toast(`There is already a ${isList ? 'list' : 'variable'} called “${n}”.`);
+    const takenBy = (n, local) => isList ? (n in GL || (local ? hasOwn(me.localLists, n) : E.sprites.some(s => hasOwn(s.localLists, n)))) : (n in GV || (local ? hasOwn(me.localVars, n) : E.sprites.some(s => hasOwn(s.localVars, n))));
+    const check = () => { const n = read(), bad = !n ? 'Type a name first.' : takenBy(n, one.checked && me) ? `There is already a ${isList ? 'list' : 'variable'} called “${n}”.` : ''; msg.textContent = bad; if (bad) name.focus(); return !bad; };
+    const ok = await dialog({ id: 'gw9VarDlg', title: isList ? 'New List' : 'New Variable', body, check, buttons: [{ text: 'Cancel', value: false }, { text: 'OK', value: true, cls: 'ai primary' }] });
+    if (!ok) return;
+    const n = read(), local = one.checked && me; if (!n || takenBy(n, local)) return;
     if (local) { if (isList) { GW_VARS.localListsOf(me)[n] = []; } else { GW_VARS.localsOf(me)[n] = 0; } try { GW.refreshBlockMenus?.(); } catch {} }
     else if (isList) GW.createList ? GW.createList(n) : (GL[n] = []); else GW.createVariable ? GW.createVariable(n) : (GV[n] = 0);
     toast(`Made ${isList ? 'list' : 'variable'} “${n}”${local ? ` for ${me.name} only` : ' for all sprites'}.`);
@@ -16569,13 +16594,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       projection.twConfig = GW.__projectTwConfig ? JSON.stringify(GW.__projectTwConfig) : ''; // Dec 7: settings stored in the project are a change too
       return hash(window.GW_SIG_JSON ? window.GW_SIG_JSON(projection) : JSON.stringify(projection)); // 9 Dec (lag challenge): long texts by length past 8M letters (this crashed the tab)
     } catch { return lastSig || ''; } };
-    function markClean() { lastSig = signature(); }
+    /* 27 Dec 2026 (kid test): "I refreshed and my game was gone". What YOU changed (blocks, costumes, sprites, sounds), not what a running game moves: */
+    let clean = '', lastEdits = '', lastAt = 0, touched = false;
+    const edits = () => { try { return [GW.__wsEpoch || 0, vTouch, window.GW_ASSET_EDIT_EPOCH || 0, title(), (E.backdrops || []).length, ...(E.sprites || []).filter(s => !s.isClone).map(s => s.name + ':' + (s.costumes || []).length + ':' + (s.sounds || []).length)].join('|'); } catch { return ''; } };
+    ['pointerup', 'keyup'].forEach(t => addEventListener(t, e => { if (e.isTrusted && e.target?.closest?.('#workspace, #paletteContainer, #gwCostumeViewport, #gwSoundViewport, #gwAnimPane, #panelSprites, #spritesGrid')) touched = true; }, true));
+    const dirty = () => touched && !window.gwPlayer && edits() !== clean;
+    const small = () => { let n = 0; for (const s of E.sprites || []) if (!s.isClone) for (const c of s.costumes || []) n += (c.canvas?.width || 0) * (c.canvas?.height || 0); return n < 3e7; };
+    function markClean() { lastSig = signature(); clean = edits(); touched = false; }
     /* 14 Dec 2026 (owner: random projects from the web took long to open): the starter project the app opens with, untouched, needs no
        restore point before another project opens (it saved one every time: 0.6 s on the owner's PC before a web project could load) */
     let bootSig = null; function markBoot() { markClean(); bootSig = lastSig; } function starter() { return bootSig !== null && signature() === bootSig; }
     async function point(label, force) {
       if (busy || !window.GW_PROJECT_DATA || !('indexedDB' in window) || window.gwPlayer) return;   // a game app (player) never makes restore points
-      const sig = signature(); if (!force && sig === lastSig) return; busy = true;
+      const sig = signature(); if (!force && sig === lastSig) return;
+      const ed = edits(); if ((!label || label === 'automatic') && ed === lastEdits && Date.now() - lastAt < 60000) return; busy = true; // 27 Dec 2026 (kid test): every copy was saved twice, one second apart
       // v16: a small picture of the stage, so restore points can be told apart (the video's ask)
       let thumb = null;
       try {
@@ -16601,7 +16633,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           for (const a of assets) { const have = await req(A.getKey(a.h)); if (!have) A.put(a); }
           P.add({ when: Date.now(), title: data.title || title(), label: label || 'automatic', size, json, thumb });
         });
-        lastSig = sig; await prune();
+        lastSig = sig; lastEdits = ed; lastAt = Date.now(); await prune();
       } catch (e) { console.warn('[restore point]', e); }
       finally { busy = false; }
     }
@@ -16624,11 +16656,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       (data.sprites || []).forEach(s => (s.costumes || []).forEach(c => { if (typeof c.data === 'string' && c.data.startsWith('#asset:')) c.data = got.get(c.data.slice(7)); }));
       return { data, point: p };
     }
-    setInterval(() => { if (document.hidden) return; const E = window.Engine; if (E && E.isRunning && !E.isPaused && window.GW_RESTORE_WHILE_RUNNING !== true) return; /* Episode 5.3: not in the middle of a game (saving every costume as text froze it) */ const run = () => point('automatic', false); (window.requestIdleCallback || setTimeout)(run, { timeout: 5000 }); }, EVERY);
+    setInterval(() => { if (document.hidden) return; const E = window.Engine; if (E && E.isRunning && !E.isPaused && window.GW_RESTORE_WHILE_RUNNING !== true && !(touched && edits() !== lastEdits && small())) return; /* 27 Dec 2026 (kid test): a small project that was edited is copied while it runs too (kids never press Stop) */ /* Episode 5.3: not in the middle of a game (saving every costume as text froze it) */ const run = () => point('automatic', false); (window.requestIdleCallback || setTimeout)(run, { timeout: 5000 }); }, EVERY);
     /* 8 Nov (review #6): leaving the window (minimise, switch app) also saves a point if something changed - a crash while hidden no longer loses the last edits */
     document.addEventListener('visibilitychange', () => { if (document.hidden) { try { point('automatic', false); } catch (e) {} } });
     addEventListener('pagehide', () => { try { point('closing', false); } catch {} });
-    return { point, list, load, prune, markClean, markBoot, starter, signature, MAX };
+    /* 27 Dec 2026 (kid test): the website asks before you leave with unsaved work, like Scratch does, and remembers it for next time.
+       Not in the desktop app (it has its own question) and not in a packed game. Off: feature key "leaveWarning" */
+    if (!window.gwApp && !window.gwPlayer && /^https?:$/.test(location.protocol) && window.top === window) {
+      addEventListener('beforeunload', e => { if (window.GW_LEAVING_OK || window.GW_FEATURE_OFF?.('leaveWarning') || !dirty()) return; point('automatic', false); e.preventDefault(); e.returnValue = ''; });
+      addEventListener('pagehide', () => { try { if (dirty()) localStorage.setItem('gw-unsaved', JSON.stringify({ when: Date.now(), title: title() })); } catch {} });
+    }
+    return { point, list, load, prune, markClean, markBoot, starter, signature, dirty, MAX };
   })();
   window.GW_RESTORE = Restore;
   async function openRestore() {
@@ -16719,7 +16757,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       h('p', { class: 'gw10-web-small', text: 'Scratch projects are made by the Scratch community (license CC BY-SA 2.0): the author and a link are kept in the project health report. ZapWarp is not made by or endorsed by Scratch. PenguinMod links work too (for example penguinmod.com/#123456): the author is kept in the health report.' }));
     setTimeout(() => input.focus(), 50);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); by('gw10WebDlg')?.querySelector('.gw8-dlg-foot .primary')?.click(); } });
-    const go = await new Promise(resolve => { dialog({ id: 'gw10WebDlg', title: 'Load a project from the web', body, buttons: [{ text: 'Cancel', value: false }, { text: 'Load', value: true, cls: 'ai primary' }] }).then(resolve); });
+    const go = await new Promise(resolve => { dialog({ id: 'gw10WebDlg', title: 'Load a project from the web', body, check: () => { if (Web.parse(input.value)) return true; status.textContent = 'That doesn’t look like a project link or number.'; input.focus(); return false; }, buttons: [{ text: 'Cancel', value: false }, { text: 'Load', value: true, cls: 'ai primary' }] }).then(resolve); });
     if (!go) return false;
     return loadFromWeb(input.value);
   }
@@ -17755,9 +17793,14 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     toast(`Glide on: ${out.length} frames - every move glides smoothly to the next key frame.`); setMode('animate');
   }
   async function offerMascot() {
-    if (!window.GW_MASCOT?.make || !window.GW_CONFIRM) return;
-    const ok = await window.GW_CONFIRM('Try the G mascot?', 'Animation works with vector costumes, and this sprite has none. Add the G mascot? It already has bones and two animations (walk and wave) to look at and change.', 'Add the G mascot', 'Not now');
-    if (!ok) return; const s = await window.GW_MASCOT.make(); if (s) setTimeout(() => open(), 120);
+    if (!window.GW_DIALOG) return;
+    /* 27 Dec 2026 (kid test): "my own bird can't be animated" - says why and helps with your own drawing first */
+    const s = sprite(), body = h('div', { class: 'gw8-dlg-text' }, h('p', { text: 'Bones move the parts of a drawing: a wing, an arm, a leg. For that, every part has to be its own shape, and that only works in Vector mode. This sprite has a Bitmap (pixel) drawing, which is one flat picture.' }),
+      h('p', { text: 'Draw it again in Vector mode: circles and lines for the body, the wing, the eye… Your old costume stays. Then come back to Animation.' }));
+    const pick = await window.GW_DIALOG({ id: 'gw18NoBones', title: 'Bones need a Vector drawing', body, buttons: [{ text: 'Not now', value: false }, ...(window.GW_MASCOT?.make ? [{ text: 'Try it with the G mascot', value: 'g' }] : []), { text: 'Draw a Vector costume', value: 'draw', cls: 'primary' }] });
+    if (pick === 'g') { const m = await window.GW_MASCOT.make(); if (m) setTimeout(() => open(), 120); return; }
+    if (pick !== 'draw' || !s) return;
+    by('gwMainTabCostumes')?.click(); try { window.GW_COSTABS?.choose?.('costumes'); } catch {} setTimeout(() => { by('gwCosPaintBtn')?.click(); setTimeout(() => { try { if (window.GW_V15_COSTUME_EDITOR?.state?.costumeMode === 'bitmap') window.GW_V15_COSTUME_EDITOR.setMode('vector'); } catch {} toast('Vector drawing: every shape you draw can move on its own.'); }, 200); }, 120);
   }
   function play(on) {
     clearInterval(st.play); st.play = 0; const b = by('gw18Play'); if (b) b.innerHTML = on ? '<i class="fa-solid fa-stop" aria-hidden="true"></i> Stop' : '<i class="fa-solid fa-play" aria-hidden="true"></i> Play';
@@ -22369,7 +22412,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const stacks = stacksOf(at); stacks.forEach(st => st.remove());
     e.sprites.splice(at, 1); shiftOwners(at + 1, -1);
     lastDeleted = { sprite: s, at, stacks };
-    refreshAll(Math.max(0, Math.min(at, e.sprites.length - 1))); freshHistory('Delete sprite');
+    refreshAll(Math.max(0, Math.min(at, e.sprites.length - 1))); freshHistory('Delete sprite'); lastDeleted.at0 = window.GW8?.history?.[0];
     restoreItem(); notice(`Deleted ${s.name}`);
     return true;
   }
@@ -22381,6 +22424,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const ws = by('workspaceCanvas'); d.stacks.forEach(st => { st.dataset.owner = String(at); ws.appendChild(st); });
     refreshAll(at); freshHistory('Restore sprite'); restoreItem(); hideNotice(); toast(`Restored ${d.sprite.name}`); return true;
   }
+  window.GW_UNDELETE = () => { const d = lastDeleted; return !!(d && d.at0 && window.GW8?.history?.[0] === d.at0) && restore(); };
   // a small message with a Restore button (Scratch has "Restore Sprite" in its Edit menu)
   let noticeT = 0;
   function notice(text) {
@@ -22586,7 +22630,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     addEventListener('pointerup', e => {
       const drag = dragging(); unmark(); if (!drag || !origin) return;
       const tile = tileAt(e.clientX, e.clientY); if (!tile) return;
-      const g = by('spritesGrid'), idx = [...g.children].indexOf(tile), target = E().sprites[idx]; if (!target || target.isClone) return;
+      const g = by('spritesGrid'), idx = tile.dataset.gwIdx != null ? +tile.dataset.gwIdx : [...g.children].indexOf(tile), target = E().sprites[idx]; if (!target || target.isClone) return;
       const ws = by('workspaceCanvas');
       if (String(idx) !== String(origin.owner ?? E().activeSpriteIndex) || origin.palette) {
         const copy = cloneStack(drag); delete copy.dataset.dragging; copy.style.zIndex = ''; copy.classList.remove('ghost-delete', 'gw8-other-sprite');
@@ -22612,7 +22656,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const inp = by('gw154PaletteSearchInput'), pc = by('paletteContainer'); if (!inp || !pc) return (window.GW_TRY||((a,b)=>a<b))(n, 80) && setTimeout(() => startSearch(n + 1), 250);
     const apply = () => {
       const q = inp.value.trim().toLowerCase();
-      pc.querySelectorAll('.scratch-block').forEach(b => { if (b.parentElement?.closest('.scratch-block')) return; const t = (b.textContent + ' ' + [...b.querySelectorAll('input')].map(i => i.value).join(' ')).toLowerCase().replace(/\s+/g, ' '); b.classList.toggle('gw29-hide', !!q && !t.includes(q)); });
+      pc.querySelectorAll('.scratch-block').forEach(b => { if (b.parentElement?.closest('.scratch-block')) return; const t = (b.textContent + ' ' + [...b.querySelectorAll('input')].map(i => i.value).join(' ')).toLowerCase().replace(/\s+/g, ' '); b.classList.toggle('gw29-hide', !!q && !t.includes(q)); const row = b.closest('.gw34-row, .gwc-chk-row'); if (row) row.classList.toggle('gw29-hide', !!q && !t.includes(q)); /* 27 Dec 2026 (kid test): its tick box goes away with it */ });
       pc.querySelectorAll('.cat-section, [id^="sec-"]').forEach(sec => { const any = !q || [...sec.querySelectorAll('.scratch-block')].some(b => !b.classList.contains('gw29-hide')); sec.classList.toggle('gw29-hide', !any); });
       let none = by('gw29NoBlocks'); const found = !q || [...pc.querySelectorAll('.scratch-block')].some(b => !b.classList.contains('gw29-hide') && b.offsetParent);
       if (!none) { none = document.createElement('div'); none.id = 'gw29NoBlocks'; none.className = 'gw29-noblocks'; by('gw154PaletteSearch')?.after(none); }
@@ -22774,7 +22818,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const lb = document.querySelector('label[for="gwCosName"]'); if (lb) lb.textContent = on ? 'Backdrop' : 'Costume';
     const pb = by('gwCosPaintBtn'); if (pb) pb.title = on ? 'Paint a new backdrop' : 'Start a blank costume';
     // the hidden helper never shows as a sprite tile
-    const g = by('spritesGrid'), pi = proxyIdx(); if (g) [...g.children].forEach((c, k) => c.classList.toggle('gw30-proxy-tile', k === pi));
+    const g = by('spritesGrid'), pi = proxyIdx(); if (g) [...g.children].forEach((c, k) => { if (!c.classList.contains('gwc-folder')) c.classList.toggle('gw30-proxy-tile', (c.dataset.gwIdx != null ? +c.dataset.gwIdx : k) === pi); });
   }
   let wasStage = false, outT = 0;
   function tick() {
@@ -23785,6 +23829,18 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
     const KEY = 'gwarp-open-session'; let crashed = false;
     try { crashed = localStorage.getItem(KEY) === '1'; localStorage.setItem(KEY, '1'); } catch {}
     addEventListener('pagehide', () => { try { localStorage.removeItem(KEY); } catch {} });
+    /* 27 Dec 2026 (kid test): you left without saving: offer the last copy */
+    let left = null; try { left = JSON.parse(localStorage.getItem('gw-unsaved') || 'null'); localStorage.removeItem('gw-unsaved'); } catch {}
+    if (left && Date.now() - left.when < 7 * 864e5 && !/[#?](scratch|project|url|p|load)/i.test(location.hash + location.search) && window.GW_FILES?.Restore) {
+      setTimeout(async function offer(n) {
+        if (window.GW_FILES.Restore.dirty()) return; if (document.getElementById('gwTour') && !(n > 200)) return void setTimeout(offer, 1500, (n || 0) + 1);
+        let p = null; try { p = (await window.GW_FILES.Restore.list()).find(x => x.when > left.when - 864e5 && x.title === left.title); } catch {} if (!p) return;
+        const body = document.createElement('p'); body.className = 'gw8-dlg-text'; const m = Math.max(0, Math.round((left.when - p.when) / 60000));
+        body.textContent = `Last time you left “${p.title || 'your project'}” without saving it. ZapWarp kept a copy` + (m > 0 ? ` from ${m} minute${m === 1 ? '' : 's'} before you left.` : ' from right before you left.') + ' Do you want it back?';
+        window.GW_DIALOG?.({ id: 'gw46Recover', title: 'Welcome back', body, buttons: [{ text: 'No thanks', value: false }, { text: 'Bring it back', value: true, cls: 'primary' }] }).then(v => { if (v) window.GW_FILES.restoreTo(p.id); });
+      }, 1800);
+      return;
+    }
     if (!crashed || !window.GW_FILES?.openRestore) return;
     setTimeout(() => {
       const body = document.createElement('p'); body.className = 'gw8-dlg-text';
@@ -26075,7 +26131,7 @@ body.gw-calm .gwsb-pop, body.gw-calm #gwSparkBar.open { animation: none; }
     by('gwSparkOut').__tip = t;
   }
   function undo() {
-    const gone = (lastMade || []).filter(st => st.isConnected); gone.forEach(st => st.remove()); lastMade = null;
+    const gone = (lastMade || []).filter(st => st.isConnected); gone.forEach(st => st.remove()); lastMade = null; A()?.undoVar?.();
     try { window.GW8?.pushHistory?.('undo G-Spark AI'); } catch (e) {}
     out(gone.length ? 'Removed the blocks I added.' : 'Nothing to undo.', '');
   }
@@ -26357,7 +26413,7 @@ body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8
       h('hr'),
       fileItem('fa-language', 'Language', window.GW_I18N?.name?.() || 'English', () => window.GW_I18N?.openPicker?.()), // 15 Dec 2026 (owner): language picker
       h('hr'),
-      h('div', { class: 'gw16-sec', text: 'Play together' }),
+      !window.gwApp && /^https?:$/.test(location.protocol) ? '' : h('div', { class: 'gw16-sec', text: 'Play together' }), // 27 Dec 2026: no empty heading on the website
       !window.gwApp && /^https?:$/.test(location.protocol) ? '' : fileItem('fa-wifi', 'Host this project on Wi-Fi…', '', () => { if (window.GW?.openLanShareHost) window.GW.openLanShareHost(); else window.GW?.toast?.('Hosting on Wi-Fi does not work in a browser yet.'); }),
       h('hr'), fileItem('fa-palette', 'Customization…', '', () => window.GW_CUSTOMIZE_OPEN?.()), // 15 Dec 2026 (owner): Customization panel
       ...(window.gwApp ? [h('hr'), fileItem('fa-power-off', 'Quit ZapWarp', '', () => window.gwApp?.quit?.())] : []));   // 10 Dec (ux): not in a browser
@@ -26795,13 +26851,13 @@ window.GW_SELECT_SEARCH={open,close};})();
  const folder=c=>{const n=String(c&&c.name||''),k=n.indexOf('//');return k>0?n.slice(0,k):null;};
  const group=s=>{const a=s.costumes[s.activeCostume],f=folder(a);return f?s.costumes.filter(c=>folder(c)===f):s.costumes.slice();};
  const feet=c=>{const b=box(c);return b?{x:b.cx,y:b.y1,h:b.y1-b.y0}:null;};
- function drifting(s){const g=group(s);if(g.length<2)return new Set();const f0=feet(g[0]);if(!f0||!g[0].rc)return new Set();const o0={x:f0.x-g[0].rc.x,y:f0.y-g[0].rc.y},out=new Set(),lim=Math.max(4,f0.h*0.08);
+ function drifting(s){const g=group(s).filter(c=>c&&!c.gwAnimFrame);/* 27 Dec 2026: frames made by the Animation tool already sit right (a wing that moves is not a costume out of place) */if(g.length<2)return new Set();const f0=feet(g[0]);if(!f0||!g[0].rc)return new Set();const o0={x:f0.x-g[0].rc.x,y:f0.y-g[0].rc.y},out=new Set(),lim=Math.max(4,f0.h*0.08);
   g.slice(1).forEach(c=>{const f=feet(c);if(!f||!c.rc)return;if(Math.hypot(f.x-c.rc.x-o0.x,f.y-c.rc.y-o0.y)>lim)out.add(c);});return out;}
  let last=null;const keep=list=>{last=list.map(c=>[c,c.rc?{...c.rc}:null]);const u=by('gwcUndo');if(u)u.hidden=false;};
  function undo(){if(!last)return;last.forEach(([c,r])=>{c.rc=r;});last=null;const u=by('gwcUndo');if(u)u.hidden=true;try{CE()?.loadVector?.();CE()?.loadBitmap?.();}catch(e){}try{window.GW?.toast?.('Undone');}/* 9 Dec (polish): no symbol */catch(e){}badges(true);}
  function done(msg){try{CE()?.loadVector?.();CE()?.loadBitmap?.();}catch(e){}try{window.GW?.toast?.(msg);}catch(e){}badges(true);}
  function centre(){const s=spr();if(!s)return;const c=s.costumes[s.activeCostume],b=box(c);if(!b)return;keep([c]);c.rc={x:Math.round(b.cx*10)/10,y:Math.round(b.cy*10)/10};done('Costume centred');/* 9 Dec (polish): no symbol */}
- function lineUp(){const s=spr();if(!s)return;const g=group(s);if(g.length<2){try{window.GW?.toast?.('Line up needs 2 or more costumes.');}catch(e){}return;}
+ function lineUp(){const s=spr();if(!s)return;const g=group(s).filter(c=>c&&!c.gwAnimFrame);if(g.length<2){try{window.GW?.toast?.('Line up needs 2 or more costumes.');}catch(e){}return;}
   const f0=feet(g[0]);if(!f0||!g[0].rc)return;keep(g);const o0={x:f0.x-g[0].rc.x,y:f0.y-g[0].rc.y};let n=0;
   const bad=drifting(s);g.slice(1).forEach(c=>{if(!bad.has(c))return;const f=feet(c);if(!f)return;const nx={x:Math.round((f.x-o0.x)*10)/10,y:Math.round((f.y-o0.y)*10)/10};if(!c.rc||Math.abs(nx.x-c.rc.x)>0.05||Math.abs(nx.y-c.rc.y)>0.05){c.rc=nx;n++;}});
   done(n?`Lined up ${n} costume${n>1?'s':''} (feet on the same spot)`:'Already lined up');}/* 9 Dec (polish): no symbols */
@@ -27017,7 +27073,9 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
  const show=c=>{document.body.classList.remove('gwc-pal-hidden');cur=c;mark(c);setTimeout(()=>dispatchEvent(new Event('resize')),200);};
  if(on)document.body.classList.add('gwc-pal-hidden');
  document.addEventListener('click',e=>{if(!on)return;const b=e.target.closest&&e.target.closest('#gwCategoryRail .cat-btn[data-cat]');if(!b)return;const c=b.dataset.cat;
-  if(!document.body.classList.contains('gwc-pal-hidden')&&cur===c){e.preventDefault();e.stopImmediatePropagation();hide();return;}show(c);},true);
+  /* 27 Dec 2026 (kid test): "my blocks disappeared": after scrolling away, a click on the same category goes back to it; only a click when it is already in view hides the list */
+  const away=(()=>{const s=by('sec-'+c),p=by('paletteBlocks')?.parentElement&&(function f(x){while(x&&x!==document.body){if(x.scrollHeight>x.clientHeight+4&&/auto|scroll/.test(getComputedStyle(x).overflowY))return x;x=x.parentElement;}return null;})(by('paletteBlocks'));if(!s||!p)return false;const d=s.getBoundingClientRect().top-p.getBoundingClientRect().top;return d<-40||(d>60&&p.scrollTop+p.clientHeight<p.scrollHeight-6);})();
+  if(!document.body.classList.contains('gwc-pal-hidden')&&cur===c&&!away){e.preventDefault();e.stopImmediatePropagation();hide();return;}show(c);},true);
  setInterval(()=>{const wrap=document.querySelector('.gw9-adv');if(!wrap||by('gwPalToggle'))return;const c=document.createElement('input');c.type='checkbox';c.id='gwPalToggle';c.checked=on;
   c.onchange=()=>{on=c.checked;try{localStorage.setItem('gw-pal-toggle',on?'on':'off');}catch(e){}if(!on){document.body.classList.remove('gwc-pal-hidden');mark(null);}};
   const row=document.createElement('label');row.className='gw9-adv-row';row.htmlFor='gwPalToggle';row.innerHTML='<span><b>Hide the block list until I click a category</b><small>More room for your code. Click a category to see its blocks, click it again to hide them. Off = the block list is always open.</small></span>';row.prepend(c);wrap.appendChild(row);},900);
@@ -27240,7 +27298,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 #gwFabCostume{right:auto;left:50%;margin-left:-26px;bottom:9px}
 #gwFabCostume .gwfab-main .spk{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#4ade80;color:#0b0b14;font-size:11px;display:flex;align-items:center;justify-content:center;border:2px solid #14102a}
 #gwFabCostume.open .gwfab-item .lbl{right:auto;left:46px}
-#gwGraffy{position:fixed;z-index:80;width:300px;max-height:min(460px,70vh);display:flex;flex-direction:column;border:2px solid #4ade80;border-radius:16px;background:#12101f;color:#e9e5ff;font:600 13px/1.4 system-ui;box-shadow:0 12px 34px #000b;transform:translateX(-24px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.3,1.4,.5,1),opacity .15s}
+#gwGraffy{position:fixed;z-index:80;width:300px;max-height:min(460px,70vh);box-sizing:border-box;display:flex;flex-direction:column;border:2px solid #4ade80;border-radius:16px;background:#12101f;color:#e9e5ff;font:600 13px/1.4 system-ui;box-shadow:0 12px 34px #000b;transform:translateX(-24px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.3,1.4,.5,1),opacity .15s}
 #gwGraffy.open{transform:none;opacity:1;pointer-events:auto}
 #gwGraffy .hd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2b3253;font-weight:800}
 #gwGraffy .hd .av{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#86efac,#16a34a 70%);display:flex;align-items:center;justify-content:center}
@@ -27266,7 +27324,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
   const log=p.querySelector('.log'),inp=p.querySelector('input');
   const say=(t,me)=>{const d=document.createElement('div');d.className='m'+(me?' me':'');d.innerHTML=t;log.appendChild(d);log.scrollTop=1e6;return d;};
   say('Hi, I\'m <b>Graffy</b>! Tell me what to draw and I\'ll add it as a new costume.'+(window.GW_OLLAMA?'':' Try <b>a red car</b>, <b>a cat</b> or <b>a flower</b>.'));
-  inp.addEventListener('keydown',e=>e.stopPropagation());
+  inp.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);e.stopPropagation();});p.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false);}); /* 27 Dec 2026 (kid test) */
   p.querySelector('form').onsubmit=async e=>{e.preventDefault();const q=inp.value.trim();if(!q)return;inp.value='';say(esc(q),true);
    const O=window.GW_OLLAMA,D=window.GW_GRAFFY_DRAW,cn=()=>{const E=window.Engine,s=E&&E.sprites&&E.sprites[E.activeSpriteIndex];return s&&s.costumes?s.costumes.length:0;};
    if((!O||!O.askDraw)&&!D){say('Drawing with Graffy isn\'t available here yet.');return;}
@@ -27296,6 +27354,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 #gwSndAdd > #gwSndUploadBtn,#gwSndAdd > #gwSndRecordBtn:not(.gwsf-show){display:none !important}
 #gwSndAdd > #gwSndRecordBtn.gwsf-show{position:absolute;left:8px;right:8px;bottom:66px;z-index:41}
 #gwFabSound{right:auto;left:50%;margin-left:-26px;bottom:9px}
+@media (max-width:1100px){#gwSndAdd{min-width:72px!important;box-sizing:border-box}} /* 27 Dec 2026: Grapher was half outside in a small window */
 #gwFabSound .gwfab-main{border-color:#fca5a5;background:radial-gradient(circle at 35% 30%,#f87171,#b91c1c 70%)}
 #gwFabSound.open .gwfab-main{box-shadow:0 4px 14px #0009,0 0 18px 4px #ef4444aa}
 #gwFabSound .gwfab-main .spk{position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:50%;background:#4ade80;color:#0b0b14;font-size:10px;display:flex;align-items:center;justify-content:center;border:2px solid #14102a}
@@ -27798,6 +27857,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
   let drag=false;svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);setFrom(e);});svg.addEventListener('pointermove',e=>{if(drag)setFrom(e);});svg.addEventListener('pointerup',()=>{drag=false;try{window.GW8?.pushHistory?.('direction');}catch(e){}});
   d.querySelector('.rs').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const s=spr();if(s){s.rotationStyle=b.dataset.r;refresh();show();}});
   document.addEventListener('pointerdown',e=>{if(!d.hidden&&!d.contains(e.target)&&e.target.id!=='propDirection')d.hidden=true;},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden){d.hidden=true;e.stopPropagation();}},true); /* 27 Dec 2026 */
   return d;}
  document.addEventListener('focusin',e=>{if(e.target.id!=='propDirection')return;const d=dial(),r=e.target.getBoundingClientRect();d.hidden=false;d.style.left=Math.max(8,Math.min(innerWidth-216,r.left+r.width/2-100))+'px';d.style.top=Math.max(8,r.top-250)+'px';d.show();});
  document.addEventListener('input',e=>{if(e.target.id==='propDirection')by('gwsiDir')?.show?.();});
@@ -28087,13 +28147,19 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 (()=>{const seen=new WeakMap();
  function count(svg){try{return (String(svg).match(/<(path|rect|circle|ellipse|polygon|polyline|line|image|text)\b/g)||[]).join(',');}catch(e){return '?';}} /* 8 Nov: the ORDER and kind of shapes, not only how many - a swap or a replaced shape is noticed too */
  function okSvg(svg){try{const d=new DOMParser().parseFromString(String(svg),'image/svg+xml');return !d.querySelector('parsererror')&&d.documentElement&&d.documentElement.nodeName.toLowerCase()==='svg';}catch(e){return false;}}
+ /* 27 Dec 2026 (kid test: "my bird's wing flew off after Undo"): a shape drawn left of or above the picture makes the picture bigger and
+    moves everything in it; the bones stayed behind, so parts turned around the wrong spot. Now the bones move along. Returns a way back. */
+ function shift(a,from,to){const at=t=>{const k=n=>{const m=String(t).slice(0,600).match(new RegExp('data-gw-'+n+'="([-\\d.]+)"'));return m?+m[1]:NaN;};return{k:k('k'),x:k('ox'),y:k('oy')};},p=at(from),q=at(to),dx=p.x-q.x,dy=p.y-q.y;
+  if(!(p.k===q.k)||!Number.isFinite(dx)||!Number.isFinite(dy)||(!dx&&!dy))return()=>{};
+  const move=(x,y)=>{const m=o=>{if(o&&Number.isFinite(o.x))o.x+=x;if(o&&Number.isFinite(o.y))o.y+=y;};(a.bones||[]).forEach(b=>{if(!b.parent)m(b);});(a.frames||[]).forEach(f=>Object.values(f&&f.roots||{}).forEach(m));if(Number.isFinite(a.floorY))a.floorY+=y;};
+  move(dx,dy);return()=>move(-dx,-dy);}
  async function tick(){const A=window.GW_ANIM,E=window.Engine;if(!A||!E||!E.sprites||document.getElementById('gw18Anim'))return;
   for(const s of E.sprites){const list=s&&s.gwAnimations;if(!list||!list.length)continue;
    for(const a of list){const src=(s.costumes||[]).find(c=>c&&c.name===a.costume&&!c.gwAnimFrame);if(!src||!src.svg||src.svg===a.svg)continue;
     if(seen.get(a)===src.svg)continue;seen.set(a,src.svg);if(!okSvg(src.svg)){window.GW?.toast?.(`Animation “${a.name}” kept its earlier drawing: the new costume could not be read.`);continue;}
-    const same=count(src.svg)===count(a.svg),oldSvg=a.svg,oldRc=a.rc?{...a.rc}:a.rc,oldRev=a.rev;a.svg=src.svg;if(src.rc)a.rc={...src.rc};a.rev=(a.rev||0)+1;
+    const same=count(src.svg)===count(a.svg),oldSvg=a.svg,oldRc=a.rc?{...a.rc}:a.rc,oldRev=a.rev;const oldPose=shift(a,oldSvg,src.svg);a.svg=src.svg;if(src.rc)a.rc={...src.rc};a.rev=(a.rev||0)+1;
     const had=(s.costumes||[]).some(c=>c&&c.gwAnimFrame&&c.gwAnimFrame.anim===a.id);
-    if(had){try{const made=await A.makeCostumes(s,a);if(made===null){a.svg=oldSvg;a.rc=oldRc;a.rev=oldRev;seen.set(a,src.svg);window.GW?.toast?.(`Animation “${a.name}” was not updated; its earlier art and frame costumes were kept.`);continue;}}catch(e){a.svg=oldSvg;a.rc=oldRc;a.rev=oldRev;console.warn('[anim auto-update]',e);window.GW?.toast?.(`Animation “${a.name}” could not be updated; its earlier art and frame costumes were kept.`);seen.set(a,src.svg);continue;}}
+    if(had){try{const made=await A.makeCostumes(s,a);if(made===null){oldPose();a.svg=oldSvg;a.rc=oldRc;a.rev=oldRev;seen.set(a,src.svg);window.GW?.toast?.(`Animation “${a.name}” was not updated; its earlier art and frame costumes were kept.`);continue;}}catch(e){oldPose();a.svg=oldSvg;a.rc=oldRc;a.rev=oldRev;console.warn('[anim auto-update]',e);window.GW?.toast?.(`Animation “${a.name}” could not be updated; its earlier art and frame costumes were kept.`);seen.set(a,src.svg);continue;}}
     seen.set(a,src.svg);
     try{window.GW?.toast?.(same?`Animation “${a.name}” updated to your new drawing.`:`Animation “${a.name}” uses your new drawing. You added or removed shapes, so open Animation → Rig → Attach shapes to check them.`);}catch(e){}}}}
  setInterval(()=>{tick().catch(()=>{});},1500);})();</script>
@@ -30049,6 +30115,11 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
  #gwCategoryRail #gw10ExtRailBtn > div{width:30px!important;height:30px!important}}
 @media (max-height:720px){#gwCategoryRail .cat-btn > div:first-child{width:22px!important;height:22px!important;font-size:11px!important}
  #gwCategoryRail .cat-btn span{font-size:11px!important}#gwCategoryRail{padding-bottom:4px!important}}
+/* 27 Dec 2026 (small windows, about 1000 x 650): "Stage" was half under Extensions, and the last drawing tools were cut off */
+@media (max-height:690px){#gwCategoryRail{row-gap:0!important;padding-top:3px!important}#gwCategoryRail .cat-btn{padding:1px 2px 1px!important}#gwCategoryRail .cat-btn span{line-height:1.15!important}
+ #gwCategoryRail .cat-btn > div:first-child{width:20px!important;height:20px!important}#gwCategoryRail #gw10ExtRailBtn > div{width:24px!important;height:24px!important}}
+@media (max-height:760px){.gwpe #gwCosTools{width:112px}.gwpe #gwCosTools .gw-v15-toolrow:not([style*="none"]){grid-template-columns:repeat(3,34px) !important;gap:4px !important}
+ .gwpe #gwCosTools .gw-v15-toolrow button{width:34px !important;min-height:34px !important;height:34px}}
 /* costume editor bottom bar: labels stay on one line (they broke in two at 1366), same height as Convert to Bitmap, Undo only when there is something to undo */
 #gwpeFoot{flex-wrap:wrap;row-gap:6px}#gwpeFoot > button{white-space:nowrap;flex-shrink:0}
 @media (max-width:1500px){#gwpeFoot{gap:4px}#gwpeFoot .gwpe-tb{padding:0 8px}#gwpeFoot .gwc-centre-btn{padding:6px 7px}}

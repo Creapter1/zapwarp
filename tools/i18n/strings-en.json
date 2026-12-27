@@ -48959,5 +48959,65 @@
 "s": "🎵 G-Warp song data - please keep",
 "p": 3,
 "where": "gw-song-recipe.js"
+},
+{
+"s": "Drag a block here",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Snap blocks together to wire up your sprite",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Full window",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "How strong?",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Give me a hook",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Tap the squares",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Bring it back",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Bones need a Vector drawing",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Draw a Vector costume",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Try it with the G mascot",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Bones move the parts of a drawing: a wing, an arm, a leg. For that, every part has to be its own shape, and that only works in Vector mode. This sprite has a Bitmap (pixel) drawing, which is one flat picture.",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Draw it again in Vector mode: circles and lines for the body, the wing, the eye… Your old costume stays. Then come back to Animation.",
+"p": 1,
+"where": "app.html"
 }
 ]

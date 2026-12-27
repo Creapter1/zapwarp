@@ -16,7 +16,7 @@
   'use strict';
   if (window.GW_I18N) return;
   const KEY = 'gwarp-language', HOME = 'https://playzapwarp.com/languages/';
-  const PACKS = '20261215'; // version of the language files; tools/i18n/build.py writes it, a new value downloads them again
+  const PACKS = '20261227'; // version of the language files; tools/i18n/build.py writes it, a new value downloads them again
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} } };
   let code = (store.get(KEY) || 'en').toLowerCase();
   let pack = null; // the language file in use (null = English)
