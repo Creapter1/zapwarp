@@ -11815,7 +11815,7 @@ window.GW_SONG_HOST = {
         const cs = (await Promise.all((t.costumes || []).map(c => costumeFrom(zipLike, c, warn)))).filter(Boolean);
         if (cs.length) s.costumes = cs;
         if (window.GW_VARS) { s.localVars = {}; s.localLists = {}; Object.values(t.variables || {}).forEach(([n, v]) => { s.localVars[n] = v; }); Object.values(t.lists || {}).forEach(([n, v]) => { s.localLists[n] = Array.isArray(v) ? v.slice() : []; }); }
-        s.activeCostume = Math.max(0, Math.min(s.costumes.length - 1, Number(t.currentCostume) || 0)); s.sounds = [];
+        s.activeCostume = Math.max(0, Math.min(s.costumes.length - 1, Number(t.currentCostume) || 0)); s.sounds = (await Promise.all((t.sounds || []).map(x => soundFrom(zipLike, x, warn)))).filter(Boolean); /* 27 Dec 2026: .sprite3 files bring their sounds */
         let idx = Engine.sprites.length; while (idx > 0 && Engine.sprites[idx - 1]?.isClone) idx--;   /* clones stay at the end; no other sprite's index moves */
         Engine.sprites.splice(idx, 0, s); made.push(idx);
         place(t, idx);
@@ -13800,7 +13800,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const ownerOfSel = sel => { const st = sel.closest('#workspaceCanvas > .block-stack'); return st ? E.sprites[ownerIdx(st)] : E.sprites[E.activeSpriteIndex]; };
     document.querySelectorAll(VAR_SEL).forEach(sel => { const o = ownerOfSel(sel); fillSel(sel, [...Object.keys(GV), ...Object.keys(o?.localVars || {})], 'v'); });
     document.querySelectorAll(LIST_SEL).forEach(sel => { const o = ownerOfSel(sel); fillSel(sel, [...Object.keys(GL), ...Object.keys(o?.localLists || {})], 'l'); });
-    const bds = (E.backdrops || []).map(b => b.name); document.querySelectorAll('[data-type="set_backdrop"] .block-select, [data-type="set_backdrop_wait"] .block-select').forEach(sel => fillSel(sel, bds));
+    const bds = (E.backdrops || []).map(b => b.name); document.querySelectorAll('[data-type="set_backdrop"] .block-select, [data-type="set_backdrop_wait"] .block-select').forEach(sel => fillSel(sel, [...bds, 'next backdrop', 'previous backdrop', 'random backdrop'])); /* 27 Dec 2026: like Scratch */
   };
 
   /* ================= 10. Scratch fencing: sprites always keep a little of themselves on the stage ================= */
@@ -16321,14 +16321,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('pointerdown', e => { if (e.target.closest?.('#extra-menu-trigger')) by('gw8ImportReport')?.remove(); }, true);
 
   /* ---------- loading ---------- */
-  const PICK_TYPES = [{ description: 'Projects (Scratch, TurboWarp, PenguinMod, ZapWarp) and customizations', accept: { 'application/x.scratch.sb3': ['.sb3'], 'application/x.gwarp.gb3': ['.gb3'], 'application/zip': ['.pmp', '.zip'], 'application/json': ['.json'], 'application/x.zapwarp.cb3': ['.cb3'] } }];
+  const PICK_TYPES = [{ description: 'Projects (Scratch, TurboWarp, PenguinMod, ZapWarp) and customizations', accept: { 'application/x.scratch.sb3': ['.sb3'], 'application/x.gwarp.gb3': ['.gb3'], 'application/zip': ['.pmp', '.zip'], 'application/json': ['.json'], 'application/x.zapwarp.cb3': ['.cb3'], 'application/x.scratch.sprite3': ['.sprite3'] } }];
   async function openFromComputer() {
     if (window.showOpenFilePicker) {
       try { const [hd] = await window.showOpenFilePicker({ types: PICK_TYPES, excludeAcceptAllOption: false, multiple: false }); const f = await hd.getFile(); await openFile(f, hd); return; }
       catch (e) { if (e?.name === 'AbortError') return; console.warn('[open picker]', e); }
     }
     let inp = by('gw10OpenInput');
-    if (!inp) { inp = h('input', { type: 'file', id: 'gw10OpenInput', accept: '.sb3,.gb3,.pmp,.zip,.json,.cb3', style: 'display:none' }); inp.addEventListener('change', () => { const f = inp.files?.[0]; inp.value = ''; if (f) openFile(f, null); }); document.body.appendChild(inp); }
+    if (!inp) { inp = h('input', { type: 'file', id: 'gw10OpenInput', accept: '.sb3,.gb3,.pmp,.zip,.json,.cb3,.sprite3', style: 'display:none' }); inp.addEventListener('change', () => { const f = inp.files?.[0]; inp.value = ''; if (f) openFile(f, null); }); document.body.appendChild(inp); }
     inp.click();
   }
   /* 2 Dec (Episode 6): opening a G-Warp save of a big game took up to 35 s with no loading screen: the game was there half-loaded
@@ -16341,6 +16341,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   async function readZipJson(buf, name) { try { const z = await window.GW_V1580_SB3.unzip(buf); const t = await z.text(name); return t ? JSON.parse(t) : null; } catch { return null; } }
   async function openFile(file, handle, opts = {}) {
     const name = file.name || 'project.sb3';
+    if (/\.sprite3$/i.test(name)) return !!(await window.GW_DETAILS?.addSprite(file)); // 27 Dec 2026: one sprite, added to this project
     if (/\.cb3$/i.test(name)) { window.GW_CUSTOMIZE_OPEN_FILE?.(file); return; } // 15 Dec 2026 (owner): a customization file, not a project: the project stays as it is
     try { if (!Restore.starter()) await Restore.point('before opening ' + name, true); } catch {}
     try { Engine.tileMaps = null; } catch {}
@@ -20544,6 +20545,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     { id: 'find', name: 'Find in scripts', text: 'Press Ctrl+F in the code area to find blocks by their words; Enter jumps to the next one.', def: true },
     // v15.70.6: three more TurboWarp-style helpers
     { id: 'gotodef', name: 'Go to definition', text: 'Right-click a My Block inside a script and pick “Go to definition” (or Shift+click it, or click it with the mouse wheel) to jump to the place where it is made.', def: true },
+    { id: 'copypaste', name: 'Copy and paste blocks', text: 'Click a block, then Ctrl+C copies it and everything under it, Ctrl+X cuts it, and Ctrl+V puts it where the mouse is. Also in another sprite or project. (On a Mac: ⌘)', def: true }, // 27 Dec 2026 (owner)
     { id: 'mousepos', name: 'Mouse position', text: 'Shows the x and y of the mouse pointer in the corner of the stage while the pointer is over it.', def: false },
     { id: 'varman', name: 'Variable manager', text: 'Adds a “Variables” button to the code area. It opens a list of every variable and list with its value right now. Search by name; type in a box to change a value.', def: false }
   ];
@@ -21523,7 +21525,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const ok = D ? await D({ id: 'gwpeTextDlg', title: 'Add text', body: inp, buttons: [{ text: 'Cancel', value: false }, { text: 'OK', value: true, cls: 'ai primary' }] }) : (inp.value = prompt('Text') || '', true);
     const txt = inp.value.trim(); if (!ok || !txt) return;
     const t = document.createElementNS(NS, 'text'), font = by('gwpeFont')?.value || 'Sans Serif';
-    const fam = { 'Sans Serif': 'Helvetica, Arial, sans-serif', Serif: 'Georgia, serif', Handwriting: '"Comic Sans MS", cursive', Marker: '"Marker Felt", fantasy', Curly: '"Brush Script MT", cursive', Pixel: '"Courier New", monospace' }[font];
+    const fam = { 'Sans Serif': 'Helvetica, Arial, sans-serif', Serif: 'Georgia, serif', Handwriting: '"Comic Sans MS", cursive', Marker: '"Marker Felt", fantasy', Curly: '"Brush Script MT", cursive', Pixel: '"Courier New", monospace' }[font] || window.GW_DETAILS?.fontFamily(font) || 'sans-serif';
     Object.entries({ x: p.x, y: p.y, fill: fillCol(), 'font-size': 32, 'font-family': fam, 'data-gw-font': font }).forEach(([k, v]) => t.setAttribute(k, v));
     t.textContent = txt; svgEl().appendChild(t); saveSoon();
   }
@@ -22379,6 +22381,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     } else if (src) cv.getContext('2d').drawImage(src, 0, 0);
     n.canvas = cv; return n;
   }
+  window.GW_SPRITE_COPY = { costume: c => copyCostume(c), sound: s => copySound(s) }; // 27 Dec 2026 (gw-details.js)
   function copySound(s) { const n = {}; for (const k of Object.keys(s)) { if (k.startsWith('__')) continue; n[k] = plain(s[k]); } return n; } // dataUrl is read once, so the copy owns its sound
 
   async function duplicate(idx = E().activeSpriteIndex) {
@@ -22457,7 +22460,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     ev.preventDefault(); closeMenu();
     const m = document.createElement('div'); m.id = 'gw28Menu'; m.setAttribute('role', 'menu');
     const item = (label, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = label; if (cls) b.className = cls; b.onclick = () => { closeMenu(); fn(); }; m.appendChild(b); };
-    item('duplicate', () => duplicate(idx)); item('find on stage', () => { refreshAll(idx); find(idx); }); try { window.GW_SPRITE_FOLDERS?.menuItems?.(idx, item, m); } catch (e) {} try { window.GW_TILES?.menuItems?.(idx, item); } catch (e) {} item('delete', () => del(idx), 'gw28-danger');
+    item('duplicate', () => duplicate(idx)); item('find on stage', () => { refreshAll(idx); find(idx); }); if (window.GW_DETAILS) item('save as a file', () => window.GW_DETAILS.saveSprite(idx)); try { window.GW_SPRITE_FOLDERS?.menuItems?.(idx, item, m); } catch (e) {} try { window.GW_TILES?.menuItems?.(idx, item); } catch (e) {} item('delete', () => del(idx), 'gw28-danger');
     document.body.appendChild(m);
     const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.min(ev.clientX, innerWidth - w - 6) + 'px'; m.style.top = Math.min(ev.clientY, innerHeight - h - 6) + 'px';
     setTimeout(() => { addEventListener('pointerdown', outside, true); addEventListener('keydown', esc, true); }, 0);
@@ -23128,8 +23131,8 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
   }
   const actions = {
     upload() {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
-      inp.onchange = async () => { for (const f of inp.files) { try { const cos = await costumeFromFile(f); const s = plain(); s.name = uniqueName(f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Sprite'); cos.name = s.name; s.costumes = [cos]; s.activeCostume = 0; } catch { (window.GW?.toast || console.log)(`“${f.name}” isn't a picture this browser can open.`); } } refresh(); };
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,.sprite3'; inp.multiple = true;
+      inp.onchange = async () => { for (const f of inp.files) { if (/\.sprite3$/i.test(f.name)) { await window.GW_DETAILS?.addSprite(f); continue; } try { const cos = await costumeFromFile(f); const s = plain(); s.name = uniqueName(f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Sprite'); cos.name = s.name; s.costumes = [cos]; s.activeCostume = 0; } catch { (window.GW?.toast || console.log)(`“${f.name}” isn't a picture this browser can open.`); } } refresh(); };
       inp.click();
     },
     surprise() {
@@ -23239,6 +23242,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
       item('Undo', () => G8?.undo?.(), !(G8?.history?.length > 1)),
       item('Redo', () => G8?.redo?.(), !(G8?.future?.length)),
       item('Clean up Blocks', () => by('gwCleanBlocksV15')?.click(), !n),
+      ...(window.GW_CLIP?.on() ? [item('Paste', () => window.GW_CLIP.paste(x, y), !window.GW_CLIP.has())] : []), // 27 Dec 2026
       item('Add Comment', () => window.GW_COMMENTS?.add(x, y), !window.GW_COMMENTS), // v15.38.0
       item(n === 1 ? 'Delete Block' : `Delete ${n} Blocks`, async () => {
         const ok = window.GW_CONFIRM ? await window.GW_CONFIRM(`Delete ${n} blocks?`, `All scripts of ${E().sprites?.[E().activeSpriteIndex]?.name || 'this sprite'} will be deleted. Undo (Ctrl+Z) brings them back.`, 'Delete', 'Cancel') : confirm(`Delete ${n} blocks?`);
@@ -23756,6 +23760,98 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => add()); else add();
 })();
 </script>
+<script id="gw-copy-paste">
+/* 27 Dec 2026 (owner: "the copy and paste yes we need it, add it to Customize, on by default"): Ctrl+C / Ctrl+X / Ctrl+V for blocks.
+   Click a block (or right-click → Copy / Cut): the block and everything under it is copied, the same part Duplicate takes. A
+   reporter inside a block copies the reporter. Ctrl+V puts it where the mouse is, for the sprite that is selected. The copy is
+   kept as Project Book data in this browser ('zw-clip'), so it also works in another project or tab; variables and lists it
+   uses are made when the project doesn't have them. Switch: Customization → Kept on / off → "Copy and paste blocks".
+   GW_CLIP.take / build are used by the Backpack option too. */
+(() => {
+  'use strict';
+  if (window.GW_CLIP) return;
+  const by = id => document.getElementById(id), KEY = 'zw-clip', E = () => window.Engine;
+  const toast = m => { try { window.GW?.toast?.(m); } catch {} };
+  const on = () => { try { return !!window.GW_ADDONS?.on?.('copypaste'); } catch { return false; } };
+  let last = null, px = -1, py = -1, mem = null;
+  document.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true, capture: true });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest) return; if (e.target.closest('#blockContextMenu,#gw35Menu,.gw4950-menu')) return; last = e.target.closest('#workspaceCanvas .gw7-chip, #workspaceCanvas .scratch-block'); }, true);
+  const isChip = b => b.classList.contains('gw7-chip') && !b.classList.contains('scratch-block');
+  // the block and the blocks under it (like Duplicate); a reporter inside a block is copied alone
+  function part(b) {
+    if (isChip(b)) return [b];
+    const sibs = [...b.parentElement.children].filter(x => x.classList?.contains('scratch-block')); return sibs.slice(Math.max(0, sibs.indexOf(b)));
+  }
+  function take(b) {   // → plain data, or null
+    if (!b || !b.isConnected || !window.GW_BOOK) return null;
+    const box = document.createElement('div'), st = document.createElement('div'); st.className = 'block-stack'; box.appendChild(st);
+    if (isChip(b)) { const A = window.GW_V1571; if (!b._gw7node || !A?.blockFromNode) return null; const node = JSON.parse(JSON.stringify(b._gw7node)), n = A.blockFromNode(node); if (!n) return null; try { A.fillOpSlots?.(n, node); } catch {} st.appendChild(n); }
+    else part(b).forEach(x => st.appendChild(window.GW_CLONE_STACK ? window.GW_CLONE_STACK(x) : x.cloneNode(true)));
+    if (st.querySelector('[data-type="define_custom"]')) { toast('A “define” block can’t be copied. Copy the blocks under it.'); return null; }
+    st.querySelectorAll('[data-gw-cid]').forEach(x => x.removeAttribute('data-gw-cid')); // its comment stays with the original
+    st.querySelectorAll('.gw-tw-run,.gwsb-pop').forEach(x => x.classList.remove('gw-tw-run', 'gwsb-pop'));
+    const pk = window.GW_BOOK.pack(box); if (!Array.isArray(pk.scripts[0])) return null;
+    // which variables and lists it uses
+    const words = new Set(); JSON.stringify([pk.scripts, pk.kinds.map(k => (String(k).match(/value="[^"]*"/g) || []).map(v => v.slice(7, -1)))], (k, v) => { if (typeof v === 'string') words.add(v); return v; });
+    const me = E().sprites[E().activeSpriteIndex] || {}, V = window.GW_VARS;
+    pk.vars = Object.keys(Object.assign({}, V ? V.globals() : E().variables, me.localVars)).filter(n => words.has(n));
+    pk.lists = Object.keys(Object.assign({}, V ? V.globalLists() : E().lists, me.localLists)).filter(n => words.has(n));
+    return pk;
+  }
+  function build(pk, x, y) {   // data → a script at this place on the screen (null when it cannot be built)
+    const ws = by('workspaceCanvas'), G = window.GW; if (!ws || !pk || !window.GW_BOOK) return null;
+    const e = E(), me = e.sprites[e.activeSpriteIndex] || {}, V = window.GW_VARS, gv = V ? V.globals() : e.variables, gl = V ? V.globalLists() : e.lists, has = (o, n) => !!o && Object.prototype.hasOwnProperty.call(o, n);
+    for (const n of pk.vars || []) if (typeof n === 'string' && !has(gv, n) && !has(me.localVars, n)) { try { G.createVariable(n); e.variableVisible[n] = false; } catch {} }
+    for (const n of pk.lists || []) if (typeof n === 'string' && !has(gl, n) && !has(me.localLists, n)) { try { G.createList(n); e.listVisible[n] = false; } catch {} }
+    const st = document.createElement('div'); st.className = 'block-stack'; st.dataset.owner = String(e.activeSpriteIndex || 0);
+    if (!window.GW_BOOK.unpack(pk, 0, st) || !st.firstElementChild) return null;
+    const r = ws.getBoundingClientRect(), z = window.GW_WSZOOM ? window.GW_WSZOOM() : 1;
+    st.style.left = Math.max(10, (x - r.left) / z + ws.scrollLeft) + 'px'; st.style.top = Math.max(10, (y - r.top) / z + ws.scrollTop) + 'px'; ws.appendChild(st);
+    try { window.GW8?.decorate?.(); window.GW_V1571?.rehydrate?.(); window.GW8?.indexCustomProcedures?.(); G.refreshBlockMenus?.(); G.refreshVariableMonitors?.(); } catch {}
+    try { window.GW8?.pushHistory?.('paste blocks'); } catch {}
+    return st;
+  }
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || mem; } catch { return mem; } };
+  const has = () => !!load();
+  const target = () => (last && last.isConnected && last.closest('#workspaceCanvas') ? last : null);
+  function copy(b = target(), quiet) {
+    if (!b) { toast('Click a block first, then copy it.'); return false; }
+    const pk = take(b); if (!pk) return false; mem = pk; try { localStorage.setItem(KEY, JSON.stringify(pk)); } catch {}
+    const n = isChip(b) ? 1 : part(b).reduce((q, x) => q + 1 + x.querySelectorAll('.scratch-block').length, 0); if (!quiet) toast(`Copied ${n} block${n === 1 ? '' : 's'}. Ctrl+V pastes.`); return true;
+  }
+  function cut(b = target()) {
+    if (!b) { toast('Click a block first, then cut it.'); return false; }
+    if (!copy(b, true)) return false;
+    if (isChip(b)) { const r = b.getBoundingClientRect(), g = window.GW9, h = b.parentElement, root = b.closest('.gw-input-slot'); // the same as its own Delete
+      if (h?.classList.contains('gw-expr-slot') && h._gw7) { const c = h._gw7; g.setByPath(c.parent, c.path, h.dataset.exprKind === 'value' ? { type: 'literal', value: '' } : null); g.setSlotNode(c.root, c.root._gwRootNode); }
+      else if (root) g.setSlotNode(root, root.dataset.slotKind === 'value' && (/^op_/.test(root.closest('.scratch-block')?.dataset.type || '') || root.dataset.cmd === '1') ? { type: 'literal', value: String(root.dataset.lit ?? '') } : null); }
+    else { const up = b.parentElement; part(b).forEach(x => { try { window.GW_BLOCK_COMMENTS?.dropFor?.(x); } catch {} x.remove(); }); if (up?.classList.contains('block-stack') && !up.children.length) up.remove(); }
+    last = null; try { window.GW8?.decorate?.(); window.GW8?.pushHistory?.('cut blocks'); } catch {} toast('Cut. Ctrl+V pastes.'); return true;
+  }
+  let shiftBy = 0, spot = '';
+  function paste(x, y) {
+    const pk = load(); if (!pk) { toast('Nothing copied yet. Click a block and press Ctrl+C.'); return null; }
+    const ws = by('workspace'), r = ws.getBoundingClientRect(); if (x == null) { const inside = px > r.left && px < r.right && py > r.top && py < r.bottom; x = inside ? px : r.left + Math.min(220, r.width / 3); y = inside ? py : r.top + 90; }
+    const key = Math.round(x) + ',' + Math.round(y); shiftBy = key === spot ? shiftBy + 24 : 0; spot = key; // pasted twice on one spot: next to it, not on top
+    const st = build(pk, x + shiftBy, y + shiftBy); if (!st) { toast('Those blocks could not be pasted here.'); return null; }
+    last = st.querySelector('.scratch-block'); return st;
+  }
+  addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.repeat || !on()) return; const k = String(e.key).toLowerCase(); if (k !== 'c' && k !== 'x' && k !== 'v') return;
+    if (e.target?.closest?.('input,textarea,select,[contenteditable="true"]') || document.querySelector('.gw8-dlg-ov') || !by('workspace')?.offsetParent) return;
+    if (k !== 'v' && String(getSelection?.() || '')) return; // text picked on the page: the browser's own copy
+    if (k !== 'v' && !target()) return;
+    e.preventDefault(); if (k === 'c') copy(); else if (k === 'x') cut(); else paste();
+  });
+  // right-click → Copy, Cut (after Duplicate)
+  let ctx = null;
+  document.addEventListener('contextmenu', e => { const b = e.target.closest?.('#workspaceCanvas .scratch-block'), m = by('blockContextMenu'), d = by('ctxDuplicate'); if (!b || !m || !d) return; ctx = b; last = e.target.closest('#workspaceCanvas .gw7-chip') || b;
+    const mk = (id, ic, text, fn) => { let q = by(id); if (!q) { q = document.createElement('button'); q.id = id; q.type = 'button'; q.innerHTML = `<i class="fa-solid ${ic} text-amber-400"></i> ${text}`; q.addEventListener('click', () => { m.style.display = 'none'; fn(ctx); }); } return q; };
+    const c = mk('ctxCopy', 'fa-clipboard', 'Copy', b2 => copy(b2)), x = mk('ctxCut', 'fa-scissors', 'Cut', b2 => cut(b2)); if (!c.isConnected) d.after(c, x);
+    const show = on() && b.dataset.type !== 'define_custom' ? '' : 'none'; c.style.display = x.style.display = show; }, true);
+  window.GW_CLIP = { on, has, take, build, copy, cut, paste, part, get last() { return target(); } };
+})();
+</script>
 <script id="gw-customize-boot">
 /* 15 Dec 2026 (owner): Customization panel. gw-customize.js (and each option in customize/) loads only when the panel is opened
    or something in it is switched on, so with nothing switched on the app makes no extra request. Local file first, then GitHub. */
@@ -23841,8 +23937,11 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
       }, 1800);
       return;
     }
+    /* 27 Dec 2026: ZapWarp open in another tab is not a crash (a second tab said "not closed normally") */
+    let others = 0; try { navigator.locks?.query().then(q => { others = (q.held || []).filter(l => l.name === 'zapwarp-tab').length; navigator.locks.request('zapwarp-tab', { mode: 'shared' }, () => new Promise(() => {})).catch(() => {}); }).catch(() => {}); } catch {}
     if (!crashed || !window.GW_FILES?.openRestore) return;
     setTimeout(() => {
+      if (others) return;
       const body = document.createElement('p'); body.className = 'gw8-dlg-text';
       body.textContent = 'ZapWarp was not closed normally last time (maybe a project froze it). Your work is saved automatically every few minutes. Do you want to look at your restore points?';
       window.GW_DIALOG?.({ id: 'gw46Recover', title: 'Welcome back', body, buttons: [{ text: 'No thanks', value: false }, { text: 'Show restore points', value: true, cls: 'primary' }] }).then(v => { if (v) window.GW_FILES.openRestore(); });
@@ -26256,6 +26355,7 @@ body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8
 </script>
 <script id="gw-v1558-visits" src="gw-stats.js" defer></script><!-- v15.58.0: visit + online-now counter, only on the real site, numbers only (owner 2026-10-26) -->
 <!-- gw-extra-slot -->
+<script src="gw-details.js?v=15860" defer></script><!-- 27 Dec 2026: small details from Scratch and TurboWarp -->
 <script src="gw-tours.js?v=15860" defer></script><!-- 27 Dec 2026: the mascots show you around -->
 <script src="gw-spark-review.js?v=15840" defer></script><!-- 26 Dec 2026: "review my project" -->
 <script src="gspark-draw.js"></script>
@@ -27003,7 +27103,7 @@ body.gwc-picking #stageCanvas{cursor:crosshair !important;outline:3px solid #4ad
  const G='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 9.5A9 9 0 1 0 25 17h-8.5" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const SA=()=>window.GW_ADD_SPRITE_MENU,LIB=()=>window.GW_SPRITE_LIBRARY;
  const stageAct=label=>{const b=by('gw154AddBackdrop');if(!b)return;b.click();const it=[...document.querySelectorAll('#gw30AddMenu button')].find(x=>x.textContent.includes(label));it?it.click():by('gw30AddMenu')?.remove();};
- const SPRITE=[['paint','fa-paintbrush','Paint a new sprite',()=>SA()?.paint()],['upload','fa-upload','Upload a sprite (picture)',()=>SA()?.upload()],
+ const SPRITE=[['paint','fa-paintbrush','Paint a new sprite',()=>SA()?.paint()],['upload','fa-upload','Upload a sprite (picture or .sprite3)',()=>SA()?.upload()],
   ['surprise','fa-wand-magic-sparkles','Surprise sprite',()=>SA()?.surprise(),'surprise'],['choose','fa-magnifying-glass','Choose a sprite',()=>LIB()?.open?.(),'choose']];
  const STAGE=[['paint','fa-paintbrush','Paint a new backdrop',()=>stageAct('Paint')],['upload','fa-upload','Upload a backdrop',()=>stageAct('Upload')]];
  function build(host,items,dir,id){if(by(id))return true;if(!host)return false;if(getComputedStyle(host).position==='static')host.style.position='relative';
@@ -29536,11 +29636,11 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
 })();</script>
 <style id="gw-cs-logo-tip-side">/* 22 Nov: the G tip sits beside the G (it used to cover the Code / Costumes tab names) */.gwc-logo-tip.gwc-logo-tip-side{z-index:9999}.gwc-logo-tip.gwc-logo-tip-side::before,.gwc-logo-tip.gwc-logo-tip-side::after{display:none!important}</style>
 <script id="gw-cs-file-drop">/* (22 Nov): files dropped on G-Warp. A drop nobody else handled used to do nothing (or let
-   the window navigate away to the file). Now: .sb3 asks, then opens it; .sprite3 explains it isn't supported yet. */
+   the window navigate away to the file). Now: .sb3 asks, then opens it; .sprite3 adds the sprite (27 Dec 2026). */
 (()=>{const toast=m=>{try{(window.GW?.toast||console.log)(m);}catch(e){}};
  addEventListener('dragover',e=>{if(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'))e.preventDefault();});
  addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f||e.defaultPrevented)return;e.preventDefault();const n=String(f.name||'').toLowerCase();
-  if(n.endsWith('.sprite3')){toast('Adding a .sprite3 sprite isn’t supported yet. Open the project it came from (.sb3) instead.');return;}
+  if(n.endsWith('.sprite3')){for(const q of e.dataTransfer.files)if(/\.sprite3$/i.test(q.name))await window.GW_DETAILS?.addSprite(q);return;}
   if(n.endsWith('.sb3')){let ok=true;try{ok=window.GW_CONFIRM?await window.GW_CONFIRM('Open this project?','“'+f.name+'” will replace the project that is open now. Save first if you want to keep it.','Open it','Cancel'):confirm('Open '+f.name+'? The open project will be replaced.');}catch(err){ok=false;}
    if(ok){try{await window.GW8.importSB3(f);}catch(err){console.warn(err);toast('Could not open '+f.name);}}return;}
   toast('Drop a picture on the Costumes tab or a sound on the Sounds tab. ZapWarp can open .sb3 projects dropped anywhere.');});})();</script>

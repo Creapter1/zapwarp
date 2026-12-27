@@ -1,7 +1,7 @@
 {
   "about": "15 Dec 2026 (owner): ZapWarp's Customization panel. Every option is customize/<id>.js and is loaded only when it is switched on. kind \"app\" = a switch ZapWarp already has (no file).",
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-27",
   "ways": [
     { "id": "zapwarp", "name": "ZapWarp way", "text": "ZapWarp’s own electric look. The default.", "scratch-blocks": false, "extras": [] },
     { "id": "scratch", "name": "Scratch way", "text": "Scratch’s blue top bar and Scratch-style blocks. No extras, just like Scratch.", "color": "#4c97ff", "scratch-blocks": true, "extras": [] },
@@ -38,6 +38,7 @@
     { "id": "block-colours", "category": "look", "icon": "fa-swatchbook", "name": "Block colour sets", "text": "Other colours for the blocks. Projects stay the same. Idea from TurboWarp, Unsandboxed and ClipCC.", "choices": [ { "id": "contrast", "name": "High contrast" }, { "id": "dark", "name": "Dark" }, { "id": "scratch2", "name": "Scratch 2.0" } ]},
     { "id": "wallpaper", "category": "look", "icon": "fa-image", "name": "Editor wallpaper", "text": "A picture behind the code area, see-through so blocks stay easy to read. Moving ones stop by themselves while a project runs slowly. Idea from AstraEditor, 02Engine and MistWarp.", "choices": [ { "id": "glow", "name": "ZapWarp glow" }, { "id": "night", "name": "Night sky" }, { "id": "sunset", "name": "Sunset" }, { "id": "ocean", "name": "Ocean" }, { "id": "forest", "name": "Forest" }, { "id": "g-rain", "name": "Moving: G logo rain" }, { "id": "sparks", "name": "Moving: G-Spark sparks" }, { "id": "electric", "name": "Moving: electric lines" }, { "id": "own", "name": "My own picture…", "file": "image" } ]},
     { "id": "add-by-typing", "category": "helpers", "icon": "fa-keyboard", "name": "Add a block by typing", "text": "Ctrl+Space over the code area: type a block's name, press Enter, and it is added there. Idea from TurboWarp." },
+    { "id": "backpack", "category": "helpers", "icon": "fa-suitcase", "name": "Backpack", "text": "A bar under the code, costumes and sounds that keeps scripts, costumes and sounds for your other sprites and projects. Idea from Scratch." },
     { "id": "block-pins", "category": "helpers", "icon": "fa-thumbtack", "name": "Block pinning", "text": "Right-click a block in the block list to pin it: pinned blocks stay in view at the bottom of the list, one click adds them. Idea from PenguinMod, AstraEditor and RemixWarp." },
     { "id": "minimap", "category": "helpers", "icon": "fa-map", "name": "Code minimap", "text": "A small map of this sprite's scripts in the corner of the code area. Click it to go there. Idea from RemixWarp and TurboWarp Plus Editor." },
     { "id": "scratch-only", "category": "project", "icon": "fa-cat", "name": "Scratch-only blocks", "text": "The block list hides ZapWarp's own extra blocks (camera, tiles, behaviors, animation, HTTP), so what you make also opens in Scratch. Blocks already in your project keep working. Idea from ClipCC, MistWarp and RemixWarp." },

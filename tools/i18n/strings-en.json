@@ -49019,5 +49019,50 @@
 "s": "Draw it again in Vector mode: circles and lines for the body, the wing, the eye… Your old costume stays. Then come back to Animation.",
 "p": 1,
 "where": "app.html"
+},
+{
+"s": "Copy and paste blocks",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Backpack",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Keep this costume",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Keep this sound",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Keep the clicked script",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Opacity",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Upload a sprite (picture or .sprite3)",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "Cut",
+"p": 1,
+"where": "app.html"
+},
+{
+"s": "save as a file",
+"p": 1,
+"where": "app.html"
 }
 ]

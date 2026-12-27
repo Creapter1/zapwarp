@@ -633,6 +633,15 @@
 "Draw a Vector costume": "Vektor-Kostüm zeichnen",
 "Try it with the G mascot": "Mit dem G-Maskottchen ausprobieren",
 "Bones move the parts of a drawing: a wing, an arm, a leg. For that, every part has to be its own shape, and that only works in Vector mode. This sprite has a Bitmap (pixel) drawing, which is one flat picture.": "Knochen bewegen die Teile einer Zeichnung: einen Flügel, einen Arm, ein Bein. Dafür muss jedes Teil eine eigene Form sein, und das geht nur im Vektor-Modus. Diese Figur hat eine Rastergrafik (Pixel), das ist ein einziges flaches Bild.",
-"Draw it again in Vector mode: circles and lines for the body, the wing, the eye… Your old costume stays. Then come back to Animation.": "Zeichne sie im Vektor-Modus neu: Kreise und Linien für den Körper, den Flügel, das Auge… Dein altes Kostüm bleibt. Komm dann zu Animation zurück."
+"Draw it again in Vector mode: circles and lines for the body, the wing, the eye… Your old costume stays. Then come back to Animation.": "Zeichne sie im Vektor-Modus neu: Kreise und Linien für den Körper, den Flügel, das Auge… Dein altes Kostüm bleibt. Komm dann zu Animation zurück.",
+"Copy and paste blocks": "Blöcke kopieren und einfügen",
+"Backpack": "Rucksack",
+"Keep this costume": "Dieses Kostüm behalten",
+"Keep this sound": "Diesen Klang behalten",
+"Keep the clicked script": "Angeklicktes Skript behalten",
+"Opacity": "Deckkraft",
+"Upload a sprite (picture or .sprite3)": "Figur hochladen (Bild oder .sprite3)",
+"Cut": "Ausschneiden",
+"save as a file": "als Datei speichern"
 }
 }
