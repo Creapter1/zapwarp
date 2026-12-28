@@ -370,8 +370,8 @@ function stepGame(B) {
       : row('Close the window when the project stops', 'A “stop all” block (your game’s Exit button) closes the app.', sw(O.closeWhenStopped, 'Close the window when the project stops', v => O.closeWhenStopped = v)),
     row('Username', 'What the “username” block gives. Each # becomes a random digit, picked once on each computer.', h('input', { class: 'in', style: 'width:150px', maxlength: '40', value: O.username, 'aria-label': 'Username',
       oninput: e => { O.username = e.target.value; remember(); } })),
-    S.project?.cloud ? row('Cloud variables', `This game has ${S.project.cloud} cloud variable${S.project.cloud === 1 ? '' : 's'}. “Ask” shows ZapWarp’s question the first time it starts.`,
-      seg([['ask', 'Ask the player'], ['local', WEB ? 'Keep on this computer' : 'Keep on this PC'], ['online', 'Use the cloud server']], O.cloud || 'ask', 'Cloud variables', v => { O.cloud = v; })) : null);
+    ...(S.project?.cloud ? [row('Cloud variables', `This game has ${S.project.cloud} cloud variable${S.project.cloud === 1 ? '' : 's'}. “Ask” shows ZapWarp’s question the first time it starts.`,
+      seg([['ask', 'Ask the player'], ['local', WEB ? 'Keep on this computer' : 'Keep on this PC'], ['online', 'Use the cloud server']], O.cloud || 'ask', 'Cloud variables', v => { O.cloud = v; }))] : [])); // 28 Dec 2026: "null" was printed here when a game has no cloud variables
 }
 let fpsIn = null;
 function stepStage(B) {

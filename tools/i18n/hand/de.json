@@ -642,6 +642,16 @@
 "Opacity": "Deckkraft",
 "Upload a sprite (picture or .sprite3)": "Figur hochladen (Bild oder .sprite3)",
 "Cut": "Ausschneiden",
-"save as a file": "als Datei speichern"
+"save as a file": "als Datei speichern",
+"Copy to new": "In neuen Klang kopieren",
+"Trim": "Zuschneiden",
+"Delete part": "Teil löschen",
+"Duplicate": "Duplizieren",
+"Drag across the wave to select a part.": "Ziehe über die Welle, um einen Teil auszuwählen.",
+"Deleted the selected part.": "Der ausgewählte Teil wurde gelöscht.",
+"Kept only the selected part.": "Nur der ausgewählte Teil ist geblieben.",
+"Copied the selected part.": "Der ausgewählte Teil wurde kopiert.",
+"Pasted over the selected part.": "Über dem ausgewählten Teil eingefügt.",
+"Pasted at the end of the sound.": "Am Ende des Klangs eingefügt."
 }
 }

@@ -2056,7 +2056,7 @@ a.gw12-chip:hover{border-color:#60a5fa;background:#172554}
 /* v15.17.1: readable small buttons; the task-status menu only in Developer mode */
 #gwStageDock .gw154-stage-btn{font-size:11px;height:26px;padding:0 9px}
 #gwStageDock .gw154-sprite-tool,.gw154-sprite-tool{font-size:11.5px;height:30px}
-body:not(.gw8-dev-mode) .task-dropdown{display:none!important}body:not(.gw8-dev-mode) #gwSndSelBar{display:none!important}
+body:not(.gw8-dev-mode) .task-dropdown{display:none!important}
 </style>
 <style id="gw-v1700-css">
 /* v15.17.0: animation blocks (preview) */
@@ -4752,11 +4752,22 @@ window.GW_LOADER=(function(){
                 el.style.display=Engine.listVisible[name]===false?'none':'';
             });
         };
+        /* 28 Dec 2026 (kid test): a variable box never starts under a list box. It moves only if it covers something and has not been placed
+           by hand or by the project: first below, then to the right. */
+        GW.__freeSpot = function(el) {
+            const box=el.parentElement, n=el.getAttribute('data-var-monitor'); if(!box||n===null||window.GW_STAGE_DRAG?.varPos?.[n]) return;
+            const b=box.getBoundingClientRect(), z=b.width/(box.offsetWidth||1)||1, R=m=>{const r=m.getBoundingClientRect();return {l:(r.left-b.left)/z,t:(r.top-b.top)/z,r:(r.right-b.left)/z,b:(r.bottom-b.top)/z};};
+            const all=[...box.querySelectorAll('[data-var-monitor],.gwc-lm,.gwc-rmon')].filter(m=>m!==el&&m.style.display!=='none'&&m.offsetParent).map(R), me=R(el), w=Math.max(60,me.r-me.l), hh=Math.max(24,me.b-me.t);
+            const free=(x,y)=>!all.some(o=>x<o.r&&o.l<x+w&&y<o.b&&o.t<y+hh);
+            if(free(me.l,me.t)) return;
+            const W=box.offsetWidth, H=box.offsetHeight, up=(a,c)=>a-c;
+            for(const x of [me.l,...all.map(o=>o.r+6).sort(up)]) for(const y of [2,...all.map(o=>o.b+4).sort(up)]) if(x+w<=W&&y+hh<=H&&free(x,y)){ el.style.left=x+'px'; el.style.top=y+'px'; return; }
+        };
         GW.ensureMonitor = function(kind,name) {
             const attr=kind==='list'?'data-list-monitor':'data-var-monitor';
             let el=document.querySelector(`[${attr}="${CSS.escape(name)}"]`);
             const stageBox=document.getElementById('stageCanvas')?.parentElement;
-            if(!el && stageBox){ el=document.createElement('div'); el.setAttribute(attr,name); el.className='absolute left-2 bg-white/90 text-black text-[10px] font-bold px-2 py-1 rounded shadow max-w-[230px]'; /* fix (28 Oct): stack new monitors under the existing ones (they used to overlap -> "y speed: 0 : 0") */ let y=2; stageBox.querySelectorAll('[data-var-monitor],[data-list-monitor]').forEach(m=>{ if(m.style.display==='none') return; y=Math.max(y,(parseFloat(m.style.top)||m.offsetTop||0)+Math.max(m.offsetHeight||0,26)+4); }); el.style.top=y+'px'; stageBox.appendChild(el); }
+            if(!el && stageBox){ el=document.createElement('div'); el.setAttribute(attr,name); el.className='absolute left-2 bg-white/90 text-black text-[10px] font-bold px-2 py-1 rounded shadow max-w-[230px]'; /* fix (28 Oct): stack new monitors under the existing ones (they used to overlap -> "y speed: 0 : 0") */ let y=2; stageBox.querySelectorAll('[data-var-monitor],[data-list-monitor]').forEach(m=>{ if(m.style.display==='none') return; y=Math.max(y,(parseFloat(m.style.top)||m.offsetTop||0)+Math.max(m.offsetHeight||0,26)+4); }); el.style.top=y+'px'; stageBox.appendChild(el); GW.__freeSpot(el); }
             return el;
         };
         GW.createVariable = function(name) {
@@ -5112,7 +5123,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.86.0',label:'Beta v15.86.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.87.0',label:'Beta v15.87.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -8900,7 +8911,8 @@ nodes.push(el);cur=b.next;}return nodes;};
     }
     sounds.forEach((snd, i) => {
       const item = h('div', { class: 'gw7-snd-item', role: 'option', tabindex: '0', 'aria-selected': String(i === SS.sel), title: snd.name,
-        onclick: () => { SS.sel = i; renderSoundList(true); showPane('edit'); },
+        onclick: () => { SS.sel = i; SS.rng = null; renderSoundList(true); showPane('edit'); },
+        oncontextmenu: e => { e.preventDefault(); e.stopPropagation(); if (SS.sel !== i) SS.rng = null; SS.sel = i; renderSoundList(true); soundMenu(e.clientX, e.clientY); },
         onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); } } },
         h('span', { class: 'gw7-snd-num', text: String(i + 1) }),
         h('span', { style: 'min-width:0' }, h('div', { class: 'gw7-snd-name', text: snd.name }), h('div', { class: 'gw7-snd-meta', text: fmtDur(snd.duration) })),
@@ -8910,6 +8922,17 @@ nodes.push(el);cur=b.next;}return nodes;};
       box.appendChild(item);
     });
     if (SS.pane === 'edit') renderEditor();
+  }
+
+  /* 28 Dec 2026 (kid test): right-click a sound, like TurboWarp */
+  function soundMenu(x, y) {
+    document.querySelectorAll('.gw-snd-menu').forEach(m => m.remove());
+    const off = () => { m.remove(); removeEventListener('pointerdown', away, true); removeEventListener('keydown', key, true); };
+    const away = e => { if (!m.contains(e.target)) off(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); off(); } };
+    const it = (icon, text, fn) => h('button', { type: 'button', role: 'menuitem', html: `<i class="fa-solid ${icon}" aria-hidden="true"></i><span>${text}</span>`, onclick: () => { off(); fn(); } });
+    const m = h('div', { class: 'gw16-menu gw-snd-menu', role: 'menu', 'aria-label': 'Sound', style: 'min-width:170px' }, it('fa-copy', 'Duplicate', duplicateSound), it('fa-download', 'Download', downloadSound), it('fa-trash-can', 'Delete', deleteSound));
+    document.body.appendChild(m); m.style.left = Math.max(4, Math.min(x, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - m.offsetHeight - 6)) + 'px';
+    addEventListener('pointerdown', away, true); addEventListener('keydown', key, true); m.querySelector('button').focus();
   }
 
   /* ----- editor ----- */
@@ -8932,9 +8955,10 @@ nodes.push(el);cur=b.next;}return nodes;};
           h('button', { class: 'gw7-btn', id: 'gwSndStop', type: 'button', html: '<i class="fa-solid fa-stop"></i> Stop', onclick: stopPreview })),
         h('div', { id: 'gwSndWaveWrap' }, h('canvas', { id: 'gwSndWave', 'aria-label': 'Sound waveform', role: 'img' }), h('div', { id: 'gwSndPlayhead' })),
         h('div', { id: 'gwSndSelBar', style: 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 2px' },
-          h('span', { id: 'gwSndSelInfo', class: 'gw7-sub', 'aria-live': 'polite' }),
+          h('span', { id: 'gwSndSelInfo', class: 'gw7-sub', style: 'flex:1 0 100%', 'aria-live': 'polite' }),
           h('button', { class: 'gw7-btn', id: 'gwSndCopySel', type: 'button', title: 'Copy the selected part (Ctrl+C)', html: '<i class="fa-regular fa-copy"></i> Copy', onclick: copySelection }),
-          h('button', { class: 'gw7-btn', id: 'gwSndPasteSel', type: 'button', title: 'Paste what you copied at the end of the sound (Ctrl+V)', html: '<i class="fa-solid fa-paste"></i> Paste', onclick: pasteSelection }),
+          h('button', { class: 'gw7-btn', id: 'gwSndPasteSel', type: 'button', title: 'Paste what you copied over the selected part, or at the end (Ctrl+V)', html: '<i class="fa-solid fa-paste"></i> Paste', onclick: pasteSelection }),
+          h('button', { class: 'gw7-btn', id: 'gwSndNewSel', type: 'button', title: 'Make a new sound from the selected part', html: '<i class="fa-solid fa-plus"></i> Copy to new', onclick: selectionToNew }),
           h('button', { class: 'gw7-btn', id: 'gwSndTrimSel', type: 'button', title: 'Trim: keep only the selected part (Shift+Delete)', html: '<i class="fa-solid fa-scissors"></i> Trim', onclick: trimSelection }),
           h('button', { class: 'gw7-btn danger', id: 'gwSndDelSel', type: 'button', title: 'Delete the selected part (Delete)', html: '<i class="fa-regular fa-trash-can"></i> Delete part', onclick: deleteSelection })),
         h('div', { class: 'gw7-fx-label', text: 'Change the sound' }), fx,
@@ -8956,7 +8980,8 @@ nodes.push(el);cur=b.next;}return nodes;};
     if (!snd) return;
     const name = by('gwSndName'); if (document.activeElement !== name) name.value = snd.name;
     const rate = snd.sampleRate ? (snd.sampleRate / 1000).toFixed(1).replace(/\.0$/, '') + ' kHz' : '';
-    by('gwSndMeta').textContent = fmtDur(snd.duration) + (rate ? '  ·  ' + rate : '');
+    const kb = Math.max(1, Math.round((snd.dataUrl || '').length * 0.75 / 1024)), size = kb < 1024 ? kb + ' KB' : (kb / 1024).toFixed(1) + ' MB'; // 28 Dec 2026: the size too, like TurboWarp
+    by('gwSndMeta').textContent = [fmtDur(snd.duration), rate, size].filter(Boolean).join('  ·  ');
     wireWave(); syncSelBar();
     drawWave(snd);
   }
@@ -8987,11 +9012,12 @@ nodes.push(el);cur=b.next;}return nodes;};
     stopPreview();
     try {
       const buf = await decode(snd.dataUrl), a = ac(), src = a.createBufferSource();
-      src.buffer = buf; src.connect(a.destination); src.start();
+      const g = withHead && SS.rng, p0 = g ? SS.rng.a : 0, p1 = g ? SS.rng.b : 1; // 28 Dec 2026: Play plays the selected part
+      src.buffer = buf; src.connect(a.destination); if (g) src.start(0, p0 * buf.duration, (p1 - p0) * buf.duration); else src.start();
       SS.preview = src; src.onended = () => { if (SS.preview === src) stopPreview(); };
       if (withHead) {
         const head = by('gwSndPlayhead'), t0 = a.currentTime;
-        const tick = () => { if (SS.preview !== src) return; const p = Math.min(1, (a.currentTime - t0) / buf.duration); head.style.opacity = '.9'; head.style.left = (p * 100) + '%'; SS.raf = requestAnimationFrame(tick); };
+        const tick = () => { if (SS.preview !== src) return; const p = Math.min(p1, p0 + (a.currentTime - t0) / buf.duration); head.style.opacity = '.9'; head.style.left = (p * 100) + '%'; SS.raf = requestAnimationFrame(tick); };
         tick();
       }
     } catch (e) { status('That sound could not be played.'); }
@@ -9007,8 +9033,8 @@ nodes.push(el);cur=b.next;}return nodes;};
     const snd = curSound(); if (!snd || SS.busy) return;
     SS.busy = true; document.querySelectorAll('#gwSndFx button').forEach(b => b.disabled = true);
     try {
-      const src = await decode(snd.dataUrl); let out;
-      const sr = src.sampleRate;
+      const whole = await decode(snd.dataUrl), part = kind === 'mute' ? null : selSamples(whole); let out; // 28 Dec 2026: like Scratch, an effect changes only the selected part
+      const src = part ? concatRanges(whole, [part]) : whole, sr = src.sampleRate;
       switch (kind) {
         case 'faster': out = await renderOffline(src, { rate: 1.25 }); break;
         case 'slower': out = await renderOffline(src, { rate: 0.8 }); break;
@@ -9022,6 +9048,7 @@ nodes.push(el);cur=b.next;}return nodes;};
         case 'robot': out = await renderOffline(src, { extra: 0.05, build: (off, s) => { const d = off.createDelay(0.1), fb = off.createGain(), mix = off.createGain(); d.delayTime.value = 1 / 120; fb.gain.value = 0.55; mix.gain.value = 0.7; s.connect(mix); s.connect(d); d.connect(fb); fb.connect(d); d.connect(mix); mix.connect(off.destination); } }); break;
       }
       if (!out) return;
+      if (part) { const mid = []; for (let c = 0; c < out.numberOfChannels; c++) mid.push(out.getChannelData(c)); const n = mid[0].length; out = splice(whole, part, mid); SS.rng = { a: part[0] / out.length, b: (part[0] + n) / out.length }; }
       pushSndUndo(snd);
       setSoundFromBuffer(snd, out);
       SS.sig = soundSig(); renderSoundList(true);
@@ -9113,21 +9140,26 @@ nodes.push(el);cur=b.next;}return nodes;};
     const snd = curSound(); if (!snd || !SS.clip) return;
     editSound(src => {
       const clip = clipAt(src.sampleRate); if (!clip) return null;
-      const add = clip[0].length, ch = Math.min(2, Math.max(src.numberOfChannels, clip.length));
-      const out = newBuffer(ch, src.length + add, src.sampleRate);
-      for (let c = 0; c < ch; c++) {
-        const d = out.getChannelData(c);
-        if (c < src.numberOfChannels) d.set(src.getChannelData(c), 0);
-        d.set(clip[Math.min(c, clip.length - 1)], src.length);
-      }
-      return out;
-    }, 'Pasted at the end of the sound.');
+      const r = selSamples(src) || [src.length, src.length];
+      return splice(src, r, clip);
+    }, SS.rng ? 'Pasted over the selected part.' : 'Pasted at the end of the sound.');
+  }
+  /* 28 Dec 2026: the sound with samples r[0]..r[1] replaced by "mid" (an array of channels) */
+  function splice(src, r, mid) {
+    const ch = Math.min(2, Math.max(src.numberOfChannels, mid.length)), n = mid[0].length, out = newBuffer(ch, r[0] + n + src.length - r[1], src.sampleRate);
+    for (let c = 0; c < ch; c++) { const d = out.getChannelData(c), s = src.getChannelData(Math.min(c, src.numberOfChannels - 1)); d.set(s.subarray(0, r[0]), 0); d.set(mid[Math.min(c, mid.length - 1)], r[0]); d.set(s.subarray(r[1]), r[0] + n); }
+    return out;
+  }
+  async function selectionToNew() {
+    const snd = curSound(); if (!snd || !SS.rng || SS.busy) return;
+    try { const src = await decode(snd.dataUrl), r = selSamples(src); if (!r) return; SS.rng = null; const made = addSound(snd.name, concatRanges(src, [r])); status('Made “' + (made?.name || '') + '” from the selected part.'); }
+    catch (e) { status('That sound could not be read.'); }
   }
   function syncSelBar() {
     const snd = curSound(), key = snd ? undoKey(snd) : null, busy = !!SS.busy;
     const has = !!SS.rng && !!snd;
     const set = (id, dis) => { const b = by(id); if (b) b.disabled = !!dis; };
-    set('gwSndTrimSel', !has || busy); set('gwSndDelSel', !has || busy); set('gwSndCopySel', !snd || busy);
+    set('gwSndTrimSel', !has || busy); set('gwSndDelSel', !has || busy); set('gwSndNewSel', !has || busy); set('gwSndCopySel', !snd || busy);
     set('gwSndPasteSel', !SS.clip || busy);
     set('gwSndUndo', !snd || busy || !((SS.undo.get(key) || []).length));
     set('gwSndRedo', !snd || busy || !((SS.redo.get(key) || []).length));
@@ -9142,7 +9174,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     /* setTimeout, not rAF: rAF is throttled to nothing in a background window, which left the wave and the
        buttons stale after a drag in a second window (tester 2, 8 Nov). */
     const paint = () => { if (frame) return; frame = setTimeout(() => { frame = 0; const s = curSound(); if (s) drawWave(s); syncSelBar(); }, 0); };
-    c.addEventListener('pointerdown', e => { if (!document.body.classList.contains('gw8-dev-mode')) return; /* 8 Nov (owner): wave selection only in Developer mode until approved */
+    c.addEventListener('pointerdown', e => { if (e.button) return; /* 28 Dec 2026 (owner approved): for everybody, not only in Developer mode */
       if (!curSound()) return; e.preventDefault();
       try { c.setPointerCapture(e.pointerId); } catch (x) {}
       SS.drag = frac(e); SS.rng = { a: SS.drag, b: SS.drag }; paint();
@@ -9155,14 +9187,21 @@ nodes.push(el);cur=b.next;}return nodes;};
       if (SS.drag == null) return; SS.drag = null;
       if (SS.rng && SS.rng.b - SS.rng.a < 0.004) SS.rng = null;
       const snd = curSound();
-      if (snd && SS.rng && snd.duration) status('Selected ' + fmtDur(snd.duration * (SS.rng.b - SS.rng.a)) + ' - Trim, Delete part, Copy or Mute it below.');
+      if (snd && SS.rng && snd.duration) status('Selected ' + fmtDur(snd.duration * (SS.rng.b - SS.rng.a)) + '. The buttons below change only this part.');
       paint();
     };
     c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
     if (!SS.keyHooked) {
       SS.keyHooked = 1;
+      /* 28 Dec 2026: Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z) take back a change to the open sound. With nothing to take back the keys do what they always did */
+      addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey || SS.pane !== 'edit' || !visible('gwSoundViewport') || e.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+        const k = String(e.key).toLowerCase(), redo = k === 'y' || (k === 'z' && e.shiftKey); if (!redo && k !== 'z') return;
+        const snd = curSound(); if (!snd || !(redo ? SS.redo : SS.undo).get(undoKey(snd))?.length) return;
+        e.preventDefault(); e.stopImmediatePropagation(); redo ? redoFx() : undoFx();
+      }, true);
       document.addEventListener('keydown', e => {
-        if (SS.pane !== 'edit' || !visible('gwSoundViewport') || !document.body.classList.contains('gw8-dev-mode')) return;
+        if (SS.pane !== 'edit' || !visible('gwSoundViewport')) return;
         if (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
         const sel = !!SS.rng;
         if (e.key === 'Escape') { if (sel) { e.preventDefault(); clearSelection(); } return; }
@@ -10802,6 +10841,9 @@ window.GW_SONG_HOST = {
     (GW.hatStacks ? GW.hatStacks('when_clone') : document.querySelectorAll('#workspaceCanvas > .block-stack')).forEach(st => { const f = st.firstElementChild; if (f?.dataset.type === 'when_clone' && ownerOf(st) === ri) GW.runHat(st, clone); });
     return clone;
   };
+  /* 28 Dec 2026 (kid test): a clone shares the costume's picture but has its own note of its size and centre. After Convert to Bitmap, or a
+     drawing that grew, the picture had more pixels and the clones on the stage became huge. Now they get the new numbers too. */
+  GW.costumeSaved = c => { for (const s of Engine.sprites) if (s?.isClone) for (const k of s.costumes || []) if (k !== c && k.canvas === c.canvas) { k.res = c.res; k.natural = c.natural; k.rc = c.rc && { ...c.rc }; k.dataFormat = c.dataFormat; k.__gwHQ = null; if (c.svg) k.svg = c.svg; else delete k.svg; } };
   GW.cloneCount = function () { const a = Engine.sprites; if (Engine.__ncArr !== a || Engine.__ncLen !== a.length) { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] && a[i].isClone) n++; Engine.__nc = n; Engine.__ncArr = a; Engine.__ncLen = a.length; } return Engine.__nc; };
   GW.deleteClone = function (sprite) {
     if (!sprite?.isClone) return;
@@ -13761,6 +13803,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // a block in a sprite's script lists the shared variables plus that sprite's own; the chosen name is never lost
   const VAR_SEL = ['set_var', 'change_var', 'show_var', 'hide_var'].map(t => `[data-type="${t}"] .block-select`).join(',') + ',[data-type="get_var"]:not(.gw9-var-chip) > .block-select'; // 22 Nov: "value of [var]" too
   const LIST_SEL = ['list_add', 'list_delete', 'list_insert', 'list_replace', 'list_clear', 'list_show', 'list_hide'].map(t => `[data-type="${t}"] .block-select`).join(',');
+  /* 28 Dec 2026 (kid test): the round list blocks in the palette said "my list" although no such list existed */
+  const LIST_PAL = ['list_item', 'list_contents', 'list_length', 'list_contains', 'list_itemnum'].map(t => `#paletteBlocks [data-type="${t}"]:not(.gwc-list-chip) > .block-select`).join(',');
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   /* v15.70.13 (memory): THIN MENUS. A project with 194 variables put all 194 names inside every set / change / list block: 175,000 hidden
      menu entries on the owner's game, most of the page. A long variable or list menu (more than 24 names) now holds only its own name (plus the
@@ -13799,7 +13843,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   GW.refreshBlockMenus = function () {
     const ownerOfSel = sel => { const st = sel.closest('#workspaceCanvas > .block-stack'); return st ? E.sprites[ownerIdx(st)] : E.sprites[E.activeSpriteIndex]; };
     document.querySelectorAll(VAR_SEL).forEach(sel => { const o = ownerOfSel(sel); fillSel(sel, [...Object.keys(GV), ...Object.keys(o?.localVars || {})], 'v'); });
-    document.querySelectorAll(LIST_SEL).forEach(sel => { const o = ownerOfSel(sel); fillSel(sel, [...Object.keys(GL), ...Object.keys(o?.localLists || {})], 'l'); });
+    document.querySelectorAll(LIST_SEL + ',' + LIST_PAL).forEach(sel => { const o = ownerOfSel(sel); fillSel(sel, [...Object.keys(GL), ...Object.keys(o?.localLists || {})], 'l'); });
     const bds = (E.backdrops || []).map(b => b.name); document.querySelectorAll('[data-type="set_backdrop"] .block-select, [data-type="set_backdrop_wait"] .block-select').forEach(sel => fillSel(sel, [...bds, 'next backdrop', 'previous backdrop', 'random backdrop'])); /* 27 Dec 2026: like Scratch */
   };
 
@@ -16982,7 +17026,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const cv = c.canvas || (c.canvas = document.createElement('canvas'));
       cv.width = Math.max(1, Math.ceil(W * R)); cv.height = Math.max(1, Math.ceil(H * R));
       const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
-      c.res = cv.width / W; c.natural = true; c.rc = { x: rc0.x - X0, y: rc0.y - Y0 }; c.svg = text; c.dataFormat = 'svg'; c.__gwHQ = null;
+      c.res = cv.width / W; c.natural = true; c.rc = { x: rc0.x - X0, y: rc0.y - Y0 }; c.svg = text; c.dataFormat = 'svg'; c.__gwHQ = null; window.GW?.costumeSaved?.(c);
       if (svg.__gwMap && svg.__gwMap.costume === c) Object.assign(svg.__gwMap, { w: W, h: H, ox: oxN, oy: oyN });
       try { window.renderSpritesGrid?.(); window.GW?.refreshStage?.(); window.GW_V1570_STUDIO?.renderCostumeList?.(true); } catch {}
       if (!silent) try { window.GW?.toast?.('Costume saved (vector)'); } catch {}
@@ -17035,7 +17079,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').drawImage(src, bx0, by0, bx1 - bx0, by1 - by0, 0, 0, W, H);
     const cv = c.canvas || (c.canvas = document.createElement('canvas')); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(tmp, 0, 0);
     const rcOld = c.rc || { x: m.w / 2, y: m.h / 2 };
-    c.res = grew ? m.k : W / m.w; c.natural = true; c.rc = grew ? { x: rcOld.x + (m.ox - bx0) / m.k, y: rcOld.y + (m.oy - by0) / m.k } : rcOld; c.dataFormat = 'png'; delete c.svg; c.__gwHQ = null;
+    c.res = grew ? m.k : W / m.w; c.natural = true; c.rc = grew ? { x: rcOld.x + (m.ox - bx0) / m.k, y: rcOld.y + (m.oy - by0) / m.k } : rcOld; c.dataFormat = 'png'; delete c.svg; c.__gwHQ = null; window.GW?.costumeSaved?.(c);
     if (grew || c.__gwBmp) c.__gwBmp = { k: grew ? m.k : c.res, ox: bx0, oy: by0, W, H };
     try { window.renderSpritesGrid?.(); window.GW?.refreshStage?.(); window.GW_V1570_STUDIO?.renderCostumeList?.(true); } catch {}
     if (!silent) try { window.GW?.toast?.('Costume saved (bitmap)'); } catch {}
@@ -26037,6 +26081,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
   const by = id => document.getElementById(id);
   function code() {
     const ws = by('workspaceCanvas'), host = ws?.parentElement; if (!ws || !host) return;
+    if (!host.getClientRects().length) return; // 28 Dec 2026 (kid test): on another tab every script looks hidden, so the card was put over the code
     const E = window.Engine, i = String(E?.activeSpriteIndex ?? 0);
     const mine = [...ws.querySelectorAll(':scope > .block-stack')].some(s => (s.dataset.owner ?? i) === i && s.offsetParent !== null);
     let el = by('gw4970CodeEmpty');
@@ -29646,6 +29691,11 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   if(n.endsWith('.sprite3')){for(const q of e.dataTransfer.files)if(/\.sprite3$/i.test(q.name))await window.GW_DETAILS?.addSprite(q);return;}
   if(n.endsWith('.sb3')){let ok=true;try{ok=window.GW_CONFIRM?await window.GW_CONFIRM('Open this project?','“'+f.name+'” will replace the project that is open now. Save first if you want to keep it.','Open it','Cancel'):confirm('Open '+f.name+'? The open project will be replaced.');}catch(err){ok=false;}
    if(ok){try{await window.GW8.importSB3(f);}catch(err){console.warn(err);toast('Could not open '+f.name);}}return;}
+  /* 28 Dec 2026 (kid test): this message told people to drop a sound or a picture here, but nothing took it */
+  const all=[...e.dataTransfer.files],seen=id=>!!document.getElementById(id)?.getClientRects().length;
+  const give=(id,re,ty)=>{const inp=document.getElementById(id),ok=all.filter(q=>re.test(q.name)||String(q.type).startsWith(ty));if(!inp||!ok.length)return false;const d=new DataTransfer();ok.forEach(q=>d.items.add(q));inp.files=d.files;inp.dispatchEvent(new Event('change',{bubbles:true}));return true;};
+  if(seen('gwSoundStudio')&&give('gwSndFile',/\.(wav|mp3|ogg|oga|flac|m4a|aac|opus)$/i,'audio/'))return;
+  if(seen('costumesSidebar')&&give('gwCosFile',/\.(png|jpe?g|svg|gif|webp|bmp)$/i,'image/'))return;
   toast('Drop a picture on the Costumes tab or a sound on the Sounds tab. ZapWarp can open .sb3 projects dropped anywhere.');});})();</script>
 <script id="gw-ep53-game-first">
 /* Episode 5.3 (2 Dec, owner: "my games run very slow"): GAME FIRST. Measured on the owner's own game "The worst day": while it
@@ -29871,8 +29921,8 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
     const e = E(), k = K(), tf = k === 1 ? '' : `scale(${k})`;
     for (const el of mons()) { if (!el.isConnected) continue;
       const n = el.getAttribute('data-var-monitor'), x = value(n), d = e.variableVisible?.[n] === false || x === undefined ? 'none' : '';
-      if (el.style.display !== d) el.style.display = d; if (d) continue;
-      paint(el, n, x); if (el.style.transform !== tf) el.style.transform = tf; place(el, n, k); }
+      const shown = el.style.display !== d || !el.__gwm; if (el.style.display !== d) el.style.display = d; if (d) continue;
+      paint(el, n, x); if (el.style.transform !== tf) el.style.transform = tf; place(el, n, k); if (shown) GW.__freeSpot?.(el); }
   }
   let queued = false;
   const refreshSoon = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; try { refresh(); } catch (err) { console.warn('[G-Warp monitors]', err); } }); };
