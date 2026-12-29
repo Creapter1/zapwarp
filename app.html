@@ -8973,7 +8973,7 @@ nodes.push(el);cur=b.next;}return nodes;};
           h('button', { class: 'gw7-btn danger', id: 'gwSndDelete', type: 'button', html: '<i class="fa-regular fa-trash-can"></i> Delete', onclick: deleteSound }))));
   }
   const curSound = () => spr()?.sounds?.[SS.sel] || null;
-  const undoKey = s => s.assetId || s.name;
+  const undoKey = s => s; // 28 Dec 2026: the sound itself (a duplicated sprite shared its undo list with the first one)
   function renderEditor() {
     const snd = curSound();
     by('gwSndEdEmpty')?.classList.toggle('gw7-hide', !!snd);
@@ -9226,7 +9226,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     Object.assign(snd, stack.pop()); SS.rng = null;
     SS.sig = soundSig(); renderSoundList(true); status('Change redone.');
   }
-  function renameBlocks(oldName, newName) {
+  function renameBlocks(oldName, newName) { return; // 28 Dec 2026: gw-cs-one-project changes only this sprite's own blocks
     document.querySelectorAll('[data-type="play_sound"] select.block-select, [data-type="start_sound"] select.block-select').forEach(sel => {
       for (const o of sel.options) if (o.value === oldName) { const was = sel.value === oldName; o.value = newName; o.textContent = newName; if (was) sel.value = newName; }
     });
@@ -9537,7 +9537,6 @@ nodes.push(el);cur=b.next;}return nodes;};
     const s = spr(); const c = s?.costumes?.[s.activeCostume]; if (!c) return;
     const clean = String(v || '').trim().slice(0, 40); if (!clean) { by('gwCosName').value = c.name; return; }
     const next = uniq(s.costumes, clean, c); if (next === c.name) return; const old = c.name; c.name = next;
-    document.querySelectorAll('[data-type="switch_costume"] select.block-select').forEach(sel => { for (const o of sel.options) if (o.value === old) { const was = sel.value === old; o.value = next; o.textContent = next; if (was) sel.value = next; } });
     renderCostumeList(true); if (next !== clean) snack(`“${clean}” is taken, so this costume is called “${next}”.`);
   }
   function refreshCostumeMenus() {
@@ -13556,7 +13555,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const ok = await dialog({ id: 'gw9VarDlg', title: isList ? 'New List' : 'New Variable', body, check, buttons: [{ text: 'Cancel', value: false }, { text: 'OK', value: true, cls: 'ai primary' }] });
     if (!ok) return;
     const n = read(), local = one.checked && me; if (!n || takenBy(n, local)) return;
-    if (local) { if (isList) { GW_VARS.localListsOf(me)[n] = []; } else { GW_VARS.localsOf(me)[n] = 0; } try { GW.refreshBlockMenus?.(); } catch {} }
+    if (local) { if (isList) { GW_VARS.localListsOf(me)[n] = []; } else { GW_VARS.localsOf(me)[n] = 0; } try { const k = window.GW_MONITORS?.key?.(n, me, isList) ?? n; if (isList) window.GW_LIST_MONITORS?.setVisible?.(k, true); else { E.variableVisible[k] = true; GW.ensureMonitor?.('var', k); GW.refreshVariableMonitors?.(); } } catch {} // 28 Dec 2026: shown on the stage, like one for all sprites
+      try { GW.refreshBlockMenus?.(); } catch {} }
     else if (isList) GW.createList ? GW.createList(n) : (GL[n] = []); else GW.createVariable ? GW.createVariable(n) : (GV[n] = 0);
     toast(`Made ${isList ? 'list' : 'variable'} “${n}”${local ? ` for ${me.name} only` : ' for all sprites'}.`);
     renderVarChips();
@@ -15904,7 +15904,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     Pen.pxLine = function (g, col, size, x0, y0, x1) { GW.__penVer++; return pxl.call(this, g, col, size, x0, y0, x1); };
     Pen.line = function (c4, d, x0, y0, x1, y1) { GW.__penVer++; return line.call(this, c4, d, x0, y0, x1, y1); };
     Pen.stamp = function (s) { GW.__penVer++; return st.call(this, s); };
-    Pen.clear = function () { GW.__penVer++; return cl.call(this); };
+    Pen.clear = function () { GW.__penVer++; return cl.call(this); }; window.GW_PEN_CLEAR = () => Pen.clear();
     Pen.pxCommit = function () { GW.__penVer++; return pc.call(this); };
     Pen.flush = function () { if (this.pend || (this.pxl && this.pxl.dirty)) GW.__penVer++; return fl.call(this); }; }
   GW.__penFlush = () => { try { Pen.flush(); } catch (e) {} if (Pen.pxN === 0) { if (++Pen.pxZ > 120) Pen.pxOn = false; } else { Pen.pxZ = 0; Pen.pxOn = Pen.pxN >= 600 ? true : Pen.pxN < 150 ? false : Pen.pxOn; } Pen.pxN = 0; /* a pass with no lines at all (G-Warp flushes twice in some frames) keeps the mode */ Pen.__cv = null; Pen.__kx = 0; };
@@ -16476,6 +16476,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const tick = () => { const s2 = window.GW_LAZY_COSTUMES; if (!el.isConnected) return; if (!s2 || s2.ready || s2 !== st) return go(); if (t) t.textContent = `Drawing costumes… ${s2.done} / ${s2.total}`; setTimeout(tick, 200); }; tick(); };
   async function readZipJson(buf, name) { try { const z = await window.GW_V1580_SB3.unzip(buf); const t = await z.text(name); return t ? JSON.parse(t) : null; } catch { return null; } }
   async function openFile(file, handle, opts = {}) {
+    if (window.GW_ONE_OPEN && !opts.__one) return window.GW_ONE_OPEN(openFile)(file, handle, { ...opts, __one: 1 }); // 28 Dec 2026: one project at a time, and a clean start
     const name = file.name || 'project.sb3';
     if (/\.sprite3$/i.test(name)) return !!(await window.GW_DETAILS?.addSprite(file)); // 27 Dec 2026: one sprite, added to this project
     if (/\.cb3$/i.test(name)) { window.GW_CUSTOMIZE_OPEN_FILE?.(file); return; } // 15 Dec 2026 (owner): a customization file, not a project: the project stays as it is
@@ -22581,6 +22582,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const ws = by('workspaceCanvas'); d.stacks.forEach(st => { st.dataset.owner = String(at); ws.appendChild(st); });
     refreshAll(at); freshHistory('Restore sprite'); restoreItem(); hideNotice(); toast(`Restored ${d.sprite.name}`); return true;
   }
+  window.GW_FORGET_DELETED = () => { lastDeleted = null; restoreItem(); hideNotice(); }; // 28 Dec 2026: another project was opened
   window.GW_UNDELETE = () => { const d = lastDeleted; return !!(d && d.at0 && window.GW8?.history?.[0] === d.at0) && restore(); };
   // a small message with a Restore button (Scratch has "Restore Sprite" in its Edit menu)
   let noticeT = 0;
@@ -22774,6 +22776,11 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
   const dragging = () => document.querySelector('#workspaceCanvas > .block-stack[data-dragging="true"]');
   function tileAt(x, y) { const g = by('spritesGrid'); if (!g) return null; const r = g.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null; for (const el of document.elementsFromPoint(x, y)) { const t = el.closest?.('#spritesGrid > *'); if (t) return t; } return null; }
   const unmark = () => document.querySelectorAll('#spritesGrid > .gw29-drop').forEach(t => t.classList.remove('gw29-drop'));
+  /* 28 Dec 2026 (bug hunt, like Scratch): a script that uses this sprite's own variable or list gives the other sprite its own one too (it became
+     one for all sprites, shared by every enemy) */
+  window.GW_SHARE_LOCALS = (st, from, to) => { if (!from || !to || from === to) return; const words = new Set(); st.querySelectorAll('.block-select').forEach(s => words.add(s.value)); const eat = o => { if (!o || typeof o !== 'object') return; if (typeof o.name === 'string') words.add(o.name); Object.values(o).forEach(eat); };
+    [st, ...st.querySelectorAll('[data-expr],[data-gw9-menu-expr]')].forEach(x => { for (const k of ['expr', 'gw9MenuExpr']) if (x.dataset[k]) try { eat(JSON.parse(x.dataset[k])); } catch {} });
+    const V = window.GW_VARS, G = V?.globals() || {}, L = V?.globalLists() || {}; for (const n of words) { if (Object.hasOwn(from.localVars || {}, n) && !Object.hasOwn(G, n) && !Object.hasOwn(to.localVars ||= {}, n)) to.localVars[n] = from.localVars[n]; if (Object.hasOwn(from.localLists || {}, n) && !Object.hasOwn(L, n) && !Object.hasOwn(to.localLists ||= {}, n)) to.localLists[n] = [...from.localLists[n]]; } };
   function startDrop() {
     document.addEventListener('pointerdown', e => {
       origin = null; if (e.button !== 0 || e.target.closest?.('input,select,button,textarea')) return;
@@ -22795,7 +22802,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
         // like Scratch: the copy goes to the top left of that sprite's code area, below anything already there
         const mine = [...ws.querySelectorAll(':scope > .block-stack')].filter(s => s.dataset.owner === String(idx));
         let top = 40; mine.forEach(s => { const t = parseFloat(s.style.top) || 0, h = s.offsetHeight || (s.querySelectorAll('.scratch-block').length * 34); if (t + h + 30 > top && (parseFloat(s.style.left) || 0) < 400) top = Math.max(top, t + h + 30); });
-        copy.style.left = '40px'; copy.style.top = top + 'px'; ws.appendChild(copy);
+        copy.style.left = '40px'; copy.style.top = top + 'px'; ws.appendChild(copy); try { window.GW_SHARE_LOCALS?.(copy, E().sprites[E().activeSpriteIndex], target); } catch {}
         tile.classList.add('gw29-wiggle'); setTimeout(() => tile.classList.remove('gw29-wiggle'), 600);
         toast(`Copied to ${target.name}`);
       }
@@ -23955,13 +23962,14 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
     const me = E().sprites[E().activeSpriteIndex] || {}, V = window.GW_VARS;
     pk.vars = Object.keys(Object.assign({}, V ? V.globals() : E().variables, me.localVars)).filter(n => words.has(n));
     pk.lists = Object.keys(Object.assign({}, V ? V.globalLists() : E().lists, me.localLists)).filter(n => words.has(n));
+    pk.own = [...pk.vars.filter(n => Object.hasOwn(me.localVars || {}, n)), ...pk.lists.filter(n => Object.hasOwn(me.localLists || {}, n))]; // 28 Dec 2026: these were this sprite's own
     return pk;
   }
   function build(pk, x, y) {   // data → a script at this place on the screen (null when it cannot be built)
     const ws = by('workspaceCanvas'), G = window.GW; if (!ws || !pk || !window.GW_BOOK) return null;
     const e = E(), me = e.sprites[e.activeSpriteIndex] || {}, V = window.GW_VARS, gv = V ? V.globals() : e.variables, gl = V ? V.globalLists() : e.lists, has = (o, n) => !!o && Object.prototype.hasOwnProperty.call(o, n);
-    for (const n of pk.vars || []) if (typeof n === 'string' && !has(gv, n) && !has(me.localVars, n)) { try { G.createVariable(n); e.variableVisible[n] = false; } catch {} }
-    for (const n of pk.lists || []) if (typeof n === 'string' && !has(gl, n) && !has(me.localLists, n)) { try { G.createList(n); e.listVisible[n] = false; } catch {} }
+    for (const n of pk.vars || []) if (typeof n === 'string' && !has(gv, n) && !has(me.localVars, n)) { if (pk.own?.includes(n)) { (me.localVars ||= {})[n] = 0; continue; } try { G.createVariable(n); e.variableVisible[n] = false; } catch {} }
+    for (const n of pk.lists || []) if (typeof n === 'string' && !has(gl, n) && !has(me.localLists, n)) { if (pk.own?.includes(n)) { (me.localLists ||= {})[n] = []; continue; } try { G.createList(n); e.listVisible[n] = false; } catch {} }
     const st = document.createElement('div'); st.className = 'block-stack'; st.dataset.owner = String(e.activeSpriteIndex || 0);
     if (!window.GW_BOOK.unpack(pk, 0, st) || !st.firstElementChild) return null;
     const r = ws.getBoundingClientRect(), z = window.GW_WSZOOM ? window.GW_WSZOOM() : 1;
@@ -25811,6 +25819,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
     const running = threadsOf(st); if (running.length) { running.forEach(th => { th.finished = true; }); E.threads = E.threads.filter(th => !th.finished); st.classList.remove('gw4950-run'); return; }
     const kids = [...st.children].filter(c => c.classList.contains('scratch-block')); if (!kids.length) return;
     const first = kids[0].dataset.type; if (first === 'define_custom' || first === 'when_clone') return;
+    if (kids.length === 1 && kids[0].matches('.gw-reporter-block,.gw-boolean-block') && !kids[0].querySelector(':scope > .block-c-body')) return; // 28 Dec 2026: a round block only shows its value (the project stayed "running")
     const blocks = HATS.has(first) ? kids.slice(1) : kids; if (!blocks.length) return;
     const sprite = E.sprites[GW.stackOwner ? GW.stackOwner(st) : E.activeSpriteIndex] || E.sprites[E.activeSpriteIndex];
     const before = E.threads.length; GW.runHat ? GW.runHat({ children: [document.createElement('i'), ...blocks] }, sprite) : null;
@@ -26932,6 +26941,7 @@ body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8
     // the order: columns (left edges within 256 px) from left to right, each from top to bottom
     items.sort((p, q) => p.x - q.x); const cols = []; for (const it of items) { const c = cols[cols.length - 1]; if (c && it.x - c.x < 256) c.push(it); else { const n = [it]; n.x = it.x; cols.push(n); } }
     const order = cols.flatMap(c => c.sort((p, q) => p.y - q.y));
+    try { window.GW8?.pushHistory?.('before clean up'); setTimeout(() => window.GW8?.pushHistory?.('clean up'), 0); } catch {} // 28 Dec 2026: always a step of its own
     const LEFT = 40, TOP = 40, GAP = 32; let y = TOP;
     const tower = st => !document.body.classList.contains('gw44-scratch-look') && !!st.firstElementChild?.matches?.('.gw-hat-block:not([data-type="define_custom"])');
     for (const it of order) {
@@ -27446,7 +27456,7 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
  let chipSig='';
  function chips(force){const sec=by('sec-lists'),btn=sec?.querySelector('.gw-manage'),tpl=document.querySelector('#paletteContainer [data-type="list_contents"]:not(.gwc-list-chip)');if(!sec||!btn)return;
   const e=E(),me=e.sprites?.[e.activeSpriteIndex],glob=Object.keys(G()),loc=Object.keys(me?.localLists||{}),lk=n=>n+SEP+me.name;
-  const sig=glob.join('|')+'#'+loc.join('|')+'#'+[...glob,...loc.map(lk)].map(n=>visible(n)?1:0).join('');if(!force&&sig===chipSig&&sec.querySelector('.gwc-list-chips'))return;chipSig=sig;
+  const sig=(me?.name||'')+'#'+glob.join('|')+'#'+loc.join('|')+'#'+[...glob,...loc.map(lk)].map(n=>visible(n)?1:0).join('');if(!force&&sig===chipSig&&sec.querySelector('.gwc-list-chips'))return;chipSig=sig;
   sec.querySelector('.gwc-list-chips')?.remove();const box=h('div',{class:'gwc-list-chips'});
   const chip=(n,q=n)=>{const cb=h('input',{type:'checkbox',class:'gwc-chk',title:'Show this list on the stage','aria-label':'Show '+n+' on the stage'});cb.checked=visible(q);cb.addEventListener('change',()=>setVisible(q,cb.checked));
    let blk;if(tpl){blk=tpl.cloneNode(true);blk.classList.add('gwc-list-chip');[...blk.childNodes].forEach(x=>{if(x.nodeType===3)x.textContent='';});const sel=blk.querySelector('select');if(sel){sel.innerHTML=`<option value="${n.replace(/"/g,'&quot;')}">${n.replace(/</g,'&lt;')}</option>`;sel.value=n;}blk.title='List "'+n+'" (drag it into a block)';}
@@ -28282,19 +28292,23 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  const redraw=()=>{try{window.GW?.refreshBlockMenus?.();}catch(e){}try{window.GW?.refreshVariableMonitors?.();window.GW?.refreshListMonitors?.();}catch(e){}};
  const isList=b=>/^list_/.test(b?.dataset?.type||'');
  const usesName=(b,name,list)=>{const t=b.dataset.type||'';if(list?!/^list_/.test(t):!/^(get_var|set_var|change_var|show_var|hide_var)$/.test(t))return false;const own=window.GW?.ownParts?GW.ownParts(b).selects:[...b.querySelectorAll('.block-select')].filter(x=>x.closest('.scratch-block')===b);return own.some(x=>x.value===name);};
+ const scope=me=>{if(!me)return()=>true;const i=String((E().sprites||[]).indexOf(me));return el=>{const st=el.closest('#workspaceCanvas > .block-stack');return !st||st.dataset.owner===i;};};
  function rename(old,nu,list){const e=E(),bag=list?'lists':'variables',vis=list?'listVisible':'variableVisible',loc=list?'localLists':'localVars';
   const GB=list?window.GW_VARS?.globalLists?.():window.GW_VARS?.globals?.(),isGlobal=GB?Object.prototype.hasOwnProperty.call(GB,old):!!(e[bag]&&old in e[bag]); /* e.lists / e.variables mix in the selected sprite's locals, so check the real globals */
-  if(isGlobal){const T=GB||e[bag];T[nu]=T[old];delete T[old];if(e[vis]&&old in e[vis]){e[vis][nu]=e[vis][old];delete e[vis][old];}}
-  else{const s=(e.sprites||[])[e.activeSpriteIndex],L=s&&s[loc];if(L&&old in L){const M=window.GW_MONITORS,ko=M?.key?.(old,s,list);L[nu]=L[old];delete L[old];if(ko)M.rekey(ko,M.key(nu,s,list),list);}} /* 8 Nov (review P2): a 'this sprite only' rename changes only the selected sprite, not other sprites with the same name */
-  document.querySelectorAll('.scratch-block').forEach(b=>{if(!usesName(b,old,list))return;(window.GW?.ownParts?GW.ownParts(b).selects:[...b.querySelectorAll('.block-select')]).forEach(x=>{if(x.value!==old)return;let o=[...x.options].find(o=>o.value===old);if(o){o.value=nu;o.textContent=nu;}x.value=nu;});});
-  document.querySelectorAll('[data-expr]').forEach(sl=>{try{const j=JSON.parse(sl.dataset.expr);const walk=n=>{if(!n||typeof n!=='object')return;if(n.name===old&&(list?/^list_/.test(n.type):n.type==='get_var'))n.name=nu;Object.values(n).forEach(walk);};walk(j);sl.dataset.expr=JSON.stringify(j);if('_gwRootNode' in sl&&window.GW9?.setSlotNode)GW9.setSlotNode(sl,j);}catch(err){}}); /* 22 Nov: redraw the nested chip too - it kept the old name and its stale copy came back on the next edit */
+  if(isGlobal){const T=GB||e[bag];T[nu]=T[old];delete T[old];if(window.GW_MONITORS)GW_MONITORS.rekey(old,nu,list);else if(e[vis]&&old in e[vis]){e[vis][nu]=e[vis][old];delete e[vis][old];}}
+  const me=isGlobal?null:(e.sprites||[])[e.activeSpriteIndex],mine=scope(me);window.GW_RENLOG?.({a:old,b:nu,list,sp:me}); /* 28 Dec 2026: a sprite's own variable gets its new name only in that sprite's blocks */
+  if(!isGlobal){const s=me,L=s&&s[loc];if(L&&old in L){const M=window.GW_MONITORS,ko=M?.key?.(old,s,list);L[nu]=L[old];delete L[old];if(ko)M.rekey(ko,M.key(nu,s,list),list);}} /* 8 Nov (review P2): a 'this sprite only' rename changes only the selected sprite, not other sprites with the same name */
+  document.querySelectorAll('.scratch-block').forEach(b=>{if(!mine(b)||!usesName(b,old,list))return;(window.GW?.ownParts?GW.ownParts(b).selects:[...b.querySelectorAll('.block-select')]).forEach(x=>{if(x.value!==old)return;let o=[...x.options].find(o=>o.value===old);if(o){o.value=nu;o.textContent=nu;}x.value=nu;});});
+  document.querySelectorAll('#workspaceCanvas [data-gw9-menu-expr]').forEach(b=>{if(!mine(b))return;try{const j=JSON.parse(b.dataset.gw9MenuExpr);const w2=n=>{if(!n||typeof n!=='object')return;if(n.name===old&&(list?/^list_/.test(n.type):n.type==='get_var'))n.name=nu;Object.values(n).forEach(w2);};w2(j);b.dataset.gw9MenuExpr=JSON.stringify(j);window.GW_V1571?.menuSlots?.(b);}catch(err){}});
+  document.querySelectorAll('[data-expr]').forEach(sl=>{if(!mine(sl)||sl.classList.contains('gw-menu-slot'))return;try{const j=JSON.parse(sl.dataset.expr);const walk=n=>{if(!n||typeof n!=='object')return;if(n.name===old&&(list?/^list_/.test(n.type):n.type==='get_var'))n.name=nu;Object.values(n).forEach(walk);};walk(j);sl.dataset.expr=JSON.stringify(j);if('_gwRootNode' in sl&&window.GW9?.setSlotNode)GW9.setSlotNode(sl,j);}catch(err){}}); /* 22 Nov: redraw the nested chip too - it kept the old name and its stale copy came back on the next edit */
   document.querySelectorAll(list?'[data-list-monitor]':'[data-var-monitor]').forEach(m=>{const a=list?'data-list-monitor':'data-var-monitor';if(m.getAttribute(a)===old)m.setAttribute(a,nu);});
   redraw();}
  function del(name,list){const e=E(),bag=list?'lists':'variables',vis=list?'listVisible':'variableVisible',loc=list?'localLists':'localVars';
-  const used=[...document.querySelectorAll('#workspaceCanvas .scratch-block')].filter(b=>usesName(b,name,list));
-  delete e[bag]?.[name];delete e[vis]?.[name];(e.sprites||[]).forEach(s=>{if(s[loc])delete s[loc][name];});
+  const GB=list?window.GW_VARS?.globalLists?.():window.GW_VARS?.globals?.(),act=(e.sprites||[])[e.activeSpriteIndex],me=act&&act[loc]&&Object.prototype.hasOwnProperty.call(act[loc],name)?act:null,mine=scope(me); /* 28 Dec 2026: only the variable of the sprite you are on */
+  const used=[...document.querySelectorAll('#workspaceCanvas .scratch-block')].filter(b=>mine(b)&&usesName(b,name,list));
+  if(me){delete e[vis]?.[window.GW_MONITORS?.key?.(name,me,list)??name];delete me[loc][name];}else{delete (GB||e[bag])?.[name];delete e[vis]?.[name];}
   used.forEach(b=>{const st=b.parentElement?.closest?.('.block-stack');b.remove();if(st&&!st.querySelector('.scratch-block'))st.remove();});
-  let nested=0;document.querySelectorAll('#workspaceCanvas [data-expr]').forEach(sl=>{if(!('_gwRootNode' in sl))return;try{const j=JSON.parse(sl.dataset.expr);const hit=n=>n&&typeof n==='object'&&n.name===name&&(list?/^list_/.test(n.type):n.type==='get_var');
+  let nested=0;document.querySelectorAll('#workspaceCanvas [data-expr]').forEach(sl=>{if(!('_gwRootNode' in sl)||!mine(sl))return;try{const j=JSON.parse(sl.dataset.expr);const hit=n=>n&&typeof n==='object'&&n.name===name&&(list?/^list_/.test(n.type):n.type==='get_var');
    if(hit(j)){nested++;GW9.setSlotNode(sl,null);return;}let ch=false;const walk=n=>{if(!n||typeof n!=='object')return;for(const k of Object.keys(n)){const v=n[k];if(Array.isArray(v)){v.forEach((x,i)=>{if(hit(x)){v[i]=null;nested++;ch=true;}else walk(x);});}else if(hit(v)){n[k]=null;nested++;ch=true;}else walk(v);}};walk(j);if(ch)GW9.setSlotNode(sl,j);}catch(err){}}); /* 22 Nov: variables used inside other blocks are taken out too, like Scratch */
   const total=used.length+nested;
   document.querySelectorAll(list?'[data-list-monitor]':'[data-var-monitor]').forEach(m=>{if(m.getAttribute(list?'data-list-monitor':'data-var-monitor')===name)m.remove();});
@@ -28306,7 +28320,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  document.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.closest('#paletteBlocks .scratch-block[data-type="get_var"], #paletteBlocks .scratch-block[data-type="list_contents"]');if(!b)return;
   const name=b.querySelector('.block-select')?.value;if(!name)return;e.preventDefault();e.stopPropagation();const list=isList(b),what=list?'list':'variable';
   menu(e,[[`rename ${what}`,async()=>{const n=await ask(`Rename the “${name}” ${what} to:`,name);const nu=String(n??'').trim();if(!nu||nu===name)return;const e2=E(),bag=list?'lists':'variables';
-     if((e2[bag]&&nu in e2[bag])||(e2.sprites||[]).some(s=>(s[list?'localLists':'localVars']||{})[nu]!==undefined)){window.GW?.toast?.(`There is already a ${what} called “${nu}”.`);return;}hist('before rename');rename(name,nu,list);hist('rename '+what);}],
+     const act=(e2.sprites||[])[e2.activeSpriteIndex],lk=list?'localLists':'localVars',loc=Object.prototype.hasOwnProperty.call(act?.[lk]||{},name);if((e2[bag]&&nu in e2[bag])||(!loc&&(e2.sprites||[]).some(s=>(s[lk]||{})[nu]!==undefined))){window.GW?.toast?.(`There is already a ${what} called “${nu}”.`);return;}hist('before rename');rename(name,nu,list);hist('rename '+what);}],
    [`delete the “${name}” ${what}`,()=>{hist('before delete');del(name,list);hist('delete '+what);},true]]);},true);
  /* broadcasts: New message… / Rename message… */
  const BSEL='.scratch-block[data-type="broadcast"] .block-select, .scratch-block[data-type="broadcast_wait"] .block-select, .scratch-block[data-type="when_broadcast"] .block-select';
@@ -28321,6 +28335,102 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
    document.querySelectorAll(BSEL).forEach(x=>{[...x.options].forEach(o=>{if(o.value===prev){o.value=n;o.textContent=n;}});});hist('rename message');}
   s.dispatchEvent(new Event('change',{bubbles:true}));},true);
  window.GW_RENAME={rename,del};})();</script>
+<script id="gw-cs-one-project">/* 28 Dec 2026 (bug hunt): what belongs to ONE project and ONE sprite.
+   1. A new name (sprite, costume, sound, backdrop) goes into the blocks that use it, and only there: a costume or sound name only in its
+      own sprite's blocks. Undo of a block change keeps the new name.
+   2. Undo shows you what it changes: it goes to the sprite whose scripts change. Undo / Redo in the Sounds tab never touch the code.
+   3. Opening a project starts clean: its own undo list, camera, pen, sounds, messages and dialogs. A second file waits for the first.
+   4. Every sprite keeps its own place in the code area. */
+(() => {
+  'use strict';
+  const by = id => document.getElementById(id), E = () => window.Engine || {}, H = () => window.GW8, ws = () => by('workspaceCanvas');
+  /* ---------- 1. names ---------- */
+  const SEL = { costume: ['switch_costume'], sound: ['play_sound', 'start_sound', 'stop_sound'], backdrop: ['set_backdrop', 'set_backdrop_wait', 'when_backdrop'], sprite: ['goto_target', 'glide_target', 'point_towards', 'create_clone', 'touching_pointer', 'touching_sprite', 'distance_to'] };
+  const NODE = { __proto__: null, touching_sprite: 1, distance_to: 1, sprite_prop: 1, clone_count: 1, layer_number: 1, effect_value: 1 };
+  const own = (b, q) => [...b.querySelectorAll(q)].filter(x => x.closest('.scratch-block') === b);
+  function put(sel, a, b) { if (!sel) return; const was = sel.value === a; for (const o of sel.options) if (o.value === a) { o.value = b; o.textContent = b; } if (was) { if (![...sel.options].some(o => o.value === b)) sel.add(new Option(b, b)); sel.value = b; for (const o of sel.options) o.toggleAttribute('selected', o.value === b); } sel.__gwVals = null; }
+  function walk(n, a, b) { let hit = false; if (!n || typeof n !== 'object') return hit; if (NODE[n.type] && n.target === a) { n.target = b; hit = true; } for (const k of Object.keys(n)) if (n[k] && typeof n[k] === 'object') hit = walk(n[k], a, b) || hit; return hit; }
+  function inBlocks(kind, a, b, sprite) {
+    const w = ws(); if (!w) return; const idx = sprite ? String(E().sprites.indexOf(sprite)) : null;
+    for (const st of w.children) { if (!st.classList.contains('block-stack') || (idx !== null && st.dataset.owner !== idx)) continue;
+      for (const t of SEL[kind]) st.querySelectorAll(`.scratch-block[data-type="${t}"]`).forEach(q => put(own(q, '.block-select')[0], a, b));
+      if (kind !== 'sprite') continue;
+      st.querySelectorAll('.scratch-block[data-type="sprite_prop"]').forEach(q => put(own(q, '.block-select')[1], a, b));
+      st.querySelectorAll('[data-gw9-menu-expr]').forEach(q => { try { const m = JSON.parse(q.dataset.gw9MenuExpr); if (walk(m, a, b)) { q.dataset.gw9MenuExpr = JSON.stringify(m); q.__gw9mx = null; window.GW_V1571?.menuSlots?.(q); } } catch {} });
+      st.querySelectorAll('.gw-input-slot[data-expr]').forEach(sl => { if (!sl.dataset.expr.includes('"target"')) return; try { const n = JSON.parse(sl.dataset.expr); if (walk(n, a, b)) window.GW9.setSlotNode(sl, n); } catch {} });
+    }
+    try { window.GW_BOOK?.touch?.(); } catch {}
+  }
+  let REN = [];                                                             // every new name, with its time: a step from before it gets the new name too
+  const seen = new WeakMap();
+  function names() {
+    const e = E(); if (e.isRunning || !Array.isArray(e.sprites) || loading) return;
+    const look = (o, kind, sp) => { if (!o) return; const was = seen.get(o); if (was === o.name) return; seen.set(o, o.name); if (was === undefined || !o.name) return; const r = { t: performance.now(), kind, a: was, b: o.name, sp }; REN.push(r); if (REN.length > 400) REN.shift(); mute(() => inBlocks(kind, r.a, r.b, r.sp)); };
+    for (const s of e.sprites) { if (!s || s.isClone) continue; if (!s.stageProxy) look(s, 'sprite', null); if (s.stageProxy) { if (e.sprites[e.activeSpriteIndex] === s) for (const c of s.costumes || []) look(c, 'backdrop', null); } else for (const c of s.costumes || []) look(c, 'costume', s); for (const a of s.sounds || []) look(a, 'sound', s); }
+  }
+  // the blocks change with the name, but that is not a step of its own
+  function mute(fn) { const h = H(), m = h?.historyMute; if (h) h.historyMute = true; try { fn(); } finally { if (h) { h.historyMute = m; const last = h.history?.[h.history.length - 1]; if (last && h.history.length === 1) try { last.state = h.snapshot(); } catch {} } } }
+  setInterval(names, 400);
+  /* ---------- 2. undo ---------- */
+  function wire(n = 0) {
+    const h = H(); if (!h?.restore || !h.snapshot || !window.GW_VARS) return n < 80 && setTimeout(() => wire(n + 1), 250); if (h.__oneP) return; h.__oneP = true;
+    const snap0 = h.snapshot;
+    h.snapshot = function () { const s = snap0.apply(this, arguments), loc = []; let sig = '';
+      for (const p of E().sprites || []) if (p && !p.isClone) { const v = Object.keys(p.localVars || {}), l = Object.keys(p.localLists || {}); if (v.length || l.length) { loc.push([p, { ...p.localVars }, { ...p.localLists }]); sig += '|' + p.name + ':' + v.join('\u0002') + '\u0003' + l.join('\u0002'); } }
+      s.locNames = sig; Object.defineProperties(s, { __loc: { value: loc }, __t: { value: performance.now() } }); return s; };
+    const keysOf = o => Object.keys(o || {}).sort().join('\u0002');
+    /* a step is a change of the code or of which variables there are; a sprite's place, a value on the stage and so on only renew the last step */
+    const push0 = h.pushHistory; h.pushHistory = function (reason) {
+      const last = h.history?.[h.history.length - 1]; if (!h.historyMute && last?.state?.bk && window.GW_BOOK) { const s = h.snapshot(), q = last.state;
+        if (s.bk && s.title === q.title && s.locNames === q.locNames && keysOf(s.variables) === keysOf(q.variables) && keysOf(s.lists) === keysOf(q.lists) && window.GW_BOOK.sameStep(q.bk, s.bk)) { h.historyPending = false; last.state = s; return; } }
+      return push0.apply(this, arguments); };
+    const restore0 = h.restore; h.restore = async function (snap) {
+      if (!snap) return restore0.apply(this, arguments);
+      const e = E(), t = snap.__t || 0, before = window.GW_BOOK && snap.bk ? new Map([...ws().children].map(el => [window.GW_BOOK.itemOf(el), el.dataset?.owner])) : null;
+      const m = h.historyMute; h.historyMute = true;
+      for (const r of [...REN]) if (r.kind === 'var' && r.t > t) { // a new variable name: the old name comes back with today's value, as one thing
+        const T = r.sp ? r.sp[r.list ? 'localLists' : 'localVars'] : r.list ? GW_VARS.globalLists() : GW_VARS.globals(); if (T && Object.hasOwn(T, r.b) && !Object.hasOwn(T, r.a)) { const k = window.GW_MONITORS?.key?.(r.b, r.sp || null, r.list) ?? r.b; T[r.a] = T[r.b]; delete T[r.b]; window.GW_MONITORS?.rekey?.(k, window.GW_MONITORS.key(r.a, r.sp || null, r.list), r.list); r.t = -1; REN.push({ ...r, a: r.b, b: r.a, t: performance.now() }); } }
+      for (const [p, v, l] of snap.__loc || []) { if (!e.sprites.includes(p)) continue; for (const k of Object.keys(v)) if (!Object.hasOwn(p.localVars ||= {}, k)) { p.localVars[k] = v[k]; back(k, p, false, snap); } for (const k of Object.keys(l)) if (!Object.hasOwn(p.localLists ||= {}, k)) { p.localLists[k] = l[k]; back(k, p, true, snap); } }
+      const G = GW_VARS.globals(), L = GW_VARS.globalLists(), lost = [...Object.keys(snap.variables || {}).filter(k => !Object.hasOwn(G, k)).map(k => [k, 0]), ...Object.keys(snap.lists || {}).filter(k => !Object.hasOwn(L, k)).map(k => [k, 1])];
+      h.historyMute = m;
+      await restore0.call(this, snap);
+      for (const [k, list] of lost) back(k, null, !!list, snap);
+      const m2 = h.historyMute; h.historyMute = true; try { for (const r of REN) if (r.kind !== 'var' && r.t > t) inBlocks(r.kind, r.a, r.b, r.sp); } finally { h.historyMute = m2; }
+      try { window.GW?.refreshBlockMenus?.(); window.GW?.refreshVariableMonitors?.(); window.GW_LIST_MONITORS?.refresh?.(true); } catch {}
+      if (before) { const now = new Map([...ws().children].map(el => [window.GW_BOOK.itemOf(el), el.dataset?.owner])), ch = new Set(); for (const [k, o] of now) if (!before.has(k) && o != null) ch.add(o); for (const [k, o] of before) if (!now.has(k) && o != null) ch.add(o);
+        if (ch.size && !ch.has(String(e.activeSpriteIndex))) { const i = +[...ch][0]; if (e.sprites[i]) { const tile = [...(by('spritesGrid')?.children || [])].find(c => c.dataset.gwIdx === String(i)); if (e.sprites[i].stageProxy) by('gw154BackdropCard')?.click(); else if (tile) tile.click(); } } }
+    };
+    function back(k, p, list, snap) { const key = window.GW_MONITORS?.key?.(k, p, list) ?? k, vis = list ? 'listVisible' : 'variableVisible'; if (snap[vis]?.[key]) { (E()[vis] ||= {})[key] = true; if (!list) try { window.GW?.ensureMonitor?.('var', key); } catch {} } }
+    window.GW_RENLOG = r => REN.push({ t: performance.now(), kind: 'var', ...r });
+  }
+  wire();
+  // Sounds tab: Ctrl+Z belongs to the sounds (it took blocks out of the hidden code area)
+  { const S = window.GW_V1570_STUDIO; if (S?.ownsUndoKeys) { const f = S.ownsUndoKeys; S.ownsUndoKeys = ev => { const w = by('gwSoundViewport'); return !!(w && w.offsetParent && (ev.ctrlKey || ev.metaKey) && /^[zy]$/i.test(String(ev.key))) || f(ev); }; S.ownsUndoKeys.__gw18 = f.__gw18; } }
+  /* ---------- 3. opening ---------- */
+  let loading = 0;
+  function before() {
+    loading = performance.now(); REN = [];
+    try { by('stopBtn')?.click(); } catch {} try { window.GW_V1570_STUDIO?.stopAllAudio?.(); } catch {} try { window.GW_SOUND_LAB_API?.stop?.(); } catch {}
+    document.querySelectorAll('.gw8-dlg-ov,.gw7-ask-overlay,#gwcRenMenu,.gwc-lm-menu,.gwm-menu').forEach(d => { const c = [...d.querySelectorAll('button')].find(b => /^(cancel|close)$/i.test(b.textContent.trim())); if (c) c.click(); if (d.isConnected && d.id !== 'gw8ImportBusy') d.remove(); });
+    try { window.GW_FORGET_DELETED?.(); } catch {}
+    const st = by('gwSndStatus'); if (st) st.textContent = '';
+  }
+  function after() {
+    loading = 0; const g = window.GW; if (g?.camera) Object.assign(g.camera, { x: 0, y: 0, zoom: 100, dir: 90 }); try { window.GW_PEN_CLEAR?.(); } catch {}
+    const w = by('workspace'); view = new WeakMap(); if (w) { w.scrollLeft = 0; w.scrollTop = 0; } lastSp = E().sprites?.[E().activeSpriteIndex];
+    const fresh = () => { const h = H(); if (!h) return; clearTimeout(h.historyTimer); h.history = []; h.future = []; h.historyPending = false; try { const m = h.historyMute; h.historyMute = false; h.pushHistory('open project'); h.historyMute = m; } catch {} };
+    fresh(); const n = performance.now(); editAt = 0; [300, 900].forEach(ms => setTimeout(() => { if (!editAt || editAt < n) fresh(); }, ms));   // what the app itself redraws right after opening is not a step
+  }
+  let editAt = 0; ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { editAt = performance.now(); }, true));
+  let line = Promise.resolve(), turn = 0;
+  window.GW_ONE_OPEN = open => function (file, ...rest) {
+    if (/\.(sprite3|cb3)$/i.test(file?.name || '')) return open.call(this, file, ...rest);
+    const my = ++turn, me = this; const p = line.then(async () => { if (my !== turn) return false; /* a newer file was chosen while this one waited */ before(); try { return await open.call(me, file, ...rest); } finally { after(); } }); line = p.catch(() => {}); return p; };
+  window.GW_PROJECT_FRESH = { before, after };
+  /* ---------- 4. the view of each sprite ---------- */
+  let view = new WeakMap(), lastSp = null;
+  setInterval(() => { const e = E(), s = e.sprites?.[e.activeSpriteIndex], w = by('workspace'); if (!s || !w || loading) return; if (s === lastSp) { if (w.offsetParent) view.set(s, [w.scrollLeft, w.scrollTop]); return; } lastSp = s; const v = view.get(s) || [0, 0]; w.scrollLeft = v[0]; w.scrollTop = v[1]; }, 60);
+})();</script>
 <style id="gw-cs-value-bubble-css">.gwcVal{position:fixed;z-index:10020;padding:6px 12px;border-radius:12px;background:#fff;color:#111;font:700 13px system-ui;box-shadow:0 4px 14px #0007;pointer-events:none;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:gwcValIn .12s ease-out}
 .gwcVal::after{content:"";position:absolute;left:16px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 @keyframes gwcValIn{from{transform:translateY(4px);opacity:0}}</style>
@@ -28611,13 +28721,13 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 body:not(.gwc-has-tilemap) #sec-tilemap,body:not(.gwc-has-tilemap) #gwTilemapRailBtn{display:none !important}
 body:not(.gwc-has-behaviors) #sec-behaviors,body:not(.gwc-has-behaviors) #gwBehaviorsRailBtn{display:none !important}
 body:not(.gwc-has-tilemap):not(.gwc-has-behaviors) hr:has(+ #gwTilemapRailBtn){display:none}
-body.gwc-no-lists #sec-lists .scratch-block,body.gwc-no-lists #sec-lists .gwc-list-chips{display:none !important} /* like Scratch: only "Make a List" until a list exists */</style>
-<script id="gw-cs-hide-unfinished-js">(()=>{const B=document.body;let want={t:false,b:false};
+body.gwc-no-vars #sec-variables .scratch-block,body.gwc-no-lists #sec-lists .scratch-block,body.gwc-no-lists #sec-lists .gwc-list-chips{display:none !important} /* like Scratch: only "Make a List" until a list exists */</style>
+<script id="gw-cs-hide-unfinished-js">(()=>{const B=document.body;let want={t:false,b:false};const tm=E=>{const T=E&&E.tilemap;if(!T||!T.layers)return false;/* 28 Dec 2026: a saved map brings its button back */if(T.__v===T.version&&T.__any!==undefined)return T.__any;let any=false;try{any=Object.values(T.layers).some(L=>{const c=L&&(L.cells||L.data||L);return c&&typeof c==='object'&&Object.values(c).some(x=>Array.isArray(x)?x.some(y=>y):!!x&&typeof x!=='string'&&typeof x!=='boolean');});}catch(e){}return any;};
  let seenEp=-1,hasT=false,hasB=false; // 7 Dec 2026: the code area is searched again only when it changed (it was every 0.7 s)
  setInterval(()=>{const ws=document.getElementById('workspaceCanvas');const E=window.Engine;const ep=window.GW?.__wsEpoch;
   if(ep!==seenEp||ep==null){seenEp=ep;hasT=!!(ws&&ws.querySelector('[data-type^="tile_"],[data-type="touching_tile"]'));hasB=!!(ws&&ws.querySelector('[data-type^="behavior_"]'));}
-  const t=want.t||hasT||!!(E&&(E.sprites||[]).some(s=>s&&(s.isTilemap||s.tilemap)));
-  const b=want.b||hasB;B.classList.toggle('gwc-has-tilemap',t);const noL=!!E&&!Object.keys(E.lists||{}).length&&!(E.sprites||[]).some(s=>s&&!s.isClone&&Object.keys(s.localLists||{}).length);B.classList.toggle('gwc-no-lists',noL);B.classList.toggle('gwc-has-behaviors',b);
+  const t=want.t||hasT||tm(E)||!!(E&&(E.sprites||[]).some(s=>s&&(s.isTilemap||s.tilemap)));
+  const b=want.b||hasB||!!(E&&E.behaviorSystem&&((E.behaviorSystem.sceneAttachments||[]).length||Object.keys(E.behaviorSystem.definitions||{}).length));B.classList.toggle('gwc-has-tilemap',t);const noL=!!E&&!Object.keys(E.lists||{}).length&&!(E.sprites||[]).some(s=>s&&!s.isClone&&Object.keys(s.localLists||{}).length);B.classList.toggle('gwc-no-lists',noL);B.classList.toggle('gwc-no-vars',!!E&&!Object.keys(window.GW_VARS?GW_VARS.globals():E.variables||{}).length&&!(E.sprites||[]).some(s=>s&&!s.isClone&&Object.keys(s.localVars||{}).length));B.classList.toggle('gwc-has-behaviors',b);
   // the Extensions card: "Built in" (could not be clicked) -> "Add blocks" / "Added ✓"
   document.getElementById('gw10LibDlg')?.querySelectorAll('button').forEach(btn=>{if(!/^(Built in|Add blocks|Added ✓)$/.test(btn.textContent.trim()))return;const card=btn.closest('div');let c=card;for(let k=0;k<4&&c&&!/Tilemap & Behaviors/.test(c.textContent);k++)c=c.parentElement;if(!c||!/Tilemap & Behaviors/.test(c.textContent)||c.textContent.length>600)return;
    if(btn.__gwc)return;btn.__gwc=true;btn.disabled=false;const paint=()=>{btn.textContent=(t||b||want.t)?'Added ✓':'Add blocks';};paint();btn.onclick=e=>{e.stopPropagation();want={t:true,b:true};paint();try{window.GW?.toast?.('Tilemap and Behaviors blocks added to the palette');}catch(err){}};});},700);
@@ -28734,7 +28844,7 @@ body.gwc-no-lists #sec-lists .scratch-block,body.gwc-no-lists #sec-lists .gwc-li
  function boot(){if(!mo||!by('spritesGrid')||!document.body.contains(by('spritesGrid')))run();}
  /* 3 Nov (owner): right-click a sprite -> "new folder…", "move to folder ‘X’", "remove from folder" */
  const E=()=>window.Engine;
- function rename(idx,name){const e=E(),s=e.sprites[idx];if(!s||!name)return;const was=e.activeSpriteIndex;e.activeSpriteIndex=idx;
+ function rename(idx,name){const e=E(),s=e.sprites[idx];if(!s||!name)return;/* 28 Dec 2026: a free name (two sprites called the same mixed up which one is deleted) */{const others=e.sprites.filter(x=>x&&!x.isClone&&x!==s).map(x=>x.name),base=name;let n=2;while(others.includes(name))name=base+n++;}const was=e.activeSpriteIndex;e.activeSpriteIndex=idx;
   const inp=by('propName');try{window.updatePropertyInputs?.();}catch(err){}
   if(inp){inp.value=name;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));}
   if(s.name!==name)s.name=name;try{window.renderSpritesGrid?.();window.updatePropertyInputs?.();}catch(err){}run();}

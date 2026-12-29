@@ -47,6 +47,7 @@
         if (cl.contains('block-c-body') && c.parentNode === block) { open(c); visit.mouth(c); close(c); continue; }
         if (isBlock(c)) continue;                                   // a block is never part of another block's own form
         if (DERIVED(c)) continue;
+        if (cl.contains('gw-menu-slot')) continue;                      // 28 Dec 2026: drawn again from data-gw9-menu-expr
         if (tag === 'select') { open(c); visit.field(c); close(c); continue; }
         if (tag === 'input' || tag === 'textarea') { open(c); visit.field(c); close(c); continue; }
         if (cl.contains('gw-input-slot')) { open(c); visit.slot(c); go(c); close(c); continue; }
@@ -222,7 +223,15 @@
   function unsnap(step, root, all) {
     const ws = root || document.getElementById('workspaceCanvas'), have = new Map(); let built = 0;
     if (!all) for (let el = ws.firstElementChild; el; el = el.nextElementSibling) { const s = itemOf(el); const q = have.get(s); if (q) q.push(el); else have.set(s, [el]); }
-    const want = step.items.map(s => { const q = have.get(s); if (q && q.length) return q.shift(); built++; return buildItem(s); }), keep = new Set(want);
+    const made = [], want = step.items.map(s => { const q = have.get(s); if (q && q.length) return q.shift(); built++; const x = buildItem(s); made.push(x); return x; }), keep = new Set(want);
+    /* 28 Dec 2026 (bug hunt): Undo while the project runs. The running script holds the old blocks, so a script with the same blocks and other
+       values gets its values back in place, and what is on the screen is what runs. */
+    if (window.Engine && window.Engine.isRunning) for (const x of made) { const sk = el => el.dataset.owner + '|' + [...el.querySelectorAll('.scratch-block')].map(b => b.dataset.type + '@' + (b.parentElement.closest('.scratch-block') ? b.parentElement.className : '')).join(), k = sk(x);
+      const old = [...ws.children].find(el => !keep.has(el) && el.classList.contains('block-stack') && el.dataset.owner !== undefined && sk(el) === k); if (!old) continue;
+      const A = [...old.querySelectorAll('select,input,.gw-input-slot')].filter(el => !el.closest('.gw7-root')), C = [...x.querySelectorAll('select,input,.gw-input-slot')].filter(el => !el.closest('.gw7-root')); if (A.length !== C.length || A.some((a, i) => a.localName !== C[i].localName)) continue;
+      A.forEach((a, i) => { const c = C[i]; if (a.classList.contains('gw-input-slot')) { if ((a.dataset.expr || '') !== (c.dataset.expr || '')) { let n = null; try { n = JSON.parse(c.dataset.expr); } catch (e) {} window.GW9.setSlotNode(a, n); } } else { if (a.localName === 'select') a.innerHTML = c.innerHTML; setField(a, c.value); } });
+      if (window.GW) window.GW.__wsEpoch = (window.GW.__wsEpoch || 0) + 1; if (window.GW) window.GW.__typeEp = (window.GW.__typeEp || 0) + 1;   // the made code reads the values again
+      old.style.cssText = x.style.cssText; keep.delete(x); keep.add(old); want[want.indexOf(x)] = old; }
     for (const el of [...ws.children]) if (!keep.has(el)) el.remove();
     for (let i = 0; i < want.length; i++) if (ws.children[i] !== want[i]) ws.insertBefore(want[i], ws.children[i] || null);
     const next = new Map(); for (const s of step.items) next.set(s, s); pool = next; dirty = true;
