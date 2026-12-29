@@ -277,7 +277,7 @@
   const S_ = e => (e.k !== undefined ? S(String(e.k)) : e.t === 's' ? e.c : `String(${e.c})`);
   const B_ = e => (e.t === 'b' ? e.c : window.GW_BOOL_CAST === false ? `(!!${e.c})` : e.k !== undefined ? String(rt.bool(e.k)) : `bool(${e.c})`);
   // a typed number for a compare: the number, or undefined when the text is not a plain number (then the full Scratch compare is used)
-  const KN = e => { if (e.k === undefined) return undefined; const s = String(e.k); if (s.trim() === '') return undefined; const x = Number(s); return x !== x ? undefined : x; };
+  const KN = e => { if (e.k === undefined) return undefined; const s = String(e.k); if (s.trim() === '') return undefined; const x = Number(s); return x !== x || String(x) !== s ? undefined : x; };   // 28 Dec 2026: only a plainly written number ("007" next to a text is compared as the text it is)
   function ex(nd, bx) {
     if (!nd) return V('""', 's', '');
     const G9 = window.GW9, t = nd.type; if (nd.targetExpr || !PURE[t] || !G9.fastFN0 || G9.fastFN[t] !== G9.fastFN0[t]) {
@@ -313,7 +313,7 @@
       case 'op_div': return two((x, y) => V(`(${N_(x)}/${N_(y)})`, 'N'));
       // 29 Nov: by a plain positive number (the usual case: mod 3, mod 360) Scratch's rule "result / divisor < 0" is the same as "result < 0":
       // no division needed
-      case 'op_mod': return two((x, y) => { const ky = KN(y); return ky !== undefined && ky > 0 && ky !== Infinity && window.GW_FAST_MODP !== false ? V(INL() ? `((_t=${N_(x)}%${NL(ky)})<0?_t+${NL(ky)}:_t)` : `modp(${N_(x)},${NL(ky)})`, 'N') : V(`mod(${N_(x)},${N_(y)})`, 'N'); });
+      case 'op_mod': return two((x, y) => { const ky = KN(y); return ky !== undefined && ky > 0 && ky !== Infinity && window.GW_FAST_MODP !== false ? V(INL() ? `((_t=${N_(x)}%${NL(ky)})<0&&_t/${NL(ky)}<0?_t+${NL(ky)}:_t)` : `modp(${N_(x)},${NL(ky)})`, 'N') : V(`mod(${N_(x)},${N_(y)})`, 'N'); });
       case 'op_gt': return two((x, y) => cmp(x, y, '>'));
       case 'op_lt': return two((x, y) => cmp(x, y, '<'));
       case 'op_eq': return two((x, y) => cmp(x, y, '==='));
@@ -352,7 +352,7 @@
   // the old interface (tests and older callers): JavaScript text of a value, or null
   function expr(nd, bool) { if (!nd) return bool ? 'false' : '""'; const e = ex(nd); return e === null ? null : bool ? B_(e) : e.c; }
   const PRE = 'const G=window.GW,G9=window.GW9,ENG=window.Engine,F=G9.fastFN0,{num,cmp,mathop,nf}=G9.fastK,FR=window.GW_FAST_RT,cn=FR.cn,vh=FR.vh,lh=FR.lh,ph=FR.ph,bool=FR.bool,idx=FR.idx,EMPTY=[];' +
-    'let _t;const LMAX=FR.lmax(),EVN=(th,n,x,o)=>{o.__thread=th;return G9.evalNode(th,n,x,o);},isI=v=>typeof v==="number"?(v!==v||(Number.isInteger(v)&&Math.abs(v)<1e21)):typeof v==="boolean"?true:!String(v).includes("."),rnd=(f,t)=>{const a=num(f),b=num(t),lo=Math.min(a,b),hi=Math.max(a,b);if(lo===hi)return lo;if(isI(f)&&isI(t))return lo+Math.floor(Math.random()*(hi+1-lo));return Math.random()*(hi-lo)+lo;};const lv=v=>typeof v==="number"&&v-v===0&&(v!==0||1/v>0)?v:String(v);const mod=(a,b)=>{let r=a%b;if(r/b<0)r+=b;return r;},modp=(a,b)=>{const r=a%b;return r<0?r+b:r;},gtN=(x,c,n)=>x===x?x>c:n,ltN=(x,c,n)=>x===x?x<c:n,eqN=(x,c,n)=>x===x?x===c:n,item=(a,v)=>{const i=idx(v,a.length);return i?(a[i-1]??""):"";},nz=x=>x===x?x:0,' +
+    'let _t;const LMAX=FR.lmax(),EVN=(th,n,x,o)=>{o.__thread=th;return G9.evalNode(th,n,x,o);},isI=v=>typeof v==="number"?(v!==v||(Number.isInteger(v)&&Math.abs(v)<1e21)):typeof v==="boolean"?true:!String(v).includes("."),rnd=(f,t)=>{const a=num(f),b=num(t),lo=Math.min(a,b),hi=Math.max(a,b);if(lo===hi)return lo;if(isI(f)&&isI(t))return lo+Math.floor(Math.random()*(hi+1-lo));return Math.random()*(hi-lo)+lo;};const bs=v=>typeof v==="boolean"?v:String(v);const lv=v=>typeof v==="boolean"?v:typeof v==="number"&&v-v===0&&(v!==0||1/v>0)?v:String(v);const mod=(a,b)=>{let r=a%b;if(r/b<0)r+=b;return r;},modp=(a,b)=>{const r=a%b;return r<0&&r/b<0?r+b:r;},gtN=(x,c,n)=>x===x?x>c:n,ltN=(x,c,n)=>x===x?x<c:n,eqN=(x,c,n)=>x===x?x===c:n,item=(a,v)=>{const i=idx(v,a.length);return i?(a[i-1]??""):"";},nz=x=>x===x?x:0,' +
     'LA=(h,n)=>(h!==null?h[n]:ENG.lists?.[n])||EMPTY,LG=FR.LG,pr=(h,n)=>h!==null?h[n]:0,tmr=()=>{const n=ENG.clockNow?ENG.clockNow():performance.now();return (n-(ENG.timerStarted||n))/1000;},' +
     'gtc=(x,c)=>typeof x==="number"&&x===x?x>c:cmp(x,c)>0,ltc=(x,c)=>typeof x==="number"&&x===x?x<c:cmp(x,c)<0,eqc=(x,c)=>typeof x==="number"&&x===x?x===c:cmp(x,c)===0,' +
     'DG=Math.PI/180,R10=r=>Number.isFinite(r)?Math.round(r*1e10)/1e10:r,N0=x=>Number(x)||0,rd=(o,th,n)=>{if(o){const v=o[n];if(v!==undefined)return v;}return vg(th,n);},vg=(th,n)=>{const o=vh(th,n);if(!o)return G9.scopedValue(th,n,true);const v=o[n];return v===undefined?G9.scopedValue(th,n,true):v;},' +
@@ -438,9 +438,9 @@
         const inp = slot ? (!slot.getAttribute('data-expr') ? slot.querySelector('.block-input') : null) : ([...b.querySelectorAll('.block-input')].find(el => el.closest('.scratch-block') === b) || null);
         if (inp && slot === b.querySelector('.gw-input-slot[data-slot-index="0"]')) {
           const st = String(inp.value ?? '').trim(), x = Number(st), GV = window.Engine && window.Engine.variables;
-          if (st !== '' && Number.isFinite(x) && !(GV && hasOwn.call(GV, st))) vals = [t === 'set_var' ? V(S(st), 's', st) : V(NL(x), 'n', x)];
+          if (st !== '' && Number.isFinite(x) && !(GV && hasOwn.call(GV, st))) vals = [t === 'set_var' ? V(S(String(inp.value)), 's', String(inp.value)) : V(NL(x), 'n', x)];
           else if (SB3 && t === 'change_var' && window.GW_CHANGE_INF !== false) vals = [V(NL(numOf(st)), 'n', numOf(st))];
-          else if (SB3 && t === 'set_var') { const raw = String(inp.value ?? ''), u = st !== '' && Number.isFinite(x) ? st : raw; vals = [V(S(u), 's', u)]; }   // 1 Dec: typed text, stored as typed (a .sb3 never reads typed text as a variable name)
+          else if (SB3 && t === 'set_var') { const raw = String(inp.value ?? ''), u = raw; vals = [V(S(u), 's', u)]; }   // 1 Dec: typed text, stored as typed (a .sb3 never reads typed text as a variable name)
         }
       }
       if (!vals) return null;
@@ -592,7 +592,7 @@
       const a = REF.lw(nm); if (!/^HA\d+$/.test(a)) return null; const e = ref(b), ix = x => (x.k !== undefined ? S_(x) : x.c);
       /* 30 Nov (speed): a worked-out number goes into the list as a number, like Scratch (was: always as text). Typed values and text stay text;
          Infinity, NaN and -0 stay text too, so saving and undo (JSON) keep them. Off: window.GW_LIST_NUM = false */
-      const LV_ = x => (x.k !== undefined || x.t === 's' || window.GW_LIST_NUM === false ? S_(x) : INL() ? (x.t === 'n' || x.t === 'N' ? `((_t=${x.c})-_t===0&&(_t!==0||1/_t>0)?_t:String(_t))` : `(typeof(_t=${x.c})==="number"&&_t-_t===0&&(_t!==0||1/_t>0)?_t:String(_t))`) : `lv(${x.c})`);
+      const LV_ = x => (x.k !== undefined || x.t === 's' || window.GW_LIST_NUM === false ? S_(x) : x.t === 'b' ? x.c : INL() ? (x.t === 'n' || x.t === 'N' ? `((_t=${x.c})-_t===0&&(_t!==0||1/_t>0)?_t:String(_t))` : `(typeof(_t=${x.c})==="number"&&_t-_t===0&&(_t!==0||1/_t>0)||typeof _t==="boolean"?_t:String(_t))`) : `lv(${x.c})`);
       if (t === 'list_replace' && vals[0].k === undefined && (vals[0].t === 'n' || vals[0].t === 'N')) { const v = vals[1], st = INL() && v.k === undefined && (v.t === 'n' || v.t === 'N') && window.GW_LIST_NUM !== false;   // a number: two plain stores, not one "number or text" value
         /* replace item i with (something made of item i of the same list): inside the range check the position is already known, so the
            item is read straight (i is a plain local, nothing in between can change it). Off: window.GW_LIST_SAMEPOS = false */
@@ -746,7 +746,7 @@
             call += t === 'set_var' ? `rt.setV(th,${e},${q},${vals[0].c});` : `rt.chgV(th,${e},${q},${N_(vals[0])});`;
           } else if (isVar) call = t === 'set_var' ? `rt.setV(th,${e},${q},${vals[0].c});` : `rt.chgV(th,${e},${q},${N_(vals[0])});`;
           else { const a = REF ? REF.lw(nm) : `LG(null,${q})`, ix = x => (x.k !== undefined ? S_(x) : x.c);
-            call = t === 'list_add' ? `rt.la(th,${e},${a},${S_(vals[0])});` : t === 'list_replace' ? `rt.lr(th,${e},${a},${ix(vals[0])},${S_(vals[1])});`
+            call = t === 'list_add' ? `rt.la(th,${e},${a},${vals[0].t === 'b' && vals[0].k === undefined ? vals[0].c : vals[0].t === 'a' && vals[0].k === undefined ? `bs(${vals[0].c})` : S_(vals[0])});` : t === 'list_replace' ? `rt.lr(th,${e},${a},${ix(vals[0])},${S_(vals[1])});`
               : t === 'list_delete' ? `rt.ld(th,${e},${a},${ix(vals[0])});` : `rt.li(th,${e},${a},${S_(vals[0])},${ix(vals[1])});`; }
           return `if(okT){${call}${TICK}}else${slow}`;
         }

@@ -1524,7 +1524,7 @@ details.gw7-classic[open] > summary{margin-bottom:10px}
 
 /* in-app naming dialog */
 .gw7-ask-overlay{position:fixed;inset:0;z-index:2400;background:rgba(5,6,12,.62);display:grid;place-items:center;padding:16px}
-.gw7-ask-overlay.gw7-ask-run{pointer-events:none}.gw7-ask-overlay.gw7-ask-run>.gw7-ask{pointer-events:auto}
+.gw7-ask-overlay.gw7-ask-run{pointer-events:none;background:none;z-index:100003}.gw7-ask-run .gw7-ask{box-sizing:border-box;display:grid;grid-template-columns:1fr auto auto;gap:6px 8px;align-items:center;padding:8px 10px;border-radius:12px}.gw7-ask-run .gw7-title{grid-column:1/-1;font-size:12px;max-height:3.2em;overflow:auto}.gw7-ask-run .gw7-ask-actions{display:contents}.gw7-ask-overlay.gw7-ask-run>.gw7-ask{pointer-events:auto}
 .gw7-ask{width:min(360px,100%);display:flex;flex-direction:column;gap:12px;background:var(--gw7-ink1);border:1px solid var(--gw7-line);border-radius:16px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .gw7-ask .gw7-field{font-size:14px;padding:9px 11px}
 .gw7-ask-actions{display:flex;justify-content:flex-end;gap:8px}
@@ -3648,7 +3648,7 @@ window.GW_LOADER=(function(){
         // above them and only start scripts; end (cap) blocks never get anything below them.
         const GW_HAT_TYPES = new Set(['when_flag','when_key','when_clicked','when_broadcast','when_clone','when_backdrop','define_custom']);
         const gwIsHat = b => !!b && (GW_HAT_TYPES.has(b.dataset.type) || b.classList.contains('gw-hat-block') || /^when_/.test(b.dataset.type || ''));
-        const gwIsCap = b => !!b && (b.dataset.type === 'forever' || b.dataset.type === 'delete_clone' || b.classList.contains('gw-cap-block') || (b.dataset.type === 'stop' && (b.querySelector(':scope > .block-select')?.value || 'all') !== 'other scripts in sprite'));
+        const gwIsCap = b => !!b && (b.dataset.type === 'forever' || b.dataset.type === 'delete_clone' || (b.dataset.type !== 'stop' && b.classList.contains('gw-cap-block')) || (b.dataset.type === 'stop' && (b.querySelector(':scope > .block-select')?.value || 'all') !== 'other scripts in sprite'));
         const gwIsValueBlock = b => !!b && (b.classList.contains('gw-reporter-block') || b.classList.contains('gw-boolean-block') || /^(op_|x_position|y_position|direction|mouse_|timer|answer|volume_reporter|size_reporter|costume_number|costume_name|current_time|key_pressed|mouse_down|touching_|distance_to|get_var|list_length|list_item|list_contains)/.test(b.dataset.type || '') && !b.querySelector(':scope > .block-c-body'));
         const gwBlocksOf = c => [...c.children].filter(x => x.classList && x.classList.contains('scratch-block'));
         /* v15.70.13 (from the owner's video: dragging a big script froze and stuttered): the places a script can snap to were measured
@@ -4138,8 +4138,9 @@ window.GW_LOADER=(function(){
                 ['play_sound', 'start_sound'], ['snd_set_effect', 'snd_change_effect'], ['change_volume', 'set_volume'], ['broadcast', 'broadcast_wait'],
                 ['when_flag', 'when_clicked', 'when_stage_clicked'], ['if', 'if_else'], ['mouse_x', 'mouse_y'], ['set_var', 'change_var'], ['show_var', 'hide_var'], ['list_show', 'list_hide']];
             const gwTpl = t => document.querySelector('#paletteContainer .scratch-block[data-type="' + t + '"]');
-            const gwOwn = (b, sel) => [...b.querySelectorAll(sel)].filter(i => i.closest('.scratch-block') === b && ((!i.closest('.block-c-body') && !i.closest('.block-c-else') && !i.closest('.gw-input-slot')) || i.dataset.slotProxy === '1'));
-            const gwSlots = b => [...b.querySelectorAll('.gw-input-slot')].filter(x => x.closest('.scratch-block') === b && !x.closest('.block-c-body') && !x.closest('.block-c-else') && !x.parentElement.closest('.gw-input-slot'));
+            const gwIn = (b, i, q) => { const c = i.closest(q); return !!c && c !== b && b.contains(c); }; // 28 Dec 2026: only what is inside THIS block counts (a block in a loop lost its value)
+            const gwOwn = (b, sel) => [...b.querySelectorAll(sel)].filter(i => i.closest('.scratch-block') === b && ((!gwIn(b, i, '.block-c-body') && !gwIn(b, i, '.block-c-else') && !gwIn(b, i, '.gw-input-slot')) || i.dataset.slotProxy === '1'));
+            const gwSlots = b => [...b.querySelectorAll('.gw-input-slot')].filter(x => x.closest('.scratch-block') === b && !gwIn(b, x, '.block-c-body') && !gwIn(b, x, '.block-c-else') && !gwIn(b, x.parentElement, '.gw-input-slot'));
             const gwTxt = el => { let t = ''; for (const n of el.childNodes) { if (n.nodeType === 3) t += n.textContent; else if (n.nodeType === 1 && !n.matches('.block-c-body, .block-c-else')) {
                 if (n.matches('input')) t += ' ' + n.value + ' '; else if (n.matches('select')) t += ' ' + (n.selectedOptions[0]?.textContent || n.value || '') + ' ';
                 else if (n.matches('i')) t += /rotate-right/.test(n.className) ? ' ↻ ' : /rotate-left/.test(n.className) ? ' ↺ ' : /fa-flag/.test(n.className) ? ' ⚑ ' : '';
@@ -4219,6 +4220,8 @@ window.GW_LOADER=(function(){
                 if (window.GW_IDLE && GW_IDLE.nap(renderLoop)) return; /* 9 Dec 2026 (A3): sleeps while idle, see GW_IDLE in gw-run-throttle.js */
                 if (GW.frameGate && !GW.frameGate(now)) { if (GW.smoothFrame) GW.smoothFrame(now, gwDraw); requestAnimationFrame(renderLoop); return; }
                 if (GW.smoothBefore) GW.smoothBefore(now);
+                /* 28 Dec 2026 (bug hunt): while the project is paused, waits, says, glides and the timer stand still too */
+                if (Engine.isPaused) { if (!GW.__pA) GW.__pA = now; } else if (GW.__pA) { const d = now - GW.__pA; GW.__pA = 0; for (const t of Engine.threads) { if (t.waitUntil) t.waitUntil += d; if (t.motionTween) t.motionTween.start += d; } for (const s of Engine.sprites) if (s.sayUntil) s.sayUntil += d; if (Engine.timerStarted) Engine.timerStarted += d; }
                 const delta = now - Engine.lastFrameTime;
                 Engine.lastFrameTime = now; Engine.__tickN = (Engine.__tickN || 0) + 1; /* Episode 5.3: frames done, for "game first" */
                 Engine.actualFps = Math.round(1000 / (delta || 16));
@@ -4227,7 +4230,7 @@ window.GW_LOADER=(function(){
                 if (fpsCounter && now - (GW.__fpsT || 0) > 500 && !document.getElementById('extra-apps-dropdown')?.classList.contains('hidden')) { GW.__fpsT = now; if (fpsCounter.textContent !== String(Engine.actualFps)) fpsCounter.textContent = Engine.actualFps; }
 
                 if (Engine.isRunning && !Engine.isPaused) {
-                    const gwT0 = performance.now(); GW.__frameAt = gwT0; Engine.__clk = window.GW_TIMER_FRAME !== false ? gwT0 : 0; let gwN0 = Engine.threads.length, gwPass = 0; const gwSeq = window.GW_SEQ_LIKE_SCRATCH !== false, gwWork = Math.min(25, Math.max(4, ((window.GW_SETTINGS && window.GW_SETTINGS.stepMs && window.GW_SETTINGS.stepMs()) || 16.7) * 0.75)) /* v15.70.5: 75% of the frame, the same share Scratch gives its scripts (was 60%) */; GW.__redraw = false; GW.__work = gwWork; GW.__tNow = gwT0; GW.__tIn = true; /* 15 Dec 2026 (owner: several scripts at once run as fast as one): each pass of the frame loop keeps the time it read in GW.__tNow, so a script's turn does not read the clock again (ScriptThread.step). A script's turn goes through GW.__turn first (gw-fast.js: a lean turn, or a wait that is not over); a pass made only of those reads the clock again only after about 20 microseconds of such passes (gwClk), any other pass reads it at once, like before */ const gwTurn = GW.__turn || null; let gwSlow = false, gwNext = 0, gwLT = gwT0, gwLP = 0; const gwClk = () => { const t = GW.__tNow = performance.now(), n = gwPass - gwLP; let k = 1; if (!gwSlow && n > 0) { const per = (t - gwLT) / n; k = per > 0 ? Math.min(64, Math.max(1, Math.floor(0.02 / per))) : 64; } gwLT = t; gwLP = gwPass; gwNext = gwPass + k; return t - gwT0 < gwWork; }; try { do { gwPass++; gwSlow = false; GW.__actPrev = GW.__act; GW.__act = 0; if (gwPass > 1) gwN0 = Engine.threads.length; { const gwN = Engine.threads.length, gwS = (Engine.__gwRR || 0) % Math.max(1, gwN); let gwDone = true; for (let gwK = 0; gwK < (gwS ? gwN : Engine.threads.length) && gwK < 20000; gwK++) { const gwI2 = gwS ? (gwS + gwK) % gwN : gwK, gwT = Engine.threads[gwI2]; if (gwT && !gwT.finished) { if (gwI2 >= gwN0) gwT.__gwSF = 1; if (gwTurn === null || !gwTurn(gwT)) { gwSlow = true; gwT.step(); } } /* v15.70.4 (measured against real Scratch): a script started during this pass (a new clone, a broadcast) takes its first turn in this same pass, before the script that started it goes round again */ if ((gwK & 7) === 7 && (GW.__tNow = performance.now()) - gwT0 > 250) { Engine.__gwRR = (gwI2 + 1) % Math.max(1, Engine.threads.length); gwDone = false; break; } } if (gwDone) Engine.__gwRR = 0; if (!gwDone) break; } /* v15.46.0: frame time budget (Chaos Tester) */ } while (Engine.isRunning && !Engine.isPaused && ((Engine.isTurbo && gwPass < 500 && (GW.__tNow = performance.now()) - gwT0 < 12 && Engine.threads.some(t => t && !t.finished)) || (gwSeq && !GW.__redraw && GW.__act > 0 && gwPass < 200000 && (gwSlow || gwPass >= gwNext ? gwClk() : true)))); } finally { GW.__tIn = false; } GW.__penFlush && GW.__penFlush(); /* 26 Nov: lines waiting to be drawn go on the pen picture before the frame is shown */ GW.__stepMs = performance.now() - gwT0; /* v15.17.4: Turbo mode runs scripts for up to ~12 ms per frame. v15.70.3: like Scratch, more passes in the same frame while no block has changed the screen (switch off: window.GW_SEQ_LIKE_SCRATCH = false) */
+                    const gwT0 = performance.now(); GW.__frameAt = gwT0; Engine.__clk = window.GW_TIMER_FRAME !== false ? gwT0 : 0; let gwN0 = Engine.threads.length, gwPass = 0; const gwSeq = window.GW_SEQ_LIKE_SCRATCH !== false, gwWork = Math.min(25, Math.max(4, ((window.GW_SETTINGS && window.GW_SETTINGS.stepMs && window.GW_SETTINGS.stepMs()) || 16.7) * 0.75)) /* v15.70.5: 75% of the frame, the same share Scratch gives its scripts (was 60%) */; GW.__redraw = false; GW.__work = gwWork; GW.__tNow = gwT0; GW.__tIn = true; /* 15 Dec 2026 (owner: several scripts at once run as fast as one): each pass of the frame loop keeps the time it read in GW.__tNow, so a script's turn does not read the clock again (ScriptThread.step). A script's turn goes through GW.__turn first (gw-fast.js: a lean turn, or a wait that is not over); a pass made only of those reads the clock again only after about 20 microseconds of such passes (gwClk), any other pass reads it at once, like before */ const gwTurn = GW.__turn || null; let gwSlow = false, gwNext = 0, gwLT = gwT0, gwLP = 0; const gwClk = () => { const t = GW.__tNow = performance.now(), n = gwPass - gwLP; let k = 1; if (!gwSlow && n > 0) { const per = (t - gwLT) / n; k = per > 0 ? Math.min(64, Math.max(1, Math.floor(0.02 / per))) : 64; } gwLT = t; gwLP = gwPass; gwNext = gwPass + k; return t - gwT0 < gwWork; }; try { do { gwPass++; gwSlow = false; GW.__actPrev = GW.__act; GW.__act = 0; if (gwPass > 1) { if (GW.__thGone) { GW.__thGone = false; Engine.threads = Engine.threads.filter(t => !t.finished); } gwN0 = Engine.threads.length; } { const gwN = Engine.threads.length, gwS = (Engine.__gwRR || 0) % Math.max(1, gwN); const gwTL = Engine.threads; /* 28 Dec 2026 (bug hunt, like Scratch): "stop all" gives a new, empty list; the scripts of this pass still take their turn, and what they start goes on */ let gwDone = true; for (let gwK = 0; gwK < (gwS ? gwN : gwTL.length) && gwK < 20000; gwK++) { const gwI2 = gwS ? (gwS + gwK) % gwN : gwK, gwT = gwTL[gwI2]; if (gwT && !gwT.finished) { if (gwI2 >= gwN0) gwT.__gwSF = 1; if (gwTurn === null || !gwTurn(gwT)) { gwSlow = true; gwT.step(); } } /* v15.70.4 (measured against real Scratch): a script started during this pass (a new clone, a broadcast) takes its first turn in this same pass, before the script that started it goes round again */ if ((gwK & 7) === 7 && (GW.__tNow = performance.now()) - gwT0 > 250) { Engine.__gwRR = (gwI2 + 1) % Math.max(1, Engine.threads.length); gwDone = false; break; } } if (gwDone) Engine.__gwRR = 0; if (!gwDone) break; } /* v15.46.0: frame time budget (Chaos Tester) */ } while (Engine.isRunning && !Engine.isPaused && ((Engine.isTurbo && gwPass < 500 && (GW.__tNow = performance.now()) - gwT0 < 12 && Engine.threads.some(t => t && !t.finished)) || (gwSeq && !GW.__redraw && GW.__act > 0 && gwPass < 200000 && (gwSlow || gwPass >= gwNext ? gwClk() : true)))); } finally { GW.__tIn = false; } GW.__penFlush && GW.__penFlush(); /* 26 Nov: lines waiting to be drawn go on the pen picture before the frame is shown */ GW.__stepMs = performance.now() - gwT0; /* v15.17.4: Turbo mode runs scripts for up to ~12 ms per frame. v15.70.3: like Scratch, more passes in the same frame while no block has changed the screen (switch off: window.GW_SEQ_LIKE_SCRATCH = false) */
                     /* v15.57.0 (Scratch parity + speed): like Scratch, scripts started DURING this frame (broadcast, clone) run in this
                        same frame, and a "broadcast and wait" whose receivers have all finished goes on in this frame too. Before, each
                        broadcast-and-wait "tick" loop cost ~3 frames: Clone Multiplayer ran 5-11 ticks/s in G-Warp vs 40-55 in Scratch. */
@@ -4550,15 +4553,20 @@ window.GW_LOADER=(function(){
         // Pointer sensing coordinates and mouse state.
         const stageForMouse = document.getElementById('stageCanvas');
         if (stageForMouse) {
-            stageForMouse.addEventListener('mousedown', () => Engine.mouse.down = true);
-            stageForMouse.addEventListener('mouseup', () => Engine.mouse.down = false);
-            stageForMouse.addEventListener('mouseleave', () => Engine.mouse.down = false);
-            stageForMouse.addEventListener('mousemove', e => {
+            /* 28 Dec 2026 (bug hunt, like Scratch): the mouse is followed outside the stage too (mouse x / y stop at its edge), the button stays down until
+               it is let go, and a finger counts as the mouse */
+            stageForMouse.style.touchAction = 'none'; let gwPid = null;
+            stageForMouse.addEventListener('pointerdown', e => { if (e.button > 0) return; gwPid = e.pointerId; GW.stagePoint(e, true); });
+            stageForMouse.addEventListener('mousedown', e => { if (!(e.button > 0)) Engine.mouse.down = true; });
+            window.addEventListener('mouseup', () => { Engine.mouse.down = false; }, true);
+            ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => { if (gwPid === null || e.pointerId === gwPid) { gwPid = null; Engine.mouse.down = false; } }, true));
+            window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' && e.pointerId !== gwPid) return; if (Engine.isRunning || e.target === stageForMouse) GW.stagePoint(e); }, { capture: true, passive: true });
+            GW.stagePoint = (e, down) => {
                 const r=stageForMouse.getBoundingClientRect();
                 const mx=(e.clientX-r.left)*(480/r.width)-240,my=180-(e.clientY-r.top)*(360/r.height),off=window.GW?.miscLimitsOff?.(); // v15.13.0: decimals when misc limits are off
                 Engine.mouse.x=off?Math.round(mx*1000)/1000:Math.round(mx);
-                Engine.mouse.y=off?Math.round(my*1000)/1000:Math.round(my);
-            });
+                Engine.mouse.x=Math.max(-240,Math.min(240,Engine.mouse.x)); Engine.mouse.y=Math.max(-180,Math.min(180,off?Math.round(my*1000)/1000:Math.round(my))); if (down) Engine.mouse.down = true;
+            };
         }
 
         // Replace the original block executor with a safer Scratch-like executor.
@@ -4839,7 +4847,7 @@ window.GW_LOADER=(function(){
                 case 'list_clear': GW.lists[sel]=[];GW.refreshListMonitors();return;
                 case 'list_show': Engine.listVisible[window.GW_MONITORS?.key?.(sel,this.sprite,true)??sel]=true;GW.refreshListMonitors();return;
                 case 'list_hide': Engine.listVisible[window.GW_MONITORS?.key?.(sel,this.sprite,true)??sel]=false;GW.refreshListMonitors();return;
-                case 'ask': { const ans=window.prompt(text(0),'') ?? ''; Engine.answer=ans; GW.ensureMonitor('var','answer'); Engine.variables.answer=ans; GW.refreshVariableMonitors(); return; }
+                case 'ask': { const ans=window.prompt(text(0),'') ?? ''; Engine.answer=ans; return; }
                 case 'reset_timer': Engine.timerStarted=Engine.clockNow?Engine.clockNow():performance.now(); return;
                 case 'timer': return ((Engine.clockNow?Engine.clockNow():performance.now())-Engine.timerStarted)/1000;
                 case 'current_time': return new Date().toLocaleTimeString();
@@ -4848,7 +4856,7 @@ window.GW_LOADER=(function(){
                 case 'change_backdrop_color': Engine.backdrops[Engine.activeBackdrop].color=text(0)||'#fff';return;
                 case 'touching_sprite': if(sel==='edge')return Math.abs(this.sprite.x)>220||Math.abs(this.sprite.y)>160; if(sel==='mouse-pointer')return Math.abs(this.sprite.x-Engine.mouse.x)<25&&Math.abs(this.sprite.y-Engine.mouse.y)<25; return false;
                 case 'distance_to': return Math.sqrt((this.sprite.x-Engine.mouse.x)**2+(this.sprite.y-Engine.mouse.y)**2);
-                case 'glide_xy': { const sn = i => { const r = GW.resolve(ins[i]?.value), v = typeof r === 'number' ? r : Number(r ?? ''); return v === v ? v : 0; }; const tx = sn(1), ty = sn(2), s0 = sn(0); if (!(s0 > 0)) { this.sprite.x = tx; this.sprite.y = ty; return; } const secs = Math.max(.01, s0); const sx = this.sprite.x, sy = this.sprite.y; /* compat 10 Dec: Scratch's rules - 0 seconds (or less) moves at once, Infinity is fenced at the edge */ this.motionTween={start:performance.now(),dur:secs*1000,sx,sy,tx,ty}; this.waitUntil=performance.now()+secs*1000; return; }
+                case 'glide_xy': { const sn = i => { const r = GW.resolve(ins[i]?.value), v = typeof r === 'number' ? r : Number(r ?? ''); return v === v ? v : 0; }; const tx = sn(1), ty = sn(2), s0 = sn(0); if (!(s0 > 0)) { this.sprite.x = tx; this.sprite.y = ty; return; } const secs = Math.max(.01, s0); const sx = this.sprite.x, sy = this.sprite.y; /* compat 10 Dec: Scratch's rules - 0 seconds (or less) moves at once, Infinity is fenced at the edge */ this.motionTween={start:performance.now(),dur:secs*1000,sx,sy,tx,ty}; return; }
                 case 'goto_random': this.sprite.x=Math.random()*440-220;this.sprite.y=Math.random()*320-160;return;
                 case 'point_towards': { const dx=Engine.mouse.x-this.sprite.x,dy=Engine.mouse.y-this.sprite.y; this.sprite.direction=90-Math.atan2(dy,dx)*180/Math.PI;return; }
                 case 'x_position': return this.sprite.x;
@@ -4884,7 +4892,7 @@ window.GW_LOADER=(function(){
                 case 'op_eq': return String(GW.resolve(ins[0]?.value))===String(GW.resolve(ins[1]?.value));
                 case 'broadcast': GW.dispatchBroadcast(sel,false);return;
                 case 'broadcast_wait': { const before=Engine.threads.length; GW.dispatchBroadcast(sel,true); this.waitBroadcast=()=>Engine.threads.slice(before).every(t=>t.finished); return; }
-                case 'stop': if(sel==='all'){Engine.isRunning=false;Engine.threads=[];}else if(sel==='other scripts in sprite'){Engine.threads.forEach(t=>{if(t!==this&&t.sprite===this.sprite)t.finished=true;});Engine.threads=Engine.threads.filter(t=>t===this||t.sprite!==this.sprite);}else this.finished=true; return;
+                case 'stop': if(sel==='all'){Engine.isRunning=false;Engine.threads=[];}else if(sel==='other scripts in sprite'){Engine.threads.forEach(t=>{if(t!==this&&t.sprite===this.sprite)t.finished=true;});GW.__thGone=true;/* 28 Dec 2026: they keep their place in the order until the next pass, like Scratch */}else this.finished=true; return;
                 case 'say': say(text(0),n(1));return;
                 case 'think': say('💭 '+text(0),0);return;
                 case 'play_sound': playNamedSound(sel);return; /* v15.60.1: the picked sound decides pitch/wave */
@@ -5309,7 +5317,7 @@ window.GW_LOADER=(function(){
     penDown(){ const s=window.GW?.__ctxSprite||Engine.sprites?.[Engine.activeSpriteIndex]; /* v15.17.1: the running sprite */ if(s) s.penDown=true; }
     penUp(){ const s=window.GW?.__ctxSprite||Engine.sprites?.[Engine.activeSpriteIndex]; /* v15.17.1: the running sprite */ if(s) s.penDown=false; }
     setPenColor(args){ const s=window.GW?.__ctxSprite||Engine.sprites?.[Engine.activeSpriteIndex]; /* v15.17.1: the running sprite */ if(s) s.penColor=args.COLOR||'#00ffcc'; }
-    setPenSize(args){ const s=window.GW?.__ctxSprite||Engine.sprites?.[Engine.activeSpriteIndex]; /* v15.17.1: the running sprite */ if(s) s.penSize=Math.max(.5,Math.min(500,safeNum(args.SIZE,3))); } /* v15.60.1 (P2): clamp the top end too */
+    setPenSize(args){ const s=window.GW?.__ctxSprite||Engine.sprites?.[Engine.activeSpriteIndex]; /* v15.17.1: the running sprite */ if(s) s.penSize=Math.max(1,Math.min(1200,safeNum(args.SIZE,3))); } /* v15.60.1 (P2): clamp the top end too */
   }
 
   // ----- TTS extension -----
@@ -8513,17 +8521,27 @@ nodes.push(el);cur=b.next;}return nodes;};
   }
 
   /* ---------------- in-app naming dialog (replaces the browser's prompt(), which some hosts disable) ---------------- */
+  /* 28 Dec 2026 (bug hunt, like Scratch): the question of a running project is a bar at the bottom of the stage. The game stays visible, and it shows in full
+     screen too (it opened behind the full-screen stage, so the game was stuck). */
+  function askBar(ov, form, input) {
+    const host = () => { const f = document.fullscreenElement || document.webkitFullscreenElement; return f && f !== document.documentElement && f !== document.body ? f : document.body; };
+    host().appendChild(ov); let last = '';
+    const place = () => { if (!ov.isConnected) return; const H = host(); if (ov.parentElement !== H) { const v = input.value; H.appendChild(ov); input.value = v; input.focus(); } const c = by('stageCanvas'), r = c?.getBoundingClientRect(); if (r && r.width > 60) { const k = [r.left, r.bottom, r.width].map(Math.round).join(); if (k !== last) { last = k; const w = Math.max(200, r.width - 16); form.style.cssText = `position:fixed;left:${Math.max(4, r.left + (r.width - w) / 2)}px;width:${w}px;bottom:${Math.max(4, innerHeight - r.bottom + 8)}px`; } } else if (last) { last = ''; form.style.cssText = ''; } setTimeout(place, 150); };
+    place();
+  }
   window.GW_ASK = (label, value = '', opts) => new Promise(resolve => {
     const prev = document.activeElement;
     const input = h('input', { id: 'gw7AskInput', class: 'gw7-field', type: 'text', maxlength: '60', autocomplete: 'off' }); input.value = value;
     const done = v => { overlay.remove(); document.removeEventListener('keydown', onKey, true); try { prev?.focus?.(); } catch {} resolve(v); };
     const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } };
-    const form = h('form', { class: 'gw7-ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gw7AskLabel', onsubmit: e => { e.preventDefault(); const v = input.value.trim(); done(v || null); } },
+    if (opts && opts.project) input.removeAttribute('maxlength');
+    const form = h('form', { class: 'gw7-ask', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gw7AskLabel', onsubmit: e => { e.preventDefault(); if (opts && opts.project) { done(input.value); return; } /* 28 Dec 2026: an answer keeps its spaces */ const v = input.value.trim(); done(v || null); } },
       h('label', { id: 'gw7AskLabel', for: 'gw7AskInput', class: 'gw7-title', text: label }), input,
       h('div', { class: 'gw7-ask-actions' }, h('button', { type: 'button', class: 'gw7-btn ghost', text: 'Cancel', onclick: () => done(null) }), h('button', { type: 'submit', class: 'gw7-btn sound', text: 'OK' })));
     const overlay = h('div', { class: 'gw7-ask-overlay', onmousedown: e => { if (e.target === overlay) done(null); } }, form);
     if (opts && opts.project) { overlay.classList.add('gw7-ask-run'); opts.close = () => { if (overlay.isConnected) done(null); }; } // 9 Dec (lag challenge): a project's question never blocks Stop
-    document.body.appendChild(overlay); document.addEventListener('keydown', onKey, true);
+    if (opts && opts.project) askBar(overlay, form, input); else document.body.appendChild(overlay);
+    document.addEventListener('keydown', onKey, true);
     setTimeout(() => { input.focus(); input.select(); }, 0);
   });
 
@@ -9769,7 +9787,7 @@ window.GW_SONG_HOST = {
         case 'distance_to': {
           const sp = spriteOf(thread, owner); if (!sp || sp.stageProxy) return 10000; // compat 10 Dec: Scratch answers 10000 for the stage and for a sprite that is not there
           let tx, ty; // 3 Dec (speed): the mouse is read only for "distance to mouse-pointer" (with the camera on, each read made an object)
-          if (node.target && node.target !== 'mouse-pointer') { const t = (window.GW?.spritesNamedExact ? window.GW.spritesNamedExact(node.target) : (E.sprites || [])).find(s => s !== sp && s.name === node.target); if (!t) return 10000; tx = t.x; ty = t.y; }
+          if (node.target && node.target !== 'mouse-pointer') { const t = (window.GW?.spritesNamedExact ? window.GW.spritesNamedExact(node.target) : (E.sprites || [])).find(s => s.name === node.target); if (!t) return 10000; tx = t.x; ty = t.y; }
           else { tx = E.mouse?.x || 0; ty = E.mouse?.y || 0; }
           { const dx = (sp.x || 0) - tx, dy = (sp.y || 0) - ty; return Math.sqrt((dx * dx) + (dy * dy)); } /* v15.70.3: not rounded, like Scratch. compat 10 Dec: Scratch's own sum (Math.hypot differs in the last digit) */
         }
@@ -9798,6 +9816,10 @@ window.GW_SONG_HOST = {
   const ARGKIND = { op_and: ['boolean', 'boolean'], op_or: ['boolean', 'boolean'], op_not: ['boolean'] };
   const KEYS = ['space', 'up arrow', 'down arrow', 'left arrow', 'right arrow'];
   function ownerSprite(root) { const i = root?.closest?.('.block-stack')?.dataset.owner; const E = Eng(); return E.sprites?.[i != null && i !== '' ? +i : E.activeSpriteIndex]; }
+  /* 28 Dec 2026: "[ ] of [sprite]" lists that sprite's own variables, "[ ] of Stage" the ones for all sprites, like Scratch */
+  const PROPS = ['x position', 'y position', 'direction', 'costume #', 'costume name', 'size', 'volume', 'backdrop #', 'backdrop name'];
+  const propsOf = t => { const s = t && t !== '_stage_' ? (Eng().sprites || []).find(x => !x.isClone && x.name === t) : null; return [...PROPS, ...(s ? Object.keys(s.localVars || {}) : Object.keys(window.GW_VARS?.globals?.() || {}))]; };
+  window.GW_PROPS_OF = propsOf;
   const otherSprites = root => { const me = ownerSprite(root); return [...new Set((Eng().sprites || []).filter(s => !s.isClone && s !== me).map(s => s.name))]; };
   const selW = new Map(); let selCtx = null;
   function select(options, value, onChange, label) {
@@ -9862,7 +9884,7 @@ window.GW_SONG_HOST = {
       case 'list_contents': chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'backdrop_number': w('backdrop #'); break;
       case 'backdrop_name': w('backdrop name'); break;
-      case 'sprite_prop': chip.appendChild(select(['x position', 'y position', 'direction', 'costume #', 'costume name', 'size', 'volume', 'backdrop #', 'backdrop name'], node.prop || 'x position', v => { node.prop = v; commit(root, 'choose property'); }, 'property')); w('of'); if (inMenu()) break; chip.appendChild(select(['_stage_', ...otherSprites(null)], node.target || '_stage_', v => { node.target = v; commit(root, 'choose sprite'); }, 'sprite')); break;
+      case 'sprite_prop': chip.appendChild(select(propsOf(node.target), node.prop || 'x position', v => { node.prop = v; commit(root, 'choose property'); }, 'property')); w('of'); if (inMenu()) break; chip.appendChild(select(['_stage_', ...otherSprites(null)], node.target || '_stage_', v => { node.target = v; rerender(root, 'choose sprite'); }, 'sprite')); break;
       case 'list_length': w('length of'); chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'list_item': w('item'); chip.appendChild(sock(node, 'index', 'value', root)); w('of'); chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'call_rep': { let i = 0; chip.style.setProperty('--gw7-chip', '#FF6680'); String(node.proc || '').split(/(%[sbn])/).forEach(p => { if (/^%[sbn]$/.test(p)) { const k = i++; chip.appendChild(sock(node, 'args.' + k, p === '%b' ? 'boolean' : 'value', root)); } else if (p.trim()) w(p.trim()); }); break; } // compat 10 Dec: a My Block that gives a value
@@ -10644,9 +10666,11 @@ window.GW_SONG_HOST = {
       if (k >= 0) { const sl = [...b.querySelectorAll('.block-select')].find(x => x.closest('.scratch-block') === b), what = sl ? sl.value : 'all';
         if (what !== 'all' && what !== 'other scripts in sprite') { cs.length = k; return; } } }
     if ((t === 'change_var' || t === 'set_var') && window.GW.__fastVar && window.GW.__fastVar(th, b, t)) return; // v15.70.5 (speed)
+    if (t === 'broadcast' || t === 'broadcast_wait' || t === 'set_backdrop') window.GW.__exTh = th;
     if ((t === 'list_add' || t === 'list_replace' || t === 'list_delete' || t === 'list_insert') && window.GW.__fastList && window.GW.__fastList(th, b, t)) return;
     { const ty = t; let vt = VISUAL.get(ty); if (vt === undefined) { vt = VIS_ALWAYS.test(ty) ? 2 : VIS_SHOWN.test(ty) ? 1 : 0; VISUAL.set(ty, vt); } if (vt && (vt === 2 || !th.sprite || th.sprite.visible !== false)) window.GW.__redraw = true; }
     window.GW.__lit = null; if (th.__gwSynced === b) { th.__gwSynced = null; window.GW.__lit = th.__gwLit || null; } else syncProxies(th, b); // 26 Nov: the made code (step 2) already put the worked-out inputs in
+    if (t === 'bounce') { const s = th.sprite, x = s?.x, y = s?.y, d = s?.direction; if (!(window.GW?.extraBlock && window.GW.extraBlock(th, b))) th.executeBlock(b); if (s && s.visible !== false && (s.x !== x || s.y !== y || s.direction !== d)) window.GW.__redraw = true; return; } // 28 Dec 2026: asks for a new picture only when it really bounced
     if (window.GW?.extraBlock && window.GW.extraBlock(th, b)) return;
     th.executeBlock(b);
   }
@@ -10663,8 +10687,8 @@ window.GW_SONG_HOST = {
      inside one frame until a block changes what is on screen (or the frame's work time is used), so a loop that only does maths,
      variables or lists finishes at once ("repeat 100: change a by 1" = 1 frame in Scratch; G-Warp took 100 frames).
      A hidden sprite's motion / look blocks do not ask for a redraw, like Scratch. */
-  const VISUAL = new Map(), VIS_ALWAYS = /^(show|hide|wait|ask|stamp)$|^(say|think|set_backdrop|next_backdrop)|pen/i,
-    VIS_SHOWN = /^(move|turn_|goto|glide|point|change_x|set_x|change_y|set_y|bounce|set_rotation|change_size|set_size|next_costume|switch_costume|change_effect|set_effect|clear_effects|change_ghost|set_ghost|go_front|go_layers)/;
+  const VISUAL = new Map(), VIS_ALWAYS = /^(show|hide|wait|ask|stamp)$|^(say|think|set_backdrop|next_backdrop|cam_|phys_)|pen/i,
+    VIS_SHOWN = /^(move|turn_|goto|glide|point|change_x|set_x|change_y|set_y|set_rotation|change_size|set_size|next_costume|switch_costume|change_effect|set_effect|clear_effects|change_ghost|set_ghost)/;
   const waiting = (th, now) => now < (th.waitUntil || 0) || !!th.waitCondition || !!th.waitBroadcast || !!th.motionTween;
   ScriptThread.prototype.step = function () {
     if (this.finished || !Engine.isRunning || Engine.isPaused) return;
@@ -10679,7 +10703,7 @@ window.GW_SONG_HOST = {
     if (this.waitCondition) { let ok = false; try { ok = this.waitCondition(); } catch {} if (!ok) return; this.waitCondition = null; }
     if (this.waitBroadcast) { let ok = false; try { ok = this.waitBroadcast(); } catch {} if (!ok) return; this.waitBroadcast = null; }
     if (this.sprite?.sayUntil && now >= this.sprite.sayUntil) { this.sprite.sayText = ''; this.sprite.sayUntil = 0; }
-    if (this.motionTween) { const m = this.motionTween, k = Math.min(1, Math.max(0, (now - m.start) / m.dur)); this.sprite.x = m.sx + (m.tx - m.sx) * k; this.sprite.y = m.sy + (m.ty - m.sy) * k; if (k >= 1) { this.sprite.x = m.tx; this.sprite.y = m.ty; this.motionTween = null; } /* v15.70.3: a glide ends exactly on its target, like Scratch */ else return; }
+    if (this.motionTween) { const m = this.motionTween, k = Math.min(1, Math.max(0, (now - m.start) / m.dur)); this.sprite.x = m.sx + (m.tx - m.sx) * k; this.sprite.y = m.sy + (m.ty - m.sy) * k; if (this.sprite.visible !== false) GW.__redraw = true; if (k < 1 && this.sprite.__pen) GW.__penFollow?.(this.sprite); /* 28 Dec 2026: the pen draws along a glide, and a glide ends at the edge of the stage */ if (k >= 1) { this.sprite.x = m.tx; this.sprite.y = m.ty; this.motionTween = null; GW.fenceSprite?.(this.sprite); } /* v15.70.3: a glide ends exactly on its target, like Scratch */ else return; }
     GW.__act = (GW.__act | 0) + 1; // v15.70.3: this script really ran in this pass (it was not waiting)
     if (this.behaviorRuntime) this.behaviorAttachment = this.behaviorAttachment || { attributes: {} };
     if (!this.__live) { this.__live = true; if (!(window.GW_FAST && window.GW_FAST.start(this))) initFrames(this); }
@@ -10720,7 +10744,7 @@ window.GW_SONG_HOST = {
         console.warn('[G-Warp runner]', b.dataset.type, e); try { window.GW_HEALTH?.blockError?.(this, b, e); } catch {}
       }
       if (this.__gwRecY) { this.__gwRecY = false; return; } // 2 Dec: a My Block called itself (see callCustom)
-      if (b.__gwT === 'wait') return; // v15.70.4 (measured against real Scratch): a wait block always gives the other scripts their turn, even "wait 0 seconds"
+      if (b.__gwT === 'wait') { if (this.waitUntil && this.waitUntil <= performance.now() + 0.5 && warpOn(this)) { this.waitUntil = 0; continue; } return; } /* 28 Dec 2026: "wait 0" inside "run without screen refresh" does not pause */ // v15.70.4 (measured against real Scratch): a wait block always gives the other scripts their turn, even "wait 0 seconds"
       // v15.47.1: the clock is read only when a block made the script wait, or every 8 blocks for the frame-time check
       if (this.waitUntil || this.waitCondition || this.waitBroadcast || this.motionTween) { now = performance.now(); if (waiting(this, now)) return; }
       if (++ops > LIMIT_OPS) { if (!warpOn(this)) return; if ((ops & 255) === 0 && performance.now() - start > warpMs()) { heavy(this, start); return; } } // 22 Nov: warp runs up to 500 ms like Scratch (it stopped after 5000 blocks, so 3D frames showed half-drawn)
@@ -10753,7 +10777,7 @@ window.GW_SONG_HOST = {
   /* 3 Nov (owner, like TurboWarp): clones always stay in their original sprite's layer, right BEHIND it, so other
      sprites never get mixed in between them (a clone that runs a layer block itself keeps its own layer). */
   GW.drawOrder = () => { const S = Engine.sprites, idx = new Map(S.map((s, i) => [s, i])), key = s => { const r = s.isClone && !s.__gwOwnLayer ? (s.cloneRoot || s) : s; return r.layer ?? idx.get(r) ?? 0; };
-    return S.map((s, i) => [s, i]).sort((a, b) => (key(a[0]) - key(b[0])) || ((a[0].isClone ? 0 : 1) - (b[0].isClone ? 0 : 1)) || (b[0].isClone && a[0].isClone ? b[1] - a[1] : a[1] - b[1])).map(x => x[0]); };
+    return S.map((s, i) => [s, i]).sort((a, b) => (key(a[0]) - key(b[0])) || ((a[0].isClone ? 0 : 1) - (b[0].isClone ? 0 : 1)) || (a[1] - b[1])).map(x => x[0]); }; // 28 Dec 2026: the newest clone is right behind its sprite, older ones behind it (it was the other way round)
   const imgCache = new Map();
   const imageFor = src => { let im = imgCache.get(src); if (!im) { im = new Image(); im.src = src; imgCache.set(src, im); } return im; };
   /* Episode 5.3 (owner's game "The worst day": its stage sets "brightness effect to -20", so the dark grey backdrop is black in
@@ -10855,7 +10879,7 @@ window.GW_SONG_HOST = {
         case 'days_since_2000': return (Date.now() - Date.UTC(2000, 0, 1)) / 86400000;
         case 'backdrop_number': return (Engine.activeBackdrop || 0) + 1;
         case 'backdrop_name': return Engine.backdrops?.[Engine.activeBackdrop]?.name || '';
-        case 'sprite_prop': { const t = node.target === '_stage_' ? null : Engine.sprites.find(s => !s.isClone && s.name === node.target); const p = node.prop; if (!t) return p === 'backdrop #' ? (Engine.activeBackdrop || 0) + 1 : p === 'backdrop name' ? (Engine.backdrops?.[Engine.activeBackdrop]?.name || '') : (Engine.variables?.[p] ?? 0); return p === 'x position' ? t.x : p === 'y position' ? t.y : p === 'direction' ? t.direction : p === 'costume #' ? t.activeCostume + 1 : p === 'costume name' ? (t.costumes[t.activeCostume]?.name || '') : p === 'size' ? Math.round(t.size) : p === 'volume' ? (t.volume ?? 100) : (Engine.variables?.[p] ?? 0); }
+        case 'sprite_prop': { const t = node.target === '_stage_' ? null : Engine.sprites.find(s => !s.isClone && s.name === node.target); const p = node.prop; if (!t && node.target !== '_stage_' && node.target) return 0; if (!t) return p === 'backdrop #' ? (Engine.activeBackdrop || 0) + 1 : p === 'backdrop name' ? (Engine.backdrops?.[Engine.activeBackdrop]?.name || '') : p === 'volume' ? (Engine.sprites.find(s => s.stageProxy)?.volume ?? GW.__keep?.stage?.volume ?? 100) : (Engine.variables?.[p] ?? 0); return p === 'x position' ? t.x : p === 'y position' ? t.y : p === 'direction' ? t.direction : p === 'costume #' ? t.activeCostume + 1 : p === 'costume name' ? (t.costumes[t.activeCostume]?.name || '') : p === 'size' ? (Number(t.size) || 100) : p === 'volume' ? (t.volume ?? 100) : (Engine.variables?.[p] ?? 0); }
       }
       return base.apply(this, arguments);
     };
@@ -10874,7 +10898,7 @@ window.GW_SONG_HOST = {
     clone.costumes = source.costumes.map(c => ({ ...c }));
     // v15.9.0: each clone has its own copy of the sprite's “for this sprite only” variables and lists
     clone.localVars = { ...(source.localVars || {}) }; clone.localLists = Object.fromEntries(Object.entries(source.localLists || {}).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : []]));
-    clone.effects = { ...(source.effects || {}) };
+    clone.effects = { ...(source.effects || {}) }; clone.soundFx = { ...(source.soundFx || {}) }; if (source.__pen) clone.__pen = { ...source.__pen }; delete clone.__gwPenT; delete clone.__gwPrep; delete clone.__fq; // 28 Dec 2026: a clone draws, stamps and sounds for itself
     const gwNc = GW.cloneCount(); Engine.sprites.push(clone); Engine.__nc = gwNc + 1; Engine.__ncLen = Engine.sprites.length;
     const ri = Engine.sprites.indexOf(root);
     (GW.hatStacks ? GW.hatStacks('when_clone') : document.querySelectorAll('#workspaceCanvas > .block-stack')).forEach(st => { const f = st.firstElementChild; if (f?.dataset.type === 'when_clone' && ownerOf(st) === ri) GW.runHat(st, clone); });
@@ -11001,13 +11025,18 @@ window.GW_SONG_HOST = {
 
   /* ---------- every key Scratch has: letters, numbers, "any" ---------- */
   const KEYS = ['space', 'up arrow', 'down arrow', 'left arrow', 'right arrow', 'any', ...'abcdefghijklmnopqrstuvwxyz', ...'0123456789'];
+  /* 28 Dec 2026 (bug hunt): keys are also kept by their name, so - , . = / ; ' and Shift, Control, Backspace, Delete, Escape work, on every keyboard */
+  const KN = { __proto__: null, ' ': 'Space', 'arrowup': 'ArrowUp', 'arrowdown': 'ArrowDown', 'arrowleft': 'ArrowLeft', 'arrowright': 'ArrowRight' }, HELD = {};
+  GW.keyName = e => { const k = String(e.key || '').toLowerCase(); return { __proto__: null, esc: 'escape', del: 'delete', pageup: 'page up', pagedown: 'page down', capslock: 'caps lock', scrolllock: 'scroll lock', numlock: 'num lock' }[k] || k; };
+  addEventListener('keydown', e => { if (e.target?.closest?.('input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,[contenteditable="true"]')) return; const n = '#' + GW.keyName(e); HELD[e.code] = n; if (Engine.keysPressed) Engine.keysPressed[n] = true; }, true);
+  addEventListener('keyup', e => { const n = HELD[e.code]; delete HELD[e.code]; if (Engine.keysPressed) { if (n) Engine.keysPressed[n] = false; Engine.keysPressed['#' + GW.keyName(e)] = false; } }, true);
   GW.keyNameToCode = name => {
     name = String(name || '').toLowerCase();
     const m = { 'space': 'Space', 'up arrow': 'ArrowUp', 'down arrow': 'ArrowDown', 'left arrow': 'ArrowLeft', 'right arrow': 'ArrowRight', 'enter': 'Enter', 'any': 'any' };
     if (m[name]) return m[name];
     if (/^[a-z]$/.test(name)) return 'Key' + name.toUpperCase();
     if (/^[0-9]$/.test(name)) return 'Digit' + name;
-    return name;
+    return KN[name] || '#' + name; // 28 Dec 2026: every other key by its name ('-', '/', shift...)
   };
   GW.isKeyDown = name => { const c = GW.keyNameToCode(name); return c === 'any' ? Object.values(Engine.keysPressed || {}).some(Boolean) : !!Engine.keysPressed?.[c]; };
   const G9 = window.GW9;
@@ -11454,7 +11483,7 @@ window.GW_SONG_HOST = {
     }
     const valNode = r => r.node || lit(r.lit);
     // v15.47.1: a reporter dropped into a menu input (e.g. join "i found you//" (n)) - keep it, worked out when the block runs
-    const dynMenu = (b, name) => { const inp = b?.inputs?.[name]; const v = inp && inp[1]; if (typeof v !== 'string') return null; const x = B[v]; if (!x || x.shadow) return null; try { return node(v); } catch { return null; } };
+    const dynMenu = (b, name) => { const inp = b?.inputs?.[name]; const v = inp && inp[1]; if (Array.isArray(v) && (v[0] === 12 || v[0] === 13)) return { type: v[0] === 12 ? 'get_var' : 'list_contents', name: v[1] }; if (typeof v !== 'string') return null; const x = B[v]; if (!x || x.shadow) return null; try { return node(v); } catch { return null; } };
     const tx = e => (e ? { targetExpr: e } : {});
     const menuVal = (b, name) => { const r = b.fields?.[name] ? { lit: field(b, name) } : input(b, name); let v = r.node ? null : r.lit; if (r.node) { const hid = b.inputs?.[name]?.[2]; v = Array.isArray(hid) ? hid[1] : hid && B[hid]?.shadow ? firstField(B[hid]) : null; } return v == null ? '' : (SEL[v] ?? v); }; // 28 Dec 2026: with a block in the menu, the choice under it is kept
     // v15.10.0: extension reporters G-Warp runs itself remember their original block, so saving writes them back
@@ -11713,7 +11742,7 @@ window.GW_SONG_HOST = {
   addEventListener('gwarp-project-keep', () => { const k = window.GW?.__keep, E = window.Engine; window.GW_KEEP_FONTS(k); const sp = E?.sprites?.find(s => s?.stageProxy && !s.isClone); if (sp && k?.stage?.volume != null) sp.volume = Number(k.stage.volume); });
 
   /* 28 Dec 2026: a variable or list block lying loose in the code area is written as [12, name, id, x, y]; it was skipped, and gone after saving */
-  function looseVars(t) { const B = t?.blocks || {}; for (const [k, b] of Object.entries(B)) if (Array.isArray(b) && (b[0] === 12 || b[0] === 13) && b.length > 3) { const l = b[0] === 13; B[k] = { opcode: l ? 'data_listcontents' : 'data_variable', next: null, parent: null, inputs: {}, fields: { [l ? 'LIST' : 'VARIABLE']: [b[1], b[2]] }, shadow: false, topLevel: true, x: b[3] || 0, y: b[4] || 0 }; } }
+  function looseVars(t, names) { const B = t?.blocks || {}; if (names) for (const b of Object.values(B)) { if (!b || Array.isArray(b)) continue; const f = b.fields?.BROADCAST_OPTION; if (f && f[1] && Object.hasOwn(names, f[1])) f[0] = names[f[1]]; const q = b.inputs?.BROADCAST_INPUT; if (Array.isArray(q)) for (const x of q) if (Array.isArray(x) && x[0] === 11 && x[2] && Object.hasOwn(names, x[2])) x[1] = names[x[2]]; } /* a message is known by its id, like in Scratch */ for (const [k, b] of Object.entries(B)) if (Array.isArray(b) && (b[0] === 12 || b[0] === 13) && b.length > 3) { const l = b[0] === 13; B[k] = { opcode: l ? 'data_listcontents' : 'data_variable', next: null, parent: null, inputs: {}, fields: { [l ? 'LIST' : 'VARIABLE']: [b[1], b[2]] }, shadow: false, topLevel: true, x: b[3] || 0, y: b[4] || 0 }; } }
 
   /* ---------- import ---------- */
   async function importSB3(file) {
@@ -11786,7 +11815,7 @@ window.GW_SONG_HOST = {
       const placed = [];
       const targets = [...sprites, ...(hasStageScripts ? [stage] : [])];
       targets.forEach((t, idx) => {
-        looseVars(t); const conv = converter(pj, t, ctx), B = conv.B;
+        looseVars(t, stage.broadcasts); const conv = converter(pj, t, ctx), B = conv.B;
         const tops = Object.entries(B).filter(([, b]) => b && typeof b === 'object' && !Array.isArray(b) && b.topLevel && !b.shadow);
         const cms = Object.values(t.comments || {}).filter(c => c && typeof c.text === 'string'); // v15.50.9: comments count too, so none ends up off the left/top edge
         const xs = [...tops.map(([, b]) => Number(b.x) || 0), ...cms.map(c => Number(c.x) || 0)], ys = [...tops.map(([, b]) => Number(b.y) || 0), ...cms.map(c => Number(c.y) || 0)];
@@ -11964,7 +11993,7 @@ window.GW_SONG_HOST = {
       h('b', { text: ok ? `Imported “${r.file}”` : `Imported “${r.file}” with notes` }),
       h('p', { text: `${r.sprites} sprite${r.sprites === 1 ? '' : 's'}, ${r.scripts} script${r.scripts === 1 ? '' : 's'}, ${r.blocks} blocks.` }),
       r.unsupported.length ? h('p', { class: 'warn', text: 'Not supported yet (kept, marked ⚠): ' + r.unsupported.join(', ') }) : null,
-      r.extBlocks?.length ? h('p', { text: `Uses ${new Set(r.extBlocks.map(o => o.split('_')[0])).size} extension(s): ${[...new Set(r.extBlocks.map(o => o.split('_')[0]))].join(', ')}. ZapWarp loads them when it can.` }) : null,
+      (r.extBlocks = (r.extBlocks || []).filter(o => !window.GW_SCRATCH_OWN?.has(o))).length ? h('p', { text: `Uses ${new Set(r.extBlocks.map(o => o.split('_')[0])).size} extension(s): ${[...new Set(r.extBlocks.map(o => o.split('_')[0]))].join(', ')}. ZapWarp loads them when it can.` }) : null,
       r.notes.length ? h('ul', {}, r.notes.slice(0, 6).map(n => h('li', { text: n }))) : null,
       h('button', { type: 'button', class: 'gw7-btn', text: 'OK', onclick: () => box.remove() }));
     document.body.appendChild(box);
@@ -13305,21 +13334,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     // Scratch restarts a sound that is already playing on the same sprite. Each clone is its own sprite here, so clones playing the
     // same sound all play at once (owner 8 Dec: the old Scratch way, on purpose)
     let gwMs = playingBy.get(s); if (!gwMs) playingBy.set(s, gwMs = new Map()); const gwOld = gwMs.get(asset.name); if (gwOld && !wait && !loop && !from && playing.has(gwOld) && gwOld.t0 && performance.now() - gwOld.t0 < 30) return true; /* v15.46.2: restarting the same sound again within 30 ms can't be heard; skip it (a TurboWarp game did this 200,000 times a second) */ if (gwOld && playing.has(gwOld)) { try { gwOld.src?.stop(); } catch {} playing.delete(gwOld); }
-    const rec = { src: null, sprite: s, name: asset.name, gain: null, t0: performance.now() }; playing.add(rec); gwMs.set(asset.name, rec);
+    const rec = { src: null, sprite: s, name: asset.name, gain: null, t0: performance.now(), th: wait ? th : null, until: wait ? th.waitUntil : 0 }; if (gwOld) letGo(gwOld); playing.add(rec); gwMs.set(asset.name, rec);
     bufferOf(asset).then(buf => {
       if (!buf || !playing.has(rec)) { playing.delete(rec); return; }
       const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.playbackRate.value = rate; src.loop = !!loop;
       g.gain.value = Math.max(0, Math.min(1, (Number(s.volume ?? 100) || 0) / 100));
       let out = g; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, (Number(s.soundFx?.pan) || 0) / 100)); g.connect(p); out = p; }
       src.connect(g); out.connect(c.destination);
-      if (wait && !(Number(asset.duration) > 0)) th.waitUntil = performance.now() + buf.duration * 1000 / rate;
+      if (wait && !(Number(asset.duration) > 0) && th.waitUntil === rec.until) rec.until = th.waitUntil = performance.now() + buf.duration * 1000 / rate;
       if (rec.loop === false) src.loop = false; else if (rec.loop) { src.loop = true; src.loopStart = Math.max(0, Number(rec.loopFrom) || 0); }
       src.onended = () => playing.delete(rec); rec.src = src; rec.gain = g;
       try { src.start(0, Math.max(0, Number(from) || 0) % Math.max(0.01, buf.duration)); } catch { playing.delete(rec); }
     });
     return true;
   }
-  const stopWhere = f => playing.forEach(p => { if (f(p)) { try { p.src?.stop(); } catch {} playing.delete(p); } });
+  const letGo = p => { if (p.th && p.until && p.th.waitUntil === p.until) p.th.waitUntil = 0; }; // 28 Dec 2026: "play sound until done" goes on when its sound is stopped
+  const stopWhere = f => playing.forEach(p => { if (f(p)) { try { p.src?.stop(); } catch {} playing.delete(p); letGo(p); } });
   /* 9 Dec 2026 (lag challenge): "ask and wait" questions wait in a queue and are asked one at a time, like Scratch (item L3) */
   let askQ = [];
   const askAlive = it => !it.th.finished && (E.threads || []).includes(it.th);
@@ -13330,7 +13360,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const lab = String(q || 'What is your answer?'), o = { project: true }; it.o = o;
     window.GW_ASK(lab.length > 330 ? lab.slice(0, 330) + '…' : lab, '', o).then(a => {
       if (it.dropped) return;
-      E.answer = a ?? ''; try { E.variables.answer = E.answer; GW.ensureMonitor?.('var', 'answer'); GW.refreshVariableMonitors?.(); } catch {}
+      E.answer = a ?? ''; // 28 Dec 2026: "answer" is no variable (it overwrote the player's own variable called answer)
       it.done = true; if (s && s.sayText === q) s.sayText = '';
       if (askQ[0] === it) askQ.shift(); askNext();
     });
@@ -13359,12 +13389,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if (!E.isRunning) return;
     const mx = E.mouse?.x || 0, my = E.mouse?.y || 0;
     const order = (GW.drawOrder ? GW.drawOrder() : E.sprites).slice().reverse();
-    const hit = order.find(s => s.visible && !s.stageProxy && (GW.spriteHasPoint ? GW.spriteHasPoint(s, mx, my) : false));
+    const hit = order.find(s => s.visible && !s.stageProxy && !((Number(s.ghost) || 0) >= 100) && (GW.spriteHasPoint ? GW.spriteHasPoint(s, mx, my) : false)); // 28 Dec 2026: a fully ghosted sprite is not clicked
     if (!hit) return;
+    if (hit.draggable && !GW.__clickUp) { // like Scratch: a draggable sprite is clicked when it is let go where it was
+      const x = hit.x, y = hit.y, cx = mx, cy = my, up = () => { removeEventListener('pointerup', up, true); setTimeout(() => { if (Math.abs(hit.x - x) > 3 || Math.abs(hit.y - y) > 3 || Math.hypot((E.mouse?.x || 0) - cx, (E.mouse?.y || 0) - cy) > 3) return; GW.__clickUp = true; try { GW.stageClick(); } finally { GW.__clickUp = false; } }, 0); }; addEventListener('pointerup', up, true); return; }
     const root = hit.isClone ? (hit.cloneRoot || hit) : hit, ri = E.sprites.indexOf(root);
     document.querySelectorAll('#workspaceCanvas > .block-stack').forEach(st => { if (st.firstElementChild?.dataset.type === 'when_clicked' && ownerIdx(st) === ri) GW.runHat(st, hit); });
   };
-  const wireStageClick = () => { const c = by('stageCanvas'); if (!c || c.__gw9click) return !!c; c.__gw9click = true; c.addEventListener('mousedown', e => { if (e.button === 0) GW.stageClick(); }); return true; };
+  let touchAt = -1e9;
+  const wireStageClick = () => { const c = by('stageCanvas'); if (!c || c.__gw9click) return !!c; c.__gw9click = true; c.addEventListener('mousedown', e => { if (e.button === 0 && performance.now() - touchAt > 900) GW.stageClick(); }); c.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; touchAt = performance.now(); GW.stagePoint?.(e, true); GW.stageClick(); }); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') touchAt = performance.now(); }, true); return true; };
 
   /* ================= camera (TurboWarp "Camera Controls") ================= */
   GW.camera = { x: 0, y: 0, zoom: 100, dir: 90 };
@@ -13402,9 +13435,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     eff = String(eff || 'color').toLowerCase(); s.effects = s.effects || {};
     if (eff === 'ghost') { s.ghost = Math.max(0, Math.min(100, (add ? (Number(s.ghost) || 0) : 0) + v)); return; }
     let n = (add ? (Number(s.effects[eff]) || 0) : 0) + v;
-    if (eff === 'brightness') n = Math.max(-100, Math.min(100, n)); if (eff === 'pixelate' || eff === 'mosaic') n = Math.max(0, n); if (eff === 'fisheye') n = Math.max(-100, n);
+    if (eff === 'brightness') n = Math.max(-100, Math.min(100, n)); // 28 Dec 2026: only ghost and brightness have limits, like Scratch
     s.effects[eff] = n;
   }
+  GW.clearAllEffects = () => { for (const s of E.sprites || []) { if (!s) continue; s.effects = {}; s.ghost = 0; s.soundFx = {}; } }; // 28 Dec 2026: the green flag, Stop and "stop all" clear every effect, like Scratch
+  ['stopBtn', 'greenFlagBtn'].forEach(id => document.getElementById(id)?.addEventListener('click', () => GW.clearAllEffects(), true));
   const effectValue = (s, eff) => (eff === 'ghost' ? Number(s?.ghost) || 0 : Number(s?.effects?.[eff]) || 0);
   // drawing: colour + brightness (ghost is already drawn); other effects are kept but not drawn yet
   function setLayer(s, n) { const o = order(); const i = o.indexOf(s); if (i < 0) return; o.splice(i, 1); const j = Math.max(0, Math.min(o.length, Math.round(n) - 1)); o.splice(j, 0, s); o.forEach((x, k) => { x.layer = k; }); try { GW.resetLayerCounters(); } catch {} }
@@ -13510,7 +13545,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       case 'snd_set_effect': case 'snd_change_effect': { const k = String(sels(b)[0] || 'pitch').toLowerCase().startsWith('pan') ? 'pan' : 'pitch'; s.soundFx = s.soundFx || {}; let v = (t === 'snd_change_effect' ? (Number(s.soundFx[k]) || 0) : 0) + num(b, 0); if (k === 'pan') v = Math.max(-100, Math.min(100, v)); else v = Math.max(-360, Math.min(360, v)); s.soundFx[k] = v; playing.forEach(p => { if (p.sprite === s && p.src) { try { p.src.playbackRate.value = rateOf(s); } catch {} } }); return true; }
       case 'snd_clear_effects': s.soundFx = {}; return true;
       case 'set_backdrop_wait': { const i = pickIndex(E.backdrops || [], E.activeBackdrop || 0, selRaw(b), 'backdrop'); if (i < 0) return true; /* 15 Dec 2026 (bug hunt): like "switch backdrop to": next / previous / random backdrop and numbers work here too (it only knew exact names) */ const before = E.threads.length; E.activeBackdrop = i; try { GW.triggerBackdrop(E.backdrops[i].name); } catch (err) {} const mine = E.threads.slice(before); th.waitBroadcast = () => mine.every(t => t.finished); try { GW.refreshStage?.(); } catch (err) {} return true; } // 2 Nov: waits for the 'when backdrop switches to' scripts
-      case 'glide_target': { const to = goTo(sels(b)[0]), secs = Math.max(0.01, num(b, 0)); let tx = s.x, ty = s.y; if (to === 'random position') { tx = Math.round(Math.random() * 480 - 240); ty = Math.round(Math.random() * 360 - 180); } else if (to === 'mouse-pointer') { tx = Math.round(E.mouse?.x || 0); ty = Math.round(E.mouse?.y || 0); } else { const o = findSprite(to, s); if (o) { tx = o.x; ty = o.y; } } th.motionTween = { start: performance.now(), dur: secs * 1000, sx: s.x, sy: s.y, tx, ty }; th.waitUntil = performance.now() + secs * 1000; return true; }
+      case 'glide_target': { const to = goTo(sels(b)[0]), secs = Math.max(0.01, num(b, 0)); let tx = s.x, ty = s.y; if (to === 'random position') { tx = Math.round(Math.random() * 480 - 240); ty = Math.round(Math.random() * 360 - 180); } else if (to === 'mouse-pointer') { tx = Math.round(E.mouse?.x || 0); ty = Math.round(E.mouse?.y || 0); } else { const o = findSprite(to, s); if (o) { tx = o.x; ty = o.y; } } th.motionTween = { start: performance.now(), dur: secs * 1000, sx: s.x, sy: s.y, tx, ty }; return true; }
       case 'goto_target': { const to = goTo(sels(b)[0]); if (to === 'random position') { s.x = Math.round(Math.random() * 480 - 240); s.y = Math.round(Math.random() * 360 - 180); } else if (to === 'mouse-pointer') { s.x = Math.round(E.mouse?.x || 0); s.y = Math.round(E.mouse?.y || 0); } else { const o = findSprite(to, s); if (o) { s.x = o.x; s.y = o.y; } } return true; }
       case 'cam_set_xy': c.x = num(b, 0); c.y = num(b, 1); return true;
       case 'cam_set_x': c.x = num(b, 0); return true; case 'cam_set_y': c.y = num(b, 0); return true;
@@ -13697,9 +13732,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      pixelate and mosaic are drawn now (before they were kept but not drawn). Results are cached per costume + effect values. */
   const FXK = ['color', 'brightness', 'whirl', 'fisheye', 'pixelate', 'mosaic'];
   GW.applyEffects = (ctx, s) => { const fx = s.effects; curFilter = ''; if (!fx) return; let k = '';
-    for (const n of FXK) { let v = Math.round(Number(fx[n]) || 0); if (n === 'color') v = ((v % 200) + 200) % 200; if (v) k += n + ':' + v + ';'; } curFilter = k; };
+    for (const n of FXK) { let v = Math.round((Number(fx[n]) || 0) * 10) / 10; if (n === 'color') v = ((v % 200) + 200) % 200; if (v) k += n + ':' + v + ';'; } curFilter = k; };
   // Episode 5.3: the same effect key and result canvas for the backdrop (the stage's own effects, see GW.paintBackdrop)
-  GW.__fxKeyOf = s => { const fx = s && s.effects; if (!fx) return ''; let k = ''; for (const n of FXK) { let v = Math.round(Number(fx[n]) || 0); if (n === 'color') v = ((v % 200) + 200) % 200; if (v) k += n + ':' + v + ';'; } return k; };
+  GW.__fxKeyOf = s => { const fx = s && s.effects; if (!fx) return ''; let k = ''; for (const n of FXK) { let v = Math.round((Number(fx[n]) || 0) * 10) / 10; if (n === 'color') v = ((v % 200) + 200) % 200; if (v) k += n + ':' + v + ';'; } return k; };
   GW.__fxCanvas = (cv, key, c) => (window.GW_FX_POOL !== false ? fxGet(cv, key, c || { res: 1 }) : cv);
   function gwFx(src, out, key, c) {
     const fx = {}; key.split(';').forEach(p => { const [n, v] = p.split(':'); if (n) fx[n] = Number(v); });
@@ -13716,7 +13751,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       let i = o;
       if (geo) { let u = (px + 0.5) / W, v = (py + 0.5) / H;
         if (mos) { u = (u * mos) % 1; v = (v * mos) % 1; }
-        if (pix) { u = (Math.floor(u * tw) + 0.5) / tw; v = (Math.floor(v * th) + 0.5) / th; }
+        if (pix) { u = Math.min(0.99999, (Math.floor(u * tw) + 0.5) / tw); v = Math.min(0.99999, (Math.floor(v * th) + 0.5) / th) - 1e-7; }
         if (wh) { const ox = u - 0.5, oy = v - 0.5, f = Math.max(1 - Math.hypot(ox, oy) / 0.5, 0), a = wh * f * f, sn = Math.sin(a), cs = Math.cos(a); u = cs * ox + sn * oy + 0.5; v = -sn * ox + cs * oy + 0.5; }
         if (hasF) { const vx = (u - 0.5) / 0.5, vy = (v - 0.5) / 0.5, len = Math.hypot(vx, vy); if (len > 0) { const r = Math.pow(Math.min(len, 1), fe) * Math.max(1, len); u = 0.5 + r * vx / len * 0.5; v = 0.5 + r * vy / len * 0.5; } }
         if (u < 0 || u >= 1 || v < 0 || v >= 1) { D[o + 3] = 0; continue; }
@@ -13764,7 +13799,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       let i = o;
       if (geo) { let u = (px + 0.5) / W, v = (py + 0.5) / H;
         if (mos) { u = (u * mos) % 1; v = (v * mos) % 1; }
-        if (pix) { u = (Math.floor(u * tw) + 0.5) / tw; v = (Math.floor(v * th) + 0.5) / th; }
+        if (pix) { u = Math.min(0.99999, (Math.floor(u * tw) + 0.5) / tw); v = Math.min(0.99999, (Math.floor(v * th) + 0.5) / th) - 1e-7; }
         if (wh) { const ox = u - 0.5, oy = v - 0.5, f = Math.max(1 - Math.hypot(ox, oy) / 0.5, 0), a = wh * f * f, sn = Math.sin(a), cs = Math.cos(a); u = cs * ox + sn * oy + 0.5; v = -sn * ox + cs * oy + 0.5; }
         if (hasF) { const vx = (u - 0.5) / 0.5, vy = (v - 0.5) / 0.5, len = Math.hypot(vx, vy); if (len > 0) { const r = Math.pow(Math.min(len, 1), fe) * Math.max(1, len); u = 0.5 + r * vx / len * 0.5; v = 0.5 + r * vy / len * 0.5; } }
         if (u < 0 || u >= 1 || v < 0 || v >= 1) { D[o + 3] = 0; continue; }
@@ -13854,14 +13889,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if (P.arr !== T || T.length < P.n) { P.arr = T; P.n = 0; P.m = new Map(); }
     for (let i = P.n; i < T.length; i++) { const t = T[i], f = t && t.blocks && t.blocks[0]; if (f) { const a = P.m.get(f); if (a) a.push(t); else P.m.set(f, [t]); } }
     P.n = T.length; let hit = null;
-    for (const t of P.m.get(first) || []) if (t.sprite === sprite && !t.finished) { if (hit) return T.findIndex(u => u.sprite === sprite && !u.finished && u.blocks && u.blocks[0] === first); hit = t; }
+    for (const t of P.m.get(first) || []) if (t.sprite === sprite) { if (hit) return T.findIndex(u => u.sprite === sprite && u.blocks && u.blocks[0] === first); hit = t; } // 28 Dec 2026: a script that ended in this pass is started again in its own place too
     return hit ? T.indexOf(hit) : -1;
   };
   function startHat(h, sprite) {
     const kids = h.kids || (h.kids = [...h.st.children]), first = kids[1]; if (!first || !sprite) return null;
     const th = new ScriptThread(sprite, kids.slice(1));
     const i = runningIdx(sprite, first), P = PT; // a new script is listed at once (hatOrder may move it among the other new ones)
-    if (i >= 0) { E.threads[i].finished = true; E.threads[i] = th; } else { E.threads.push(th); P.n = E.threads.length; }
+    /* 28 Dec 2026 (bug hunt, like Scratch): a script that starts itself again runs on until its next pause (the new one takes its place in the order,
+       and its first turn comes in the next pass) */
+    if (i >= 0) { const o = E.threads[i]; if (o === GW.__exTh && !o.finished) queueMicrotask(() => { o.finished = true; }); else o.finished = true; th.__gwSF = 1; E.threads[i] = th; } else { E.threads.push(th); P.n = E.threads.length; }
     const a = P.m.get(first); if (a) a.push(th); else P.m.set(first, [th]);
     return th;
   }
@@ -13934,7 +13971,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // (Scratch and TurboWarp do this unless “Remove fencing” is on; projects are made with it)
   const fenceOn = () => (GW.__projectFence !== undefined ? GW.__projectFence : !window.GW_SETTINGS?.get?.().noFence);
   function fence(s) {
-    if (!s || s.stageProxy || !GW.spriteBounds) return;
+    if (!s || s.stageProxy || !GW.spriteBounds || !fenceOn()) return;
     if (s.__physX === s.x && s.__physY === s.y) return; // v15.9.1: placed by physics (TurboWarp's Box2D doesn't fence)
     /* v15.70.11 (Breaking G-Warp ep. 2, checked with real Scratch): a position like 1e308 or Infinity lost the sprite's size in the sum and the
        sprite landed in the centre (Scratch: at the edge). Such positions are fenced from the sprite's box measured at the centre. */
@@ -13952,7 +13989,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   GW.fenceSprite = fence;
   const stepNoFence = ScriptThread.prototype.step;
-  ScriptThread.prototype.step = function () { const s = this.sprite, x = s?.x, y = s?.y; const r = stepNoFence.apply(this, arguments); if (s && (s.x !== x || s.y !== y) && fenceOn()) fence(s); return r; };
+  ScriptThread.prototype.step = function () { const s = this.sprite, tw = this.motionTween, x = s?.x, y = s?.y; const r = stepNoFence.apply(this, arguments); if (tw && s && (s.x !== x || s.y !== y) && fenceOn()) fence(s); return r; }; // 28 Dec 2026: every block that moves a sprite fences it itself; doing it again after a whole turn moved a sprite at the edge when it turned, grew or changed costume
   ScriptThread.prototype.step.__gwStd = 'fence'; ScriptThread.prototype.step.__gwStdIn = stepNoFence;   // 15 Dec 2026 (LEAN TURNS in gw-fast.js)
 
   /* ================= 11. menus that get their value from a reporter, costumes and backdrops like Scratch ================= */
@@ -13964,7 +14001,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // the first menu's value; when a reporter set it, its real value (so a number stays a number)
   function selRaw(b) { const sl = (GW.ownParts ? GW.ownParts(b).selects : [...b.querySelectorAll('.block-select')].filter(x => x.closest('.scratch-block') === b))[0]; if (!sl) return undefined;
-    return sl.__gwRawS === sl.value && typeof sl.__gwRawV === 'number' ? sl.__gwRawV : sl.value; }
+    return sl.__gwRawS === sl.value && (typeof sl.__gwRawV === 'number' || typeof sl.__gwRawV === 'boolean') ? sl.__gwRawV : sl.value; }
   function pickIndex(list, cur, v, word) {
     const n = list.length; if (!n) return -1;
     // 15 Dec 2026 (bug hunt): like Scratch, a NUMBER (from maths, "costume #" + 1 ...) is always a position, even when a costume is
@@ -13972,6 +14009,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if (typeof v === 'number') return Number.isFinite(v) ? ((Math.round(v) - 1) % n + n) % n : 0;
     const str = String(v ?? '');
     let i = list.findIndex(c => c.name === str); if (i >= 0) return i;
+    if (typeof v === 'boolean') return ((+v - 1) % n + n) % n; // 28 Dec 2026: <false> is 0: the last one
     if (str === `next ${word}`) return (cur + 1) % n;
     if (str === `previous ${word}`) return (cur - 1 + n) % n;
     if (str === `random ${word}`) { if (n < 2) return cur; let r = cur; while (r === cur) r = Math.floor(Math.random() * n); return r; }
@@ -14065,7 +14103,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       th.__gwLast = b;
       if (t === 'set_var') {
         if (node) val = v; /* v15.70.5 (found with the real Scratch engine): a block's answer is stored exactly as it is - set [v] to (join 0 5) keeps "05" (it became the number 5, so its length was 1 instead of 2) */
-        if (!node && typeof val === 'number') { const rs = String((c.raw ? c.raw.value : 0) ?? '').trim(); if (rs !== '' && Number(rs) === val) val = rs; } // a typed number is stored as text, like Scratch's VM
+        if (!node && typeof val === 'number') { const rs = String((c.raw ? c.raw.value : 0) ?? ''); if (rs.trim() !== '' && Number(rs) === val) val = rs; } // 28 Dec 2026: spaces typed around it stay // a typed number is stored as text, like Scratch's VM
         G9.setScopedValue(th, name, val, true);
       } else { const N = window.GW_CHANGE_INF === false ? G8.coerceNumber : (x => { const n = typeof x === 'number' ? x : Number(x === undefined ? '' : x); return n === n ? n : 0; }); /* 28 Nov (lane C bug 23, real Scratch): "Infinity" and "1e400" add as Infinity (were 0) */ G9.setScopedValue(th, name, N(G9.scopedValue(th, name, true)) + N(val), true); }
       GW.refreshVariableMonitors?.();
@@ -14089,7 +14127,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       for (let k = 0; k < cmd.length; k++) {
         const p = cmd[k][1]; if (!p) continue; const n = G9.slotNode(cmd[k][0]); if (!n) continue;
         let v = ''; try { v = G9.evalNode(th, n, 'value', b); } catch (e) { if (e && e === GW.RETRY_BLOCK) throw e; }
-        vals[c.at[k]] = String(v ?? '');
+        vals[c.at[k]] = typeof v === 'boolean' ? v : String(v ?? ''); // 28 Dec 2026: true / false stay true / false in a list, like Scratch
       }
       const text = i => (vals[i] !== undefined ? vals[i] : String((ins[i] ? ins[i].value : undefined) ?? ''));
       const a = GW.list(c.sel ? ((window.GW_MENU_CACHE === false || !GW.__menuValue) ? c.sel.value : GW.__menuValue(c.sel)) || '' : '');
@@ -14154,7 +14192,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const slow = G9.evalNode;
     const EV = (th, nd, ow) => G9.evalNode(th, nd, 'value', ow);
     const num = v => { const x = Number(v); return Number.isNaN(x) ? 0 : x; };
-    const ws = v => typeof v === 'string' && v.trim() === '';
+    const ws = v => typeof v === 'string' && v.trim() === '' && !v.includes('\t'); // 28 Dec 2026: Scratch counts a tab as 0
     /* 28 Nov (lane C bug 21, checked with the real Scratch engine): a value in a true/false slot counts like Scratch: text "", "0" and
        "false" (any case) are false, other text is true, 0 and NaN are false. It was JavaScript's rule ("false" and "0" were true). Off: window.GW_BOOL_CAST = false */
     G9.castBool = v => (typeof v === 'boolean' ? v : window.GW_BOOL_CAST === false ? !!v : typeof v === 'string' ? !(v === '' || v === '0' || v.toLowerCase() === 'false') : !!v);
@@ -14864,8 +14902,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   /* Episode 5.3 (owner's zombie game: 150 zombies each ask "touching map?" up to 20 times a frame; the map's box and turn were
      worked out again for every question). A sprite's worked-out box is kept until it moves, turns, resizes or changes costume.
      Off: window.GW_PREP_CACHE = false */
-  function prep(s) {
-    const c = s?.costumes?.[s.activeCostume]; if (!c?.canvas || !s.visible) return null;
+  function prep(s, hid) {
+    const c = s?.costumes?.[s.activeCostume]; if (!c?.canvas || (!s.visible && !hid)) return null;
     const q = s.__gwPrep, cv0 = c.canvas, CB = GW.costumeBox;
     if (q !== undefined && q.x === s.x && q.y === s.y && q.size === s.size && q.dir === s.direction && q.st === s.rotationStyle && q.c === c && q.cv === cv0 && q.cw === cv0.width && q.ch === cv0.height && q.res === c.res && q.rx === c.rc?.x && q.ry === c.rc?.y && q.CB === CB && window.GW_PREP_CACHE !== false) { q.P.A = null; return q.P; }
     const P = prep0(s, c);
@@ -14903,6 +14941,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const PB = prep(b); if (!PB) return false;
     const l = Math.max(PA.l, PB.l), r = Math.min(PA.r, PB.r), bo = Math.max(PA.bo, PB.bo), t = Math.min(PA.t, PB.t);
     if (l > r || bo > t) return false;
+    if (r - l < 1e-6 || t - bo < 1e-6) { for (let y = bo; y <= t; y++) for (let x = l; x <= r; x++) if (hasE(PA, x, y) && hasE(PB, x, y)) return true; return false; }
     const fa = fill(PA, l, r, bo, t); if (!fa) return false;
     const fb = fill(PB, l, r, bo, t); if (!fb) return false;
     const P1 = fb < fa ? PB : PA, P2 = P1 === PA ? PB : PA; // look at the emptier one first: most points stop there
@@ -14924,6 +14963,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     return false;
   }
+  /* 28 Dec 2026: two sprites whose edges exactly meet touch, like in Scratch: the last pixel on each side is looked at */
+  function hasE(P, x, y) { let dx = (x - P.s.x) / P.sc, dy = (P.s.y - y) / P.sc; const rx = dx * P.cs + dy * P.sn, ry = -dx * P.sn + dy * P.cs, cv = P.c.canvas, u = (rx * P.f - P.b.x0) * P.kx, v = (ry - P.b.y0) * P.ky; if (u < -0.01 || v < -0.01 || u > cv.width + 0.01 || v > cv.height + 0.01) return false;
+    const px = Math.max(0, Math.min(cv.width - 1, Math.floor(u))), py = Math.max(0, Math.min(cv.height - 1, Math.floor(v))), A = P.A || (P.A = alphaOf(cv)); return !A.a || A.a[py * A.w + px] > 8; }
   GW.spritesTouch = (a, b) => { if (!a || !b || a === b) return false; const PA = prep(a); return !!PA && touch(PA, b); };
   GW.hitTest = GW.spritesTouch;
   // v15.50.8: "touching color ?" and "color () is touching ()?" - like Scratch, colours match on their top 5/5/4 bits
@@ -14937,7 +14979,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const rx = dx * P.cs + dy * P.sn, ry = -dx * P.sn + dy * P.cs; dx = rx * P.f; dy = ry;
     const cv = P.c.canvas, px = Math.floor((dx - P.b.x0) * P.kx), py = Math.floor((dy - P.b.y0) * P.ky);
     if (px < 0 || py < 0 || px >= cv.width || py >= cv.height) return -1;
-    const R = rgbaOf(cv); if (!R.d) return -1; const i = (py * R.w + px) * 4; if (R.d[i + 3] <= 8) return -1;
+    let R = rgbaOf(cv); if (!R.d) return -1; const fx = P.s.effects, bq = fx && (Number(fx.brightness) || Number(fx.color)); /* 28 Dec 2026: with its colour and brightness effects */ if (bq && GW.__fxCanvas) { const k = 'color:' + ((((Math.round((Number(fx.color) || 0) * 10) / 10) % 200) + 200) % 200) + ';brightness:' + (Math.round((Number(fx.brightness) || 0) * 10) / 10) + ';', f = GW.__fxCanvas(cv, k, P.c); if (f.width === cv.width) { if (!f.__gwR || f.__gwRk !== k) { f.__gwRk = k; f.__gwR = { d: f.getContext('2d').getImageData(0, 0, f.width, f.height).data, w: f.width }; } R = f.__gwR; } } const i = (py * R.w + px) * 4; if (R.d[i + 3] <= 8) return -1;
     return (R.d[i] << 16) | (R.d[i + 1] << 8) | R.d[i + 2];
   }
   // the pen picture, read at 480 x 360 at most once per pen change (and again after half a second, for older pen blocks that draw directly)
@@ -14980,7 +15022,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const colNum = v => { if (typeof v === 'number') return (v >>> 0) & 0xffffff; const t = String(v ?? '').trim(); if (/^#[0-9a-f]{6}$/i.test(t)) return parseInt(t.slice(1), 16); if (/^#[0-9a-f]{3}$/i.test(t)) return parseInt(t.slice(1).split('').map(c => c + c).join(''), 16); const n = Number(t); return Number.isFinite(n) ? (n >>> 0) & 0xffffff : 0; };
   const MASK = 0xf8f8f0, same = (a, b) => (a & MASK) === (b & MASK);
   function colourTouch(s, want, mine) {
-    const PA = prep(s); if (!PA) return false;
+    const PA = prep(s, true); if (!PA) return false; // 28 Dec 2026: a hidden sprite feels colours too, like Scratch
     penPrep();
     const l = Math.max(-240, PA.l), r = Math.min(240, PA.r), bo = Math.max(-180, PA.bo), t = Math.min(180, PA.t); if (l > r || bo > t) return false;
     const others = []; (E.sprites || []).forEach((o, i) => { if (o === s || !o.visible || (Number(o.ghost) || 0) >= 100) return; /* compat 10 Dec: Scratch mixes the colours with the ghost effect, so a fully ghosted sprite is not seen */ const P = prep(o); if (P && !(P.l > r || P.r < l || P.bo > t || P.t < bo)) others.push([o.layer ?? i, i, P]); });
@@ -15811,12 +15853,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const texts = (Array.isArray(def.text) ? def.text : [def.text]).map(t => String(translate(t) || '')); if (!texts[0]) return;
       const args = own(b, '[data-ext-arg]'), byName = new Map(args.map(a => [a.dataset.extArg, a]));
       let fields = {}; try { fields = JSON.parse(b.dataset.extFields || '{}'); } catch {}
-      own(b, '.gw10-ext-name, .gw10-ext-arg, .gw10-ext-field').forEach(x => x.remove());
-      const body = b.querySelector(':scope > .block-c-body'), bars = b.querySelectorAll(':scope > .gw-ext-bar'); let into = b.querySelector(':scope > .block-c-header'); const put = n => into ? into.append(n) : b.insertBefore(n, body);
+      own(b, '.gw10-ext-name, .gw10-ext-arg, .gw10-ext-field, .gw10-ext-text').forEach(x => x.remove()); // 28 Dec 2026: the words too (they were there twice after opening a saved project)
+      const body = b.querySelector(':scope > .block-c-body'), bars = b.querySelectorAll(':scope > .gw-ext-bar'); let into = b.querySelector(':scope > .block-c-header'); [...(into || b).childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); }); const put = n => into ? into.append(n) : b.insertBefore(n, body);
       const span = (cls, t) => { const x = document.createElement('span'); x.className = cls; x.textContent = t; return x; };
       texts.forEach((text, i) => { if (i && bars[i - 1]) { into = bars[i - 1]; into.textContent = ''; } text.split(/(\[[A-Za-z0-9_]+\])/).forEach(p => {
         const m = /^\[([A-Za-z0-9_]+)\]$/.exec(p);
-        if (m) { const el = byName.get(m[1]); if (el) { put(el); byName.delete(m[1]); } else if (m[1] in fields) put(span('gw10-ext-field', String(fields[m[1]]))); }
+        if (m) { const el = byName.get(m[1]); if (el) { put(el); byName.delete(m[1]); } else if (m[1] in fields) put(span('gw10-ext-field', m[1] === 'WHENGREATERTHANMENU' ? String(fields[m[1]]).toLowerCase() : String(fields[m[1]]))); }
         else if (p.trim()) put(span('gw10-ext-text', p.trim()));
       }); });
       byName.forEach(el => put(el));
@@ -15890,7 +15932,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       this.flush(); if (size === 1 || size === 3) { x0 += 0.5; y0 += 0.5; x1 += 0.5; y1 += 0.5; } /* v15.70.3: Scratch moves 1 and 3 wide pen lines half a step so they sit on whole pixels (crisp, not grey) */ /* 26 Nov (speed): no save/restore per line (it cost most of the pen time); the style is set only when it changed */ const lw = Math.max(1, size) * kx; if (g.__gwCss !== css || g.strokeStyle !== g.__gwSS) { g.strokeStyle = css; g.fillStyle = css; g.__gwCss = css; g.__gwSS = g.strokeStyle; } if (g.lineCap !== 'round') g.lineCap = 'round'; if (g.lineWidth !== lw) g.lineWidth = lw; if (g.globalAlpha !== 1) g.globalAlpha = 1; if (g.globalCompositeOperation !== 'source-over') g.globalCompositeOperation = 'source-over'; g.beginPath(); if (x0 === x1 && y0 === y1) { g.arc((240 + x0) * kx, (180 - y0) * ky, Math.max(0.5, size / 2) * kx, 0, Math.PI * 2); g.fill(); } else { g.moveTo((240 + x0) * kx, (180 - y0) * ky); g.lineTo((240 + x1) * kx, (180 - y1) * ky); g.stroke(); } },
     follow(s) { const st = s.__pen; if (!st || !st.down) { if (st) { st.x = s.x; st.y = s.y; } return; } if (st.x === s.x && st.y === s.y) return; const g = this.ctx(); if (g) { if (st.__kc !== st.color || st.__ks !== st.saturation || st.__kb !== st.brightness || st.__kt !== st.transparency) { st.__kc = st.color; st.__ks = st.saturation; st.__kb = st.brightness; st.__kt = st.transparency; st.__css = this.css(st); } /* 30 Nov: the colour text is made again only when the pen colour changed */ if (st.y === s.y && !(st.transparency > 0) && window.GW_PEN_PIXELS !== false) { this.pxN++; if (this.pxOn && st.size > 0) { this.pxLine(g, this.u32(st), st.size, st.x, st.y, s.x); st.x = s.x; st.y = s.y; return; } } if (this.pxl && this.pxl.dirty) this.pxCommit(); const q = this.pend, kx = this.__kx; if (q && kx && q.css === st.__css && q.sz === st.size && !q.dots && q.g === g && q.n <= 2000000) { /* one more line of the same colour and size: straight onto the waiting list (the same numbers seg() would add) */ const ky = this.__ky, o = st.size === 1 || st.size === 3 ? 0.5 : 0; let a = q.a; const n = q.n; if (n + 4 > a.length) { const b2 = new Float64Array(a.length * 2); b2.set(a); this.__buf = q.a = a = b2; } a[n] = (240 + st.x + o) * kx; a[n + 1] = (180 - (st.y + o)) * ky; a[n + 2] = (240 + s.x + o) * kx; a[n + 3] = (180 - (s.y + o)) * ky; q.n = n + 4; } else this.seg(g, st.__css, st.size, st.x, st.y, s.x, s.y); } st.x = s.x; st.y = s.y; },
     stamp(s) {
-      this.flush(); const g = this.ctx(), c = s.costumes?.[s.activeCostume]; if (!g || !c?.canvas || !s.visible) return; GW.__penUsed = true; const cv = this.canvas(), kx = cv.width / 480;
+      this.flush(); const g = this.ctx(), c = s.costumes?.[s.activeCostume]; if (!g || !c?.canvas) return; /* 28 Dec 2026: a hidden sprite stamps too, like Scratch */ GW.__penUsed = true; const cv = this.canvas(), kx = cv.width / 480;
       g.save(); g.scale(kx, kx); g.translate(240 + s.x, 180 - s.y); if (GW.applyRotation) GW.applyRotation(g, s); else g.rotate((s.direction - 90) * DEG);
       const sc = (s.size || 100) / 100; g.scale(sc, sc); g.globalAlpha = Math.max(0, 1 - (s.ghost || 0) / 100); try { GW.applyEffects?.(g, s); } catch {} GW.drawCostume ? GW.drawCostume(g, c) : g.drawImage(c.canvas, -40, -40, 80, 80); g.restore();
     }
@@ -15915,7 +15957,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      new runtime never calls Pen.follow, so "pen down / move" left no ink at all, and the old
      size block had no top limit. This pump keeps both views in step, draws on every tick no
      matter which blocks a kid used, and clamps the size at both ends. */
-  const PEN_MIN = 0.5, PEN_MAX = 500; const PCOL = new Map();
+  const PEN_MIN = 1, PEN_MAX = 1200; const PCOL = new Map();
   const penSize = v => Math.max(PEN_MIN, Math.min(PEN_MAX, Cast.toNumber(v)));
   const hexRgb = h => { const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h || '').trim()); if (!m) return null; let x = m[1]; if (x.length === 3) x = x[0] + x[0] + x[1] + x[1] + x[2] + x[2]; return { r: parseInt(x.slice(0, 2), 16), g: parseInt(x.slice(2, 4), 16), b: parseInt(x.slice(4, 6), 16), a: 255 }; };
   Pen.hex = st => { const c = Color.hsvToRgb({ h: st.color * 3.6, s: st.saturation / 100, v: st.brightness / 100 }); return '#' + [c.r, c.g, c.b].map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join(''); };
@@ -15923,7 +15965,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const st = Pen.state(s);
     if (s.penSize !== undefined) st.size = penSize(s.penSize);
     st.size = penSize(st.size);
-    if (s.penColor) { const c = hexRgb(s.penColor); if (c) { const h = Color.rgbToHsv(c); st.color = h.h / 3.6; st.saturation = h.s * 100; st.brightness = h.v * 100; } }
+    if (s.penColor && s.penColor !== st.__hex) { const c = hexRgb(st.__hex = s.penColor); if (c) { const h = Color.rgbToHsv(c); st.color = h.h / 3.6; st.saturation = h.s * 100; st.brightness = h.v * 100; } }
     if (s.penDown !== undefined) { if (!!s.penDown !== st.down) { st.x = s.x; st.y = s.y; } st.down = !!s.penDown; }
     s.penSize = st.size;
     return st;
@@ -15933,7 +15975,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     for (const s of list) { if (!s || s.isStage) continue; const st = s.penDown !== undefined ? Pen.sync(s) : s.__pen; if (st && st.down) Pen.follow(s); }
   };
   setInterval(Object.assign(() => { try { Pen.pump(); } catch (e) { console.warn('[pen pump]', e); } }, { gwRunCritical: true, gwIdleSlow: 1000 }), 16); /* 9 Dec 2026 (A3): once a second while the editor sleeps */   // 1 Dec: keeps its speed while a project runs (it was slowed to once per 5 s)
-  const wrapColor = v => ((v % 100) + 100) % 100;
+  const wrapColor = v => v - Math.floor(v / 101) * 101; // 28 Dec 2026: Scratch wraps the pen colour after 101 steps
+  /* 28 Dec 2026: Scratch 2's "pen shade": mixes the pen's colour with black (below 50) or white (above 50), the same sums as Scratch 3 */
+  const oldPen = (s, st) => { const h = Color.hsvToRgb({ h: st.color * 360 / 100, s: 1, v: 1 }), q = st.shade ?? 50, sh = q > 100 ? 200 - q : q, mix = (a, b, k) => { k = Math.max(0, Math.min(1, k)); return { r: a.r * (1 - k) + b.r * k, g: a.g * (1 - k) + b.g * k, b: a.b * (1 - k) + b.b * k }; };
+    const c = sh < 50 ? mix({ r: 0, g: 0, b: 0 }, h, (10 + sh) / 60) : mix(h, { r: 255, g: 255, b: 255 }, (sh - 50) / 60), v = Color.rgbToHsv(c); st.color = 100 * v.h / 360; st.saturation = 100 * v.s; st.brightness = 100 * v.v; s.penColor = st.__hex = Pen.hex(st); };
   const penParam = (st, p, v, add) => { p = String(p).toLowerCase(); const cur = add ? (st[p === 'color' ? 'color' : p] ?? 0) : 0; if (p === 'color') st.color = wrapColor(cur + v); else if (p === 'saturation' || p === 'brightness' || p === 'transparency') st[p] = clamp(cur + v, 0, 100); };
   /* 9 Nov (owner: "check we have every block of Scratch's Pen and the other Scratch extensions, add the missing ones
      so the app stays compatible"). Same opcodes, texts, menus and hidden legacy blocks as Scratch 3. */
@@ -16095,14 +16140,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     penDown(a, u) { const s = u.target?.gwSprite; if (!s || s.stageProxy) return; const st = Pen.state(s); st.down = true; s.penDown = true; st.x = s.x; st.y = s.y; const g = Pen.ctx(); if (g) { if (Pen.pxOn && !(st.transparency > 0) && st.size > 0 && window.GW_PEN_PIXELS !== false) { if (st.__kc !== st.color || st.__ks !== st.saturation || st.__kb !== st.brightness || st.__kt !== st.transparency) { st.__kc = st.color; st.__ks = st.saturation; st.__kb = st.brightness; st.__kt = st.transparency; st.__css = Pen.css(st); } Pen.pxLine(g, Pen.u32(st), st.size, s.x, s.y, s.x); } else Pen.seg(g, Pen.css(st), st.size, s.x, s.y, s.x, s.y); } },
     penUp(a, u) { const s = u.target?.gwSprite; if (s) { Pen.state(s).down = false; s.penDown = false; } },
     setPenColorToColor(a, u) { const s = u.target?.gwSprite; if (!s) return; const st = Pen.state(s), k = a.COLOR, m = PCOL.get(k); if (m) { st.color = m[0]; st.saturation = m[1]; st.brightness = m[2]; st.transparency = m[3]; s.penColor = m[4]; return; } const c = Cast.toRgbColorObject(k), h = Color.rgbToHsv(c); st.color = h.h / 360 * 100; st.saturation = h.s * 100; st.brightness = h.v * 100; st.transparency = c.a !== undefined && c.a < 255 ? 100 * (1 - c.a / 255) : 0; s.penColor = Pen.hex(st); if (PCOL.size > 60000) PCOL.clear(); PCOL.set(k, [st.color, st.saturation, st.brightness, st.transparency, s.penColor]); },   /* 3 Dec: the same colour input gives the same pen colour, worked out once (a picture painted row by row sets the colour thousands of times a frame) */
-    changePenColorParamBy(a, u) { const s = u.target?.gwSprite; if (s) { penParam(Pen.state(s), a.COLOR_PARAM, Cast.toNumber(a.VALUE), true); s.penColor = Pen.hex(Pen.state(s)); } },
-    setPenColorParamTo(a, u) { const s = u.target?.gwSprite; if (s) { penParam(Pen.state(s), a.COLOR_PARAM, Cast.toNumber(a.VALUE), false); s.penColor = Pen.hex(Pen.state(s)); } },
+    changePenColorParamBy(a, u) { const s = u.target?.gwSprite; if (s) { penParam(Pen.state(s), a.COLOR_PARAM, Cast.toNumber(a.VALUE), true); s.penColor = Pen.state(s).__hex = Pen.hex(Pen.state(s)); } },
+    setPenColorParamTo(a, u) { const s = u.target?.gwSprite; if (s) { penParam(Pen.state(s), a.COLOR_PARAM, Cast.toNumber(a.VALUE), false); s.penColor = Pen.state(s).__hex = Pen.hex(Pen.state(s)); } },
     changePenSizeBy(a, u) { const s = u.target?.gwSprite; if (s) { const st = Pen.state(s); const v = st.size + Cast.toNumber(a.SIZE); st.size = GW.miscLimitsOff?.() ? Math.max(0, v) : clamp(v, PEN_MIN, PEN_MAX); s.penSize = st.size; } },
     setPenSizeTo(a, u) { const s = u.target?.gwSprite; if (s) { const v = Cast.toNumber(a.SIZE); Pen.state(s).size = GW.miscLimitsOff?.() ? Math.max(0, v) : clamp(v, PEN_MIN, PEN_MAX); s.penSize = Pen.state(s).size; } },
-    setPenShadeToNumber(a, u) { const s = u.target?.gwSprite; if (!s) return; const st = Pen.state(s); let sh = Cast.toNumber(a.SHADE) % 200; if (sh < 0) sh += 200; st.brightness = sh > 100 ? 200 - sh : sh; st.brightness = clamp(st.brightness, 0, 100); },
-    changePenShadeBy(a, u) { const s = u.target?.gwSprite; if (!s) return; this.setPenShadeToNumber({ SHADE: (Pen.state(s).brightness || 0) + Cast.toNumber(a.SHADE) }, u); },
-    setPenHueToNumber(a, u) { const s = u.target?.gwSprite; if (s) Pen.state(s).color = wrapColor(Cast.toNumber(a.HUE) / 2); },
-    changePenHueBy(a, u) { const s = u.target?.gwSprite; if (s) { const st = Pen.state(s); st.color = wrapColor(st.color + Cast.toNumber(a.HUE) / 2); } }
+    setPenShadeToNumber(a, u) { const s = u.target?.gwSprite; if (!s) return; const st = Pen.state(s); let sh = Cast.toNumber(a.SHADE) % 200; if (sh < 0) sh += 200; st.shade = sh; oldPen(s, st); },
+    changePenShadeBy(a, u) { const s = u.target?.gwSprite; if (!s) return; this.setPenShadeToNumber({ SHADE: (Pen.state(s).shade ?? 50) + Cast.toNumber(a.SHADE) }, u); },
+    setPenHueToNumber(a, u) { const s = u.target?.gwSprite; if (s) { const st = Pen.state(s); st.color = wrapColor(Cast.toNumber(a.HUE) / 2); st.transparency = 0; oldPen(s, st); } },
+    changePenHueBy(a, u) { const s = u.target?.gwSprite; if (s) { const st = Pen.state(s); st.color = wrapColor(st.color + Cast.toNumber(a.HUE) / 2); oldPen(s, st); } }
   };
   /* 1 Dec (speed, GTA ONLINE: 16,000 pen colour changes a second went through the extension runner): made code calls the same pen
      code straight, with inputs it already worked out; then the pen follows the sprite like after every extension block. */
@@ -16135,7 +16180,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const studioDrum = n => { if (!noteSlot(0.25)) return; studioDrum0(n); };
   const studioNote0 = (midi, secs, inst) => { const IS = window.GW_INSTRUMENT_STUDIO, n = IS?.instruments?.[Math.round(inst) - 1]; if (n && IS.playInstrumentNote) { try { IS.playInstrumentNote(midi, Math.max(0.05, secs), 0.9, null, n.name); return; } catch {} } tone(midi, secs, inst); };
   const studioDrum0 = n => { const IS = window.GW_INSTRUMENT_STUDIO, d = IS?.drums?.[Math.round(n) - 1]; if (d && IS.playDrum) { try { IS.playDrum(d); return; } catch {} } drum(n); };
-  const waitFor = secs => new Promise(r => setTimeout(r, secs * 1000));
+  const waitFor = secs => !(secs > 0) ? undefined : new Promise(r => setTimeout(r, secs * 1000));
   const MusicExt = {
     getInfo: () => MUSIC_INFO,
     playDrumForBeats(a) { studioDrum(Cast.toNumber(a.DRUM)); return waitFor(beats(a.BEATS)); }, midiPlayDrumForBeats(a) { studioDrum(Cast.toNumber(a.DRUM)); return waitFor(beats(a.BEATS)); },
@@ -16198,6 +16243,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   /* ================= 11. projects: load the extensions they need ================= */
   const CORE = new Set(['motion', 'looks', 'sound', 'event', 'control', 'sensing', 'operator', 'data', 'procedures', 'argument', 'note', 'matrix', 'colour']);
   const KNOWN_URL = slug => `https://extensions.turbowarp.org/${slug}.js`;
+  /* 28 Dec 2026: "loudness" and "when timer > ( )" are Scratch's own blocks, no PenguinMod extension: they get no category of their own */
+  const CORE_IDS = new Set(['operator', 'control', 'motion', 'looks', 'sensing', 'data', 'event', 'sound']), OWN_OPS = window.GW_SCRATCH_OWN = new Set(['sensing_loudness', 'sensing_loud', 'sensing_online', 'event_whengreaterthan', 'control_get_counter', 'control_incr_counter', 'control_clear_counter', 'control_for_each', 'control_while', 'control_all_at_once']);
+  function onlyScratch(id) { const ws = by('workspaceCanvas'); if (!ws) return false; for (const b of ws.querySelectorAll(`.scratch-block[data-ext-id="${id}"]`)) if (!OWN_OPS.has(id + '_' + b.dataset.opcode)) return false; for (const s of ws.querySelectorAll('[data-expr*="ext_rep"]')) for (const m of s.dataset.expr.matchAll(/"ext":"(\w+)","opcode":"(\w+)"/g)) if (m[1] === id && !OWN_OPS.has(id + '_' + m[2])) return false; return true; }
   function extIdsInWorkspace() { const ids = new Set(); document.querySelectorAll('#workspaceCanvas .scratch-block[data-ext-id]').forEach(b => ids.add(b.dataset.extId)); (window.GW_EXT_NODES || new Set()).forEach(x => ids.add(x)); return ids; }
   // extensions G-Warp runs itself (fully or partly): their few missing blocks stay marked instead of downloading the original
   /* 16 Dec 2026 (all-extensions save/reopen test): Looks Plus, Clones Plus, Runtime Options, Sound Expanded and Text came back with their blocks marked
@@ -16206,7 +16254,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const OWN_RUN = new Set(['DTcameracontrols', 'cubesterKeySimulation', 'tw', 'griffpatch', 'layerExplorer', 'customanglelist']);
   async function loadForProject(r) {
     // 16 Dec 2026: a Scratch extension the project uses (micro:bit, Video Sensing...) gets its blocks section back, as the gallery's "Add blocks" does (Pen, Music and Text to Speech always have theirs)
-    [...extIdsInWorkspace()].filter(id => BUILTIN[id] && !['pen', 'music', 'text2speech'].includes(id) && !registry.has(id) && NATIVE.get(id)?.obj).forEach(id => { const pt = window.GW_EXT_TRUSTED; window.GW_EXT_TRUSTED = true; try { window.Scratch.extensions.register(NATIVE.get(id).obj); markWorkspace(id); } catch (e) { console.warn('[extension]', id, e); } finally { window.GW_EXT_TRUSTED = pt; } });
+    [...extIdsInWorkspace()].filter(id => BUILTIN[id] && !registry.has(id) && NATIVE.get(id)?.obj && !(CORE_IDS.has(id) && onlyScratch(id))).forEach(id => { const pt = window.GW_EXT_TRUSTED; window.GW_EXT_TRUSTED = true; try { window.Scratch.extensions.register(NATIVE.get(id).obj); markWorkspace(id); } catch (e) { console.warn('[extension]', id, e); } finally { window.GW_EXT_TRUSTED = pt; } });
     const need = new Set([...extIdsInWorkspace()].filter(id => !NATIVE.has(id) && !registry.has(id) && !OWN_RUN.has(id)));
     [...extIdsInWorkspace()].filter(id => OWN_RUN.has(id)).forEach(id => health()?.note?.('ext-partial:' + id, `Some blocks of “${id}” are not in ZapWarp yet; ZapWarp runs the rest itself (see the list above). They are kept and marked.`));
     if (!need.size) return;
@@ -19540,7 +19588,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
       const m = menuDef(rec, a.menu); if (!m) return;
       if (!sb3.shadows[name]) sb3.shadows[name] = { opcode: `${id}_menu_${a.menu}`, field: a.menu };
       if (el.tagName === 'SELECT' || el.classList.contains('gw-input-slot')) return; // already a menu, or a round block is inside
-      if (m.acceptReporters) { el.setAttribute('list', datalist(rec, a.menu)); el.classList.add('gw13-ext-suggest'); n++; return; }
+      if (m.acceptReporters) { if (!el.value && a.defaultValue == null) { const f = document.createElement('select'); fill(f, rec, a.menu, ''); const v = f.options[0]?.value; if (v != null) { el.value = v; el.setAttribute('value', v); } } /* 28 Dec 2026: starts on its first item, like TurboWarp */ el.setAttribute('list', datalist(rec, a.menu)); el.classList.add('gw13-ext-suggest'); n++; return; }
       const sel = document.createElement('select');
       sel.className = 'block-select gw13-ext-menu'; sel.dataset.extArg = name; sel.dataset.extMenu = a.menu; sel.setAttribute('aria-label', name.toLowerCase());
       fill(sel, rec, a.menu, el.value || (a.defaultValue != null ? String(a.defaultValue) : ''));
@@ -20980,7 +21028,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     let top, left, right;
     try { const b = GW.spriteBounds(s); const corners = [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => toScreen(x, y)); top = Math.min(...corners.map(p => p[1])); left = Math.min(...corners.map(p => p[0])); right = Math.max(...corners.map(p => p[0])); }
     catch { const p = toScreen(s.x, s.y); top = p[1] - 30; left = p[0] - 20; right = p[0] + 20; }
-    let onLeft = right + w > 480; let x = onLeft ? left - w : right; const tail = 14;
+    let onLeft = right + w > 480 && left - w > 0; /* 28 Dec 2026: to the left only when it fits there */ let x = onLeft ? left - w : right; const tail = 14;
     let y = top - hgt - tail;
     x = Math.max(2, Math.min(480 - w - 2, x)); y = Math.max(2, Math.min(360 - hgt - tail - 2, y));
     ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 2;
@@ -21002,7 +21050,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
 
   /* ---------- 2. stop all, like Scratch ---------- */
   function stopAllLikeScratch(th) {
-    (E.threads || []).forEach(t => { t.finished = true; }); E.threads = [];
+    (E.threads || []).forEach(t => { if (t.sprite?.isClone) t.finished = true; }); E.threads = []; GW.clearAllEffects?.(); // 28 Dec 2026: the scripts of this pass still take their last turn, see renderLoop
     try { GW.removeAllClones?.(); } catch {}
     try { window.GW_V1590_COMPAT?.playing?.forEach(p => { try { p.src?.stop(); } catch {} }); window.GW_V1590_COMPAT?.playing?.clear?.(); } catch {}
     E.sprites.forEach(s => { s.sayText = ''; s.sayUntil = 0; });
@@ -22744,7 +22792,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
       if (block?.dataset?.type === 'point_towards') {
         const v = ownSelects(block)[0]?.value || 'mouse-pointer', s = this.sprite;
         if (s && (v === 'random direction' || v === '_random_')) { s.direction = Math.round(Math.random() * 360) - 180; return; }
-        if (s && v !== 'mouse-pointer' && v !== '_mouse_') { const o = (E().sprites || []).find(x => !x.isClone && x.name === v); if (o && o !== s) { s.direction = 90 - Math.atan2(o.y - s.y, o.x - s.x) * 180 / Math.PI; if (s.direction > 180) s.direction -= 360; } return; }
+        if (s && v !== 'mouse-pointer' && v !== '_mouse_') { const o = (E().sprites || []).find(x => !x.isClone && x.name === v); if (o) { s.direction = 90 - Math.atan2(o.y - s.y, o.x - s.x) * 180 / Math.PI; if (s.direction > 180) s.direction -= 360; } return; }
       }
       return base.apply(this, arguments);
     };
@@ -22759,7 +22807,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     if (!e.isRunning && (window.GW_KEYS_IDLE === false || ev.ctrlKey || ev.metaKey || ev.altKey)) return;
     if (ev.target?.closest?.('input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,[contenteditable="true"]')) return;
     const stacks = (G().hatStacks ? G().hatStacks('when_key') : [...document.querySelectorAll('#workspaceCanvas > .block-stack')].filter(st => st.firstElementChild?.dataset.type === 'when_key'))
-      .filter(st => { const k = ownSelects(st.firstElementChild)[0]?.value || 'space'; return k === 'any' || G().keyNameToCode?.(k) === ev.code; });
+      .filter(st => { const k = ownSelects(st.firstElementChild)[0]?.value || 'space'; const c = G().keyNameToCode?.(k); return k === 'any' || c === ev.code || c === '#' + G().keyName?.(ev); });
     if (!stacks.length) return;
     if (!e.isRunning) { e.isRunning = true; e.isPaused = false; }
     stacks.forEach(st => {
@@ -25793,7 +25841,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
       const r = old.apply(this, arguments);
       try { /* v15.50.2: "when stage clicked" runs when the click hits no sprite */
         const mx = E?.mouse?.x || 0, my = E?.mouse?.y || 0;
-        const hit = (E?.sprites || []).some(s => s.visible && !s.stageProxy && (GW.spriteHasPoint ? GW.spriteHasPoint(s, mx, my) : false));
+        const hit = GW.__clickUp || (E?.sprites || []).some(s => s.visible && !s.stageProxy && !((Number(s.ghost) || 0) >= 100) && (GW.spriteHasPoint ? GW.spriteHasPoint(s, mx, my) : false));
         const st = [...document.querySelectorAll('#workspaceCanvas > .block-stack')].filter(x => x.firstElementChild?.dataset.type === 'when_stage_clicked');
         if (!hit && st.length) { E.isRunning = true; E.isPaused = false; st.forEach(x => GW.runHat(x, E.sprites[GW.stackOwner(x)])); }
       } catch {}
@@ -28417,19 +28465,30 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
   }
   function after() {
     loading = 0; const g = window.GW; if (g?.camera) Object.assign(g.camera, { x: 0, y: 0, zoom: 100, dir: 90 }); try { window.GW_PEN_CLEAR?.(); } catch {}
+    [350, 1000].forEach(ms => setTimeout(noteLines, ms));
     const w = by('workspace'); view = new WeakMap(); if (w) { w.scrollLeft = 0; w.scrollTop = 0; } lastSp = E().sprites?.[E().activeSpriteIndex];
     const fresh = () => { const h = H(); if (!h) return; clearTimeout(h.historyTimer); h.history = []; h.future = []; h.historyPending = false; try { const m = h.historyMute; h.historyMute = false; h.pushHistory('open project'); h.historyMute = m; } catch {} };
     fresh(); const n = performance.now(); editAt = 0; [300, 900].forEach(ms => setTimeout(() => { if (!editAt || editAt < n) fresh(); }, ms));   // what the app itself redraws right after opening is not a step
   }
+  // a comment's line to its block is drawn at once (it waited for the first mouse press)
+  function noteLines() { const C = window.GW_BLOCK_COMMENTS; if (!C) return; document.querySelectorAll('#workspaceCanvas > .gw38-stack').forEach(st => { if (st.offsetParent) try { C.reanchor(st); } catch {} }); try { C.followAll?.(); } catch {} }
   let editAt = 0; ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { editAt = performance.now(); }, true));
   let line = Promise.resolve(), turn = 0;
   window.GW_ONE_OPEN = open => function (file, ...rest) {
     if (/\.(sprite3|cb3)$/i.test(file?.name || '')) return open.call(this, file, ...rest);
     const my = ++turn, me = this; const p = line.then(async () => { if (my !== turn) return false; /* a newer file was chosen while this one waited */ before(); try { return await open.call(me, file, ...rest); } finally { after(); } }); line = p.catch(() => {}); return p; };
   window.GW_PROJECT_FRESH = { before, after };
+  /* ---------- small things of a running project ---------- */
+  // Start / Stop pressed with the mouse do not keep the keyboard (Enter started the game again instead of reaching it)
+  document.addEventListener('click', e => { const b = e.detail && e.target.closest?.('#greenFlagBtn,#stopBtn,#pauseBtn,#gw17FsStart,#gw17FsStop'); if (b) setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0); }, true);
+  // "stop [other scripts in sprite]" has blocks under it, the other two do not
+  const capOf = b => { const v = own(b, '.block-select')[0]?.value === 'other scripts in sprite'; b.classList.toggle('gw-cap-block', !v); b.classList.toggle('gw-stack-block', v); };
+  document.addEventListener('change', e => { const b = e.target?.closest?.('.scratch-block[data-type="stop"]'); if (b) capOf(b); }, true);
+  // "[ ] of [ ]" lying in the code area: the variables of the chosen sprite
+  document.addEventListener('pointerdown', e => { const s = e.target?.closest?.('.scratch-block[data-type="sprite_prop"] > .block-select'); if (!s || !window.GW_PROPS_OF) return; const q = own(s.closest('.scratch-block'), '.block-select'); if (s !== q[0]) return; const v = s.value, L = [...new Set([...window.GW_PROPS_OF(q[1]?.value), v])]; if ([...s.options].map(o => o.value).join('\u0001') === L.join('\u0001')) return; s.replaceChildren(...L.map(x => new Option(x, x))); s.value = v; }, true);
   /* ---------- 4. the view of each sprite ---------- */
   let view = new WeakMap(), lastSp = null;
-  setInterval(() => { const e = E(), s = e.sprites?.[e.activeSpriteIndex], w = by('workspace'); if (!s || !w || loading) return; if (s === lastSp) { if (w.offsetParent) view.set(s, [w.scrollLeft, w.scrollTop]); return; } lastSp = s; const v = view.get(s) || [0, 0]; w.scrollLeft = v[0]; w.scrollTop = v[1]; }, 60);
+  setInterval(() => { const e = E(), s = e.sprites?.[e.activeSpriteIndex], w = by('workspace'); if (!s || !w || loading) return; if (s === lastSp) { if (w.offsetParent) view.set(s, [w.scrollLeft, w.scrollTop]); return; } lastSp = s; const v = view.get(s) || [0, 0]; w.scrollLeft = v[0]; w.scrollTop = v[1]; setTimeout(noteLines, 60); }, 60);
 })();</script>
 <style id="gw-cs-value-bubble-css">.gwcVal{position:fixed;z-index:10020;padding:6px 12px;border-radius:12px;background:#fff;color:#111;font:700 13px system-ui;box-shadow:0 4px 14px #0007;pointer-events:none;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:gwcValIn .12s ease-out}
 .gwcVal::after{content:"";position:absolute;left:16px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
