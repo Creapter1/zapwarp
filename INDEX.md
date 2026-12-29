@@ -73,3 +73,4 @@
 | before-15.85.0 | 2026-12-27 | 732ab2e | Home page video: new cut and captions |
 | before-15.86.0 | 2026-12-27 | 3cf401b | ZapWarp 15.85.0: G Packager on the website makes a game you can download |
 | before-15.87.0 | 2026-12-27 | 85bb269 | Copying a reporter works after a click, part 2 |
+| before-15.88.0 | 2026-12-28 | 41da49b | Changelog: a new week for 15.87.0 |
