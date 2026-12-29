@@ -5136,7 +5136,7 @@ window.GW_LOADER=(function(){
             });
         });
     </script>
-<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.87.0',label:'Beta v15.87.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
+<script id="gw-v1554-global-alias">window.GW_BUILD={version:'15.88.0',label:'Beta v15.88.0',title:'ZapWarp Beta'};window.GW_UNIQUE_NAME=function(list,name){const used=new Set((list||[]).map(x=>x&&x.name));if(!used.has(name))return name;const base=String(name).replace(/\s+\d+$/,'');let i=2;while(used.has(base+' '+i))i++;return base+' '+i;};/* v15.5.4: expose script-scope Engine/GW on window so existing window.Engine?./window.GW?. call sites work */try{if(typeof Engine!=="undefined")window.Engine=Engine;if(typeof GW!=="undefined")window.GW=GW;}catch(e){console.warn("alias",e)}</script>
 <script id="gw-v7-reconciliation">
 (() => {
   /* G-Warp v7 reconciliation layer
@@ -8321,7 +8321,7 @@ nodes.push(el);cur=b.next;}return nodes;};
 })();
 </script>
 
-<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15850"></script>
+<script id="gw-v1556-instrument-studio" src="gw-instrument-studio.js?v=15880"></script>
 
 
 <script id="gw-v1561-viewport-stage-fix-js">
@@ -9711,7 +9711,7 @@ window.GW_SONG_HOST = {
 };
 </script>
 <script src="gw-song-library.js?v=15774"></script>
-<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=158600"></script>
+<script id="gw-v1570-song-maker" src="gw-songmaker.js?v=15880"></script>
 <script id="gw-v1571-blocks">
 (() => {
   'use strict';
@@ -26705,7 +26705,7 @@ body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8
 <script src="gw-tours.js?v=15860" defer></script><!-- 27 Dec 2026: the mascots show you around -->
 <script src="gw-spark-review.js?v=15840" defer></script><!-- 26 Dec 2026: "review my project" -->
 <script src="gspark-draw.js"></script>
-<script src="gw-perf.js?v=15820" onerror="this.remove()"></script><!-- all speed / performance work goes in this file (owner, 3 Nov) -->
+<script src="gw-perf.js?v=15880" onerror="this.remove()"></script><!-- all speed / performance work goes in this file (owner, 3 Nov) -->
 <script src="lan-live.js"></script><!-- 9 Nov (owner): LAN Live - everyone edits the same project at the same time, plus a temporary chat --><script src="lan-share.js?v=15771"></script>
 <script id="gw-app1-webshare">
 (() => {
@@ -30009,7 +30009,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
 <script src="gw-svg360.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: SVG 360 (turn a vector costume in 3D). 9 Dec (owner): reworked (2.0.0), for everyone, marked "Preview" -->
 <script src="gw-bigmap.js?v=15771" onerror="this.remove()"></script><!-- 23 Nov: Big map (parallax layers / giant maps, plain Scratch code). 9 Dec (owner): a map maker with pieces + a tutorial (2.0.0), for everyone, marked "Preview" -->
 <script src="gw-sfx.js?v=15780" onerror="this.remove()"></script><!-- 9 Dec (owner: "more professional, like FL Studio"): Spark Studio's hint bar, velocity, snap / quantize, ghost notes, mixer, pattern tools -->
-<script src="gw-graffy-draw.js?v=15771" onerror="this.remove()"></script><!-- 9 Dec (owner): Graffy draws costumes by itself -->
+<script src="gw-graffy-draw.js?v=15880" onerror="this.remove()"></script><!-- 9 Dec (owner): Graffy draws costumes by itself -->
 <script src="gw-book.js" onerror="this.remove()"></script>
 <script id="gw-project-settings">/* 7 Dec 2026 (owner: "we should have the option to save [the settings] into the current project ... when you hit
    save ... automatically saved inside the project, just like how TurboWarp does it"). The settings a project runs with (frame rate,
@@ -30131,7 +30131,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
     tick.gwRunCritical = true; setInterval(tick, 1000); // not slowed down by gw-run-throttle.js while a project runs
   }
 })();</script>
-<script src="gw-fast.js?v=15820" onerror="this.remove()"></script><script src="gw-warp.js?v=15820" onerror="this.remove()"></script><!-- 8 Dec 2026: run without screen refresh My Blocks as plain JavaScript (speed mission) --><!-- 26 Nov: the Project Book (the scripts as plain data). Step 1a of the TurboWarp-style speed plan: nothing depends on it yet -->
+<script src="gw-fast.js?v=15880" onerror="this.remove()"></script><script src="gw-warp.js?v=15820" onerror="this.remove()"></script><!-- 8 Dec 2026: run without screen refresh My Blocks as plain JavaScript (speed mission) --><!-- 26 Nov: the Project Book (the scripts as plain data). Step 1a of the TurboWarp-style speed plan: nothing depends on it yet -->
 <script id="gw-cs-typed-undo">/* (22 Nov, fuzzer find): a value typed into a block lives only in the input's .value, but undo snapshots copy the
    code area's HTML - so the snapshot kept the OLD value, typing never made an undo step, and Undo+Redo lost what was typed.
    Now every snapshot first writes the typed values into the HTML, and finishing an edit (change / Enter / Tab / leaving the
@@ -30959,7 +30959,7 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => watch()); else watch();
 })();
 </script>
-<script src="gw-i18n.js?v=15840" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
+<script src="gw-i18n.js?v=15880" onerror="this.remove()"></script><!-- 15 Dec 2026 (owner): language picker. English loads no language file; another language is read from languages/<code>.json only when picked -->
 <script src="gw-origin.js" defer></script>
 </body>
 </html>
