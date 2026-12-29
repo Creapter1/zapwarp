@@ -7,7 +7,7 @@
 <script id="gw-phone-door">/* 24 Dec 2026 (owner: phone support, a test): phones and tablets open the same app inside phone.html, which slides and zooms.
    Computers, the desktop app and the play-only page are not touched. Turn it off: ?desktop in the address, or "Use the computer page". */
 (function(){try{
- if(window.parent!==window){if(window.parent.GW_PHONE)document.write('<script src="gw-phone.js?v=15821b"><\/script>');return;}
+ if(window.parent!==window){if(window.parent.GW_PHONE)document.write('<script src="gw-phone.js?v=15880"><\/script>');return;}
  var q=location.search;if(!/^http/.test(location.protocol)||/[?&](play|desktop)\b/.test(q)||!matchMedia('(pointer: coarse)').matches)return;
  if(/[?&]phone\b/.test(q))localStorage.removeItem('gwPhone');else if(localStorage.getItem('gwPhone')==='off')return;
  location.replace('phone.html'+q+location.hash);
@@ -2800,6 +2800,7 @@ window.GW_LOADER=(function(){
 <div class="extra-menu-section">Project</div>
 <div class="extra-menu-slot" id="projectTitleMenuSlot"></div>
 <div class="extra-menu-slot" id="projectPerfMenuSlot"></div>
+<button class="extra-menu-action" id="gwPhoneBack" type="button" hidden title="Slide with one finger, zoom with two"><i class="fa-solid fa-mobile-screen"></i><span>Phone view</span></button><script>(function(){try{var b=document.getElementById('gwPhoneBack');if(localStorage.getItem('gwPhone')==='off'&&window.parent===window&&/^http/.test(location.protocol)&&matchMedia('(pointer: coarse)').matches){b.hidden=false;b.onclick=function(){localStorage.removeItem('gwPhone');location.replace('phone.html'+location.search.replace(/[?&]desktop\b/,'')+location.hash);};}}catch(e){}})();</script><!-- 28 Dec 2026: the way back from "Use the computer page" -->
 <div class="extra-menu-section">Tools</div>
 <button class="extra-menu-action" data-action-target="cleanWorkspaceBtn" id="extra-tools-clear"><i class="fa-solid fa-broom"></i><span>Clear workspace</span></button><!-- 9 Dec (polish): sentence case -->
 <div class="extra-menu-targets" id="extra-menu-tool-targets">
@@ -27459,7 +27460,7 @@ body.gwc-picking #stageCanvas{cursor:crosshair !important;outline:3px solid #4ad
  /* both buttons live in the right pane, pinned to its bottom edge (always visible): sprites = bottom-right of the sprite list,
     stage = under the Stage column */
  function place(){const dock=by('gwStageDock'),card=by('gw154BackdropCard'),sp=by('gwFabSprite'),st=by('gwFabStage');if(!dock||!card)return;const d=dock.getBoundingClientRect(),c=card.getBoundingClientRect();if(!c.width)return;
-  if(sp){sp.style.right=Math.round(d.right-c.left+14)+'px';sp.style.bottom='14px';const g=by('spritesGrid');if(g){const sh=g.clientHeight>0&&g.clientHeight<200;if(g.classList.contains('gw-grid-short')!==sh)g.classList.toggle('gw-grid-short',sh);}}if(st){/* 2 Nov: top-right of the Stage card (it covered the backdrop picture at the bottom); fans DOWN */st.style.left=Math.round(c.right-d.left-38)+'px';st.style.top=Math.round(c.top-d.top+6)+'px';/* 3 Nov: inside the card corner, not hanging over its border */st.style.bottom='auto';
+  if(sp){let R=Math.round(d.right-c.left+14),B=14;{const i=document.querySelector('.gw154-sprite-info-grid')?.getBoundingClientRect(),f=by('gw154StageFrame')?.getBoundingClientRect();if(i&&f&&f.height&&i.bottom>d.bottom-70&&d.right-f.right>=60){R=6;B=Math.max(14,Math.round(d.bottom-f.bottom));}}sp.style.right=R+'px';sp.style.bottom=B+'px';/* 28 Dec 2026: narrow window, the sprite's fields reach the bottom: beside the stage, not on the Show buttons */const g=by('spritesGrid');if(g){const sh=g.clientHeight>0&&g.clientHeight<200;if(g.classList.contains('gw-grid-short')!==sh)g.classList.toggle('gw-grid-short',sh);}}if(st){/* 2 Nov: top-right of the Stage card (it covered the backdrop picture at the bottom); fans DOWN */st.style.left=Math.round(c.right-d.left-38)+'px';st.style.top=Math.round(c.top-d.top+6)+'px';/* 3 Nov: inside the card corner, not hanging over its border */st.style.bottom='auto';
    const w=card.closest('.overflow-y-auto');st.style.visibility=w&&c.top+6<w.getBoundingClientRect().top?'hidden':'';/* 8 Dec: never over the stage */
    if(w&&w!==moves){moves=w;w.addEventListener('scroll',place,{passive:true});try{new ResizeObserver(place).observe(w);}catch{}}}}let moves=null;
  function boot(n=0){const dock=by('gwStageDock'),a=build(dock,SPRITE,'diag','gwFabSprite'),b=build(dock,STAGE,'down','gwFabStage');place();if(!(a&&b)&&n<120)setTimeout(()=>boot(n+1),300);}
@@ -30663,6 +30664,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
 #gwSndPane-song .gwarr-sgrid .gwarr-shift{grid-area:3/3}
 #gwSndPane-song .gwarr-sgrid .gwarr-volfield{grid-area:4/2/5/4}
 #gwSndPane-song .gwarr-sgrid .gwarr-djslot{grid-area:1/4/5/5}
+@container (max-width:470px){#gwSndPane-song:is(#gwSndPane-song,.gwfit-c,.gwfit-t) .gwarr-sgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:var(--h)}#gwSndPane-song .gwarr-sgrid .gwarr-field:has(#gwArrRoot){grid-area:4/2}#gwSndPane-song .gwarr-sgrid .gwarr-field:has(#gwArrBpm){grid-area:5/1}#gwSndPane-song .gwarr-sgrid .gwarr-shift{grid-area:5/2}#gwSndPane-song .gwarr-sgrid .gwarr-volfield{grid-area:6/1/7/3}#gwSndPane-song .gwarr-sgrid .gwarr-djslot{grid-area:7/1/11/3}}/* 28 Dec 2026: the boxes were 5 px wide on a phone */
 #gwSndPane-song #gwGrapher.in-head{max-height:none}
 /* the ? help: one button, every answer */
 #gwSndPane-song .gwarr-titlebox{display:flex;align-items:center;gap:7px;min-width:0}

@@ -18,6 +18,7 @@
   const css = document.createElement('style');
   css.textContent = 'html{-webkit-text-size-adjust:100%}*{-webkit-touch-callout:none;touch-action:pan-x pan-y}:not(input):not(textarea):not([contenteditable=true]){-webkit-user-select:none;user-select:none}'
     + DIRECT.split(',').join(',') + '{touch-action:none!important}#workspace canvas{touch-action:pan-x pan-y!important}.gwph-held{filter:brightness(1.25) drop-shadow(0 0 6px #fff)!important}';
+  css.textContent += ':is(#x#x#x#x,.gwph-up){transform:none!important;contain:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important;perspective:none!important;container-type:normal!important;overflow:visible!important;z-index:2147483600!important}:is(#x#x#x#x,.gwph-full){position:fixed!important;inset:0!important;z-index:2147482000!important;margin:0!important}.scratch-block,.scratch-block *,.gw7-cos-item canvas{touch-action:pan-x pan-y!important}'; // 28 Dec 2026: a slide that starts on a block scrolls too
   (document.head || document.documentElement).appendChild(css);
 
   let S = null, cap = null; // S = the finger now on the screen; cap = the element that asked for the pointer
@@ -41,7 +42,7 @@
   }
   function kind(t) {
     if (t.closest('input[type=range],input[type=color]')) return 'native';
-    if (t.closest(DIRECT) && !t.closest('#workspace')) return 'direct';
+    if (t.closest(DIRECT) && !t.closest('#workspace,.gw7-cos-item')) return 'direct'; // a costume's little picture is no drawing area: hold = its menu
     if (!t.closest('#workspace') && /-resize$|^crosshair$/.test(getComputedStyle(t).cursor)) return 'direct';
     if (t.closest(TEXT) && (t === document.activeElement || !t.closest('.scratch-block'))) return 'native';
     return 'wait';
@@ -74,11 +75,12 @@
     if (!S) return;
     if (e.touches.length > 1) {
       if (S.mode === 'drag') { e.preventDefault(); return; }
+      if (S.mode === 'direct') { const q = e.changedTouches[0], c = P.toScreen(q.clientX, q.clientY); if (P.onKey(c.x, c.y)) return; } // one finger on the stage, the other on a key of phone.html (that page hears it itself)
       if (S.mode === 'direct') { pointer('pointerup', S.t, S.lx, S.ly); mouse('mouseup', S.t, S.lx, S.ly); }
       clearHold(); if (S.mode === 'pan') lock(true); S.mode = 'multi'; if (e.cancelable) e.preventDefault();
       if (e.touches.length === 2) P.pinchStart(two(e)); return;
     }
-    { const c = e.touches[0]; S.s0 = P.toScreen(c.clientX, c.clientY); S.sx = c.screenX; S.sy = c.screenY; } // where the finger started, for a drag while the app slides
+    { const c = e.touches[0]; S.t0 = c.identifier; S.s0 = P.toScreen(c.clientX, c.clientY); S.sx = c.screenX; S.sy = c.screenY; } // where the finger started, for a drag while the app slides
     if (S.mode === 'direct') { if (e.cancelable) e.preventDefault(); mouse('mousemove', S.t, S.x, S.y); S.down = true; mouse('mousedown', S.t, S.x, S.y); }
   }, { capture: true, passive: false });
   addEventListener('touchmove', e => {
@@ -112,7 +114,7 @@
     clearInterval(S.auto); S.ghost && S.ghost.remove(); let x = S.lx, y = S.ly;
     if (S.block && S.screen && P.overPack(S.screen)) { // into the backpack: a copy goes in, the script goes back where it was
       const st = document.querySelector('#workspaceCanvas > .block-stack[data-dragging="true"]');
-      if (st) P.pack(copyOf([...st.children].filter(q => q.classList.contains('scratch-block'))));
+      if (st) P.pack(packOf(st));
       if (S.fromPalette) { const r = document.getElementById('paletteContainer').getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; } else { x = S.x; y = S.y; }
       dragTo(x, y);
     }
@@ -128,8 +130,9 @@
   addEventListener('touchend', e => {
     if (!S) return;
     const m = S.mode, none = !e.touches.length;
+    if (m === 'direct' && !none && [...e.touches].some(q => q.identifier === (S.tid ?? S.t0))) return; // the finger on the stage is still down
     if (m === 'multi') { if (e.cancelable) e.preventDefault(); if (e.touches.length < 2) { P.pinchEnd(); lock(false); } if (none) S = null; return; }
-    if (!none) return;
+    if (!none && m !== 'direct') return;
     const held = performance.now() - S.at;
     if (m === 'drag') { if (e.cancelable) e.preventDefault(); endDrag(); }
     else if (m === 'hold') { if (e.cancelable) e.preventDefault(); const t = S.t.isConnected ? S.t : S.grab; clearHold(); menuAt(t.closest('input,select') ? S.grab : t, S.x, S.y); }
@@ -152,18 +155,32 @@
   }
 
   /* ---- backpack ---- */
-  const copyOf = list => list.map(b => window.GW_CLONE_STACK ? window.GW_CLONE_STACK(b) : b.cloneNode(true));
   function words(n) { let t = ''; n.childNodes.forEach(c => { if (c.nodeType === 3) t += c.textContent; else if (c.nodeType === 1 && !c.matches('.block-c-body,.block-c-else')) t += c.matches('input') ? ' ' + c.value + ' ' : c.matches('select') ? ' ' + (c.selectedOptions[0]?.textContent || '') + ' ' : words(c); }); return t.replace(/\s+/g, ' '); }
+  // 28 Dec 2026: kept the same way as Ctrl+C, so missing variables and lists are made again where you paste
+  function packOf(st) {
+    const b = st.querySelector(':scope > .scratch-block'), pk = b && window.GW_CLIP?.take(b); if (!pk) return null;
+    const q = document.querySelector('#paletteContainer .scratch-block[data-type="' + CSS.escape(b.dataset.type || '') + '"]') || b, c = getComputedStyle(q);
+    return { pk, name: words(b).trim(), n: st.querySelectorAll('.scratch-block').length, color: c.getPropertyValue('--block-color') || c.backgroundColor };
+  }
+  let other = null; // a second finger, while the first one holds a key of phone.html
+  // full screen: a frame in full screen would hide the on-screen keys, so phone.html makes the room and this only looks like it (28 Dec 2026)
+  let full = null; const setFull = el => { if (full === el) return; document.querySelectorAll('.gwph-up').forEach(q => q.classList.remove('gwph-up')); full && full.classList.remove('gwph-full'); full = el; if (el) { el.classList.add('gwph-full'); for (let q = el.parentElement; q && q !== document.body; q = q.parentElement) q.classList.add('gwph-up'); } P.full(!!el); document.dispatchEvent(new Event('fullscreenchange', { bubbles: true })); setTimeout(() => dispatchEvent(new Event('resize')), 60); };
+  for (const n of ['fullscreenElement', 'webkitFullscreenElement']) Object.defineProperty(document, n, { configurable: true, get: () => full });
+  Element.prototype.requestFullscreen = Element.prototype.webkitRequestFullscreen = function () { setFull(this); return Promise.resolve(); };
+  document.exitFullscreen = document.webkitExitFullscreen = () => { setFull(null); return Promise.resolve(); };
   P.app = {
-    words: list => words(list[0]).trim(),
-    color: list => { const b = document.querySelector('#paletteContainer .scratch-block[data-type="' + CSS.escape(list[0].dataset.type || '') + '"]') || list[0]; return getComputedStyle(b).getPropertyValue('--block-color') || getComputedStyle(b).backgroundColor; },
-    count: list => list.reduce((n, b) => n + 1 + b.querySelectorAll('.scratch-block').length, 0),
-    put(list, x, y) {
-      const ws = document.getElementById('workspaceCanvas'), r = ws.getBoundingClientRect(), z = window.GW_WSZOOM ? window.GW_WSZOOM() : 1, st = document.createElement('div');
-      st.className = 'block-stack'; st.dataset.owner = String(window.Engine?.activeSpriteIndex || 0); copyOf(list).forEach(b => st.appendChild(b));
-      st.querySelectorAll('[data-gw-cid]').forEach(q => q.removeAttribute('data-gw-cid'));
-      st.style.left = Math.max(10, (x - r.left) / z + ws.scrollLeft) + 'px'; st.style.top = Math.max(10, (y - r.top) / z + ws.scrollTop) + 'px'; ws.appendChild(st);
-      try { window.GW8?.decorate?.(); } catch (_) {} try { window.GW8?.pushHistory?.('backpack'); } catch (_) {}
+    leaveFull() { setFull(null); },
+    finger(type, x, y, id) {
+      if (type === 'down') { const t = at(x, y); if (!t.closest('#gwStageDock')) return; other = { id, t, x, y }; }
+      if (!other || other.id !== id) return; const q = S; S = { id: id + 1000, down: type === 'move' }; const t = other.t.isConnected ? other.t : at(x, y);
+      if (type === 'down') { pointer('pointerdown', t, x, y); mouse('mousemove', t, x, y); mouse('mousedown', t, x, y); }
+      else if (type === 'move') { pointer('pointermove', t, x, y); mouse('mousemove', t, x, y); }
+      else { pointer('pointerup', t, x, y); mouse('mouseup', t, x, y); if (Math.hypot(x - other.x, y - other.y) < SLOP) mouse('click', t, x, y); other = null; }
+      S = q;
+    },
+    put(it, x, y) {
+      const free = () => { const z = window.GW_WSZOOM ? window.GW_WSZOOM() : 1; for (let i = 0; i < 40; i++) { const hit = [...document.querySelectorAll('#workspaceCanvas > .block-stack')].map(q => q.getBoundingClientRect()).find(r => r.width && x < r.right + 10 && x + 200 * z > r.left && y < r.bottom + 10 && y + (it.n * 34 + 20) * z > r.top); if (!hit) break; y = hit.bottom + 70 * z; } };
+      free(); const st = window.GW_CLIP?.build(it.pk, x, y); if (st) { const r = st.getBoundingClientRect(); P.reveal(r.left, r.top, Math.min(r.width, 300), Math.min(r.height, 200)); }
     },
     run(word) { const b = [...document.querySelectorAll('.g-wrapper-header button')].find(q => q.textContent.trim() === word || (word === 'Start' ? /fa-flag|fa-play/ : /fa-stop/).test(q.innerHTML)); b && b.click(); },
     codeTab() { const b = [...document.querySelectorAll('.gw-main-tab')].find(q => /code/i.test(q.textContent + q.id)); if (b && !b.classList.contains('active')) b.click(); },
