@@ -4918,7 +4918,7 @@ window.GW_LOADER=(function(){
         // Better stage rendering: backdrop, speech bubbles, and clone-safe sprite drawing.
         const oldSetupStage=setupStage;
         setupStage=function(){ oldSetupStage(); const canvas=document.getElementById('stageCanvas'),ctx=canvas.getContext('2d');
-            const loop=()=>{ if(window.GW_IDLE&&GW_IDLE.nap(loop))return; /* 9 Dec 2026 (A3): sleeps while idle, see GW_IDLE in gw-run-throttle.js */ if(GW.__penUsed){const gwPc=document.getElementById('penCanvas');if(gwPc){const gwCam=GW.cameraBegin?GW.cameraBegin(ctx):false;ctx.save();ctx.globalCompositeOperation='destination-over';ctx.drawImage(gwPc,0,0,480,360);ctx.restore();if(gwCam)ctx.restore();}} if(Engine.activeBackdrop>=0&&Engine.backdrops[Engine.activeBackdrop]){ctx.save();ctx.globalCompositeOperation='destination-over';if(GW.paintBackdrop)GW.paintBackdrop(ctx);else{ctx.fillStyle=Engine.backdrops[Engine.activeBackdrop].color||'#fff';ctx.fillRect(0,0,480,360);}ctx.restore();} requestAnimationFrame(loop);}; requestAnimationFrame(loop); };
+            const loop=()=>{ if(window.GW_IDLE&&GW_IDLE.nap(loop))return; /* 9 Dec 2026 (A3): sleeps while idle, see GW_IDLE in gw-run-throttle.js */ if(GW.__penUsed){const gwPc=document.getElementById('penCanvas');if(gwPc){const gwCam=GW.cameraBegin?GW.cameraBegin(ctx):false;ctx.save();ctx.globalCompositeOperation='destination-over';ctx.drawImage(gwPc,0,0,480,360);ctx.restore();if(gwCam)ctx.restore();}} {const gwT=document.getElementById('gwTilemapBack');if(gwT&&gwT.__any){ctx.save();ctx.globalCompositeOperation='destination-over';ctx.drawImage(gwT,0,0,480,360);ctx.restore();}}/* 28 Dec 2026 (bug hunt): the tiles are drawn in the stage picture, in front of the backdrop (they lay behind it, so a painted level was never seen) */ if(Engine.activeBackdrop>=0&&Engine.backdrops[Engine.activeBackdrop]){ctx.save();ctx.globalCompositeOperation='destination-over';if(GW.paintBackdrop)GW.paintBackdrop(ctx);else{ctx.fillStyle=Engine.backdrops[Engine.activeBackdrop].color||'#fff';ctx.fillRect(0,0,480,360);}ctx.restore();} requestAnimationFrame(loop);}; requestAnimationFrame(loop); };
 
         // Project format v5: lists, backdrops, clone flags and stack owners survive save/load.
         const v5Save=GW.saveProject;
@@ -6429,8 +6429,9 @@ nodes.push(el);cur=b.next;}return nodes;};
   V.rebuildTileImageCache=rebuildTileImageCache;
 
   function renderLayerCanvas(canvasId, layersToDraw){
-    const tm=ensureTilemap(),c=el(canvasId);if(!c)return;if(c.width!==480||c.height!==360){c.width=480;c.height=360;}const ctx=c.getContext('2d');ctx.clearRect(0,0,480,360);
-    for(const layer of layersToDraw){if(!tm.layers[layer]?.visible)continue;for(let r=0;r<tm.rows;r++)for(let col=0;col<tm.cols;col++){const id=tm.layers[layer].tiles[r*tm.cols+col]||0;const def=tm.tiles[id];if(!def?.dataUrl)continue;const cache=imgCache.get(id);if(cache)ctx.drawImage(cache,col*tm.tileSize, r*tm.tileSize, tm.tileSize, tm.tileSize);}}
+    const tm=ensureTilemap(),c=el(canvasId);if(!c)return;if(c.width!==480||c.height!==360){c.width=480;c.height=360;}const ctx=c.getContext('2d');ctx.clearRect(0,0,480,360);c.__any=false;
+    for(const layer of layersToDraw){if(!tm.layers[layer]?.visible)continue;for(let r=0;r<tm.rows;r++)for(let col=0;col<tm.cols;col++){const id=tm.layers[layer].tiles[r*tm.cols+col]||0;const def=tm.tiles[id];if(!def?.dataUrl)continue;const cache=imgCache.get(id);if(cache){c.__any=true;ctx.drawImage(cache,col*tm.tileSize, r*tm.tileSize, tm.tileSize, tm.tileSize);}}}
+    if(canvasId==='gwTilemapBack')c.style.visibility='hidden';
   }
   function renderStageLayers(){
     const tm=ensureTilemap(); for(const id of ['gwTilemapBack','gwTilemapFront']){const c=el(id);if(c){if(c.width!==480||c.height!==360){c.width=480;c.height=360;}else c.getContext('2d').clearRect(0,0,480,360);if(c.style.width!=='100%')c.style.width='100%';if(c.style.height!=='100%')c.style.height='100%';}}
@@ -6761,7 +6762,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     el('gwImportTiled').onclick=()=>el('gwTiledFile')?.click();
     el('gwTiledFile').onchange=async()=>{const input=el('gwTiledFile');const files=input.files;if(!files?.length)return;try{const r=await importTiledFiles(files);toast(`Tiled import: ${r.tiles} tiles, ${r.entities} entities${r.warnings.length?`, ${r.warnings.length} warning(s)`:''}`);r.warnings.forEach(w=>console.warn('[Tiled import]',w));}catch(e){console.error(e);toast(`Tiled import failed: ${e.message}`);}finally{input.value='';}};
     el('gwExportTiled').onclick=()=>exportTiledMap().catch(e=>{console.error(e);toast('Tiled export failed');});
-    const tc=el('gwTilemapEditor');tc.oncontextmenu=e=>e.preventDefault();tc.addEventListener('pointerdown',e=>{e.preventDefault();tc.setPointerCapture(e.pointerId);paintEditorAt(e);});tc.addEventListener('pointermove',e=>{if(e.buttons&1)paintEditorAt(e);});
+    const tc=el('gwTilemapEditor');tc.oncontextmenu=e=>e.preventDefault();let gwL=null;const gwP=e=>({clientX:e.clientX,clientY:e.clientY,button:e.button});tc.addEventListener('pointerdown',e=>{e.preventDefault();tc.setPointerCapture(e.pointerId);gwL=gwP(e);paintEditorAt(e);});tc.addEventListener('pointermove',e=>{if(e.buttons&1){const tm=ensureTilemap(),r=tc.getBoundingClientRect(),sz=tm.tileSize*1.5*r.width/tc.width;if(gwL&&(tm.tool==='paint'||tm.tool==='erase')){/* 28 Dec 2026: a fast drag paints a whole line */const dx=e.clientX-gwL.clientX,dy=e.clientY-gwL.clientY,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(sz/2));for(let k=1;k<n;k++){const x=(gwL.clientX+dx*k/n-r.left)/sz,y=(gwL.clientY+dy*k/n-r.top)/sz,col=Math.floor(x),row=Math.floor(y);if(row>=0&&col>=0&&row<tm.rows&&col<tm.cols)setTile(tm.activeLayer,row,col,tm.tool==='erase'?0:tm.selectedTileId);}}gwL=gwP(e);paintEditorAt(e);}});
     el('gwBehaviorNew').onclick=()=>{const d=behaviorDef();ensureBehaviorSystem().definitions[d.id]=d;V.selectedBehaviorId=d.id;renderBehaviorDesigner();};
     el('gwBehaviorSaveMeta').onclick=()=>{const d=selectedBehavior();if(!d)return;d.name=el('gwBehaviorName').value||'Behavior';d.scope=el('gwBehaviorScope').value;d.collisionTarget=el('gwBehaviorCollisionTarget')?.value||'any';renderBehaviorDesigner();toast('Behavior saved');};
     el('gwBehaviorAddAttr').onclick=()=>{const d=selectedBehavior();if(!d)return;d.attributes.push({name:`attr${d.attributes.length+1}`,type:'number',default:0});renderBehaviorAttrs();};
@@ -7040,7 +7041,7 @@ nodes.push(el);cur=b.next;}return nodes;};
 
   function activeSprite(){return window.Engine?.sprites?.[window.Engine?.activeSpriteIndex||0];}
   function clearSvg(){const svg=by('gwVectorCanvasV15'); if(svg)svg.innerHTML='';state.selectedSvg=null;refreshSvgList();}
-  function loadBitmapFromSprite(){const c=by('gwBitmapCanvasV15'),s=activeSprite(),cost=s?.costumes?.[s.activeCostume];if(!c||!cost)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const gm=window.GW_VECTOR_EDITOR?.mapFor?.(cost)||{ox:64,oy:0,w:80,h:80,k:4.8};ctx.drawImage(cost.canvas,gm.ox,gm.oy,gm.w*gm.k,gm.h*gm.k);} /* v15.17.1: real proportions */
+  function loadBitmapFromSprite(){const c=by('gwBitmapCanvasV15'),s=activeSprite(),cost=s?.costumes?.[s.activeCostume];if(!c||!cost)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const gm=window.GW_VECTOR_EDITOR?.mapFor?.(cost)||{ox:64,oy:0,w:80,h:80,k:4.8};ctx.drawImage(cost.canvas,gm.ox,gm.oy,gm.w*gm.k,gm.h*gm.k);if(state.costumeMode==='bitmap')window.GW_COS_CLEAN?.(cost);} /* v15.17.1: real proportions */
   /* 10 Dec 2026 (bigproj): the picture of a costume is made once per task (one click loaded the editor twice: 2 x 1.5 s for a 4000 px costume); noPic: a vector costume that opens as shapes needs no picture */
   var gwPicMemo=null;const gwPicURL=cv=>{if(gwPicMemo&&gwPicMemo.cv===cv)return gwPicMemo.u;const u=cv.toDataURL('image/png');if(!gwPicMemo)queueMicrotask(()=>{gwPicMemo=null;});gwPicMemo={cv,u};return u;};
   function loadVectorFromSprite(noPic){const svg=by('gwVectorCanvasV15');if(!svg)return;clearSvg();const s=activeSprite(),cost=s?.costumes?.[s.activeCostume];if(!cost)return;const img=document.createElementNS('http://www.w3.org/2000/svg','image');img.setAttribute('x','64');img.setAttribute('y','0');img.setAttribute('width','384');img.setAttribute('height','384');img.setAttribute('preserveAspectRatio','none');if(!noPic)try{img.setAttribute('href',gwPicURL(cost.canvas));}catch{}svg.appendChild(img);refreshSvgList();}
@@ -7053,14 +7054,14 @@ nodes.push(el);cur=b.next;}return nodes;};
   function refreshSelectionInfo(){const n=state.selectedSvg;if(!n)return;by('gwSvgSelectionInfoV15').textContent=`${n.tagName} x=${Math.round(Number(n.getAttribute('x')||n.getAttribute('cx')||0))} y=${Math.round(Number(n.getAttribute('y')||n.getAttribute('cy')||0))}`;}
   function groupSelected(){if(!state.selectedSvg)return;const svg=by('gwVectorCanvasV15'),g=document.createElementNS(svg.namespaceURI,'g');g.setAttribute('data-gwarp-group','1');g.appendChild(state.selectedSvg);svg.appendChild(g);selectSvg(g);}
   function rasterizeVector(){const svg=by('gwVectorCanvasV15'),canvas=by('gwBitmapCanvasV15');if(!svg||!canvas)return;const xml=gwCleanSvgXml(svg);const data='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);const img=new Image();img.onload=()=>{const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);setCostumeMode('bitmap');/* v15.48.0: keep the costume's size and rotation centre (the old save made every converted costume 80 x 80) */if(window.GW_V15_COSTUME_EDITOR?.saveBitmap)window.GW_V15_COSTUME_EDITOR.saveBitmap(true);else saveCostumeToSprite();};img.src=data;}
-  function traceWrapper(){const bmp=by('gwBitmapCanvasV15'),svg=by('gwVectorCanvasV15');if(!bmp||!svg)return;clearSvg();/* 28 Dec 2026: an empty bitmap becomes an empty vector costume (it kept an invisible picture) */{const d=bmp.getContext('2d').getImageData(0,0,bmp.width,bmp.height).data;let any=false;for(let i=3;i<d.length;i+=4)if(d[i]>0){any=true;break;}if(!any){const s=activeSprite(),c=s?.costumes?.[s.activeCostume];if(c)c.gwFit=true;setCostumeMode('vector');return;}}const img=document.createElementNS(svg.namespaceURI,'image');img.setAttribute('width',512);img.setAttribute('height',384);img.setAttribute('href',bmp.toDataURL('image/png'));svg.appendChild(img);state.selectedSvg=img;refreshSvgList();setCostumeMode('vector');}
+  function traceWrapper(){const bmp=by('gwBitmapCanvasV15'),svg=by('gwVectorCanvasV15');if(!bmp||!svg)return;clearSvg();svg.__gwMap=null;/* 28 Dec 2026: an empty bitmap becomes an empty vector costume (it kept an invisible picture) */{const d=bmp.getContext('2d').getImageData(0,0,bmp.width,bmp.height).data;let any=false;for(let i=3;i<d.length;i+=4)if(d[i]>0){any=true;break;}if(!any){const s=activeSprite(),c=s?.costumes?.[s.activeCostume];if(c)c.gwFit=true;setCostumeMode('vector');return;}}const img=document.createElementNS(svg.namespaceURI,'image');img.setAttribute('width',512);img.setAttribute('height',384);img.setAttribute('href',bmp.toDataURL('image/png'));svg.appendChild(img);state.selectedSvg=img;refreshSvgList();setCostumeMode('vector');}
   function setCostumeMode(m){const b=document.querySelector(`#gwCostumeModeV15 [data-mode="${m}"]`);b?.click();}
   function gwCleanSvgXml(svg){const c=svg.cloneNode(true);c.querySelectorAll('#gwV153Overlay,#gwV153Grid,#gwV153GridDefs,.gw-svg-selection,.gw-svg-handle').forEach(n=>n.remove());c.querySelectorAll('.gw-v153-selected').forEach(n=>n.classList.remove('gw-v153-selected'));c.setAttribute('width','512');c.setAttribute('height','384');c.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(c);}
   function saveCostumeToSprite(opts){const silent=opts===true;const s=activeSprite();if(!s||!s.costumes?.[s.activeCostume])return;const cost=s.costumes[s.activeCostume],out=document.createElement('canvas');out.width=80;out.height=80;const ctx=out.getContext('2d');if(state.costumeMode==='bitmap'){ctx.drawImage(by('gwBitmapCanvasV15'),64,0,384,384,0,0,80,80);}else{const svg=by('gwVectorCanvasV15');const data='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(gwCleanSvgXml(svg));const img=new Image();img.onload=()=>{ctx.drawImage(img,64,0,384,384,0,0,80,80);cost.canvas.width=80;cost.canvas.height=80;cost.canvas.getContext('2d').clearRect(0,0,80,80);cost.canvas.getContext('2d').drawImage(out,0,0);window.renderSpritesGrid?.();window.GW?.refreshStage?.();if(!silent)toast('Costume saved');};img.src=data;return;}cost.canvas.width=80;cost.canvas.height=80;cost.canvas.getContext('2d').clearRect(0,0,80,80);cost.canvas.getContext('2d').drawImage(out,0,0);window.renderSpritesGrid?.();window.GW?.refreshStage?.();if(!silent)toast('Costume saved');}
   window.GW_V15_COSTUME_EDITOR={save:saveCostumeToSprite,loadBitmap:loadBitmapFromSprite,loadVector:loadVectorFromSprite,refreshList:refreshSvgList,setMode:setCostumeMode,state,cleanSvgXml:gwCleanSvgXml};
   function bitmapCoords(e){const c=by('gwBitmapCanvasV15'),r=c.getBoundingClientRect();return {x:Math.floor((e.clientX-r.left)*c.width/r.width),y:Math.floor((e.clientY-r.top)*c.height/r.height)};}
   function bitmapDown(e){if(state.costumeMode!=='bitmap'||e.button>0)return;/* 8 Nov (tester 1, C1/C4): left button only; keep the stroke even outside the canvas, end it on release */try{e.currentTarget?.setPointerCapture?.(e.pointerId);}catch(_){}state.selectionRect=null;const p=bitmapCoords(e);if(state.bitmapTool==='bucket'){bucketFill(p.x,p.y);return;}state.bitmapDrawing=true;state.lastBitmap=p;bitmapMove(e);}
-  function bitmapMove(e){if(!state.bitmapDrawing)return;const c=by('gwBitmapCanvasV15'),ctx=c.getContext('2d'),p=bitmapCoords(e),last=state.lastBitmap||p;ctx.save();if(state.bitmapTool==='eraser'){ctx.globalCompositeOperation='destination-out';ctx.lineWidth=Math.max(4,(+(by('gwBrushSizeV1570')?.value)||8)*2);ctx.strokeStyle='#000';}else if(state.bitmapTool==='marquee'){state.selectionRect={x:Math.min(last.x,p.x),y:Math.min(last.y,p.y),w:Math.abs(p.x-last.x),h:Math.abs(p.y-last.y)};drawBitmapSelection();ctx.restore();state.lastBitmap=p;return;}else{ctx.globalCompositeOperation='source-over';ctx.lineWidth=+(by('gwBrushSizeV1570')?.value)||8;ctx.strokeStyle=by('gwVectorFillV15')?.value||'#9966ff';}ctx.lineCap='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();state.lastBitmap=p;}
+  function bitmapMove(e){if(!state.bitmapDrawing)return;const c=by('gwBitmapCanvasV15'),ctx=c.getContext('2d'),p=bitmapCoords(e),last=state.lastBitmap||p;ctx.save();if(state.bitmapTool==='eraser'){ctx.globalCompositeOperation='destination-out';ctx.lineWidth=Math.max(4,(+(by('gwBrushSizeV1570')?.value)||8)*2);ctx.strokeStyle='#000';}else if(state.bitmapTool==='marquee'){state.selectionRect={x:Math.min(last.x,p.x),y:Math.min(last.y,p.y),w:Math.abs(p.x-last.x),h:Math.abs(p.y-last.y)};drawBitmapSelection();ctx.restore();state.lastBitmap=p;return;}else{ctx.globalCompositeOperation='source-over';ctx.lineWidth=+(by('gwBrushSizeV1570')?.value)||8;ctx.strokeStyle=by('gwVectorFillV15')?.value||'#9966ff';}ctx.lineCap='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x+(p.x===last.x&&p.y===last.y?.01:0),p.y);/* a click paints one dot */ctx.stroke();ctx.restore();state.lastBitmap=p;}
   function bitmapUp(){state.bitmapDrawing=false;state.lastBitmap=null;}
   function drawBitmapSelection(){const c=by('gwBitmapCanvasV15');loadBitmapFromCurrentData();const ctx=c.getContext('2d');const r=state.selectionRect;if(r){ctx.save();ctx.strokeStyle='#2563eb';ctx.setLineDash([6,4]);ctx.lineWidth=2;ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.restore();}}
   function loadBitmapFromCurrentData(){const s=activeSprite(),cost=s?.costumes?.[s.activeCostume],c=by('gwBitmapCanvasV15');if(!cost||!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);const gm=window.GW_VECTOR_EDITOR?.mapFor?.(cost)||{ox:64,oy:0,w:80,h:80,k:4.8};ctx.drawImage(cost.canvas,gm.ox,gm.oy,gm.w*gm.k,gm.h*gm.k);} /* v15.17.1: real proportions */
@@ -7160,7 +7161,7 @@ nodes.push(el);cur=b.next;}return nodes;};
   function drawGrid(){
     const s=vsvg();if(!s)return;
     let defs=s.querySelector('#gwV153GridDefs');
-    if(!defs){defs=document.createElementNS(svgNS,'defs');defs.id='gwV153GridDefs';const p=document.createElementNS(svgNS,'pattern');p.id='gwV153GridPattern';p.setAttribute('width','16');p.setAttribute('height','16');p.setAttribute('patternUnits','userSpaceOnUse');const path=document.createElementNS(svgNS,'path');path.setAttribute('d','M 16 0 L 0 0 0 16');path.setAttribute('fill','none');path.setAttribute('stroke','#cbd5e1');path.setAttribute('stroke-width','.6');path.setAttribute('opacity','.45');p.appendChild(path);defs.appendChild(p);s.insertBefore(defs,s.firstChild);}
+    if(!defs){defs=document.createElementNS(svgNS,'defs');defs.id='gwV153GridDefs';const p=document.createElementNS(svgNS,'pattern');p.id='gwV153GridPattern';p.setAttribute('width','16');p.setAttribute('height','16');p.setAttribute('patternUnits','userSpaceOnUse');const path=document.createElementNS(svgNS,'path');path.setAttribute('d','M 16 0 L 0 0 0 16');path.setAttribute('fill','none');path.setAttribute('stroke','#64748b');path.setAttribute('stroke-width','1');path.setAttribute('opacity','.6');p.appendChild(path);defs.appendChild(p);s.insertBefore(defs,s.firstChild);}
     let bg=s.querySelector('#gwV153Grid');
     if(VS.grid){if(!bg){bg=document.createElementNS(svgNS,'rect');bg.id='gwV153Grid';bg.setAttribute('x','0');bg.setAttribute('y','0');bg.setAttribute('width','512');bg.setAttribute('height','384');bg.setAttribute('fill','url(#gwV153GridPattern)');bg.style.pointerEvents='none';s.insertBefore(bg,s.firstChild.nextSibling);} }
     else bg?.remove();
@@ -9434,7 +9435,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     (window.GW_TRANSFORM?.sel || []).forEach(n0 => sel.add(n0));
     const leaves = new Set(); sel.forEach(node => { if (!node || !node.isConnected) return; if (node.localName === 'g' || node.localName === 'svg') node.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,text').forEach(k => leaves.add(k)); else leaves.add(node); });
     const attr = { gwVectorFillV15: 'fill', gwVectorStrokeV15: 'stroke', gwVectorStrokeWidthV15: 'stroke-width' }[e.target.id];
-    let n = 0; leaves.forEach(node => { if (node.tagName === 'image' || (attr === 'fill' && node.localName === 'line')) return; if (!n) pushUndo(); node.setAttribute(attr, e.target.value); if (attr === 'stroke-width' && +e.target.value > 0 && (!node.getAttribute('stroke') || node.getAttribute('stroke') === 'none')) node.setAttribute('stroke', by('gwVectorStrokeV15')?.value || '#000000'); n++; });
+    let n = 0; leaves.forEach(node => { if (node.tagName === 'image' || (attr === 'fill' && node.localName === 'line')) return; if (!n) pushOnce(); node.style?.removeProperty?.(attr); node.setAttribute(attr, e.target.value); if (attr === 'stroke-width' && +e.target.value > 0 && (!node.getAttribute('stroke') || node.getAttribute('stroke') === 'none')) node.setAttribute('stroke', by('gwVectorStrokeV15')?.value || '#000000'); n++; });
     if (n) queueSave();
   }
   function setSaved(state) { const s = by('gwCosSaved'); if (!s) return; s.textContent = state === 'dirty' ? 'Saving…' : 'Saved'; s.classList.toggle('dirty', state === 'dirty'); }
@@ -9445,26 +9446,46 @@ nodes.push(el);cur=b.next;}return nodes;};
     try { CE().save(true); } catch (e) { console.error('[Costume Studio save]', e); }
     setTimeout(() => { setSaved('ok'); CS.rev++; updateThumb(); }, 120);
   }
-  function snapshot() {
+  /* 28 Dec 2026 (bug hunt): an undo step also remembers the costume itself (its size, centre, vector or bitmap), so Undo gives back exactly
+     what was there. SAVED = what the editor shows when it is the same as the saved costume. */
+  const SAVED = new WeakMap(), cosNow = () => { const s = spr(); return s?.costumes?.[s.activeCostume] || null; }, rcOf = c => (c && c.rc ? { x: c.rc.x, y: c.rc.y } : null);
+  window.GW_COS_CLEAN = (c, data) => { if (!c || c !== cosNow() || !visible('gwCostumeViewport')) return; SAVED.set(c, data != null ? data : snapshot(true).data); };
+  function stateOf(c) { const cv = c.canvas, k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; if (k.width && k.height) k.getContext('2d').drawImage(cv, 0, 0); const o = { cv: k, rc: rcOf(c) }; ['svg', 'dataFormat', 'res', 'natural', 'gwFit', '__gwBmp'].forEach(p => { o[p] = c[p]; }); return o; }
+  window.GW_COSTUME_SNAP = () => (visible('gwCostumeViewport') ? snapData().data : undefined);
+  function putState(c, o) { ['svg', 'dataFormat', 'res', 'natural', 'gwFit', '__gwBmp'].forEach(p => { if (o[p] === undefined) delete c[p]; else c[p] = o[p]; }); c.rc = o.rc && { ...o.rc }; c.canvas.width = o.cv.width; c.canvas.height = o.cv.height; if (o.cv.width && o.cv.height) c.canvas.getContext('2d').drawImage(o.cv, 0, 0); c.__gwHQ = null; window.GW?.costumeSaved?.(c); }
+  const trim = list => { let px = 0; for (let i = list.length - 1; i >= 0; i--) { const v = list[i].st?.cv; if (v && (px += v.width * v.height) > 24e6) list[i].st = null; } };
+  function snapshot(plain) { const s = snapData(); if (!plain) { const c = cosNow(); s.c = c; s.rc = rcOf(c); if (c && c.canvas && SAVED.get(c) === s.data) s.st = stateOf(c); } return s; }
+  function snapData() {
     const mode = CE()?.state?.costumeMode || 'vector';
     if (mode === 'bitmap') return { mode, data: by('gwBitmapCanvasV15').toDataURL() };
     const clone = by('gwVectorCanvasV15').cloneNode(true); clone.querySelectorAll('#gwV153Overlay,#gwV153Grid,#gwV153GridDefs,.gw-svg-selection,.gw-svg-handle').forEach(n => n.remove());
-    return { mode, data: clone.innerHTML };
+    return { mode, data: clone.innerHTML.replace(/ class="(gw-v153-selected)?"/g, '') };
   }
-  function pushUndo() { bindStacks(); const s = snapshot(); const last = CS.undo[CS.undo.length - 1]; if (last && last.mode === s.mode && last.data === s.data) return; CS.undo.push(s); if (CS.undo.length > 40) CS.undo.shift(); CS.redo.length = 0; updUndo(); }
+  function pushUndo(rcs) { rcs = Array.isArray(rcs) ? rcs : null; bindStacks(); const s = snapshot(); const last = CS.undo[CS.undo.length - 1]; if (rcs) s.rcs = rcs.map(c => [c, rcOf(c)]); CS.gest = -1; if (!rcs && last && last.mode === s.mode && last.data === s.data && last.rc?.x === s.rc?.x && last.rc?.y === s.rc?.y) return; CS.undo.push(s); if (CS.undo.length > 40) CS.undo.shift(); trim(CS.undo); CS.redo.length = 0; updUndo(); }
+  // one drag on a slider, or one number typed in a box, is one undo step
+  let gest = 0; ['pointerdown', 'focusin'].forEach(t => document.addEventListener(t, () => { gest++; }, true));
+  function pushOnce() { if (CS.gest === gest) return; pushUndo(); CS.gest = gest; }
   /* (2 Nov, owner): every costume keeps its OWN undo list, so Undo still works after you go to another costume and
      come back, and after Convert to Bitmap / Convert to Vector (undo turns it back). */
   const STACKS = new WeakMap();
   function bindStacks() { const s = spr(), c = s?.costumes?.[s.activeCostume]; if (!c) { CS.undo = []; CS.redo = []; return; } if (!STACKS.has(c)) STACKS.set(c, { undo: [], redo: [] }); const k = STACKS.get(c); CS.undo = k.undo; CS.redo = k.redo; }
-  window.GW_COSTUME_UNDO = { push: () => pushUndo() }; // v15.48.0: the Select tool takes one undo step per move / resize / rotate
+  window.GW_COSTUME_UNDO = { push: rcs => pushUndo(rcs), once: () => pushOnce() }; // v15.48.0: the Select tool takes one undo step per move / resize / rotate
   function updUndo() { const u = by('gwCosUndo'), r = by('gwCosRedo'); if (u) u.disabled = !CS.undo.length; if (r) r.disabled = !CS.redo.length; }
   function restore(s) {
+    try { window.GW_TRANSFORM?.bitmap?.clear?.(); } catch {}
+    const cc = cosNow(); CS.target = cc; clearTimeout(CS.saveT); CS.saveT = 0;
+    if (s.rcs) { s.rcs.forEach(([c, rc]) => { c.rc = rc && { ...rc }; }); const u = by('gwcUndo'); if (u) u.hidden = true; }
+    if (s.st && s.c === cc && cc) {
+      putState(cc, s.st); if ((CE()?.state?.costumeMode || 'vector') !== s.mode) try { CE().setMode(s.mode); } catch {}
+      by('gwV153ClearSelection')?.click(); try { if (s.mode === 'bitmap') CE().loadBitmap(); else CE().loadVector(); } catch {}
+      try { window.renderSpritesGrid?.(); window.GW?.refreshStage?.(); } catch {} renderCostumeList(true); syncMode(); CS.rev++; setSaved('ok'); return;
+    }
     const mode = CE()?.state?.costumeMode || 'vector'; if (s.mode !== mode) { try { CE().setMode(s.mode); } catch {} setTimeout(() => { if ((CE()?.state?.costumeMode || 'vector') === s.mode) restore(s); }, 30); return; }
-    if (mode === 'bitmap') { const c = by('gwBitmapCanvasV15'), img = new Image(); img.onload = () => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0); flushSave(); }; img.src = s.data; }
+    if (mode === 'bitmap') { const c = by('gwBitmapCanvasV15'), img = new Image(); img.onload = () => { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0); CS.target = cosNow(); flushSave(); }; img.src = s.data; }
     else { by('gwV153ClearSelection')?.click(); const svg = by('gwVectorCanvasV15'); [...svg.children].filter(n => !['gwV153Grid', 'gwV153GridDefs'].includes(n.id)).forEach(n => n.remove()); svg.insertAdjacentHTML('beforeend', s.data); CE().state.selectedSvg = null; CE().refreshList?.(); flushSave(); }
   }
-  function costumeUndo() { bindStacks(); const s = CS.undo.pop(); if (!s) return; CS.redo.push(snapshot()); restore(s); updUndo(); }
-  function costumeRedo() { bindStacks(); const s = CS.redo.pop(); if (!s) return; CS.undo.push(snapshot()); restore(s); updUndo(); }
+  const swap = (from, to) => { bindStacks(); const s = CS[from].pop(); if (!s) return; const n = snapshot(); if (s.rcs) n.rcs = s.rcs.map(([c]) => [c, rcOf(c)]); CS[to].push(n); trim(CS[to]); CS.gest = -1; restore(s); updUndo(); };
+  const costumeUndo = () => swap('undo', 'redo'), costumeRedo = () => swap('redo', 'undo');
   function onCostumeKeys(e) {
     if (!visible('gwCostumeViewport') || !(e.ctrlKey || e.metaKey)) return;
     if (e.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
@@ -9487,7 +9508,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     const spriteChanged = objChanged || CS.sig.split('|')[0] !== sig.split('|')[0] || CS.sig.split('|')[2] !== sig.split('|')[2];
     CS.sig = sig;
     const s = spr(); if (!s) return;
-    if (spriteChanged && CS.sig0) { bindStacks(); updUndo(); by('gwV153ClearSelection')?.click(); try { CE().loadBitmap(); CE().loadVector(); } catch {} requestAnimationFrame(fitCanvas); }
+    if (spriteChanged && CS.sig0) { try { window.GW_TRANSFORM?.bitmap?.clear?.(); } catch {} bindStacks(); updUndo(); by('gwV153ClearSelection')?.click(); try { CE().loadBitmap(); CE().loadVector(); } catch {} requestAnimationFrame(fitCanvas); }
     CS.sig0 = true;
     by('gwCosListSub').textContent = 'for ' + s.name;
     side.innerHTML = '';
@@ -9517,6 +9538,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     refreshCostumeMenus();
   }
   function afterCostumeChange() {
+    try { window.GW_TRANSFORM?.bitmap?.clear?.(); } catch {}
     by('gwV153ClearSelection')?.click();
     try { CE().loadBitmap(); CE().loadVector(); } catch {}
     bindStacks(); updUndo();
@@ -9525,13 +9547,20 @@ nodes.push(el);cur=b.next;}return nodes;};
   }
   function selectCostume(i) { const s = spr(); if (!s || i === s.activeCostume) return; if (CS.saveT) flushSave(); s.activeCostume = i; afterCostumeChange(); }
   function blankCanvas() { const c = document.createElement('canvas'); c.width = 80; c.height = 80; return c; }
-  function paintCostume() { const s = spr(); if (!s) return; if (CS.saveT) flushSave(); /* v15.46.3: "Paint new" makes a VECTOR costume like Scratch 3 (it used to make a bitmap one) */ const gwCv = document.createElement('canvas'); gwCv.width = 480; gwCv.height = 360; /* v15.48.0: stage-size blank (the 80 px canvas made drawings tiny and off-centre on the stage); it fits the drawing when saved */ s.costumes.push({ name: uniq(s.costumes, 'costume' + (s.costumes.length + 1)), canvas: gwCv, res: 1, gwFit: true, rc: { x: 240, y: 180 }, dataFormat: 'svg', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" data-gw-editor="1" data-gw-k="1.06667" data-gw-ox="0" data-gw-oy="0"><g id="gwEditorLayer" transform="matrix(0.9375 0 0 0.9375 0 0)"></g></svg>' }); /* v15.48.0: the whole drawing area is the stage, like Scratch (its edges are the stage's edges) */ s.activeCostume = s.costumes.length - 1; afterCostumeChange(); CE()?.setMode?.('vector'); syncMode(); }
+  window.GW_BLANK_COSTUME = name => { /* v15.46.3: "Paint new" makes a VECTOR costume like Scratch 3 (it used to make a bitmap one) */ const gwCv = document.createElement('canvas'); gwCv.width = 480; gwCv.height = 360; /* v15.48.0: stage-size blank (the 80 px canvas made drawings tiny and off-centre on the stage); it fits the drawing when saved */ return { name, canvas: gwCv, res: 1, gwFit: true, rc: { x: 240, y: 180 }, dataFormat: 'svg', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" data-gw-editor="1" data-gw-k="1.06667" data-gw-ox="0" data-gw-oy="0"><g id="gwEditorLayer" transform="matrix(0.9375 0 0 0.9375 0 0)"></g></svg>' }; /* v15.48.0: the whole drawing area is the stage, like Scratch (its edges are the stage's edges) */ };
+  function paintCostume() { const s = spr(); if (!s) return; if (CS.saveT) flushSave(); s.costumes.push(window.GW_BLANK_COSTUME(uniq(s.costumes, 'costume' + (s.costumes.length + 1)))); s.activeCostume = s.costumes.length - 1; afterCostumeChange(); CE()?.setMode?.('vector'); syncMode(); }
   function duplicateCostume(i) { const s = spr(); if (!s) return; if (CS.saveT) flushSave(); const src = s.costumes[i], c = blankCanvas(); c.width = src.canvas.width; c.height = src.canvas.height; c.getContext('2d').drawImage(src.canvas, 0, 0); s.costumes.splice(i + 1, 0, { ...src, name: uniq(s.costumes, src.name), canvas: c }); s.activeCostume = i + 1; afterCostumeChange(); }
   function deleteCostume(i) {
     const s = spr(); if (!s || s.costumes.length < 2) return; const removed = s.costumes.splice(i, 1)[0], owner = s;
     if (s.activeCostume >= s.costumes.length || s.activeCostume > i) s.activeCostume = Math.max(0, s.activeCostume - 1);
     afterCostumeChange();
     snack('Deleted “' + removed.name + '”.', () => { owner.costumes.splice(Math.min(i, owner.costumes.length), 0, removed); owner.activeCostume = i; afterCostumeChange(); });
+  }
+  /* 28 Dec 2026 (bug hunt): a vector picture bigger than the stage is made to fit and stays a vector; every frame of an animated GIF becomes a costume, like Scratch */
+  window.GW_SVG_FIT = (text, nw, nh, w, h) => { try { const d = new DOMParser().parseFromString(text, 'image/svg+xml'), r = d.documentElement; if (r.localName !== 'svg') return text; if (!r.getAttribute('viewBox')) r.setAttribute('viewBox', `0 0 ${nw} ${nh}`); r.setAttribute('width', w); r.setAttribute('height', h); return new XMLSerializer().serializeToString(r); } catch { return text; } };
+  async function frames(f) {
+    if (!/gif/i.test(f.type || '') && !/\.gif$/i.test(f.name || '')) return []; if (!('ImageDecoder' in window)) return [];
+    try { const dec = new ImageDecoder({ data: await f.arrayBuffer(), type: 'image/gif' }); await dec.tracks.ready; const n = Math.min(300, dec.tracks.selectedTrack.frameCount), out = []; for (let i = 1; i < n; i++) out.push((await dec.decode({ frameIndex: i })).image); return out; } catch (e) { console.warn('[gif]', e); return []; }
   }
   async function uploadCostumes(files) {
     const s = spr(); if (!s) return; let added = 0;
@@ -9545,8 +9574,9 @@ nodes.push(el);cur=b.next;}return nodes;};
         const c = document.createElement('canvas'); c.width = w * R; c.height = hgt * R;
         const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
         const cos = { name: uniq(s.costumes, f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'costume'), canvas: c, res: R, rc: { x: w / 2, y: hgt / 2 }, natural: true, dataFormat: isSvg ? 'svg' : 'png' };
-        if (isSvg && svgText && k === 1) cos.svg = svgText;
+        if (isSvg && svgText) cos.svg = k === 1 ? svgText : window.GW_SVG_FIT(svgText, img.naturalWidth, img.naturalHeight, w, hgt);
         s.costumes.push(cos); added++;
+        for (const fr of await frames(f)) { const fc = document.createElement('canvas'); fc.width = c.width; fc.height = c.height; const g = fc.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(fr, 0, 0, c.width, c.height); fr.close?.(); s.costumes.push({ ...cos, name: uniq(s.costumes, cos.name), canvas: fc, rc: { ...cos.rc } }); added++; }
       } catch { snack(`“${f.name}” isn't a picture this browser can open. Try png, jpg or svg.`); }
     }
     if (added) { s.activeCostume = s.costumes.length - 1; afterCostumeChange(); toast(added === 1 ? 'Costume added' : added + ' costumes added'); }
@@ -17120,12 +17150,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     if (markup != null) { pic?.remove(); svg.insertAdjacentHTML('beforeend', markup); }
     else if (pic) { pic.setAttribute('x', num(m.ox)); pic.setAttribute('y', num(m.oy)); pic.setAttribute('width', num(m.w * m.k)); pic.setAttribute('height', num(m.h * m.k)); }
-    svg.__gwMap = { ...m, costume: c, kind };
+    svg.__gwMap = { ...m, costume: c, kind }; if (CE()?.state?.costumeMode === 'vector') window.GW_COS_CLEAN?.(c);
     try { CE()?.refreshList?.(); } catch {}
   }
 
   /* ---------- save: an SVG costume at the costume's own size ---------- */
   // v15.48.0: where the drawing is, in drawing-area units (null when it can't be measured, e.g. the editor is hidden)
+  function outline(n) { let p = 0; for (const e of [n, ...n.querySelectorAll('*')]) { if (e.localName === 'image' || !e.getBBox) continue; if (e.localName === 'text') { p = Math.max(p, 2); } const cs = getComputedStyle(e); if (!cs.stroke || cs.stroke === 'none') continue; let w = parseFloat(cs.strokeWidth) || 0, sc = 1; if (e !== n) try { const a = n.getScreenCTM(), b = e.getScreenCTM(); sc = Math.sqrt(Math.abs(b.a * b.d - b.b * b.c) / Math.abs(a.a * a.d - a.b * a.c)) || 1; } catch {} p = Math.max(p, w / 2 * sc * (/^(path|polygon|polyline)$/.test(e.localName) && cs.strokeLinejoin === 'miter' ? 2 : 1)); } return p; }
   function contentBox(svg) {
     let M; try { const sc = svg.getScreenCTM(); if (!sc || !svg.getClientRects().length) return null; M = sc.inverse(); } catch { return null; }
     let b = null;
@@ -17134,7 +17165,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       let bb; try { bb = n.getBBox(); } catch { continue; } if (!bb || (!bb.width && !bb.height)) continue;
       if (n.localName === 'image' && bb.width >= 511 && bb.height >= 383) continue; // a picture of the whole drawing area (bitmap turned into vector) is not a drawing
       let m2; try { m2 = M.multiply(n.getScreenCTM()); } catch { continue; }
-      for (const [x, y] of [[bb.x, bb.y], [bb.x + bb.width, bb.y], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y + bb.height]]) { const p = new DOMPoint(x, y).matrixTransform(m2); b = b ? { x0: Math.min(b.x0, p.x), y0: Math.min(b.y0, p.y), x1: Math.max(b.x1, p.x), y1: Math.max(b.y1, p.y) } : { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; }
+      const P = outline(n); // 28 Dec 2026: room for the outline only (6 px were added on every side, again after each Convert)
+      for (const [x, y] of [[bb.x - P, bb.y - P], [bb.x + bb.width + P, bb.y - P], [bb.x - P, bb.y + bb.height + P], [bb.x + bb.width + P, bb.y + bb.height + P]]) { const p = new DOMPoint(x, y).matrixTransform(m2); b = b ? { x0: Math.min(b.x0, p.x), y0: Math.min(b.y0, p.y), x1: Math.max(b.x1, p.x), y1: Math.max(b.y1, p.y) } : { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; }
     }
     return b;
   }
@@ -17150,7 +17182,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     // the box, so nothing moves on the stage.
     let X0 = 0, Y0 = 0, X1 = m.w, Y1 = m.h; const cb = contentBox(svg);
     if (cb) {
-      const pad = 6 / k, u0 = (cb.x0 - m.ox) / k - pad, v0 = (cb.y0 - m.oy) / k - pad, u1 = (cb.x1 - m.ox) / k + pad, v1 = (cb.y1 - m.oy) / k + pad;
+      const u0 = (cb.x0 - m.ox) / k + 0.02, v0 = (cb.y0 - m.oy) / k + 0.02, u1 = (cb.x1 - m.ox) / k - 0.02, v1 = (cb.y1 - m.oy) / k - 0.02;
       if (c.gwFit) { X0 = Math.floor(u0); Y0 = Math.floor(v0); X1 = Math.ceil(u1); Y1 = Math.ceil(v1); }
       else { X0 = Math.min(0, Math.floor(u0)); Y0 = Math.min(0, Math.floor(v0)); X1 = Math.max(m.w, Math.ceil(u1)); Y1 = Math.max(m.h, Math.ceil(v1)); }
       if (!(X1 - X0 >= 1 && Y1 - Y0 >= 1) || X1 - X0 > 4000 || Y1 - Y0 > 4000) { X0 = 0; Y0 = 0; X1 = m.w; Y1 = m.h; }
@@ -17159,7 +17191,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const w = num(W), h = num(H);
     const text = `<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" data-gw-editor="1" data-gw-k="${num(k)}" data-gw-ox="${num(oxN)}" data-gw-oy="${num(oyN)}">`
       + `<g id="gwEditorLayer" transform="matrix(${num(1 / k)} 0 0 ${num(1 / k)} ${num(-oxN / k)} ${num(-oyN / k)})">${shapes}</g></svg>`;
-    const my = ++seq;
+    const my = ++seq, shown = window.GW_COSTUME_SNAP?.();
     const im = new Image();
     im.onload = () => {
       if (my !== seq) return; // a newer save is on its way
@@ -17169,6 +17201,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
       c.res = cv.width / W; c.natural = true; c.rc = { x: rc0.x - X0, y: rc0.y - Y0 }; c.svg = text; c.dataFormat = 'svg'; c.__gwHQ = null; window.GW?.costumeSaved?.(c);
       if (svg.__gwMap && svg.__gwMap.costume === c) Object.assign(svg.__gwMap, { w: W, h: H, ox: oxN, oy: oyN });
+      window.GW_COS_CLEAN?.(c, shown);
       try { window.renderSpritesGrid?.(); window.GW?.refreshStage?.(); window.GW_V1570_STUDIO?.renderCostumeList?.(true); } catch {}
       if (!silent) try { window.GW?.toast?.('Costume saved (vector)'); } catch {}
       try { dispatchEvent(new CustomEvent('gwarp-costume-saved', { detail: { sprite: s?.name, costume: c.name, vector: true } })); } catch {}
@@ -17239,7 +17272,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     cv.width = W; cv.height = H; cv.getContext('2d').drawImage(tmp, 0, 0);
     const rcOld = c.rc || { x: m.w / 2, y: m.h / 2 };
     c.res = grew ? m.k : W / m.w; c.natural = true; c.rc = grew ? { x: rcOld.x + (m.ox - bx0) / m.k, y: rcOld.y + (m.oy - by0) / m.k } : rcOld; c.dataFormat = 'png'; delete c.svg; c.__gwHQ = null; window.GW?.costumeSaved?.(c);
-    if (grew || c.__gwBmp) c.__gwBmp = { k: grew ? m.k : c.res, ox: bx0, oy: by0, W, H };
+    c.__gwBmp = { k: grew ? m.k : c.res, ox: bx0, oy: by0, W, H }; // 28 Dec 2026: always (after Convert to Bitmap a drawing came out 1.3 times too big on the stage)
     try { window.renderSpritesGrid?.(); window.GW?.refreshStage?.(); window.GW_V1570_STUDIO?.renderCostumeList?.(true); } catch {}
     if (!silent) try { window.GW?.toast?.('Costume saved (bitmap)'); } catch {}
     return true;
@@ -17248,8 +17281,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const ce = CE(); if (!ce?.save || !ce.__gwReal) return (window.GW_TRY||((a,b)=>a<b))(n, 80) && setTimeout(() => install(n + 1), 250);
     if (ce.__gwBitmap) return; ce.__gwBitmap = true;
     const prev = ce.save;
-    ce.save = function (opts) { if (ce.state?.costumeMode === 'bitmap' && saveBitmap(opts === true)) return; return prev.apply(this, arguments); };
-    ce.saveBitmap = saveBitmap;
+    const saveBmp = silent => { const ok = saveBitmap(silent); if (ok) window.GW_COS_CLEAN?.(costume()); return ok; };
+    ce.save = function (opts) { if (ce.state?.costumeMode === 'bitmap' && saveBmp(opts === true)) return; return prev.apply(this, arguments); };
+    ce.saveBitmap = saveBmp;
     document.addEventListener('click', e => { if (e.target?.closest?.('#gwCostumeSaveV15') && ce.state?.costumeMode === 'bitmap') { e.preventDefault(); e.stopImmediatePropagation(); saveBitmap(false); } }, true);
   })();
 })();
@@ -20583,6 +20617,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const btn = h('button', { type: 'button', class: 'gw7-btn ' + (loaded ? '' : 'ai'), text: e.builtin ? 'Built in' : e.native ? 'Add blocks' : loaded ? 'Added ✓' : broke ? 'Try again' : needsRenderer || e.gw ? 'Try anyway' : 'Add', title: broke ? 'This one did not work in ZapWarp last time: ' + window.GW_EXT_BROKEN.why(broke.msg) + '. You can try again.' : '' });
     if (e.builtin || (loaded && !e.native)) btn.disabled = true;
     btn.addEventListener('click', async () => {
+      if (e.key === 'tilemap') return; // 28 Dec 2026: ZapWarp's own, added straight away (its box said it is downloaded, and Cancel added it anyway)
       if (e.native) { const obj = B?.NATIVE?.get(e.native)?.obj; if (obj) { try { const pt = window.GW_EXT_TRUSTED; window.GW_EXT_TRUSTED = true; try { window.Scratch.extensions.register(obj); } finally { window.GW_EXT_TRUSTED = pt; } toast(`${e.name} blocks added to the palette`); btn.textContent = 'Added ✓'; btn.disabled = true; } catch (err) { toast(err.message); } } return; }
       // 9 Dec 2026: new in the gallery, not checked by G-Warp yet -> the Unverified warning (Continue / Cancel) instead of "Add an extension?"
       const unv = !!e.unverified; if (unv && !(await window.GW_EXT_VERIFY?.confirm?.(e.name, e.url))) return;
@@ -21622,11 +21657,11 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
   let clip = null;
   function copy() { const many = (window.GW_TRANSFORM?.sel || []).filter(x => x && x.isConnected); if (many.length > 1) { clip = many.map(x => x.cloneNode(true)); toast(`Copied ${many.length} shapes`); return; } const n = selected(); if (n) { clip = n.cloneNode(true); toast('Copied'); } } /* 8 Nov (tester 1, C5): multi-select copies every picked shape */
   function paste() {
-    if (!clip || mode() !== 'vector') return; const svg = svgEl();
-    if (Array.isArray(clip)) { clip = clip.map(n => { const c = n.cloneNode(true); c.removeAttribute('id'); c.setAttribute('transform', `translate(10 10) ${c.getAttribute('transform') || ''}`.trim()); svg.appendChild(c); return c.cloneNode(true); }); pick('select'); saveSoon(); return; }
+    if (!clip || mode() !== 'vector') return; const svg = svgEl(), fresh = [], take = l => setTimeout(() => { try { window.GW_TRANSFORM.setSel(l.filter(n => n.isConnected)); } catch {} sync(); }, 0); try { window.GW_COSTUME_UNDO?.push?.(); } catch {}
+    if (Array.isArray(clip)) { clip = clip.map(n => { const c = n.cloneNode(true); c.removeAttribute('id'); c.setAttribute('transform', `translate(10 10) ${c.getAttribute('transform') || ''}`.trim()); svg.appendChild(c); fresh.push(c); return c.cloneNode(true); }); pick('select'); take(fresh); saveSoon(); return; }
     const c = clip.cloneNode(true); c.removeAttribute('id');
     c.setAttribute('transform', `translate(10 10) ${c.getAttribute('transform') || ''}`.trim()); svg.appendChild(c); clip = c.cloneNode(true);
-    pick('select'); saveSoon();
+    pick('select'); take([c]); saveSoon();
   }
   function del() { const n = selected(); if (!n) return; deselect(); n.remove(); saveSoon(); }
   function flip(h) {
@@ -21726,12 +21761,19 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const D = window.GW_DIALOG, inp = el('input', { type: 'text', class: 'gw8-q-in', maxlength: '200', 'aria-label': 'Text' });
     setTimeout(() => inp.focus(), 40); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); by('gwpeTextDlg')?.querySelector('.gw8-dlg-foot .primary')?.click(); } });
     const ok = D ? await D({ id: 'gwpeTextDlg', title: 'Add text', body: inp, buttons: [{ text: 'Cancel', value: false }, { text: 'OK', value: true, cls: 'ai primary' }] }) : (inp.value = prompt('Text') || '', true);
-    const txt = inp.value.trim(); if (!ok || !txt) return;
+    const txt = inp.value; if (!ok || !txt.trim()) return;
     const t = document.createElementNS(NS, 'text'), font = by('gwpeFont')?.value || 'Sans Serif';
-    const fam = { 'Sans Serif': 'Helvetica, Arial, sans-serif', Serif: 'Georgia, serif', Handwriting: '"Comic Sans MS", cursive', Marker: '"Marker Felt", fantasy', Curly: '"Brush Script MT", cursive', Pixel: '"Courier New", monospace' }[font] || window.GW_DETAILS?.fontFamily(font) || 'sans-serif';
+    const fam = famOf(font);
     Object.entries({ x: p.x, y: p.y, fill: fillCol(), 'font-size': 32, 'font-family': fam, 'data-gw-font': font }).forEach(([k, v]) => t.setAttribute(k, v));
-    t.textContent = txt; svgEl().appendChild(t); saveSoon();
+    t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); t.textContent = txt; svgEl().appendChild(t); saveSoon();
   }
+  // the Font menu also changes the text you picked
+  const famOf = f => ({ 'Sans Serif': 'Helvetica, Arial, sans-serif', Serif: 'Georgia, serif', Handwriting: '"Comic Sans MS", cursive', Marker: '"Marker Felt", fantasy', Curly: '"Brush Script MT", cursive', Pixel: '"Courier New", monospace' }[f] || window.GW_DETAILS?.fontFamily(f) || 'sans-serif');
+  const pickedTexts = () => (window.GW_TRANSFORM?.sel || []).flatMap(n => n.localName === 'text' ? [n] : [...n.querySelectorAll('text')]);
+  let fontAsked = false;
+  function setFont(list) { const f = by('gwpeFont')?.value; if (!f || !list.length) return; try { window.GW_COSTUME_UNDO?.push?.(); } catch {} list.forEach(t => { t.style.removeProperty('font-family'); t.setAttribute('font-family', famOf(f)); t.setAttribute('data-gw-font', f); }); saveSoon(); try { window.GW_TRANSFORM.draw?.(); } catch {} }
+  document.addEventListener('change', e => { if (e.target?.id !== 'gwpeFont') return; const l = pickedTexts(); if (l.length) setFont(l); else fontAsked = true; });
+  window.GW_TEXT_FONT = t => { if (fontAsked && by('gwpeFont') && t.getAttribute('data-gw-font') !== by('gwpeFont').value) setFont([t]); fontAsked = false; };
 
   /* ---------- the colour popover (Color, Saturation, Brightness, hex, none, eyedropper) ---------- */
   const hex2hsv = hx => { const n = parseInt(hx.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [Math.round(((h * 60 + 360) % 360) / 3.6), mx ? Math.round(d / mx * 100) : 0, Math.round(mx * 100)]; };
@@ -21789,8 +21831,9 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     dis('#gwCosHead [data-sel]', !n); dis('#gwCosHead [data-a="group"]', !(n || many)); dis('#gwCosHead [data-a="ungroup"]', !(n && n.localName === 'g' && !n.dataset.gwOrig && !n.querySelector(':scope > svg'))); /* v15.48.0: a moved group can be ungrouped too */
     dis('#gwpeMode [data-sel]', !n); dis('#gwpeMode [data-a="paste"]', !clip);
     // the tool options box
-    const show = { 'select': '.gwpe-o-sel', 'gw-sel': '', brush: m === 'bitmap' ? '.gwpe-o-bsize' : '.gwpe-o-vbrush', eraser: m === 'bitmap' ? '.gwpe-o-bsize' : '.gwpe-o-vbrush', bcircle: '.gwpe-o-bshape', brect: '.gwpe-o-bshape', 'gw:bcircle': '.gwpe-o-bshape', 'gw:brect': '.gwpe-o-bshape', bline: '.gwpe-o-bsize', 'gw:bline': '.gwpe-o-bsize', text: '.gwpe-o-text' }; /* 8 Nov: vector eraser size, bitmap shape Filled/Outlined */
-    const want = show[tool] || ''; document.querySelectorAll('#gwpeMode > *').forEach(x => x.classList.toggle('gwpe-show', !!want && x.matches(want)));
+    const show = { 'select': '.gwpe-o-sel', 'gw-sel': '', brush: m === 'bitmap' ? '.gwpe-o-bsize' : '.gwpe-o-vbrush', eraser: m === 'bitmap' ? '.gwpe-o-bsize' : '.gwpe-o-vbrush', bcircle: '.gwpe-o-bshape', brect: '.gwpe-o-bshape', 'gw:bcircle': '.gwpe-o-bshape', 'gw:brect': '.gwpe-o-bshape', bline: '.gwpe-o-bsize', 'gw:bline': '.gwpe-o-bsize', text: '.gwpe-o-text', reshape: '#gwRsBar.on' }; /* 8 Nov: vector eraser size, bitmap shape Filled/Outlined */
+    const ptx = m === 'vector' && tool === 'select' ? pickedTexts() : [], fs = by('gwpeFont'); if (ptx.length && fs && document.activeElement !== fs) { const f = ptx[0].getAttribute('data-gw-font'); if (f && [...fs.options].some(o => o.value === f) && fs.value !== f) fs.value = f; }
+    const want = (show[tool] || '') + (ptx.length ? ',.gwpe-o-text' : ''); document.querySelectorAll('#gwpeMode > *').forEach(x => x.classList.toggle('gwpe-show', !!want && x.matches(want)));
   }
 
   function apply() {
@@ -23337,7 +23380,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const isSvg = /svg/i.test(f.type || '') || /\.svg$/i.test(f.name || ''), svg = isSvg ? await f.text() : null;
     const k = Math.min(1, 480 / (img.naturalWidth || 80), 360 / (img.naturalHeight || 80)), w = Math.max(1, Math.round((img.naturalWidth || 80) * k)), h = Math.max(1, Math.round((img.naturalHeight || 80) * k));
     const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-    const cos = { name: 'costume1', canvas: c, res: 2, rc: { x: w / 2, y: h / 2 }, natural: true, dataFormat: isSvg ? 'svg' : 'png' }; if (svg && k === 1) cos.svg = svg; return cos;
+    const cos = { name: 'costume1', canvas: c, res: 2, rc: { x: w / 2, y: h / 2 }, natural: true, dataFormat: isSvg ? 'svg' : 'png' }; if (svg) cos.svg = k === 1 || !window.GW_SVG_FIT ? svg : window.GW_SVG_FIT(svg, img.naturalWidth, img.naturalHeight, w, h); return cos;
   }
   const actions = {
     upload() {
@@ -23350,7 +23393,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
       const t = window.createDefaultSprite ? window.createDefaultSprite('x', col) : null; if (t?.costumes?.[0]) { s.costumes = [t.costumes[0]]; s.activeCostume = 0; }
       s.direction = 90; s.x = Math.round((Math.random() - 0.5) * 300); s.y = Math.round((Math.random() - 0.5) * 220); refresh();
     },
-    paint() { const s = plain(); s.costumes = [blank()]; s.activeCostume = 0; refresh(); by('gwMainTabCostumes')?.click(); },
+    paint() { const s = plain(); s.costumes = [window.GW_BLANK_COSTUME ? window.GW_BLANK_COSTUME('costume1') : blank()]; s.activeCostume = 0; refresh(); by('gwMainTabCostumes')?.click(); },
     plain() { plain(); refresh(); }
   };
   function menu(btn) {
@@ -24364,12 +24407,12 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
   function showHandles() {
     clearHandles(); if (!RS.el || !RS.el.isConnected) return; const m = toSvg(RS.el), s = svgEl();
     const outline = document.createElementNS(NS, 'path'); outline.id = 'gwrsLine'; outline.setAttribute('class', 'gw-svg-handle'); outline.setAttribute('d', RS.el.getAttribute('d')); outline.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
-    Object.entries({ fill: 'none', stroke: '#8b5cf6', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none' }).forEach(([k, v]) => outline.setAttribute(k, v)); s.appendChild(outline);
+    outline.style.cssText = 'fill:none;stroke:#8b5cf6;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none'; s.appendChild(outline); // as a style: the handles' own colours beat attributes (the whole shape turned white)
     // v15.48.0: a closed shape ends on its first point - that is ONE point (a circle showed 5 points and tore open)
     let start = null; const dup = new Set(); RS.segs.forEach((sg, i) => { if (sg.c === 'M') start = sg.p; else if (start && sg.p && RS.segs[i + 1]?.c === 'Z' && Math.hypot(sg.p[0] - start[0], sg.p[1] - start[1]) < 0.01) dup.add(i); });
     RS.segs.forEach((sg, i) => { if (!sg.p || dup.has(i)) return; const q = new DOMPoint(sg.p[0], sg.p[1]).matrixTransform(m);
       const h = document.createElementNS(NS, 'circle'); h.setAttribute('class', 'gw-svg-handle'); h.dataset.gwrs = i;
-      Object.entries({ cx: q.x, cy: q.y, r: 6, fill: i === RS.pick ? '#8b5cf6' : '#fff', stroke: '#8b5cf6', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', style: 'cursor:move' }).forEach(([k, v]) => h.setAttribute(k, v));
+      Object.entries({ cx: q.x, cy: q.y, r: 6, fill: i === RS.pick ? '#8b5cf6' : '#fff', stroke: '#8b5cf6', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', style: `cursor:move;fill:${i === RS.pick ? '#8b5cf6' : '#fff'};stroke:#8b5cf6;stroke-width:2` }).forEach(([k, v]) => h.setAttribute(k, v));
       s.appendChild(h); RS.handles.push(h); });
     try { rsBar(); } catch (e) {}
   }
@@ -24408,7 +24451,7 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
   function rsBar() {
     let b = by('gwRsBar'); const host = by('gwpeMode') || by('gwCosHead');
     if (!b && host) { b = document.createElement('span'); b.id = 'gwRsBar'; b.className = 'gwpe-size'; b.innerHTML = '<button type="button" data-k="curved" title="Make the picked point round">◠ Curved</button><button type="button" data-k="pointed" title="Make the picked point a sharp corner">⌃ Pointed</button>'; b.addEventListener('click', e => { const k = e.target.closest('button')?.dataset.k; if (k) setKind(k); }); host.appendChild(b); }
-    if (b) { b.style.display = tool === 'reshape' && RS.el ? 'inline-flex' : 'none'; b.querySelectorAll('button').forEach(x => { x.disabled = RS.pick < 0; }); }
+    if (b) { const on = tool === 'reshape' && !!RS.el; b.classList.toggle('on', on); b.classList.toggle('gwpe-show', on); b.style.display = on ? 'inline-flex' : 'none'; b.querySelectorAll('button').forEach(x => { x.disabled = RS.pick < 0; }); }
   }
   function deleteNode() {
     const i = RS.pick, anchors = RS.segs.filter(s => s.p).length; if (i < 0 || anchors <= 2) return false;
@@ -24429,15 +24472,52 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
     defs().appendChild(m); el.setAttribute('mask', `url(#${m.id})`); return m;
   }
   const erD = P => P.map((p, i) => (i ? 'L' : 'M') + r1(p[0]) + ' ' + r1(p[1])).join(' ') + (P.length === 1 ? ' l0.1 0' : '');
-  function finishErase() {
-    const s = svgEl(), box = er.path.getBoundingClientRect(); let hit = 0;
-    [...s.children].filter(isArt).forEach(el => { const b = el.getBoundingClientRect(); if (b.right < box.left || b.left > box.right || b.bottom < box.top || b.top > box.bottom) return;
-      const inv = toSvg(el).inverse(), cut = document.createElementNS(NS, 'path');
-      Object.entries({ d: er.path.getAttribute('d'), fill: 'none', stroke: '#000', 'stroke-width': er.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: `matrix(${inv.a} ${inv.b} ${inv.c} ${inv.d} ${inv.e} ${inv.f})` }).forEach(([k, v]) => cut.setAttribute(k, v));
-      maskFor(el).appendChild(cut); hit++; });
-    window.GW_VECTOR_TOOLS2.lastErase = { box: [box.left, box.top, box.right, box.bottom].map(Math.round), hit };
-    er.path.remove(); er = null; if (hit) save();
+  /* 28 Dec 2026 (bug hunt): the eraser really cuts the shapes, like Scratch (with the paths of Paper.js). A mask looked the same here, but the erased
+     parts came back when the costume was edited in Scratch. Text and pictures still get a mask. */
+  let libP = null; const lib = () => window.paper ? Promise.resolve(window.paper) : libP || (libP = new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'lib/paper-core.min.js'; x.onload = () => { try { window.paper.setup([512, 384]); ok(window.paper); } catch (e) { no(e); } }; x.onerror = () => { libP = null; no(new Error('paper')); }; document.head.appendChild(x); }));
+  const NO = { insert: false };
+  function thin(P, t) { if (P.length < 3) return P; const keep = [0], go = (a, b) => { let m = 0, k = -1; const [ax, ay] = P[a], [bx, by2] = P[b], L = Math.hypot(bx - ax, by2 - ay) || 1e-9; for (let i = a + 1; i < b; i++) { const d = Math.hypot(bx - ax, by2 - ay) < 1e-6 ? Math.hypot(P[i][0] - ax, P[i][1] - ay) : Math.abs((bx - ax) * (ay - P[i][1]) - (ax - P[i][0]) * (by2 - ay)) / L; if (d > m) { m = d; k = i; } } if (m > t) { go(a, k); keep.push(k); go(k, b); } }; go(0, P.length - 1); keep.push(P.length - 1); return keep.sort((a, b) => a - b).map(i => P[i]); }
+  // the area a round brush of width w covers along the points
+  function sweep(Q, pts, w, closed) { const P = thin(pts, 0.35), r = w / 2, parts = []; const dot = p => new Q.Path.Circle({ center: p, radius: r, insert: false }); if (P.length === 1) return dot(P[0]); const n = closed ? P.length : P.length - 1;
+    for (let i = 0; i < n; i++) { const a = new Q.Point(P[i]), b = new Q.Point(P[(i + 1) % P.length]), v = b.subtract(a); if (v.length < 1e-3) continue; const o = v.normalize(r).rotate(90, [0, 0]), c = v.normalize(r); const p = new Q.Path({ insert: false }); p.moveTo(a.add(o)); p.arcTo(a.subtract(c), a.subtract(o)); p.lineTo(b.subtract(o)); p.arcTo(b.add(c), b.add(o)); p.closePath(); parts.push(p); }
+    if (!parts.length) return dot(P[0]); while (parts.length > 1) { const nx = []; for (let i = 0; i < parts.length; i += 2) nx.push(parts[i + 1] ? parts[i].unite(parts[i + 1], NO) : parts[i]); parts.splice(0, parts.length, ...nx); } return parts[0]; }
+  const flatPts = (Q, d) => { const c = new Q.CompoundPath({ pathData: d, insert: false }); return c.children.map(p => { p.flatten(0.15); return { closed: p.closed, pts: p.segments.map(s => [s.point.x, s.point.y]) }; }); };
+  // the pieces a cut shape falls into (a hole stays with the piece around it)
+  function pieces(item) { const k = item.children && item.children.length ? [...item.children] : [item], L = k.filter(p => Math.abs(p.area) > 0.05).sort((a, b) => Math.abs(b.area) - Math.abs(a.area)), out = []; L.forEach(p => { const q = p.interiorPoint, home = q && out.filter(o => o[0].contains(q)).pop(); if (home && !home.slice(1).some(h => h.contains(q))) home.push(p); else out.push([p]); }); return out.map(g => g.map(p => p.pathData).join(' ')); }
+  function cutShape(Q, el, eraser) {
+    const cs = getComputedStyle(el), hasFill = cs.fill !== 'none', hasLine = cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0; let src = el.localName === 'path' ? el.getAttribute('d') : null, box = null;
+    if (src == null) { const tmp = el.cloneNode(false), g = document.createElementNS(NS, 'g'); g.appendChild(tmp); const p = toPath(tmp); if (!p) return false; src = p.getAttribute('d'); if (el.localName === 'rect' && (+el.getAttribute('rx') || +el.getAttribute('ry'))) { const v = k => +el.getAttribute(k) || 0, rr = new Q.Path.Rectangle({ rectangle: new Q.Rectangle(v('x'), v('y'), v('width'), v('height')), radius: [v('rx') || v('ry'), v('ry') || v('rx')], insert: false }); src = rr.pathData; } }
+    const cut = eraser.clone(NO); { const inv = toSvg(el).inverse(); cut.transform(new Q.Matrix(inv.a, inv.b, inv.c, inv.d, inv.e, inv.f)); }
+    let item, lineOnly = hasLine && !hasFill; if (el.localName === 'line') lineOnly = true;
+    if (lineOnly) { const w = parseFloat(cs.strokeWidth); let u = null; flatPts(Q, src).forEach(({ closed, pts }) => { const a = sweep(Q, pts, w, closed); u = u ? u.unite(a, NO) : a; }); item = u; }
+    else { item = new Q.CompoundPath({ pathData: src, insert: false }); item.children.forEach(c => { c.closed = true; }); item.fillRule = cs.fillRule === 'evenodd' ? 'evenodd' : 'nonzero'; }
+    if (!item) return false; if (!item.bounds.intersects(cut.bounds)) return false;
+    const res = item.subtract(cut, NO); if (Math.abs(Math.abs(res.area) - Math.abs(item.area)) < 0.01 && !item.intersects(cut)) return false;
+    try { box = el.getBBox(); } catch {}
+    const made = pieces(res).map(d => { const p = document.createElementNS(NS, 'path'); for (const a of [...el.attributes]) if (!/^(id|x|y|width|height|cx|cy|r|rx|ry|x1|y1|x2|y2|points|d)$/.test(a.name)) p.setAttribute(a.name, a.value); p.setAttribute('d', d); p.setAttribute('fill-rule', 'evenodd');
+      if (lineOnly) { p.setAttribute('fill', cs.stroke); ['stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'].forEach(k => { p.removeAttribute(k); p.style.removeProperty(k); }); p.style.removeProperty('fill'); if (el.getAttribute('stroke') && !/^url/.test(el.getAttribute('stroke'))) p.setAttribute('fill', el.getAttribute('stroke')); }
+      const ref = /url\(["']?#([^"')]+)/.exec(p.getAttribute('fill') || ''), g = ref && document.getElementById(ref[1]); // a gradient keeps the place it had on the whole shape
+      if (g && box && box.width && box.height && g.getAttribute('gradientUnits') !== 'userSpaceOnUse') { const n = g.cloneNode(true); n.id = 'gwg' + Math.random().toString(36).slice(2, 9); if (n.localName === 'linearGradient') ['x1', 'y1', 'x2', 'y2'].forEach((k, i) => { if (!n.hasAttribute(k)) n.setAttribute(k, i === 2 ? 1 : 0); }); else ['cx', 'cy', 'r'].forEach(k => { if (!n.hasAttribute(k)) n.setAttribute(k, 0.5); }); [...n.attributes].forEach(a => { if (/%$/.test(a.value)) n.setAttribute(a.name, parseFloat(a.value) / 100); }); n.setAttribute('gradientUnits', 'userSpaceOnUse'); n.setAttribute('gradientTransform', `matrix(${box.width} 0 0 ${box.height} ${box.x} ${box.y}) ${n.getAttribute('gradientTransform') || ''}`.trim()); g.after(n); p.setAttribute('fill', `url(#${n.id})`); }
+      return p; });
+    el.replaceWith(...made); return true;
   }
+  function finishErase() {
+    const e = er; er = null; if (window.paper) return eraseNow(e, window.paper); lib().then(Q => eraseNow(e, Q), () => eraseNow(e, null));
+  }
+  function eraseNow(er, Q) {
+    const s = svgEl(), box = er.path.getBoundingClientRect(); let hit = 0;
+    const eraser = Q && sweep(Q, er.pts, er.w, false), near = el => { const b = el.getBoundingClientRect(); return !(b.right < box.left - 1 || b.left > box.right + 1 || b.bottom < box.top - 1 || b.top > box.bottom + 1); };
+    const rub = el => { if (/^(defs|style|title|metadata|mask|clipPath)$/i.test(el.localName)) return; const pad = parseFloat(getComputedStyle(el).strokeWidth) || 0; if (!near(el) && pad < 2) return;
+      if (el.localName === 'g' && !el.hasAttribute('mask') && !el.hasAttribute('clip-path') && !el.hasAttribute('data-gw-orig')) { [...el.children].forEach(rub); if (!el.querySelector('path,rect,circle,ellipse,line,polygon,polyline,text,image,use,svg')) el.remove(); return; }
+      if (eraser && /^(path|rect|circle|ellipse|line|polygon|polyline)$/.test(el.localName) && !el.hasAttribute('mask') && !el.hasAttribute('clip-path') && !el.style.mask) { try { if (cutShape(Q, el, eraser)) hit++; return; } catch (x) { console.warn('[eraser]', x); } }
+      if (!near(el)) return; hit++; maskOut(el, er); };
+    [...s.children].filter(isArt).forEach(rub);
+    window.GW_VECTOR_TOOLS2.lastErase = { box: [box.left, box.top, box.right, box.bottom].map(Math.round), hit };
+    er.path.remove(); if (hit) save();
+  }
+  function maskOut(el, er) { const inv = toSvg(el).inverse(), cut = document.createElementNS(NS, 'path');
+      Object.entries({ d: er.path.getAttribute('d'), fill: 'none', stroke: '#000', 'stroke-width': er.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', transform: `matrix(${inv.a} ${inv.b} ${inv.c} ${inv.d} ${inv.e} ${inv.f})` }).forEach(([k, v]) => cut.setAttribute(k, v));
+      maskFor(el).appendChild(cut); }
 
   /* ---------------- pointer + keys ---------------- */
   function down(e) {
@@ -24451,7 +24531,7 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
     }
     if (tool === 'eraser') {
       const p = pt(e); er = { pts: [[p.x, p.y]], w: brushSize(), id: e.pointerId, path: document.createElementNS(NS, 'path') };
-      Object.entries({ fill: 'none', stroke: 'rgba(244,63,94,.45)', 'stroke-width': er.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'gw-svg-handle', 'pointer-events': 'none' }).forEach(([k, v]) => er.path.setAttribute(k, v));
+      Object.entries({ fill: 'none', stroke: 'rgba(244,63,94,.45)', 'stroke-width': er.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'gw-svg-handle', style: `fill:none;stroke:rgba(244,63,94,.45);stroke-width:${er.w}`, 'pointer-events': 'none' }).forEach(([k, v]) => er.path.setAttribute(k, v));
       e.stopImmediatePropagation();
       er.path.setAttribute('d', erD(er.pts)); s.appendChild(er.path); try { s.setPointerCapture(e.pointerId); } catch {} e.preventDefault();
     }
@@ -24473,7 +24553,7 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
   function setTool(t) {
     const row = by('gwSvgToolsV15');
     if (t) { tool = null; row?.querySelector('[data-gwpe="select"]')?.click(); if (CE()?.state) CE().state.svgTool = 'gw-' + t; }
-    tool = t; if (t) { by('gwV153ClearSelection')?.click(); if (CE()?.state) CE().state.selectedSvg = null; }
+    tool = t; if (t === 'eraser') lib().catch(() => {}); if (t) { by('gwV153ClearSelection')?.click(); if (CE()?.state) CE().state.selectedSvg = null; }
     row?.querySelectorAll('button').forEach(b => { const mine = b.dataset.gwpe === 'gw:' + t; if (t) b.classList.toggle('active', mine); b.setAttribute('aria-pressed', String(b.classList.contains('active'))); });
     const ed = by('gwCostumeEditorV15'); if (ed) { ed.classList.toggle('gwpe-tool-reshape', t === 'reshape'); ed.classList.toggle('gwpe-tool-eraser', t === 'eraser'); }
     if (t !== 'reshape') { RS.el = null; clearHandles(); }
@@ -25075,7 +25155,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
   function dupSel(off) { if (!T.sel.length) return false; undoPush(); const D = new DOMMatrix().translate(off, off), out = [];
     T.sel.slice().forEach(n => { const c = n.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => { if (!/Grad|grad|clip|mask/.test(x.id)) x.removeAttribute('id'); }); if (off) c.setAttribute('transform', (fmt(D) + ' ' + (c.getAttribute('transform') || '')).trim()); n.after(c); out.push(c); });
     setSel(out); save(); draw(); return true; }
-  T.duplicate = dupSel;
+  T.duplicate = dupSel; T.setSel = l => { setSel(l); draw(); };
   document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'a' || typing(e) || mode() !== 'vector' || !wrapEl()?.offsetWidth || document.querySelector('#gw18Anim')) return;
     const s = svgEl(); if (!s) return; e.preventDefault(); e.stopPropagation(); setSel([...s.children].filter(isArt)); draw(); }, true);
   // Alt + drag a picked shape = drag out a COPY (the original stays), like Scratch
@@ -25129,7 +25209,8 @@ body.gw-calm .gw-pl-w .core{animation:none}
     const cx = (x0 + x1) / 2; mk('line', { class: 'rotline', x1: cx, y1: y0, x2: cx, y2: y0 - 22 });
     const r = mk('circle', { class: 'rot', cx, cy: y0 - 28, r: 8, 'data-h': 'rot' }); r.appendChild(Object.assign(document.createElementNS(NS, 'title'), { textContent: 'Rotate (Shift: 15° steps)' }));
     mk('path', { class: 'arrow', d: `M${cx - 3.5} ${y0 - 31} a4 4 0 1 1 1 5.5 M${cx - 4.5} ${y0 - 26} l1 -2.6 l2.4 1.4` });
-    for (const [id, fx, fy, cur] of HANDLES) { const hx = x0 + (x1 - x0) * fx, hy = y0 + (y1 - y0) * fy; const h = mk('rect', { class: 'h', x: hx - 5, y: hy - 5, width: 10, height: 10, rx: 2, 'data-h': id }); h.style.cursor = cur; }
+    const thinY = y1 - y0 < 16 && x1 - x0 >= 24, thinX = x1 - x0 < 16 && y1 - y0 >= 24; /* 28 Dec 2026: on a flat line all handles lay on the line, so moving it stretched it into a thick bar */
+    for (const [id, fx, fy, cur] of HANDLES) { if ((thinY && !/^[ew]$/.test(id)) || (thinX && !/^[ns]$/.test(id))) continue; const hx = x0 + (x1 - x0) * fx, hy = y0 + (y1 - y0) * fy; const h = mk('rect', { class: 'h', x: hx - 5, y: hy - 5, width: 10, height: 10, rx: 2, 'data-h': id }); h.style.cursor = cur; }
     /* 3 Nov (owner): every picked shape shows its OWN centre as a small "+". It turns green when it sits exactly on
        the costume's centre (it snaps there while you drag it close; Alt = no snapping). */
     { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; let on = false; try { const cm = by('gwpeCentre'), q = cm && cm.getBoundingClientRect(); if (q && q.width) { const wr2 = w.getBoundingClientRect(); const cx2 = q.left + q.width / 2 - (wr2.left + w.clientLeft - w.scrollLeft), cy2 = q.top + q.height / 2 - (wr2.top + w.clientTop - w.scrollTop); on = Math.abs(cx2 - mx) < 1.5 && Math.abs(cy2 - my) < 1.5; } } catch {}
@@ -25219,7 +25300,9 @@ body.gw-calm .gw-pl-w .core{animation:none}
 
   /* ---------- keys ---------- */
   let keyT = 0, keyUndo = false;
+  const cosOf = () => { const E = window.Engine, s = E?.sprites?.[E.activeSpriteIndex]; return s?.costumes?.[s.activeCostume]; };
   function onKey(e) {
+    if (BS.rect && BS.own && BS.own !== cosOf()) BS.clear(); // 28 Dec 2026: a selection belongs to its costume (Delete emptied another one)
     if (BS.rect && bmpSelectOn() && !typing(e) && wrapEl()?.offsetWidth) {
       const k = e.key, step = e.shiftKey ? 10 : 1, dir = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[k];
       if (dir) { e.preventDefault(); e.stopPropagation(); if (!keyUndo) { undoPush(); keyUndo = true; } BS.lift(); BS.float.D = new DOMMatrix().translate(dir[0], dir[1]).multiply(BS.float.D); BS.render(); draw(); clearTimeout(keyT); keyT = setTimeout(() => { keyUndo = false; save(); }, 400); return; }
@@ -25263,7 +25346,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
       this.float = { img, base, r0: r, D: new DOMMatrix() }; this.rect = r; this.render();
     },
     render() { const f = this.float; if (!f) return; const c = bmpCanvas(), g = c.getContext('2d'); g.putImageData(f.base, 0, 0); g.save(); g.setTransform(f.D); g.imageSmoothingQuality = 'high'; g.drawImage(f.img, f.r0.x, f.r0.y); g.restore(); },
-    clear() { this.rect = null; this.float = null; draw(); },
+    clear() { this.rect = null; this.float = null; this.own = null; draw(); },
     erase() { if (!this.rect) return false; undoPush(); this.lift(); const f = this.float, c = bmpCanvas(); c.getContext('2d').putImageData(f.base, 0, 0); this.clear(); save(); return true; }
   };
   let bd = null;
@@ -25272,7 +25355,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
     if (!h && e.target !== c) return;
     e.stopPropagation(); e.preventDefault(); const p = bpt(e), b = BS.box();
     if (h || (b && p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1)) { undoPush(); BS.lift(); bd = { kind: h ? h.dataset.h : 'move', p0: p, box: BS.box(), D0: DOMMatrix.fromMatrix(BS.float.D), moved: false }; return; }
-    BS.clear(); bd = { kind: 'marq', p0: p };
+    BS.clear(); BS.own = cosOf(); bd = { kind: 'marq', p0: p };
   }
   function bmpMove(e) {
     if (!bd) return; e.preventDefault(); const p = bpt(e);
@@ -25314,8 +25397,8 @@ body.gw-calm .gw-pl-w .core{animation:none}
     const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'gw8-q-in'; inp.maxLength = 200; inp.value = t.textContent; inp.setAttribute('aria-label', 'Text');
     setTimeout(() => { inp.focus(); inp.select(); }, 40); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); by('gwTxTextDlg')?.querySelector('.gw8-dlg-foot .primary')?.click(); } });
     const ok = await D({ id: 'gwTxTextDlg', title: 'Change text', body: inp, buttons: [{ text: 'Cancel', value: false }, { text: 'OK', value: true, cls: 'ai primary' }] });
-    const v = inp.value; if (!ok || v === t.textContent) return;
-    undoPush(); if (v.trim()) t.textContent = v; else { if (T.sel.includes(t)) setSel(T.sel.filter(n => n !== t)); t.remove(); } save(); draw();
+    const v = inp.value; if (!ok) return; try { window.GW_TEXT_FONT?.(t); } catch {} if (v === t.textContent) return;
+    undoPush(); if (v.trim()) { t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); t.textContent = v; } else { if (T.sel.includes(t)) setSel(T.sel.filter(n => n !== t)); t.remove(); } save(); draw();
   }
   T.editText = editText;
 
@@ -27148,7 +27231,7 @@ window.GW_SELECT_SEARCH={open,close};})();
 </style>
 <style id="gw-cs-centre-css">.gwc-centre-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px solid #2b3253;background:#141831;color:#e5e7eb;font:700 12px system-ui;cursor:pointer}
 .gwc-centre-btn:hover{border-color:#8b5cf6;color:#fff}.gwc-centre-btn:disabled{opacity:.45;cursor:default}
-.gw7-cos-item{position:relative}.gwc-drift{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:999px;background:#f59e0b;color:#111;font:900 12px/18px system-ui;text-align:center;box-shadow:0 1px 4px #0008;cursor:help}</style>
+.gw7-cos-item{position:relative}.gwc-drift{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:999px;background:#f59e0b;color:#111;font:900 12px/18px system-ui;text-align:center;box-shadow:0 1px 4px #0008;cursor:help}</style>
 <script id="gw-cs-centre">/* (2 Nov, to-do ANIM-C1 - the owner's top worry: costumes must stay centred, like Scratch).
    Costumes tab, bottom bar:  ⊕ Centre  = put this costume's centre in the middle of the drawing.
                               ⇅ Line up = every costume of this folder/animation keeps its FEET on the same spot as the first one
@@ -27174,12 +27257,12 @@ window.GW_SELECT_SEARCH={open,close};})();
  let last=null;const keep=list=>{last=list.map(c=>[c,c.rc?{...c.rc}:null]);const u=by('gwcUndo');if(u)u.hidden=false;};
  function undo(){if(!last)return;last.forEach(([c,r])=>{c.rc=r;});last=null;const u=by('gwcUndo');if(u)u.hidden=true;try{CE()?.loadVector?.();CE()?.loadBitmap?.();}catch(e){}try{window.GW?.toast?.('Undone');}/* 9 Dec (polish): no symbol */catch(e){}badges(true);}
  function done(msg){try{CE()?.loadVector?.();CE()?.loadBitmap?.();}catch(e){}try{window.GW?.toast?.(msg);}catch(e){}badges(true);}
- function centre(){const s=spr();if(!s)return;const c=s.costumes[s.activeCostume],b=box(c);if(!b)return;keep([c]);c.rc={x:Math.round(b.cx*10)/10,y:Math.round(b.cy*10)/10};done('Costume centred');/* 9 Dec (polish): no symbol */}
+ function centre(){const s=spr();if(!s)return;const c=s.costumes[s.activeCostume],b=box(c);if(!b)return;try{window.GW_COSTUME_UNDO.push([c]);}catch(e){}keep([c]);c.rc={x:Math.round(b.cx*10)/10,y:Math.round(b.cy*10)/10};done('Costume centred');/* 9 Dec (polish): no symbol */}
  function lineUp(){const s=spr();if(!s)return;const g=group(s).filter(c=>c&&!c.gwAnimFrame);if(g.length<2){try{window.GW?.toast?.('Line up needs 2 or more costumes.');}catch(e){}return;}
-  const f0=feet(g[0]);if(!f0||!g[0].rc)return;keep(g);const o0={x:f0.x-g[0].rc.x,y:f0.y-g[0].rc.y};let n=0;
+  const f0=feet(g[0]);if(!f0||!g[0].rc)return;try{window.GW_COSTUME_UNDO.push(g);}catch(e){}keep(g);const o0={x:f0.x-g[0].rc.x,y:f0.y-g[0].rc.y};let n=0;
   const bad=drifting(s);g.slice(1).forEach(c=>{if(!bad.has(c))return;const f=feet(c);if(!f)return;const nx={x:Math.round((f.x-o0.x)*10)/10,y:Math.round((f.y-o0.y)*10)/10};if(!c.rc||Math.abs(nx.x-c.rc.x)>0.05||Math.abs(nx.y-c.rc.y)>0.05){c.rc=nx;n++;}});
   done(n?`Lined up ${n} costume${n>1?'s':''} (feet on the same spot)`:'Already lined up');}/* 9 Dec (polish): no symbols */
- let bt=0;function badges(now){clearTimeout(bt);bt=setTimeout(()=>{const s=spr(),side=by('costumesSidebar');if(!s||!side||!side.offsetParent)return;const bad=drifting(s);
+ let bt=0;function badges(now){clearTimeout(bt);bt=setTimeout(()=>{const s=spr(),side=by('costumesSidebar');if(!s||!side||!side.offsetParent)return;const bad=s.stageProxy?new Set():drifting(s);/* 28 Dec 2026: not for backdrops */
   side.querySelectorAll('.gw7-cos-item').forEach(it=>{const c=s.costumes[+it.dataset.index],old=it.querySelector('.gwc-drift');if(bad.has(c)){if(!old)it.appendChild(Object.assign(document.createElement('span'),{className:'gwc-drift',textContent:'!',title:'This costume is not lined up with the first one - it will jump when the animation plays. Click "Line up".'/* 9 Dec (polish) */}));}else old?.remove();});},now?30:250);}
  function addButtons(){const foot=by('gwpeFoot');if(!foot||by('gwcCentre'))return!!foot;
   const mk=(id,html,title,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='gwc-centre-btn';b.innerHTML=html;b.title=title;b.onclick=e=>{e.preventDefault();fn();};return b;};
@@ -27562,11 +27645,16 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
  boot();setInterval(()=>{if(!by('gwcSpriteSearch'))boot(70);},1500);})();</script>
 <style id="gw-cs-costume-zoom">/* (2 Nov, owner: zoomed out, the costume sat in the top-left corner; zoomed in, part of it could not be reached and
    the centre mark was off). Now like TurboWarp: the costume is always centred, and when zoomed in you can scroll to every edge. */
-#gwCostumeCanvasWrapV15.gw9-cos-zoomed{display:flex !important;align-items:flex-start !important;justify-content:flex-start !important;overflow:auto !important;background:#161a2e;text-align:left}
+#gwCostumeViewport #gwCostumeCanvasWrapV15.gw9-cos-zoomed{display:flex !important;align-items:flex-start !important;justify-content:flex-start !important;overflow:auto !important;background:#161a2e;text-align:left}
 #gwCostumeCanvasWrapV15.gw9-cos-zoomed > #gwVectorCanvasV15,#gwCostumeCanvasWrapV15.gw9-cos-zoomed > #gwBitmapCanvasV15{margin:auto !important;flex:none !important;box-shadow:0 0 0 1px #2b3253,0 8px 24px #0008}
 </style>
+<style id="gw-cs-costume-small">/* 28 Dec 2026 (bug hunt): in a small window (or a zoomed page) the drawing area was a 22 px strip. Now the editor scrolls and the drawing area keeps a size you can use. */
+@media (max-height:640px),(max-width:940px){#gwCostumeViewport #gwCostumeEditorV15{overflow:auto !important}#gwCostumeViewport #gwCosBody{flex:0 0 auto !important;height:auto !important;min-height:330px !important}#gwCostumeViewport #gwCostumeCanvasWrapV15{min-height:300px !important}#gwcPowerLines{display:none !important}}
+@media (max-width:940px){#gwCostumeViewport #gwCosBody{display:flex !important;flex-direction:column !important}#gwCostumeViewport #gwCosTools{width:auto !important;max-height:none !important;flex:0 0 auto !important}#gwCostumeViewport #gwCostumeCanvasWrapV15{min-height:0 !important;height:auto !important;flex:0 0 auto !important;aspect-ratio:4/3}#gwCosProps,#gwpeFoot{margin-left:0 !important;padding-left:0 !important}}
+@media (max-width:600px){#gwCostumeStudio{grid-template-columns:92px minmax(0,1fr) !important}}
+</style>
 <script id="gw-cs-costume-zoom-js">(()=>{document.addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#gwpeZoom'))return;setTimeout(()=>{const w=document.getElementById('gwCostumeCanvasWrapV15');if(!w)return;w.scrollLeft=(w.scrollWidth-w.clientWidth)/2;w.scrollTop=(w.scrollHeight-w.clientHeight)/2;try{window.GW_PAINT_CENTRE?.();}catch(err){}},60);},true);   // zooming keeps the middle of the costume in view
-let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCostumeCanvasWrapV15'){clearTimeout(t);t=setTimeout(()=>{try{window.GW_PAINT_CENTRE?.();}catch(err){}},16);}},true);})();</script>
+let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCostumeCanvasWrapV15'){clearTimeout(t);t=setTimeout(()=>{try{window.GW_PAINT_CENTRE?.();}catch(err){}},16);const o=document.getElementById('gwOnionBar');if(o)o.style.transform=`translate(${e.target.scrollLeft}px,${e.target.scrollTop}px)`;}},true);})();</script>
 <style id="gw-cs-anim-guides-css">#gwcFloorBtn{display:inline-flex;align-items:center;gap:6px;color:#e5e7eb;font:700 12px system-ui;cursor:pointer;margin-left:8px}#gwcFloorBtn input{accent-color:#4ade80}
 /* 3 Nov: in Animate mode the rig tools can't be used, so they are hidden (they looked clickable). Only the tip shows. */
 #gw18Anim.gwc-animmode .gw18-tools>.gw18-btn,#gw18Anim.gwc-animmode .gw18-tools>hr,#gw18Anim.gwc-animmode .gw18-tools>.gw18-small{display:none}
@@ -28194,10 +28282,11 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 (()=>{const by=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';let mode='solid',c2='#ffffff';
  const svg=()=>by('gwVectorCanvasV15');
  const sel=()=>{const T=window.GW_TRANSFORM;const a=(T&&T.sel&&T.sel.length)?T.sel:[window.GW_V15_COSTUME_EDITOR?.state?.selectedSvg].filter(Boolean);return a.filter(n=>n&&n.isConnected&&n.localName!=='image');};
- const save=()=>{try{window.GW_COSTUME_UNDO?.push?.();}catch(e){}try{window.GW_V15_COSTUME_EDITOR?.save?.(true);}catch(e){}};
+ const save=()=>{try{window.GW_V15_COSTUME_EDITOR?.save?.(true);}catch(e){}};
  function defs(){const s=svg();let d=[...s.children].find(n=>n.localName==='defs');if(!d){d=document.createElementNS(NS,'defs');s.insertBefore(d,s.firstChild);}return d;}
  function apply(){const c1=by('gwVectorFillV15')?.value||'#9966ff',els=sel();if(!els.length)return false;
-  els.forEach(n=>{const old=/url\(#(gwg[^)]+)\)/.exec(n.getAttribute('fill')||'');if(old)svg().querySelector('#'+old[1])?.remove();
+  try{window.GW_COSTUME_UNDO?.once?.();}catch(e){}
+  els.flatMap(n=>n.localName==='g'?[...n.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,text')]:[n]).forEach(n=>{n.style?.removeProperty?.('fill');/* 28 Dec 2026: a group: every shape in it gets the gradient */const old=/url\(#(gwg[^)]+)\)/.exec(n.getAttribute('fill')||'');if(old)svg().querySelector('#'+old[1])?.remove();
    if(mode==='solid'){n.setAttribute('fill',c1);return;}
    const id='gwg'+Math.random().toString(36).slice(2,9),g=document.createElementNS(NS,mode==='radial'?'radialGradient':'linearGradient');g.id=id;
    if(mode==='h'){g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','0');}else if(mode==='v'){g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','0');g.setAttribute('y2','1');}
@@ -28205,7 +28294,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
   save();return true;}
  const sw=(m,a,b)=>m==='solid'?a:m==='h'?`linear-gradient(90deg,${a},${b})`:m==='v'?`linear-gradient(180deg,${a},${b})`:`radial-gradient(circle,${a},${b})`;
  function build(pop){if(pop.querySelector('.gwgr')||!/^Fill/.test(pop.getAttribute('aria-label')||''))return;const row=document.createElement('div');row.className='gwgr';
-  const c1=by('gwVectorFillV15')?.value||'#9966ff';const cur=sel()[0],f=cur?.getAttribute('fill')||'';const m0=/url\(#(gwg[^)]+)\)/.exec(f);if(m0){const g=svg().querySelector('#'+m0[1]);if(g){mode=g.localName==='radialGradient'?'radial':g.getAttribute('y2')==='1'?'v':'h';c2=g.querySelectorAll('stop')[1]?.getAttribute('stop-color')||c2;}}else mode='solid';
+  const c1=by('gwVectorFillV15')?.value||'#9966ff';const cur0=sel()[0],cur=cur0?.localName==='g'?cur0.querySelector('path,rect,circle,ellipse,polygon,polyline,text'):cur0,f=cur?.getAttribute('fill')||'';const m0=/url\(#(gwg[^)]+)\)/.exec(f);if(m0){const g=svg().querySelector('#'+m0[1]);if(g){mode=g.localName==='radialGradient'?'radial':g.getAttribute('y2')==='1'?'v':'h';c2=g.querySelectorAll('stop')[1]?.getAttribute('stop-color')||c2;}}else mode='solid';
   row.innerHTML=[['solid','Solid'],['h','Left to right'],['v','Top to bottom'],['radial','Circle']].map(([m,t])=>`<button type="button" data-m="${m}" title="${t}" aria-label="${t}" aria-pressed="${m===mode}"><span style="background:${sw(m,c1,c2)}"></span></button>`).join('')+`<span class="sw2">2nd</span><input type="color" value="${c2}" title="Second colour of the gradient" aria-label="Second colour">`;
   pop.insertBefore(row,pop.firstChild);
   const paint=()=>{const a=by('gwVectorFillV15')?.value||'#9966ff';row.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.m===mode));b.firstChild.style.background=sw(b.dataset.m,a,c2);});row.querySelector('input').style.opacity=mode==='solid'?.4:1;};paint();
@@ -29355,13 +29444,13 @@ hidden('gwcCosChooseBtn',async()=>{const m=modal('Choose a costume'),inn=m.query
  function paste(){if(!clip)return toast('Copy something first (Ctrl+C).');const b=BS(),c=cv();if(!b||!c)return;undo();if(b.float){b.clear();}
   const tool=document.querySelector('#gwBitmapToolsV15 button[data-gwpe="marquee"]');if(tool&&!tool.classList.contains('active'))tool.click();
   const g=c.getContext('2d'),base=g.getImageData(0,0,c.width,c.height),r0={x:Math.round((c.width-clip.width)/2)+10,y:Math.round((c.height-clip.height)/2)+10,w:clip.width,h:clip.height};
-  b.rect={...r0};b.float={img:clip,base,r0,D:new DOMMatrix()};b.render();draw();save();}
+  b.own=spr()?.costumes?.[spr().activeCostume];b.rect={...r0};b.float={img:clip,base,r0,D:new DOMMatrix()};b.render();draw();save();}
  function flip(hz){const b=BS();if(!b||!b.rect)return toast('Select part of the picture first (Select tool).');undo();b.lift();const bx=b.box(),cx=(bx.x0+bx.x1)/2,cy=(bx.y0+bx.y1)/2;b.float.D=new DOMMatrix().translate(cx,cy).scale(hz?-1:1,hz?1:-1).translate(-cx,-cy).multiply(b.float.D);b.render();draw();save();}
  function del(){const b=BS();if(!b||!b.rect)return toast('Select part of the picture first (Select tool).');b.erase();}
  function bar(){const bmp=cv()&&cv().offsetParent;let w=by('gwcBmpActs');
-  if(!bmp){if(w)w.style.display='none';return;}/* 27 Dec 2026: its own display rule beat [hidden], so the bitmap buttons stayed on top of the vector ones *//* 7 Dec 2026: the page is searched only while the bitmap editor is open (it was every 0.6 s, everywhere) */const size=document.querySelector('[title="Brush size"]');if(!size&&!w)return;if(!w){w=document.createElement('span');w.id='gwcBmpActs';
+  if(!bmp){if(w)w.style.display='none';return;}/* 27 Dec 2026: its own display rule beat [hidden], so the bitmap buttons stayed on top of the vector ones *//* 7 Dec 2026: the page is searched only while the bitmap editor is open (it was every 0.6 s, everywhere) */const size=document.querySelector('[title="Brush size"]')||by('gwBrushSizeV1570');if(!size&&!w)return;if(!w){w=document.createElement('span');w.id='gwcBmpActs';
    [['fa-copy','Copy','Copy the selected part (Ctrl+C)',copy],['fa-paste','Paste','Paste (Ctrl+V)',paste],['fa-trash','Delete','Delete the selected part (Delete)',del],['fa-arrows-left-right','Flip','Flip the selected part left-right',()=>flip(true)],['fa-arrows-up-down','Flip','Flip the selected part upside down',()=>flip(false)]].forEach(([ic,t,ti,fn])=>{const b=document.createElement('button');b.type='button';b.replaceChildren(window.GW_I(ic),' '+t);b.title=ti;b.onclick=fn;w.appendChild(b);});
-   const redo=document.querySelector('[title="Redo (Ctrl+Shift+Z)"]');const anchor=redo&&redo.offsetParent?(redo.parentElement.classList.contains('flex')||redo.parentElement.children.length<=3?redo.parentElement:redo):(size.closest('label')||size);anchor.after(w);}w.style.display='';}
+   const redo=by('gwCosRedo');/* 28 Dec 2026: by its id (other languages have another title, and the buttons were gone) */const anchor=redo&&redo.offsetParent?(redo.parentElement.classList.contains('flex')||redo.parentElement.children.length<=3?redo.parentElement:redo):(size.closest('label')||size);anchor.after(w);}w.style.display='';}
  document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||!cv()||!cv().offsetParent||e.target.closest?.('input,textarea,select,[contenteditable="true"]'))return;const k=e.key.toLowerCase();
   if(k==='c'&&BS()?.rect){e.preventDefault();e.stopPropagation();copy();}else if(k==='v'&&clip){e.preventDefault();e.stopPropagation();paste();}},true);
  setInterval(bar,600);})();</script>
