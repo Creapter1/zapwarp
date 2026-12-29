@@ -5,6 +5,7 @@
 window.GW_CUSTOMIZE?.define('minimap', {
   css: `#zwcMinimap{position:absolute;top:10px;right:14px;z-index:5;width:168px;height:118px;border-radius:9px;border:1px solid rgba(167,139,250,.45);background:rgba(10,10,22,.78);box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;touch-action:none}
 #zwcMinimap canvas{display:block;width:100%;height:100%;border-radius:9px}
+#gwWorkbenchCodeRegion:has(#zwcMinimap) .gwAP-count{right:190px} /* 28 Dec 2026: the block counter stands beside the map */
 html.zwc-light #zwcMinimap{background:rgba(255,255,255,.88);border-color:#d8d2ff;box-shadow:0 6px 18px rgba(44,35,96,.15)}`,
   on(k) {
     const region = document.getElementById('gwWorkbenchCodeRegion'), ws = document.getElementById('workspace'), cv = document.getElementById('workspaceCanvas');

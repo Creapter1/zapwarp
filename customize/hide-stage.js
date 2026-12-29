@@ -16,18 +16,20 @@ html.zwc-stage-hidden.zwc-stage-left #gwWorkbenchCodeRegion,html.zwc-stage-hidde
   on(k) {
     const by = id => document.getElementById(id), root = document.documentElement;
     let show = null;
-    const place = () => {   // the Show button sits where the stage was
-      const d = by('gwStageDock'), t = by('gwMainTabsRow'); if (!show || !d) return;
-      const r = d.getBoundingClientRect(), top = (t ? t.getBoundingClientRect().bottom : 96) + 10;
-      show.style.top = top + 'px';
-      if (r.left < innerWidth / 2) { show.style.left = (r.left + 12) + 'px'; show.style.right = ''; } else { show.style.right = (innerWidth - r.right + 12) + 'px'; show.style.left = ''; }
+    const place = () => {   // top right of the code area, left of whatever already stands there (28 Dec 2026: it covered Motion with the stage on the left)
+      const t = by('gwMainTabsRow'), ws = by('workspace'); if (!show) return;
+      const box = ws && ws.offsetParent ? ws.getBoundingClientRect() : { right: innerWidth };
+      let x = box.right; for (const id of ['zwcMinimap', 'gwAPBlockCount', 'gw10VarBtn', 'gw10VarMan']) { const e = by(id); if (e && e.offsetParent) x = Math.min(x, e.getBoundingClientRect().left); }
+      const r = Math.round(innerWidth - x + 12) + 'px', top = (t ? t.getBoundingClientRect().bottom : 96) + 10 + 'px';
+      if (show.style.right !== r) show.style.right = r; if (show.style.top !== top) show.style.top = top;
     };
+    let tick = 0; k.undo(() => clearInterval(tick));
     const width = () => { const d = by('gwStageDock'); if (d) root.style.setProperty('--zwc-dock-w', Math.round(d.getBoundingClientRect().width) + 'px'); };
     const hide = v => {
       if (v) { width(); root.classList.add('zwc-stage-hidden');
         if (!show) { show = k.add(k.h('button', { type: 'button', class: 'zwc-hs-show', title: 'Show the stage and sprites again', onclick: () => hide(false) }, k.icon('fa-eye'), 'Show stage')); }
-        place();
-      } else { root.classList.remove('zwc-stage-hidden'); root.style.removeProperty('--zwc-dock-w'); if (root.getAttribute('style') === '') root.removeAttribute('style'); show?.remove(); show = null; }
+        place(); clearInterval(tick); tick = setInterval(place, 600);
+      } else { clearInterval(tick); root.classList.remove('zwc-stage-hidden'); root.style.removeProperty('--zwc-dock-w'); if (root.getAttribute('style') === '') root.removeAttribute('style'); show?.remove(); show = null; }
       try { dispatchEvent(new Event('resize')); } catch {}
     };
     k.undo(() => hide(false));
