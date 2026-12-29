@@ -184,7 +184,7 @@
     const type=block.dataset.type||'';
     if(['repeat','forever','if','if_else','repeat_until','define_custom'].includes(type)||block.classList.contains('block-c-shape')){const header=block.querySelector('.block-c-header');if(header)block.style.setProperty('--gw-block-connector-color',getComputedStyle(header).backgroundColor);block.title='C-block: connect above or below; drop other blocks inside the open middle.';if(block.hasAttribute('data-gw-end'))block.classList.add('gw-cap-block');return;}
     const hats=['when_flag','when_key','when_clicked','when_stage_clicked','when_broadcast','when_clone','when_backdrop']; // 1 Dec (Episode 5.1): "when backdrop switches to" was drawn as a stack block
-    const booleans=['op_gt','op_lt','op_contains','op_eq','op_and','op_or','op_not','touching_pointer','touching_sprite','touching_color','color_touching','key_pressed','mouse_down','list_contains','tile_is_solid','touching_tile'];
+    const booleans=['op_gt','op_lt','op_contains','op_eq','op_and','op_or','op_not','touching_pointer','touching_sprite','touching_color','color_touching','key_pressed','mouse_down','list_contains','tile_is_solid','touching_tile','get_param_bool'];
     const reporters=['list_itemnum','op_mathop','current_part','days_since_2000','backdrop_number','backdrop_name','list_contents','x_position','y_position','direction','costume_number','costume_name','size_reporter','volume_reporter','get_var','op_add','op_sub','op_mul','op_div','op_mod','op_round','op_abs','op_join','op_length','op_letter','op_random','list_item','list_length','timer','current_time','distance_to','sprite_prop','mouse_x','mouse_y','tile_at','behavior_get_attr','behavior_event_actor_name','behavior_event_tile'];
     /* 22 Nov: answer, username, the camera reporters, My Block inputs and extension reporters / booleans were drawn
        as STACK blocks (notches + "connect it above or below"). They are round (or pointy) like in Scratch now. */
@@ -195,7 +195,7 @@
     if(hats.includes(type)){block.classList.add('gw-hat-block');block.title='Hat block: starts a script.';return;}
     if(booleans.includes(type)){block.classList.add('gw-boolean-block');block.title='Boolean block: returns true or false.';return;}
     if(reporters.includes(type)){block.classList.add('gw-reporter-block');block.title='Reporter block: gives a value to another block.';return;}
-    if(type==='stop' && (block.querySelector('select')?.value||'all')==='all'){block.classList.add('gw-cap-block');block.title='Stop-all cap block: ends the script stack.';return;}
+    if(type==='stop' && (block.querySelector('select')?.value||'all')!=='other scripts in sprite'){block.classList.add('gw-cap-block');block.title='Stop-all cap block: ends the script stack.';return;}
     if(block.hasAttribute('data-gw-end')){block.classList.add('gw-cap-block');block.title='End block: ends the script.';return;} /* 26 Dec 2026: an extension block that ends the script has no plug below, like in Scratch */
     block.classList.add('gw-stack-block');/* v15.70.15: an extension block keeps its own tooltip ("Pen: erase all") - it was lost after every Undo */if(type!=='ext_cmd'||!block.title)block.title='Stack block: connect it above or below another action.';
   }

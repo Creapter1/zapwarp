@@ -6,6 +6,7 @@
 window.GW_CUSTOMIZE?.define('hide-menubar', {
   css: `html.zwc-hide-menubar #gWrapperHeader{position:fixed!important;left:0;right:0;top:calc(4px - var(--zwc-hb-h,48px));transition:top .18s ease}
 html.zwc-hide-menubar.zwc-hb-show #gWrapperHeader{top:0}
+html.zwc-hide-menubar #gwUnifiedMain,html.zwc-hide-menubar main{height:100vh!important;max-height:none!important}
 @media (prefers-reduced-motion:reduce){html.zwc-hide-menubar #gWrapperHeader{transition:none}}`,
   on(k) {
     const hd = document.getElementById('gWrapperHeader'), root = document.documentElement; if (!hd) return;

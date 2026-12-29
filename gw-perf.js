@@ -318,7 +318,7 @@
       if (el.id === 'propSize') {
         let v = Number(el.value);
         if (!Number.isFinite(v)) v = 100;
-        v = Math.max(1, Math.min(1000, v));
+        v = Math.max(1, Math.min(10000, v)); // 28 Dec 2026: 10000 like the "set size" block (it stopped at 1000)
         el.value = String(v);
         const s = active(); if (s) s.size = v;
         mark('number-bounds');

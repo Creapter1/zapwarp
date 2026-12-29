@@ -1666,6 +1666,7 @@ body.gw-calm #workspaceCanvas .scratch-block[data-type="when_flag"]::before,body
 .gw7-hide,.gw7-legacy-hidden,.scratch-block.gw7-legacy-hidden,#paletteContainer .scratch-block.gw7-legacy-hidden,.scratch-block .gw7-hide{display:none !important}
 .scratch-block.gw7-myblock{background:var(--gw8-my) !important;color:#fff}
 .scratch-block.gw7-myblock > .block-c-header{background:var(--gw8-my)}
+.gw7-myblock .gw-input-slot.block-slot-boolean:not(.has-expr) > .gw-slot-placeholder:not(.gw7-hole){width:34px;height:20px;min-height:20px;background:rgba(0,0,0,.28);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
 .gw7-myblock .gw7-proc-label{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
 .gw7-myblock .gw7-define-word{font-weight:900;margin-right:4px}
 .gw7-proc-arg{display:inline-flex;align-items:center;min-height:20px;padding:0 9px;background:#ff8da1;border:1px solid rgba(0,0,0,.18);color:#fff;font-weight:800;font-size:11px}
@@ -1914,7 +1915,7 @@ label.gw9-adv-row{justify-content:flex-start;cursor:pointer}
 .gw9-adv-row input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:#a78bfa;flex:none}
 .gw9-adv-fps{display:flex;flex-direction:column;gap:6px;min-width:210px}
 .gw9-adv-custom{width:110px}
-.gw9-fps-tag{position:absolute;left:8px;top:8px;z-index:5;padding:2px 8px;border-radius:999px;background:rgba(5,7,15,.75);color:#a7f3d0;font:800 11px/1.6 ui-monospace,Menlo,Consolas,monospace;pointer-events:none}
+.gw9-fps-tag{position:absolute;left:8px;bottom:8px;z-index:9;padding:2px 8px;border-radius:999px;background:rgba(5,7,15,.75);color:#a7f3d0;font:800 11px/1.6 ui-monospace,Menlo,Consolas,monospace;pointer-events:none}
 /* zoom buttons (code area and costume editor) */
 .gw9-zoom-dock{position:absolute;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(18,22,41,.92);border:1px solid #2b3253;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .gw9-zoom-btn{min-width:32px;height:32px;padding:0 8px;border-radius:999px;border:0;background:transparent;color:#eef0fa;font-size:12px;font-weight:800;cursor:pointer}
@@ -3716,7 +3717,7 @@ window.GW_LOADER=(function(){
                 }
                 C = gwSnapCache = { stack: draggedStack, ep, Z, hat: hatMoving, cap: capMoving, w: gwWrapper, at: now, pts };
             }
-            const d = ws(dragRect.left, dragRect.top), dbY = ws(0, stackRect.bottom).top, lim = RC / Z;
+            const ZK = Z < 1 ? 1 : Z, d = ws(dragRect.left, dragRect.top), dbY = ws(0, stackRect.bottom).top, lim = RC / ZK; // 28 Dec 2026: zoomed out, 46 screen px were two or three blocks, so the wrong place kept its hold
             let mo = null; // where the dragged empty C's mouth (inside corner) is
             if (gwWrapper) { const fbb = first.querySelector(':scope > .block-c-body'), br = fbb.getBoundingClientRect(); mo = { left: d.left + (br.left - dragRect.left) / Z + (parseFloat(getComputedStyle(fbb).paddingLeft) || 0), top: d.top + (br.top - dragRect.top) / Z }; }
             const L = gwSnapLast, same = c => !!L && c.container === L.container && c.ref === L.ref && !!c.wrap === !!L.wrap && !!c.above === !!L.above;
@@ -3726,7 +3727,7 @@ window.GW_LOADER=(function(){
                 const dx = h.left - p.x; if (dx > lim || dx < -lim) continue;
                 const dy = (p.above ? dbY : h.top) - p.y; if (dy > lim || dy < -lim) continue;
                 if (p.maxY !== undefined && d.top > p.maxY) continue;
-                const dist = Math.hypot(dx, dy) * Z;
+                const dist = Math.hypot(dx, dy) * ZK;
                 if (dist <= R && dist < bestD) { bestD = dist; best = p; }
                 if (dist <= RC && same(p.cand)) { cur = p; curD = dist; }
             }
@@ -3851,6 +3852,8 @@ window.GW_LOADER=(function(){
             snapPreviewLine.style.display = 'block';
         }
 
+        // 28 Dec 2026 (bug hunt): the category bar deletes a dropped block like the block list (it ended up off the screen)
+        function gwOverBin(e, r) { const q = document.getElementById('gwCategoryRail')?.getBoundingClientRect(), hit = a => !!a && a.width > 0 && e.clientX >= a.left && e.clientX <= a.right && e.clientY >= a.top && e.clientY <= a.bottom; return hit(r) || hit(q); }
         function setupDragAndDrop() {
             const workspaceCanvas = document.getElementById('workspaceCanvas');
             const paletteContainer = document.getElementById('paletteContainer');
@@ -3921,8 +3924,7 @@ window.GW_LOADER=(function(){
                         draggedStack.className = 'block-stack';
                         draggedStack.dataset.owner = parentStack.dataset.owner || String(Engine.activeSpriteIndex || 0);
                         (gwOne ? [block] : sibs.slice(Math.max(0, idx))).forEach(b => draggedStack.appendChild(window.GW_CLONE_STACK ? window.GW_CLONE_STACK(b) : b.cloneNode(true)));
-                        draggedStack.querySelectorAll('[data-gw-cid]').forEach(x => x.removeAttribute('data-gw-cid'));
-                        workspaceCanvas.appendChild(draggedStack); gwPlace(draggedStack);
+                        workspaceCanvas.appendChild(draggedStack); gwPlace(draggedStack); window.GW_BLOCK_COMMENTS?.copyFor?.(draggedStack, parentStack.dataset.owner);
                         try { window.GW8?.decorate?.(); } catch (_) {}
                     } else if (parentCBody) {
                         const siblings = [...parentCBody.children];
@@ -3981,7 +3983,7 @@ window.GW_LOADER=(function(){
                 window.GW_DRAG_AT = performance.now();
                 positionDraggedStack(e);
                 const paletteRect = paletteContainer.getBoundingClientRect();
-                const isOverPalette = e.clientX >= paletteRect.left && e.clientX <= paletteRect.right && e.clientY >= paletteRect.top && e.clientY <= paletteRect.bottom;
+                const isOverPalette = gwOverBin(e, paletteRect);
                 if (isOverPalette) {
                     draggedStack.classList.add('ghost-delete');
                     if (trashZoneOverlay) trashZoneOverlay.style.opacity = '1';
@@ -4004,7 +4006,7 @@ window.GW_LOADER=(function(){
                 window.GW_DRAG_AT = 0; gwSnapCache = null; gwSnapLast = null;
                 dragStart = null; gwGhostClear(); // put the gap back before the blocks really move
                 const paletteRect = paletteContainer.getBoundingClientRect();
-                const isOverPalette = e.clientX >= paletteRect.left && e.clientX <= paletteRect.right && e.clientY >= paletteRect.top && e.clientY <= paletteRect.bottom;
+                const isOverPalette = gwOverBin(e, paletteRect);
                 const candidate = isOverPalette ? null : (activeSnap || collectSnapCandidate(e));
 
                 /* 6 Dec (like Scratch): one EMPTY C block (forever, repeat, if...) dropped into a script wraps around the
@@ -4096,10 +4098,9 @@ window.GW_LOADER=(function(){
                 const cont = ctxTargetBlock.parentElement, sibs = [...cont.children].filter(x => x.classList?.contains('scratch-block')), from = sibs.slice(Math.max(0, sibs.indexOf(ctxTargetBlock)));
                 const ns = document.createElement('div'); ns.className = 'block-stack'; ns.dataset.owner = ctxTargetStack.dataset.owner || String(Engine.activeSpriteIndex || 0);
                 from.forEach(b => ns.appendChild(window.GW_CLONE_STACK ? window.GW_CLONE_STACK(b) : b.cloneNode(true))); // v15.35.0: keeps menu values
-                ns.querySelectorAll('[data-gw-cid]').forEach(x => x.removeAttribute('data-gw-cid')); // its comment stays with the original
                 const r = ctxTargetBlock.getBoundingClientRect(), wr = workspaceCanvas.getBoundingClientRect(), z = window.GW_WSZOOM ? window.GW_WSZOOM() : 1, touch = gwPtr.type !== 'mouse';
                 ns.style.left = ((r.left - wr.left) / z + workspaceCanvas.scrollLeft + (touch ? 40 : 0)) + 'px'; ns.style.top = ((r.top - wr.top) / z + workspaceCanvas.scrollTop + (touch ? 40 : 0)) + 'px';
-                workspaceCanvas.appendChild(ns); playAudioSynth(700, 'sine', 0.1);
+                workspaceCanvas.appendChild(ns); playAudioSynth(700, 'sine', 0.1); window.GW_BLOCK_COMMENTS?.copyFor?.(ns, ctxTargetStack.dataset.owner); // 28 Dec 2026: with its comments, like Scratch
                 try { window.GW8?.decorate?.(); } catch (_) {}
                 if (touch) { try { window.GW8?.pushHistory?.('duplicate'); } catch (_) {} return; }
                 const pt = gwCtxPt;
@@ -4107,7 +4108,7 @@ window.GW_LOADER=(function(){
                     const fb = ns.querySelector(':scope > .scratch-block'); if (!fb || !ns.isConnected || draggedStack) return;
                     const rr = fb.getBoundingClientRect(), hd = fb.querySelector(':scope > .block-c-header'), hh = hd ? hd.getBoundingClientRect().height : rr.height, p0 = pt || { x: rr.left + 12, y: rr.top + 10 };
                     const x = Math.min(Math.max(p0.x, rr.left + 4), rr.right - 4), y = Math.min(Math.max(p0.y, rr.top + 3), rr.top + Math.max(6, hh - 3));
-                    fb.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: gwPtr.id, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 }));
+                    (hd || fb).dispatchEvent(new PointerEvent('pointerdown', { /* on the top bar: a press on a C block itself counts as empty code area */ bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: gwPtr.id, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 }));
                     gwCarry = draggedStack === ns;
                 }, 0);
             });
@@ -5099,6 +5100,7 @@ window.GW_LOADER=(function(){
             });
             safeAddEventListener('propName', 'blur', (e) => {
                 const _s = Engine.sprites[Engine.activeSpriteIndex];
+                if (_s && /^\s*_(mouse|stage|edge|myself|random)_\s*$/.test(String(_s.name))) _s.name = ''; // 28 Dec 2026: Scratch's own words for the mouse, the stage...
                 if (_s && !String(_s.name || '').trim()) {
                     _s.name = window.GW_UNIQUE_NAME ? GW_UNIQUE_NAME(Engine.sprites.filter(x => x !== _s), 'Sprite') : 'Sprite';
                     e.target.value = _s.name;
@@ -9540,7 +9542,10 @@ nodes.push(el);cur=b.next;}return nodes;};
     const name = by('gwCosName'); if (name && document.activeElement !== name) name.value = s.costumes[s.activeCostume]?.name || '';
     refreshCostumeMenus();
   }
+  /* 28 Dec 2026: a running project's clones use the sprite's costume list of now (they kept a deleted one), like Scratch */
+  function syncClones() { const s = spr(); if (!s) return; for (const c of Eng()?.sprites || []) if (c?.isClone && (c.cloneRoot || c.cloneOf) === s && c.costumes !== s.costumes) { const now = c.costumes?.[c.activeCostume]; c.costumes = s.costumes.slice(); const i = c.costumes.findIndex(k => k === now || (now && k.canvas === now.canvas)); c.activeCostume = i >= 0 ? i : Math.min(c.activeCostume || 0, c.costumes.length - 1); } }
   function afterCostumeChange() {
+    syncClones();
     try { window.GW_TRANSFORM?.bitmap?.clear?.(); } catch {}
     by('gwV153ClearSelection')?.click();
     try { CE().loadBitmap(); CE().loadVector(); } catch {}
@@ -9919,7 +9924,7 @@ window.GW_SONG_HOST = {
       case 'list_contents': chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'backdrop_number': w('backdrop #'); break;
       case 'backdrop_name': w('backdrop name'); break;
-      case 'sprite_prop': chip.appendChild(select(propsOf(node.target), node.prop || 'x position', v => { node.prop = v; commit(root, 'choose property'); }, 'property')); w('of'); if (inMenu()) break; chip.appendChild(select(['_stage_', ...otherSprites(null)], node.target || '_stage_', v => { node.target = v; rerender(root, 'choose sprite'); }, 'sprite')); break;
+      case 'sprite_prop': chip.appendChild(select(propsOf(node.target), node.prop || 'x position', v => { node.prop = v; commit(root, 'choose property'); }, 'property')); w('of'); if (inMenu()) break; chip.appendChild(select(['_stage_', ...otherSprites(null)], node.target || '_stage_', v => { node.target = v; rerender(root, 'choose sprite'); }, 'sprite')); chip.querySelectorAll('option').forEach(o => { if (o.value === '_stage_') o.textContent = 'Stage'; }); break;
       case 'list_length': w('length of'); chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'list_item': w('item'); chip.appendChild(sock(node, 'index', 'value', root)); w('of'); chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'call_rep': { let i = 0; chip.style.setProperty('--gw7-chip', '#FF6680'); String(node.proc || '').split(/(%[sbn])/).forEach(p => { if (/^%[sbn]$/.test(p)) { const k = i++; chip.appendChild(sock(node, 'args.' + k, p === '%b' ? 'boolean' : 'value', root)); } else if (p.trim()) w(p.trim()); }); break; } // compat 10 Dec: a My Block that gives a value
@@ -10169,7 +10174,8 @@ window.GW_SONG_HOST = {
   let madeVar = null; // the variable the last recipe made: its Undo takes it away again
   const scoreVar = () => Object.keys(Eng().variables || {}).find(n => n.toLowerCase() === 'score');
   const otherSprite = () => { const E = Eng(), me = E.sprites?.[E.activeSpriteIndex]; return (E.sprites || []).find(s => s && s !== me && !s.isClone && !s.stageProxy)?.name; };
-  const undoVar = () => { const v = madeVar; madeVar = null; if (v && ![...document.querySelectorAll('#workspaceCanvas select')].some(x => x.value === v)) { try { window.GW?.deleteVariable?.(v); } catch {} } };
+  let madeVars = []; window.GW_AI_MADE = v => { if (!madeVars.includes(v)) madeVars.push(v); }; // 28 Dec 2026: every recipe tells which variables it made
+  const undoVar = () => { const more = madeVars; madeVars = []; more.forEach(v => { if (![...document.querySelectorAll('#workspaceCanvas select')].some(x => x.value === v)) try { window.GW?.deleteVariable?.(v); } catch {} }); const v = madeVar; madeVar = null; if (v && ![...document.querySelectorAll('#workspaceCanvas select')].some(x => x.value === v)) { try { window.GW?.deleteVariable?.(v); } catch {} } };
   const RECIPES = [
     { id: 'arrows', emoji: '🕹️', title: 'Move with the arrow keys', keys: ['arrow', 'arrows', 'move', 'walk', 'control', 'controls', 'keyboard', 'left', 'right', 'up', 'down', 'player', 'steer', 'drive', 'run'],
       steps: ['When the green flag is clicked, the sprite keeps checking forever.', 'If an arrow key is pressed, it changes x or y a little.', 'Press Start, then use the arrow keys.'],
@@ -11841,7 +11847,7 @@ window.GW_SONG_HOST = {
       }
       const hasStageScripts = Object.values(stage.blocks || {}).some(b => b && b.topLevel && !b.shadow);
       const stageSnd = zip ? (await Promise.all((stage.sounds || []).map(snd => run(() => soundFrom(zip, snd, warn))))).filter(Boolean) : []; /* v15.50.8: the Stage's own sounds (music) were dropped */
-      if (hasStageScripts || stageSnd.length) { const s = make('Stage'); Object.assign(s, { visible: false, stageProxy: true, layer: -1e6, size: 100 }); s.costumes = [{ name: 'stage', canvas: Object.assign(document.createElement('canvas'), { width: 2, height: 2 }), rc: { x: 1, y: 1 }, res: 1, natural: true }]; s.sounds = stageSnd; Engine.sprites.push(s); warn.push('Stage scripts were placed on a hidden sprite named “Stage”'); }
+      if (hasStageScripts || stageSnd.length) { const s = make('Stage'); Object.assign(s, { visible: false, stageProxy: true, layer: -1e6, size: 100 }); s.costumes = [{ name: 'stage', canvas: Object.assign(document.createElement('canvas'), { width: 2, height: 2 }), rc: { x: 1, y: 1 }, res: 1, natural: true }]; s.sounds = stageSnd; Engine.sprites.push(s); if (hasStageScripts) warn.push('Stage scripts were placed on a hidden sprite named “Stage”'); }
       // custom block definitions first (so calls know their input names)
       pj.targets.forEach(t => Object.values(t.blocks || {}).forEach(b => { if (b?.opcode === 'procedures_prototype' && b.mutation) ctx.procs[b.mutation.proccode] = { proccode: b.mutation.proccode, names: safeJSON(b.mutation.argumentnames, []), types: window.GW_V1580_MYBLOCKS.argTypes(b.mutation.proccode), warp: String(b.mutation.warp) === 'true' }; }));
       // scripts
@@ -12194,7 +12200,7 @@ window.GW_SONG_HOST = {
   let pending = null;
   document.addEventListener('pointerdown', e => {
     const b = e.target.closest?.('#paletteContainer .scratch-block'); const id = b && extOf(b);
-    pending = id ? { id, before: inUse(id) } : null;
+    pending = id && !OWN_SCRATCH.has(id) ? { id, before: inUse(id) } : null; // 28 Dec 2026: Music, Pen... are Scratch's own
   }, true);
   document.addEventListener('pointerup', () => {
     const p = pending; pending = null; if (!p) return;
@@ -12669,7 +12675,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const sel = ps.querySelector('.block-select'); if (sel) { if (![...sel.options].some(o => o.value === name)) sel.appendChild(h('option', { value: name, text: name })); sel.value = name; }
     fe.querySelector('.block-c-body').appendChild(ps);
     const ws = by('workspaceCanvas'); if (!ws) return;
-    let top = 30; ws.querySelectorAll(':scope > .block-stack').forEach(s => { if (s.offsetParent) top = Math.max(top, s.offsetTop + s.offsetHeight + 36); });
+    let top = 30; const me = String(Math.max(0, window.Engine?.sprites?.indexOf(at) ?? 0)); ws.querySelectorAll(':scope > .block-stack').forEach(s => { if ((s.dataset.owner || '0') === me) top = Math.max(top, (parseFloat(s.style.top) || 0) + (s.offsetHeight || s.querySelectorAll('.scratch-block').length * 44 + 20) + 36); }); // 28 Dec 2026: the code tab is hidden here, so sizes are guessed (every new script lay exactly on the last one)
     const st = h('div', { class: 'block-stack' }); { const i = window.Engine?.sprites?.indexOf(at); st.dataset.owner = String(i >= 0 ? i : window.Engine?.activeSpriteIndex ?? 0); } st.style.left = (ws.scrollLeft + 40) + 'px'; st.style.top = top + 'px';
     st.append(flag, fe); ws.appendChild(st);
     try { window.GW8?.decorate?.(); window.GW8?.pushHistory?.('loop script'); } catch {}
@@ -14394,6 +14400,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const [smooth, smoothRow] = check('gw9AdvSmooth', 'Smooth motion', 'Like TurboWarp’s “interpolation”: sprites glide between steps, so a 30 FPS project looks smooth on a fast screen. The project itself runs exactly the same. Turn it off if a project looks odd.', PC && typeof PC.interpolation === 'boolean' ? PC.interpolation : S.smooth);
     const [misc, miscRow] = check('gw9AdvMisc', 'Remove miscellaneous limits', 'Like TurboWarp: pen size has no upper limit (normally 1–1200) and mouse x/y keep decimals instead of being rounded. Leave this off for Scratch projects.', PC ? PRO.miscLimits === false : S.noMiscLimits);
     const [guard, guardRow] = check('gw9AdvGuard', 'Anti-freeze for no-refresh blocks (warp timer)', 'Same job as TurboWarp’s “warp timer”: if a “run without screen refresh” block runs too long, ZapWarp lets the screen refresh so the tab never freezes, and G-Spark AI shows you the block.', window.GW_WARP_GUARD ? window.GW_WARP_GUARD.isOn() : true);
+    if (window.GW?.__sb3Project) { guard.disabled = true; const sm = guardRow.querySelector('small'); if (sm) sm.textContent = 'Off for this project: it came from a Scratch file, and those run exactly like in Scratch.'; } // 28 Dec 2026: the switch could be ticked but did nothing
     const store = window.GW_PROJECT_SETTINGS?.row?.(); // Dec 7: store these settings in the project (TurboWarp's way)
     const body = h('div', { class: 'gw9-adv' },
       h('div', { class: 'gw9-adv-row' }, h('span', {}, h('b', { text: 'Frame rate' }), h('small', { html: 'How many times per second the stage updates. Scratch projects are made for 30; at 60, a project without delta time runs twice as fast. Now: <b id="gw9AdvFpsNow"></b>' })), h('div', { class: 'gw9-adv-fps' }, fpsSel, custom)),
@@ -14404,7 +14411,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if (!ok) return;
       window.GW_SETTINGS.setFps(fpsSel.value === 'custom' ? custom.value : fpsSel.value);
       window.GW_SETTINGS.setInfiniteClones(clones.checked); window.GW_SETTINGS.setShowFps(showFps.checked); window.GW_SETTINGS.setSmooth(smooth.checked); window.GW_SETTINGS.setNoFence(fenceOff.checked); window.GW_SETTINGS.setNoMiscLimits(misc.checked); if (!!window.GW_HQ?.isOn?.() !== hqOn.checked) window.GW_HQ?.set?.(hqOn.checked);
-      if (window.GW_WARP_GUARD && window.GW_WARP_GUARD.isOn() !== guard.checked) window.GW_WARP_GUARD.set(guard.checked);
+      if (window.GW_WARP_GUARD && !guard.disabled && window.GW_WARP_GUARD.isOn() !== guard.checked) window.GW_WARP_GUARD.set(guard.checked);
       if (store) window.GW_PROJECT_SETTINGS.store(store.cb.checked);
       toast(store?.cb.checked ? 'Settings saved, and stored in this project (save the project to keep them)' : 'Advanced settings saved');
     });
@@ -15906,6 +15913,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     document.querySelectorAll(`#workspaceCanvas .scratch-block[data-ext-id="${CSS.escape(id)}"]`).forEach(b => {
       const rec = registry.get(id) || NATIVE.get(id); if (!rec) return;
       const def = rec.blocks.get(b.dataset.opcode); b.classList.remove('gw10-ext-missing'); b.classList.add('gw10-ext-ready');
+      { const k0 = def && kind(def.blockType); if ((k0 === 'reporter' || k0 === 'boolean') && !b.dataset.blockType) { b.dataset.blockType = k0; b.classList.remove('gw-stack-block'); b.classList.add(k0 === 'boolean' ? 'gw-boolean-block' : 'gw-reporter-block'); } } // 28 Dec 2026: lying loose they are round or pointy too, like in the block list
       if (def) { window.GW_EXT_SHAPE?.(b, def, rec.color); const k = kind(def.blockType); b.classList.toggle('gw10-ext-hat', k === 'hat' || k === 'event'); if (rec.color) b.style.setProperty('--gw10-ext-color', rec.color); try { window.GW_EXT_MENUS?.upgrade(b, id, def); } catch {} if (def.text && !b.dataset.extLabelSet) { b.dataset.extLabelSet = '1'; b.title = `${rec.name}: ${String(translate(def.text)).replace(/\[(\w+)\]/g, '($1)')}`; relabel(b, def); } }
     });
     hatsDirty = true;
@@ -18802,7 +18810,7 @@ window.GW_FEATURE_OFF = k => { try { return localStorage.getItem('gwarp-off-' + 
     (pack.recipes || []).forEach(r => {
       if (!r || !r.id || have.has(r.id) || !Array.isArray(r.script)) return; have.add(r.id);
       A.recipes.push({ id: r.id, emoji: r.emoji || '✨', title: String(r.title || r.id), keys: words(r.keys), q: words(r.q), steps: (r.steps || []).map(String),
-        prep: () => { try { (r.prep?.vars || []).forEach(v => { if (!Object.prototype.hasOwnProperty.call(E().variables || {}, v)) window.GW?.createVariable?.(v); });
+        prep: () => { try { (r.prep?.vars || []).forEach(v => { if (!Object.prototype.hasOwnProperty.call(E().variables || {}, v)) { window.GW?.createVariable?.(v); window.GW_AI_MADE?.(v); } });
           (r.prep?.lists || []).forEach(l => { if (!Object.prototype.hasOwnProperty.call(E().lists || {}, l)) window.GW?.createList?.(l); }); } catch {} },
         build: () => r.script.map(stack => stack.map(s => make(A, s))), pack: true });
       nr++;
@@ -20622,6 +20630,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
        so the card says so up front instead of the user finding out by a crash. They can still be tried. */
     const needsRenderer = !loaded && !e.builtin && !e.gw && /\/(lab\/video-sprites|lab\/text|stretch|Xeltalliv\/clippingblending|obviousAlexC\/penPlus|penplus|Xeltalliv\/simple3D|Lily\/Skins|Lily\/LooksPlus|ar|Longboost\/color_channels|SharkPool\/Font-Manager|ObviousAlexC\/PenPlus|TheShovel\/qoan-renderer|Gen1x\/lighting)\.js$/i.test(String(e.url || '').split('?')[0]);
     const btn = h('button', { type: 'button', class: 'gw7-btn ' + (loaded ? '' : 'ai'), text: e.builtin ? 'Built in' : e.native ? 'Add blocks' : loaded ? 'Added ✓' : broke ? 'Try again' : needsRenderer || e.gw ? 'Try anyway' : 'Add', title: broke ? 'This one did not work in ZapWarp last time: ' + window.GW_EXT_BROKEN.why(broke.msg) + '. You can try again.' : '' });
+    if (e.native && B?.registry?.has(e.native)) { btn.textContent = 'Added ✓'; btn.classList.remove('ai'); btn.disabled = true; } // 28 Dec 2026
     if (e.builtin || (loaded && !e.native)) btn.disabled = true;
     btn.addEventListener('click', async () => {
       if (e.key === 'tilemap') return; // 28 Dec 2026: ZapWarp's own, added straight away (its box said it is downloaded, and Cancel added it anyway)
@@ -20663,10 +20672,12 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const RANK = { safe: 0, moderate: 1, danger: 2 }, rank = e => { try { return RANK[window.GW_EXT_DANGER?.level?.(e)?.lvl] ?? 3; } catch { return 3; } };
     const items = src.filter(e => !q || `${e.name} ${e.description} ${e.by}`.toLowerCase().includes(q)).map((e, i) => [e, rank(e), i]).sort((a, b) => (a[1] - b[1]) || (!!a[0].delisted - !!b[0].delisted) || (a[2] - b[2])).map(x => x[0]); // 9 Dec 2026: no longer listed / unverified ones last. 15 Dec 2026 (owner): every tab in safety order: Safe on top, then Moderate, then Dangerous, Unverified always last
     if (only) list.appendChild(h('div', { class: 'gw10-lib-only', role: 'status' }, h('b', { text: `Extensions that add to ${only.label} (${items.length})` }), h('button', { type: 'button', class: 'gw7-btn', text: 'Show all extensions', onclick: () => { only = null; render(); } })));
+    const extra = q && !only && tab === 'own' && ['animation play the animations you make in costumes walk wave', 'http get text from a website'].some(t => t.includes(q)); // 28 Dec 2026: these two cards are added beside Pen, so a search needs Pen's card too
+    if (extra && !items.some(e => e.key === 'pen')) { const c = card(OWN.find(e => e.key === 'pen')); c.dataset.gwOnlyFor = '1'; c.style.display = 'none'; list.appendChild(c); }
     items.forEach(e => list.appendChild(card(e)));
     const custom = !only && tab === 'own' && (!q || 'custom extension your own url file code'.includes(q)); // 7 Dec 2026: the last tile, like TurboWarp
     if (custom) list.appendChild(customCard());
-    if (!items.length && !custom) list.appendChild(h('p', { class: 'gw10-lib-empty', text: 'Nothing found.' }));
+    if (!items.length && !custom && !extra) list.appendChild(h('p', { class: 'gw10-lib-empty', text: 'Nothing found.' }));
     document.querySelectorAll('.gw10-lib-tab').forEach(b => b.setAttribute('aria-selected', String(!only && b.dataset.tab === tab)));
   }
   /* 7 Dec 2026 (owner: "Load Extension URL … should be an extension inside of Extensions, just like TurboWarp"): the last
@@ -20784,7 +20795,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
   const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v; else if (/^on[a-z]/.test(k) && typeof v === 'function') el.addEventListener(k.slice(2), v); else if (v != null) el.setAttribute(k, v); } kids.flat().forEach(c => c != null && el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c)); return el; };
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   const ADDONS = [
-    { id: 'clones', name: 'Clone counter', text: 'Shows how many clones exist, next to the stage, while a project runs. Many clones can make a game slow.', def: true },
+    { id: 'clones', name: 'Clone counter', text: 'Shows how many clones exist, in the corner of the stage, while a project runs. Many clones can make a game slow.', def: false },
     { id: 'mute', name: 'Mute and project volume', text: 'Ctrl+click (⌘+click on Mac) the green flag to mute or unmute the project. Set the volume below.', def: true },
     { id: 'gamepad', name: 'Gamepad', text: 'Play with a game controller: left stick and d-pad = arrow keys, right stick = W A S D, A = space, B = X, X = Z, Y = C, Start = Enter.', def: false },
     { id: 'find', name: 'Find in scripts', text: 'Press Ctrl+F in the code area to find blocks by their words; Enter jumps to the next one.', def: true },
@@ -20986,7 +20997,8 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
   function vmTick() {
     const btn = by('gw10VarBtn'), panel = by('gw10VarMan'), want = on('varman');
     if (!want) { if (btn) btn.hidden = true; if (panel) panel.hidden = true; VM.open = false; return; }
-    const ws = by('workspaceCanvas')?.parentElement; if (!ws) return;
+    const ws = by('workspace')?.parentElement || by('workspaceCanvas')?.parentElement; if (!ws) return; /* 28 Dec 2026: beside the code area, not in it (it scrolled away) */
+    if (btn) { const n = by('gwAPBlockCount'), mm = by('zwcMinimap'), R = 12 + (mm && mm.offsetParent ? mm.offsetWidth + 10 : 0); if (n) n.style.right = R + 'px'; btn.style.right = R + (n && !n.hidden && n.offsetWidth ? n.offsetWidth + 8 : 0) + 'px'; }
     if (!btn) { ws.appendChild(h('button', { id: 'gw10VarBtn', type: 'button', class: 'gw10-vm-btn', title: 'Variable manager: every variable and list with its value right now (Addons)', onclick: () => { VM.open = true; vmTick(); } }, h('i', { class: 'fa-solid fa-table-list', 'aria-hidden': 'true' }), h('span', { text: ' Variables' }))); return; }
     btn.hidden = VM.open;
     if (!VM.open) { if (panel) panel.hidden = true; return; }
@@ -22900,7 +22912,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
         // like Scratch: the copy goes to the top left of that sprite's code area, below anything already there
         const mine = [...ws.querySelectorAll(':scope > .block-stack')].filter(s => s.dataset.owner === String(idx));
         let top = 40; mine.forEach(s => { const t = parseFloat(s.style.top) || 0, h = s.offsetHeight || (s.querySelectorAll('.scratch-block').length * 34); if (t + h + 30 > top && (parseFloat(s.style.left) || 0) < 400) top = Math.max(top, t + h + 30); });
-        copy.style.left = '40px'; copy.style.top = top + 'px'; ws.appendChild(copy); try { window.GW_SHARE_LOCALS?.(copy, E().sprites[E().activeSpriteIndex], target); } catch {}
+        copy.style.left = '40px'; copy.style.top = top + 'px'; ws.appendChild(copy); try { window.GW_BLOCK_COMMENTS?.copyFor?.(copy, origin.owner ?? E().activeSpriteIndex); } catch {} try { window.GW_SHARE_LOCALS?.(copy, E().sprites[E().activeSpriteIndex], target); } catch {}
         tile.classList.add('gw29-wiggle'); setTimeout(() => tile.classList.remove('gw29-wiggle'), 600);
         toast(`Copied to ${target.name}`);
       }
@@ -23698,14 +23710,29 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
     for (const j of jobs) { try { place(j, y); } catch (_) {} }
   }
   const dropFor = el => notes().forEach(st => { const b = blockOf(st); if (b && (b === el || el.contains(b))) { unline(st); st.remove(); } }); // the block is deleted: its note goes too (Scratch); Undo brings both back
-  window.GW_BLOCK_COMMENTS = { followAll, dropFor, reanchor: st => anchor(st) }; // reanchor: Clean Up put the note beside its block
+  window.GW_BLOCK_COMMENTS = { copyFor, texts, add, followAll, dropFor, reanchor: st => anchor(st) }; // reanchor: Clean Up put the note beside its block
   let hasAt = 0, has = false; const any = () => { const t = performance.now(); if (t - hasAt > 500) { hasAt = t; has = notes().length > 0; } return has; }; // cheap on every mouse move
-  function add(b) {
+  /* 28 Dec 2026 (bug hunt, like Scratch): a copy of a block takes a copy of its comment along (Duplicate, Alt+drag, Copy and Paste, dropped on another sprite) */
+  const newId = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const sayOf = st => { const t = st.querySelector('textarea'); return String(t?.value ?? t?.textContent ?? ''); };
+  function texts(root, from) { const all = notes(), out = []; [...root.querySelectorAll('.scratch-block')].forEach((b, i) => { const c = b.dataset.gwCid, n = c && all.find(st => forOf(st) === c && (st.dataset.owner || '') === String(from ?? '')); if (n) out.push([i, sayOf(n)]); }); return out; }
+  function copyFor(root, from) {
+    const all = notes(), c = cv(), z = Z(); if (!c) return; let n = 0;
+    root.querySelectorAll('[data-gw-cid]').forEach(b => {
+      const src = all.find(st => forOf(st) === b.dataset.gwCid && (st.dataset.owner || '') === String(from ?? '')); if (!src) { b.removeAttribute('data-gw-cid'); return; }
+      if (!A.has(src)) anchor(src); const a = A.get(src) || { dx: 260, dy: 0 }, id = newId(), k = window.GW_CLONE_STACK(src), r = b.getBoundingClientRect(), c0 = c.getBoundingClientRect(), seen = r.width > 0;
+      b.dataset.gwCid = id; k.firstElementChild.dataset.gwFor = id; k.dataset.owner = root.dataset.owner || ''; const x = seen ? (r.left - c0.left) / z + c.scrollLeft : parseFloat(root.style.left) || 0, y = seen ? (r.top - c0.top) / z + c.scrollTop : (parseFloat(root.style.top) || 0) + n * 60;
+      k.style.left = x + a.dx + 'px'; k.style.top = Math.max(0, y + a.dy) + 'px'; c.appendChild(k); A.set(k, { ...a }); n++;
+    });
+    if (n) { has = true; hasAt = performance.now(); setTimeout(followAll, 0); }
+  }
+  function add(b, text) {
     if (!window.GW_COMMENTS || !b) return;
     const sr = b.closest('.block-stack').getBoundingClientRect(), br = b.getBoundingClientRect();
     const st = window.GW_COMMENTS.add(sr.right + 32 * Z(), br.top); if (!st) return;
     const cid = b.dataset.gwCid || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)); b.dataset.gwCid = cid;
     st.firstElementChild.dataset.gwFor = cid; st.dataset.owner = b.closest('.block-stack')?.dataset.owner || st.dataset.owner; anchor(st); follow(st, layer()); has = true; hasAt = performance.now();
+    if (text != null) { const t = st.querySelector('textarea'); if (t) { t.value = text; t.textContent = text; t.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => t.blur(), 60); } }
   }
   // the block menu: "Add Comment" / "Delete Comment"
   let cmBlock = null;
@@ -24052,9 +24079,9 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
     if (isChip(b)) { const A = window.GW_V1571; if (!b._gw7node || !A?.blockFromNode) return null; const node = JSON.parse(JSON.stringify(b._gw7node)), n = A.blockFromNode(node); if (!n) return null; try { A.fillOpSlots?.(n, node); } catch {} st.appendChild(n); }
     else part(b).forEach(x => st.appendChild(window.GW_CLONE_STACK ? window.GW_CLONE_STACK(x) : x.cloneNode(true)));
     if (st.querySelector('[data-type="define_custom"]')) { toast('A “define” block can’t be copied. Copy the blocks under it.'); return null; }
-    st.querySelectorAll('[data-gw-cid]').forEach(x => x.removeAttribute('data-gw-cid')); // its comment stays with the original
+    const notes = window.GW_BLOCK_COMMENTS?.texts?.(st, b.closest('.block-stack')?.dataset.owner) || []; st.querySelectorAll('[data-gw-cid]').forEach(x => x.removeAttribute('data-gw-cid'));
     st.querySelectorAll('.gw-tw-run,.gwsb-pop').forEach(x => x.classList.remove('gw-tw-run', 'gwsb-pop'));
-    const pk = window.GW_BOOK.pack(box); if (!Array.isArray(pk.scripts[0])) return null;
+    const pk = window.GW_BOOK.pack(box); if (!Array.isArray(pk.scripts[0])) return null; if (notes.length) pk.notes = notes; // 28 Dec 2026: comments are copied too
     // which variables and lists it uses
     const words = new Set(); JSON.stringify([pk.scripts, pk.kinds.map(k => (String(k).match(/value="[^"]*"/g) || []).map(v => v.slice(7, -1)))], (k, v) => { if (typeof v === 'string') words.add(v); return v; });
     const me = E().sprites[E().activeSpriteIndex] || {}, V = window.GW_VARS;
@@ -24073,6 +24100,7 @@ body.gw44-scratch-look #gwNoteLines .gwbc-line{border-top-color:#eab308}
     const r = ws.getBoundingClientRect(), z = window.GW_WSZOOM ? window.GW_WSZOOM() : 1;
     st.style.left = Math.max(10, (x - r.left) / z + ws.scrollLeft) + 'px'; st.style.top = Math.max(10, (y - r.top) / z + ws.scrollTop) + 'px'; ws.appendChild(st);
     try { window.GW8?.decorate?.(); window.GW_V1571?.rehydrate?.(); window.GW8?.indexCustomProcedures?.(); G.refreshBlockMenus?.(); G.refreshVariableMonitors?.(); } catch {}
+    try { if (Array.isArray(pk.notes)) { const bs = [...st.querySelectorAll('.scratch-block')]; pk.notes.slice(0, 200).forEach(n => { if (Array.isArray(n) && bs[n[0]]) window.GW_BLOCK_COMMENTS?.add?.(bs[n[0]], String(n[1])); }); } } catch (err) { console.warn('[paste comments]', err); }
     try { window.GW8?.pushHistory?.('paste blocks'); } catch {}
     return st;
   }
@@ -25548,7 +25576,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
     const blocked = !!(by('gw8WarpAlert') || host.offsetParent === null);
     countTag.hidden = blocks === 0 || blocked;
     const txt = `${blocks} block${blocks === 1 ? '' : 's'} · ${scripts} script${scripts === 1 ? '' : 's'}`;
-    if (countTag.textContent !== txt) countTag.textContent = txt;
+    if (countTag.textContent !== txt) countTag.textContent = txt; { const mm = by('zwcMinimap'); countTag.style.right = 12 + (mm && mm.offsetParent ? mm.offsetWidth + 10 : 0) + 'px'; }
   }
   function watchCode() {
     addCss();
@@ -26011,7 +26039,7 @@ body.gw-calm .gw-pl-w .core{animation:none}
         build: () => [[blk('when_clicked'), blk('play_sound', [], [firstSound()])]] },
       { id: 'countdown', emoji: '⏱️', title: 'Countdown from 10', keys: ['countdown', 'timer', 'count', 'down', 'clock', 'seconds', 'time', 'limit'],
         steps: ['Make a variable called countdown and show it.', 'When the green flag is clicked, set it to 10.', 'Repeat 10 times: wait 1 second, then subtract 1.'],
-        prep: () => { try { if (!Object.prototype.hasOwnProperty.call(window.Engine?.variables || {}, 'countdown')) window.GW?.createVariable?.('countdown'); } catch {} },
+        prep: () => { try { if (!Object.prototype.hasOwnProperty.call(window.Engine?.variables || {}, 'countdown')) { window.GW?.createVariable?.('countdown'); window.GW_AI_MADE?.('countdown'); } } catch {} },
         build: () => [[blk('when_flag'), blk('set_var', ['10'], ['countdown']), blk('show_var', [], ['countdown']),
           cblk('repeat', [blk('wait', ['1']), blk('change_var', ['-1'], ['countdown'])], ['10'])]] },
       { id: 'turn-away', emoji: '↪️', title: 'Turn away from the edge', keys: ['turn', 'bounce', 'away', 'edge', 'reverse', 'border', 'wall'],
@@ -27431,7 +27459,7 @@ body.gwc-picking #stageCanvas{cursor:crosshair !important;outline:3px solid #4ad
  /* both buttons live in the right pane, pinned to its bottom edge (always visible): sprites = bottom-right of the sprite list,
     stage = under the Stage column */
  function place(){const dock=by('gwStageDock'),card=by('gw154BackdropCard'),sp=by('gwFabSprite'),st=by('gwFabStage');if(!dock||!card)return;const d=dock.getBoundingClientRect(),c=card.getBoundingClientRect();if(!c.width)return;
-  if(sp){sp.style.right=Math.round(d.right-c.left+14)+'px';sp.style.bottom='14px';}if(st){/* 2 Nov: top-right of the Stage card (it covered the backdrop picture at the bottom); fans DOWN */st.style.left=Math.round(c.right-d.left-38)+'px';st.style.top=Math.round(c.top-d.top+6)+'px';/* 3 Nov: inside the card corner, not hanging over its border */st.style.bottom='auto';
+  if(sp){sp.style.right=Math.round(d.right-c.left+14)+'px';sp.style.bottom='14px';const g=by('spritesGrid');if(g){const sh=g.clientHeight>0&&g.clientHeight<200;if(g.classList.contains('gw-grid-short')!==sh)g.classList.toggle('gw-grid-short',sh);}}if(st){/* 2 Nov: top-right of the Stage card (it covered the backdrop picture at the bottom); fans DOWN */st.style.left=Math.round(c.right-d.left-38)+'px';st.style.top=Math.round(c.top-d.top+6)+'px';/* 3 Nov: inside the card corner, not hanging over its border */st.style.bottom='auto';
    const w=card.closest('.overflow-y-auto');st.style.visibility=w&&c.top+6<w.getBoundingClientRect().top?'hidden':'';/* 8 Dec: never over the stage */
    if(w&&w!==moves){moves=w;w.addEventListener('scroll',place,{passive:true});try{new ResizeObserver(place).observe(w);}catch{}}}}let moves=null;
  function boot(n=0){const dock=by('gwStageDock'),a=build(dock,SPRITE,'diag','gwFabSprite'),b=build(dock,STAGE,'down','gwFabStage');place();if(!(a&&b)&&n<120)setTimeout(()=>boot(n+1),300);}
@@ -27487,7 +27515,7 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
  setInterval(()=>{const wrap=document.querySelector('.gw9-adv');if(!wrap||by('gwPalToggle'))return;const c=document.createElement('input');c.type='checkbox';c.id='gwPalToggle';c.checked=on;
   c.onchange=()=>{on=c.checked;try{localStorage.setItem('gw-pal-toggle',on?'on':'off');}catch(e){}if(!on){document.body.classList.remove('gwc-pal-hidden');mark(null);}};
   const row=document.createElement('label');row.className='gw9-adv-row';row.htmlFor='gwPalToggle';row.innerHTML='<span><b>Hide the block list until I click a category</b><small>More room for your code. Click a category to see its blocks, click it again to hide them. Off = the block list is always open.</small></span>';row.prepend(c);wrap.appendChild(row);},900);
- window.GW_PALETTE_TOGGLE={show,hide};})();</script>
+ window.GW_PALETTE_TOGGLE={show,hide,at:c=>{cur=c;}};})();</script>
 <style id="gw-cs-lists-css">
 [data-list-monitor]{display:none !important}
 .gwc-lm{position:absolute;z-index:7;display:flex;flex-direction:column;min-width:80px;min-height:90px;background:#e6f0ff;border:1px solid #c4cfe0;border-radius:6px;font:12px/1.2 "Helvetica Neue",Arial,sans-serif;color:#575e75;box-shadow:0 1px 3px #0002;user-select:none;overflow:hidden}
@@ -27655,6 +27683,7 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
 #gwCostumeViewport #gwCostumeCanvasWrapV15.gw9-cos-zoomed{display:flex !important;align-items:flex-start !important;justify-content:flex-start !important;overflow:auto !important;background:#161a2e;text-align:left}
 #gwCostumeCanvasWrapV15.gw9-cos-zoomed > #gwVectorCanvasV15,#gwCostumeCanvasWrapV15.gw9-cos-zoomed > #gwBitmapCanvasV15{margin:auto !important;flex:none !important;box-shadow:0 0 0 1px #2b3253,0 8px 24px #0008}
 </style>
+<style>#pauseBtn.gw-paused{background:#422006;border-color:#fbbf24;box-shadow:0 0 0 2px #fbbf2466}</style>
 <style id="gw-cs-costume-small">/* 28 Dec 2026 (bug hunt): in a small window (or a zoomed page) the drawing area was a 22 px strip. Now the editor scrolls and the drawing area keeps a size you can use. */
 @media (max-height:640px),(max-width:940px){#gwCostumeViewport #gwCostumeEditorV15{overflow:auto !important}#gwCostumeViewport #gwCosBody{flex:0 0 auto !important;height:auto !important;min-height:330px !important}#gwCostumeViewport #gwCostumeCanvasWrapV15{min-height:300px !important}#gwcPowerLines{display:none !important}}
 @media (max-width:940px){#gwCostumeViewport #gwCosBody{display:flex !important;flex-direction:column !important}#gwCostumeViewport #gwCosTools{width:auto !important;max-height:none !important;flex:0 0 auto !important}#gwCostumeViewport #gwCostumeCanvasWrapV15{min-height:0 !important;height:auto !important;flex:0 0 auto !important;aspect-ratio:4/3}#gwCosProps,#gwpeFoot{margin-left:0 !important;padding-left:0 !important}}
@@ -28065,6 +28094,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  setInterval(rows,1000);draw.gwRunCritical=true;draw.gwIdleSlow=1000;setInterval(draw,120); /* 9 Dec 2026 (A3): once a second while the editor sleeps *//* 1 Dec: monitors keep updating while a project runs */window.GW_REPORTER_MONITORS={types:T,on,draw};})();</script>
 <style id="gw-cs-fab-room">/* (2 Nov): room under the backdrop list and the sprite tiles, so the round add buttons never cover them */
 #spritesGrid{padding-bottom:62px}
+#gwStageDock #panelSprites > #spritesGrid.gw-grid-short{padding-bottom:8px;padding-right:62px}/* 28 Dec 2026: a low list keeps a column free for the round G button (it lay on the 4th sprite, and the last row was cut off) */
 #gwFabStage{width:40px;height:40px}#gwFabStage .gwfab-main{width:40px;height:40px}#gwFabStage .gwfab-main i{font-size:16px !important}
 #gwFabStage .gwfab-wire{right:20px;bottom:20px}#gwFabStage .gwfab-item{right:2px;bottom:2px;width:36px;height:36px;font-size:13px}
 #gwFabStage .gwfab-item .lbl{right:auto;left:auto;right:42px}</style>
@@ -28177,13 +28207,13 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
     tpl.forEach(b=>{const c=b.cloneNode(true);c.style.display='';host.appendChild(c);});dock.appendChild(sec);}
    if(sec)sec.style.display=want?'':'none';}}
  /* the library cards */
- const cardOf=(b,d)=>{let c=b;while(c.parentElement&&c.parentElement!==d&&c.parentElement.querySelectorAll('button').length<=2)c=c.parentElement;return c;};
+ const cardOf=(b,d)=>{const k=b.closest('.gw10-lib-card');if(k)return k;let c=b;while(c.parentElement&&c.parentElement!==d&&c.parentElement.querySelectorAll('button').length<=2)c=c.parentElement;return c;};
  const titleOf=c=>[...c.querySelectorAll('*')].find(e=>e.children.length===0&&NAME[e.textContent.trim()])?.textContent.trim();
  function cards(){if(!document.getElementById('gw10LibDlg'))return;/* 7 Dec 2026: nothing to do while it is closed */const d=[...document.querySelectorAll('[role=dialog]')].find(x=>x.getBoundingClientRect().width&&/Extensions/.test(x.textContent));if(!d)return;
   const btns=()=>[...d.querySelectorAll('button')].filter(b=>/^(Add blocks|Built in|Added ✓)/.test(b.textContent.trim()));
   const penBtn=btns().find(b=>titleOf(cardOf(b,d))==='Pen');
   if(penBtn&&!d.querySelector('[data-gwx-card]')){const pc=cardOf(penBtn,d);[['Animation','Play the animations you make in Costumes → Animation (walk, wave…).','Safe'],['HTTP','Get text from a website (needs the internet).','Moderate']].forEach(([n,desc,lvl])=>{
-    const c=pc.cloneNode(true);c.dataset.gwxCard=n;c.querySelectorAll('[data-gwx]').forEach(x=>delete x.dataset.gwx);const t=[...c.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='Pen');if(t)t.textContent=n;
+    const sq=(document.querySelector('#gw10LibDlg input[type=search]')?.value||'').trim().toLowerCase();if(sq&&!(n+' '+desc).toLowerCase().includes(sq))return;const c=pc.cloneNode(true);c.style.display='';delete c.dataset.gwOnlyFor;c.dataset.gwxCard=n;c.querySelectorAll('[data-gwx]').forEach(x=>delete x.dataset.gwx);const t=[...c.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='Pen');if(t)t.textContent=n;
     const ps=[...c.querySelectorAll('p,div,span')].filter(e=>e.children.length===0&&e.textContent.length>30);if(ps[0])ps[0].textContent=desc;
     c.querySelectorAll('a').forEach(a=>a.remove());[...c.querySelectorAll('*')].filter(e=>e.children.length===0&&/Works like/.test(e.textContent)).forEach(e=>e.remove());
     const badge=[...c.querySelectorAll('*')].find(e=>/^\W*Safe$/.test(e.textContent.trim())&&e.children.length<=1);if(badge&&lvl!=='Safe')badge.textContent='● '+lvl;
@@ -28199,7 +28229,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
 #gwCategoryRail .gwxr .gwxr-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 #gwCategoryRail .gwxr .gwxr-dot svg,#gwCategoryRail .gwxr .gwxr-dot img{width:18px;height:18px}
 #gwCategoryRail .gwxr span{font-size:10px;font-weight:700;max-width:64px;text-align:center;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#gwCategoryRail{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}#gwCategoryRail > *{flex-shrink:0}
+#gwCategoryRail{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scroll-padding-bottom:74px}#gwCategoryRail.gw-rail-tight{gap:0 !important;row-gap:0 !important}#gwCategoryRail.gw-rail-tight > .cat-btn{padding-top:2px !important;padding-bottom:2px !important;margin-top:0 !important;margin-bottom:0 !important;gap:1px !important}#gwCategoryRail.gw-rail-tight > hr{margin:2px 0 !important}#paletteContainer .scratch-block[data-ext-id] > .block-select{max-width:92px}/* 28 Dec 2026: with more categories the bar gets tighter, so the last name is not under Extensions */#gwCategoryRail > *{flex-shrink:0}
 </style>
 <script id="gw-cs-ext-rail">/* (9 Nov, owner): like Scratch / TurboWarp, every extension that is in the palette gets its OWN button in the
    category rail (after Stage, before "Extensions"), with its icon and colour. Click = jump to its blocks. When an
@@ -28213,7 +28243,8 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
    if(!b){const t=sec.querySelector('.gw-ext-title'),color=(t&&t.style.color)||getComputedStyle(sec.querySelector('.scratch-block')).backgroundColor||'#64748b',svg=t&&t.querySelector('svg,img'),fa=(ICONS.find(([re])=>re.test(name))||[0,'fa-puzzle-piece'])[1];
     b=document.createElement('button');b.type='button';b.id=key;b.className='cat-btn gwxr flex flex-col items-center gap-1 text-slate-400 hover:text-white transition';b.title=name+' (extension)';
     b.innerHTML='<div class="gwxr-dot" style="background:'+color+'">'+(svg?svg.outerHTML:'<i class="fa-solid '+fa+'" aria-hidden="true"></i>')+'</div><span></span>';b.querySelector('span').textContent=name;
-    b.onclick=()=>{const s=[...by('dynamicAiExtensionDock').children].find(x=>visible(x)&&'gwxr-'+nameOf(x).toLowerCase().replace(/[^a-z0-9]+/g,'-')===key);if(s)s.scrollIntoView({block:'start',behavior:'smooth'});};ext.before(b);}});
+    b.onclick=()=>{const s=[...by('dynamicAiExtensionDock').children].find(x=>visible(x)&&'gwxr-'+nameOf(x).toLowerCase().replace(/[^a-z0-9]+/g,'-')===key);const shut=document.body.classList.contains('gwc-pal-hidden');window.GW_PALETTE_TOGGLE?.show?.(key);/* 28 Dec 2026: opens the block list too */document.querySelectorAll('#gwCategoryRail .cat-btn').forEach(x=>x.classList.toggle('gwc-pal-on',x===b&&!!window.GW_PALETTE_TOGGLE));if(s)setTimeout(()=>s.scrollIntoView({block:'start',behavior:shut?'auto':'smooth'}),shut?220:0);b.scrollIntoView({block:'nearest'});};ext.before(b);}});
+  rail.classList.toggle('gw-rail-tight',rail.scrollHeight>rail.clientHeight+2||(rail.classList.contains('gw-rail-tight')&&rail.scrollHeight+rail.childElementCount*7>rail.clientHeight));
   rail.querySelectorAll('.gwxr').forEach(b=>{if(!keep.has(b.id))b.remove();});}
  setInterval(run,1000);window.GW_EXT_RAIL={run};})();</script>
 
@@ -28584,6 +28615,41 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
   document.addEventListener('change', e => { const b = e.target?.closest?.('.scratch-block[data-type="stop"]'); if (b) capOf(b); }, true);
   // "[ ] of [ ]" lying in the code area: the variables of the chosen sprite
   document.addEventListener('pointerdown', e => { const s = e.target?.closest?.('.scratch-block[data-type="sprite_prop"] > .block-select'); if (!s || !window.GW_PROPS_OF) return; const q = own(s.closest('.scratch-block'), '.block-select'); if (s !== q[0]) return; const v = s.value, L = [...new Set([...window.GW_PROPS_OF(q[1]?.value), v])]; if ([...s.options].map(o => o.value).join('\u0001') === L.join('\u0001')) return; s.replaceChildren(...L.map(x => new Option(x, x))); s.value = v; }, true);
+  // a click on a block's text box picks the whole value; Enter closes it, Esc puts the old value back (like Scratch)
+  let pressed = null, old = null;
+  const isBox = t => !!t && t.matches?.('#workspaceCanvas input.block-input') && !t.readOnly;
+  document.addEventListener('pointerdown', e => { pressed = isBox(e.target) && document.activeElement !== e.target ? e.target : null; }, true);
+  document.addEventListener('focusin', e => { if (isBox(e.target)) old = { t: e.target, v: e.target.value }; }, true);
+  document.addEventListener('pointerup', e => { const t = pressed; pressed = null; if (t && e.target === t && t.selectionStart === t.selectionEnd) setTimeout(() => { if (document.activeElement === t) try { t.select(); } catch {} }, 0); }, true);
+  document.addEventListener('keydown', e => { const t = e.target; if (!isBox(t) || e.isComposing || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+    if (e.key === 'Escape' && old && old.t === t && t.value !== old.v) { t.value = old.v; t.dispatchEvent(new Event('input', { bubbles: true })); } setTimeout(() => t.blur(), 0); });
+  // a click on a block in the block list runs it once for this sprite, so you can try it
+  let tryIt = null; const HAT = /^(when_|define_custom)/;
+  document.addEventListener('pointerdown', e => { const b = e.button === 0 && !e.target.closest?.('input,select,textarea,button') && e.target.closest?.('#paletteContainer .scratch-block'); tryIt = b ? { b, x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+  document.addEventListener('pointerup', e => { const d = tryIt; tryIt = null; if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 || performance.now() - d.t > 600) return; const b = d.b;
+    if (b.matches('.gw-reporter-block,.gw-boolean-block,.gw-hat-block,.block-c-shape,.gw-cap-block') || HAT.test(b.dataset.type || '') || !window.GW?.runHat) return;
+    const en = E(), sp = en.sprites?.[en.activeSpriteIndex]; if (!sp) return; const st = document.createElement('div'), c = window.GW_CLONE_STACK ? window.GW_CLONE_STACK(b) : b.cloneNode(true); st.className = 'block-stack'; st.dataset.owner = String(en.activeSpriteIndex); st.append(c);
+    const n = en.threads.length; try { window.GW.runHat({ children: [document.createElement('i'), c] }, sp); } catch (err) { return console.warn('[try block]', err); }
+    if (en.threads.length > n && !en.isRunning) { en.isRunning = true; en.isPaused = false; const th = en.threads.slice(n), t0 = performance.now(), end = () => { if (th.some(x => !x.finished) && performance.now() - t0 < 60000) return setTimeout(end, 60); if (en.isRunning && !en.threads.some(x => !x.finished)) { en.isRunning = false; try { window.GW?.refreshStage?.(); window.updatePropertyInputs?.(); } catch {} } }; setTimeout(end, 60); } }, true);
+  // the Pause button shows that the game is paused
+  setInterval(Object.assign(() => { const b = by('pauseBtn'), en = window.Engine; if (!b || !en) return; const on = !!(en.isRunning && en.isPaused); if (b.classList.contains('gw-paused') === on) return; b.classList.toggle('gw-paused', on); b.setAttribute('aria-pressed', String(on)); const i = b.querySelector('i'), t = b.querySelector('span'); if (i) i.className = 'fa-solid ' + (on ? 'fa-play' : 'fa-pause'); if (t) t.textContent = on ? 'Resume' : 'Pause'; }, { gwRunCritical: true }), 150);
+  // keyboard: Tab stays inside an open window; arrows walk through a menu; Esc closes the More menu
+  const canFocus = r => [...r.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.offsetParent !== null);
+  addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey) { const d = [...document.querySelectorAll('.gw8-dlg-ov')].filter(x => x.isConnected && x.offsetWidth).pop(); if (d) { const f = canFocus(d); if (!f.length) return e.preventDefault(); const i = f.indexOf(document.activeElement), last = f.length - 1; if (i < 0 || (!e.shiftKey && i === last) || (e.shiftKey && i === 0)) { e.preventDefault(); f[e.shiftKey ? last : 0].focus(); } return; } }
+    const more = by('extra-apps-dropdown'), open = document.querySelector('.gw16-menu[role="menu"]') || (more && !more.classList.contains('hidden') ? more : null); if (!open) return;
+    if (e.key === 'Escape' && open === more) { e.preventDefault(); more.classList.add('hidden'); const t = by('extra-menu-trigger'); t?.setAttribute('aria-expanded', 'false'); if (more.contains(document.activeElement)) t?.focus(); return; }
+    if (!/^(ArrowDown|ArrowUp|Home|End|Tab)$/.test(e.key) || (e.target.closest?.('input,textarea,select') && e.key !== 'Tab')) return;
+    const f = canFocus(open); if (!f.length) return; const i = f.indexOf(document.activeElement), up = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey);
+    if (e.key === 'Tab' && i < 0 && open === more && document.activeElement !== by('extra-menu-trigger')) return;
+    e.preventDefault(); e.stopPropagation(); f[e.key === 'Home' ? 0 : e.key === 'End' ? f.length - 1 : i < 0 ? (up ? f.length - 1 : 0) : (i + (up ? -1 : 1) + f.length) % f.length].focus();
+  }, true);
+  // the category bar shows which blocks you scrolled to
+  let scT = 0; document.addEventListener('scroll', e => { const p = e.target; if (!p?.querySelector || !by('paletteBlocks') || !p.contains?.(by('paletteBlocks')) || p === document) return; clearTimeout(scT); scT = setTimeout(() => {
+    if (document.body.classList.contains('gwc-pal-hidden') || !document.querySelector('#gwCategoryRail .gwc-pal-on')) return; const top = p.getBoundingClientRect().top + 60; let now = null;
+    document.querySelectorAll('#gwCategoryRail .cat-btn[data-cat]').forEach(b => { const s = by('sec-' + b.dataset.cat); if (s && s.offsetParent && s.getBoundingClientRect().top <= top && b.offsetParent) if (!now || s.getBoundingClientRect().top > now.y) now = { b, y: s.getBoundingClientRect().top }; });
+    document.querySelectorAll('#gwCategoryRail .gwxr').forEach(b => { const s = [...(by('dynamicAiExtensionDock')?.children || [])].find(x => x.offsetParent && (x.querySelector('.gw-ext-title')?.textContent || '').trim() && b.id === 'gwxr-' + (x.querySelector('.gw-ext-title').textContent.trim().toLowerCase().replace(/^zapwarp\s+/, '').replace(/[^a-z0-9]+/g, '-'))); if (s && s.getBoundingClientRect().top <= top && (!now || s.getBoundingClientRect().top > now.y)) now = { b, y: s.getBoundingClientRect().top }; });
+    if (now) { document.querySelectorAll('#gwCategoryRail .cat-btn').forEach(b => b.classList.toggle('gwc-pal-on', b === now.b)); if (now.b.dataset.cat) window.GW_PALETTE_TOGGLE?.at?.(now.b.dataset.cat); } }, 120); }, true);
   /* ---------- 4. the view of each sprite ---------- */
   let view = new WeakMap(), lastSp = null;
   setInterval(() => { const e = E(), s = e.sprites?.[e.activeSpriteIndex], w = by('workspace'); if (!s || !w || loading) return; if (s === lastSp) { if (w.offsetParent) view.set(s, [w.scrollLeft, w.scrollTop]); return; } lastSp = s; const v = view.get(s) || [0, 0]; w.scrollLeft = v[0]; w.scrollTop = v[1]; setTimeout(noteLines, 60); }, 60);
@@ -28739,8 +28805,8 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  addEventListener('pointermove',e=>{const c=by('stageCanvas');
   if(!d){if(c&&e.target===c&&!e.buttons){const r=c.getBoundingClientRect(),s=hitAt(toStage(e,r));c.classList.toggle('gwc-over-sprite',!!s&&!s.__gwNoDrag);}return;}
   if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<4)return;if(!d.moved&&window.GW_SCRATCH_LOOK&&window.GW_SCRATCH_LOOK.on){/* owner: Scratch look ON = Scratch's way (A): the dragged sprite jumps to the front */try{const o=G().drawOrder().filter(x=>!x.isClone||x.__gwOwnLayer);const top=Math.max(...o.map(x=>+x.layer||0));if(!(d.s.isClone)&&(d.s.layer??-1)<top)d.s.layer=top+1;}catch(err){}}d.moved=true;d.c.classList.add('gwc-drag-sprite');
-  const pt=toStage(e,d.c.getBoundingClientRect());d.s.x=Math.round(pt.x+d.ox);d.s.y=Math.round(pt.y+d.oy);fence(d.s);
-  if(!d.s.isClone){const e2=E(),i=e2.sprites.indexOf(d.s);if(i===e2.activeSpriteIndex){const X=by('spriteX')||document.querySelector('#gwStageDock input[aria-label="x"]'),Y=by('spriteY')||document.querySelector('#gwStageDock input[aria-label="y"]');if(X&&document.activeElement!==X)X.value=d.s.x;if(Y&&document.activeElement!==Y)Y.value=d.s.y;}}
+  const pt=toStage(e,d.c.getBoundingClientRect());d.s.x=Math.round(pt.x+d.ox);d.s.y=Math.round(pt.y+d.oy);fence(d.s);/* 28 Dec 2026: dragging with the mouse never draws with the pen, like Scratch */if(d.s.__pen){d.s.__pen.x=d.s.x;d.s.__pen.y=d.s.y;}
+  if(!d.s.isClone){const e2=E(),i=e2.sprites.indexOf(d.s);if(i===e2.activeSpriteIndex){const X=by('propX'),Y=by('propY');if(X&&document.activeElement!==X)X.value=d.s.x;if(Y&&document.activeElement!==Y)Y.value=d.s.y;}}
   try{G().requestRender?.();}catch(err){}},true);
  addEventListener('pointerup',()=>{if(!d)return;d.c.classList.remove('gwc-drag-sprite');/* 8 Nov (tester 3, item 4): like Scratch, clicking or dragging a sprite on the stage selects it in the editor */try{const e3=E(),k=e3.sprites.indexOf(d.s);if(k>=0&&!d.s.isClone&&k!==e3.activeSpriteIndex){e3.activeSpriteIndex=k;window.renderSpritesGrid?.();window.updatePropertyInputs?.();by('spritesGrid')?.dispatchEvent(new Event('click',{bubbles:true}));}}catch(err){}if(d.moved){d.c.__gwcJustDragged=true;setTimeout(()=>{if(d===null)by('stageCanvas').__gwcJustDragged=false;},50);try{G().markDirty?.();}catch(err){}try{window.updateInspector?.();window.renderSpritesGrid?.();}catch(err){}}d=null;},true);
  // a drag (not a click) must not count as clicking the sprite: swallow the click that ends a drag
@@ -30294,14 +30360,14 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       el.classList.add('gwm'); el.classList.toggle('gwm-large', mode === 'large'); el.textContent = '';
       const r = document.createElement('div'), l = document.createElement('span'), v = document.createElement('span'); r.className = 'gwm-r'; l.className = 'gwm-l'; v.className = 'gwm-v'; r.append(l, v); el.append(r);
       let s = null;
-      if (mode === 'slider') { s = document.createElement('input'); s.type = 'range'; s.className = 'gwm-s'; s.setAttribute('aria-label', realName(n) + ' slider');
+      if (mode === 'slider') { s = document.createElement('input'); s.type = 'range'; s.className = 'gwm-s'; s.setAttribute('aria-label', realName(n) + ' slider'); s.addEventListener('pointerdown', () => { s.__held = true; }); ['pointerup', 'pointercancel', 'blur', 'change'].forEach(t => s.addEventListener(t, () => { s.__held = false; })); // 28 Dec 2026: it follows the variable again as soon as you let go
         s.addEventListener('input', () => { const y = Number(s.value); setValue(n, y); v.textContent = show(y); if (el.__gwm) el.__gwm.val = y; try { GW.markDirty?.(); } catch (e) {} });
         el.append(s); }
       p = el.__gwm = { mode, l, v, s, lab: null, val: {}, rng: '' };
     }
     const lab = spriteOf(n) !== null ? spriteOf(n) + ': ' + realName(n) : n; if (p.lab !== lab) { p.l.textContent = lab; p.lab = lab; }
     if (p.s) { const rng = m.min + ',' + m.max + ',' + m.discrete; if (p.rng !== rng) { p.s.min = String(m.min); p.s.max = String(m.max); p.s.step = m.discrete ? '1' : '0.01'; p.rng = rng; p.val = {}; } }
-    if (p.val !== x) { p.val = x; p.v.textContent = show(x); if (p.s && document.activeElement !== p.s) p.s.value = String(Number(x) || 0); }
+    if (p.val !== x) { p.val = x; p.v.textContent = show(x); if (p.s && !p.s.__held) p.s.value = String(Number(x) || 0); }
   }
   let cache = null, cacheT = 0;
   const mons = () => { const now = performance.now(); if (!cache || now - cacheT > 1000) { const b = by('stageCanvas')?.parentElement || document; cache = [...b.querySelectorAll('[data-var-monitor]')]; cacheT = now; } return cache; };
