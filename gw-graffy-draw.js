@@ -84,7 +84,7 @@
     var inp = document.getElementById('gwCosFile'); if (!inp) return false;
     try { var dt = new DataTransfer(); dt.items.add(new File([svg], String(name).replace(/[\\/:*?"<>|]+/g, '-') + '.svg', { type: 'image/svg+xml' })); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); return true; } catch (e) { return false; }
   }
-  function count() { try { var E = window.Engine, s = E && E.sprites[E.activeSpriteIndex]; return s && s.costumes ? s.costumes.length : -1; } catch (e) { return -1; } }
+  function count() { try { var E = window.Engine, s = window.GW_COS_TARGET || (E && E.sprites[E.activeSpriteIndex]); return s && s.costumes ? s.costumes.length : -1; } catch (e) { return -1; } }
   function wait(n0, ms) { return new Promise(function (res) { var t0 = Date.now(); (function w() { if (count() > n0 || Date.now() - t0 > ms) return res(count() > n0); setTimeout(w, 60); })(); }); }
   var LIST = 'sun, moon, flower, house, car, cat, dog, apple, balloon, snowman, ghost, mushroom, rainbow, boat, butterfly, a smiley, a rocket, a robot, a coin, a heart, a tree, a fish, a star';
   function draw(text) {

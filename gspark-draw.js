@@ -102,6 +102,7 @@
     return true; // cannot tell -> do not abort the drawing
   }
   const activeSprite = () => {
+    if (window.GW_COS_TARGET) return window.GW_COS_TARGET;   // 28 Dec 2026: the sprite the drawing was asked for
     try { const e = window.Engine; return e?.sprites?.[e?.activeSpriteIndex || 0] || null; } catch { return null; }
   };
 

@@ -1544,12 +1544,13 @@
     } catch (e) { console.warn('[Song maker] voice mix', e); return buf; }
   }
   async function saveToSprite() {
-    const btn = by('gwArrSave'); if (btn) btn.disabled = true; setStatus('Making your song…');
+    const btn = by('gwArrSave'); if (btn) btn.disabled = true; setStatus('Making your song…'); const at = HOST.target?.(); // the sprite you pressed Save for
     try {
       const buf = await mixVoice(await renderOffline(22050, 1, f => setStatus(`Making your song… ${Math.round(f * 100)}%`)));
-      const a = await HOST.addSound?.(songName(), buf, { generator: 'G-Warp Song maker', sound: S.sound, space: S.space || 'stereo', tune: S.tune, myMelody: leadMine() ? S.myMelody : undefined, sections: sectionsFor().map(x => ({ genre: x.genre, from: x.from })), genres: tagsOf('genres', S.genre, GENRE), moods: tagsOf('moods', S.mood, MOOD), themes: tagsOf('themes', S.theme, THEME), genre: S.genre, mood: S.mood, theme: S.theme, key: keyName(), bpm: S.bpm, parts: S.parts, seed: S.seed, layers: JSON.parse(JSON.stringify(S.inst)) });
+      { let pk = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length && pk < 1e-3; i += 3) pk = Math.max(pk, Math.abs(d[i])); } if (pk < 1e-3) { setStatus('The song is empty. Press Generate or turn some squares on first.'); return; } }
+      const a = await HOST.addSound?.(songName(), buf, { generator: 'G-Warp Song maker', sound: S.sound, space: S.space || 'stereo', tune: S.tune, myMelody: leadMine() ? S.myMelody : undefined, sections: sectionsFor().map(x => ({ genre: x.genre, from: x.from })), genres: tagsOf('genres', S.genre, GENRE), moods: tagsOf('moods', S.mood, MOOD), themes: tagsOf('themes', S.theme, THEME), genre: S.genre, mood: S.mood, theme: S.theme, key: keyName(), bpm: S.bpm, parts: S.parts, seed: S.seed, layers: JSON.parse(JSON.stringify(S.inst)) }, at);
+      if (a?.name) try { HOST.toast?.('Song saved to sprite sounds'); } catch {}
       setStatus(a?.name ? `Saved “${a.name}” (${fmt(buf.duration)}). Use it with a “play sound” block.${buf.duration > 225 ? ' It is over 3:45, so the Scratch website won’t take it (sounds there must be under 10 MB); ZapWarp and TurboWarp play it fine.' : ''}` : a?.error || 'Select a sprite first.');
-      try { HOST.toast?.('Song saved to sprite sounds'); } catch {}
     } catch (e) { console.error('[Song maker]', e); setStatus('Could not make the song in this browser.'); }
     finally { if (btn) btn.disabled = false; }
   }
@@ -1575,7 +1576,7 @@
 
   /* ---------------- UI ---------------- */
   const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') el.className = v; else if (k === 'text') el.textContent = v; else if (k === 'html') el.innerHTML = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (v != null) el.setAttribute(k, v); } kids.flat().forEach(c => c != null && el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c)); return el; };
-  function setStatus(msg) { const s = by('gwArrStatus'); if (s) { s.textContent = msg; s.title = msg; } } // 13 Dec: the whole message on hover (the line has a fixed width)
+  function setStatus(msg) { const s = by('gwArrStatus'); if (s) { s.textContent = msg; s.title = msg; if (msg && !/…/.test(msg) && s.scrollWidth > s.clientWidth + 2) try { HOST.toast?.(msg); } catch {} } /* 28 Dec 2026: a message that does not fit is also shown in full at the bottom */ } // 13 Dec: the whole message on hover (the line has a fixed width)
   /* 8 Nov (A5): the style-change list - add as many as you like, each with a style, a start and an end time, and on/off. */
   function openSections(anchor) {
     let pop = by('gwArrSecPop'); if (pop) { pop.remove(); return; }

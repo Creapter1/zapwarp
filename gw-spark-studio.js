@@ -254,8 +254,8 @@
   async function bounce(song) {
     song = song === true; const S = window.GW_V1570_STUDIO; if (st.bouncing) return; const any = song ? st.song.blocks.length : TR.some(t => st.T[t.id].notes.length) || V.buf; if (!any) return say(song ? 'Put some patterns on the song first.' : 'Draw some notes first.');
     if (!S?.addSound || !window.OfflineAudioContext) return say('Saving as a sound does not work here.');
-    st.bouncing = true; stop(true); const B = all('[data-act="bounce"],[data-act="saveSong"]'); B.forEach(b => { b.disabled = true; }); say('Making the sound...');
-    try { const buf = await render(song), a = S.addSound(song ? 'Spark song' : 'Spark mix', buf, { source: 'spark' }), m = a ? 'Saved as the sound “' + a.name + '” (' + Math.round(buf.duration) + ' s) in this sprite’s sounds.' : 'Select a sprite first, then save again.'; say(m); if (a) try { window.GW?.toast?.(m); } catch (e) {} }
+    st.bouncing = true; stop(true); const B = all('[data-act="bounce"],[data-act="saveSong"]'); B.forEach(b => { b.disabled = true; }); say('Making the sound...'); const E = window.Engine, at = E?.sprites?.[E.activeSpriteIndex];
+    try { const buf = await render(song), a = S.addSound(song ? 'Spark song' : 'Spark mix', buf, { source: 'spark' }, at), m = a ? 'Saved as the sound “' + a.name + '” (' + Math.round(buf.duration) + ' s) in this sprite’s sounds.' : 'Select a sprite first, then save again.'; say(m); if (a) try { window.GW?.toast?.(m); } catch (e) {} }
     catch (e) { say('Could not save the sound: ' + (e.message || e)); } finally { st.bouncing = false; B.forEach(b => { b.disabled = false; }); }
   }
 
