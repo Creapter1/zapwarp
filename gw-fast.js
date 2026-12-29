@@ -280,7 +280,7 @@
   const KN = e => { if (e.k === undefined) return undefined; const s = String(e.k); if (s.trim() === '') return undefined; const x = Number(s); return x !== x ? undefined : x; };
   function ex(nd, bx) {
     if (!nd) return V('""', 's', '');
-    const G9 = window.GW9, t = nd.type; if (!PURE[t] || !G9.fastFN0 || G9.fastFN[t] !== G9.fastFN0[t]) {
+    const G9 = window.GW9, t = nd.type; if (nd.targetExpr || !PURE[t] || !G9.fastFN0 || G9.fastFN[t] !== G9.fastFN0[t]) {
       if (LEAF !== null && LEAF.b && LEAFT[t] === 1 && HOT === null && !IPM.length && window.GW_FAST_LEAF !== false) { stats.leaves = (stats.leaves || 0) + 1; return V(`(FL(),EVN(th,${LEAF.ref(nd)},${bx === 'boolean' ? '"boolean"' : '"value"'},${LEAF.ref(LEAF.b)}))`, 'a'); }
       stats.notPure[t] = (stats.notPure[t] || 0) + 1; return null; }
     const a = i => ex(nd.args && nd.args[i]), ab = i => ex(nd.args && nd.args[i], 'boolean');

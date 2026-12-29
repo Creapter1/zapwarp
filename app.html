@@ -1596,6 +1596,7 @@ body:not(.gw44-scratch-look) .scratch-block.gw-hat-block:not([data-type="define_
   box-shadow:inset 0 -1px 0 rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.18);vertical-align:middle;touch-action:none}
 .gw7-chip[data-shape="bool"]{border-radius:3px;padding:1px 13px;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
 .gw7-chip:active{cursor:grabbing}
+.block-select.gw-menu-under{display:none!important}.gw-menu-slot{display:inline-flex;align-items:center;vertical-align:middle}.block-select.gw7-slot-target,.gw7-sel.gw7-slot-target{outline:3px solid #fff;outline-offset:1px}
 .gw7-chip[data-cat="motion"]{--gw7-chip:#4c97ff}.gw7-chip[data-cat="looks"]{--gw7-chip:#9966ff}.gw7-chip[data-cat="sound"]{--gw7-chip:#cf63cf}
 .gw7-chip[data-cat="sensing"]{--gw7-chip:#5cb1d6}.gw7-chip[data-cat="operators"]{--gw7-chip:#59c059}.gw7-chip[data-cat="variables"]{--gw7-chip:#ff8c1a}
 .gw7-chip[data-cat="lists"]{--gw7-chip:#ff661a}.gw7-chip[data-cat="myblocks"]{--gw7-chip:#ff6680}
@@ -7044,7 +7045,7 @@ nodes.push(el);cur=b.next;}return nodes;};
   function refreshSelectionInfo(){const n=state.selectedSvg;if(!n)return;by('gwSvgSelectionInfoV15').textContent=`${n.tagName} x=${Math.round(Number(n.getAttribute('x')||n.getAttribute('cx')||0))} y=${Math.round(Number(n.getAttribute('y')||n.getAttribute('cy')||0))}`;}
   function groupSelected(){if(!state.selectedSvg)return;const svg=by('gwVectorCanvasV15'),g=document.createElementNS(svg.namespaceURI,'g');g.setAttribute('data-gwarp-group','1');g.appendChild(state.selectedSvg);svg.appendChild(g);selectSvg(g);}
   function rasterizeVector(){const svg=by('gwVectorCanvasV15'),canvas=by('gwBitmapCanvasV15');if(!svg||!canvas)return;const xml=gwCleanSvgXml(svg);const data='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);const img=new Image();img.onload=()=>{const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);setCostumeMode('bitmap');/* v15.48.0: keep the costume's size and rotation centre (the old save made every converted costume 80 x 80) */if(window.GW_V15_COSTUME_EDITOR?.saveBitmap)window.GW_V15_COSTUME_EDITOR.saveBitmap(true);else saveCostumeToSprite();};img.src=data;}
-  function traceWrapper(){const bmp=by('gwBitmapCanvasV15'),svg=by('gwVectorCanvasV15');if(!bmp||!svg)return;clearSvg();const img=document.createElementNS(svg.namespaceURI,'image');img.setAttribute('width',512);img.setAttribute('height',384);img.setAttribute('href',bmp.toDataURL('image/png'));svg.appendChild(img);state.selectedSvg=img;refreshSvgList();setCostumeMode('vector');}
+  function traceWrapper(){const bmp=by('gwBitmapCanvasV15'),svg=by('gwVectorCanvasV15');if(!bmp||!svg)return;clearSvg();/* 28 Dec 2026: an empty bitmap becomes an empty vector costume (it kept an invisible picture) */{const d=bmp.getContext('2d').getImageData(0,0,bmp.width,bmp.height).data;let any=false;for(let i=3;i<d.length;i+=4)if(d[i]>0){any=true;break;}if(!any){const s=activeSprite(),c=s?.costumes?.[s.activeCostume];if(c)c.gwFit=true;setCostumeMode('vector');return;}}const img=document.createElementNS(svg.namespaceURI,'image');img.setAttribute('width',512);img.setAttribute('height',384);img.setAttribute('href',bmp.toDataURL('image/png'));svg.appendChild(img);state.selectedSvg=img;refreshSvgList();setCostumeMode('vector');}
   function setCostumeMode(m){const b=document.querySelector(`#gwCostumeModeV15 [data-mode="${m}"]`);b?.click();}
   function gwCleanSvgXml(svg){const c=svg.cloneNode(true);c.querySelectorAll('#gwV153Overlay,#gwV153Grid,#gwV153GridDefs,.gw-svg-selection,.gw-svg-handle').forEach(n=>n.remove());c.querySelectorAll('.gw-v153-selected').forEach(n=>n.classList.remove('gw-v153-selected'));c.setAttribute('width','512');c.setAttribute('height','384');c.setAttribute('xmlns','http://www.w3.org/2000/svg');return new XMLSerializer().serializeToString(c);}
   function saveCostumeToSprite(opts){const silent=opts===true;const s=activeSprite();if(!s||!s.costumes?.[s.activeCostume])return;const cost=s.costumes[s.activeCostume],out=document.createElement('canvas');out.width=80;out.height=80;const ctx=out.getContext('2d');if(state.costumeMode==='bitmap'){ctx.drawImage(by('gwBitmapCanvasV15'),64,0,384,384,0,0,80,80);}else{const svg=by('gwVectorCanvasV15');const data='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(gwCleanSvgXml(svg));const img=new Image();img.onload=()=>{ctx.drawImage(img,64,0,384,384,0,0,80,80);cost.canvas.width=80;cost.canvas.height=80;cost.canvas.getContext('2d').clearRect(0,0,80,80);cost.canvas.getContext('2d').drawImage(out,0,0);window.renderSpritesGrid?.();window.GW?.refreshStage?.();if(!silent)toast('Costume saved');};img.src=data;return;}cost.canvas.width=80;cost.canvas.height=80;cost.canvas.getContext('2d').clearRect(0,0,80,80);cost.canvas.getContext('2d').drawImage(out,0,0);window.renderSpritesGrid?.();window.GW?.refreshStage?.();if(!silent)toast('Costume saved');}
@@ -8493,7 +8494,7 @@ nodes.push(el);cur=b.next;}return nodes;};
     if (build) build(off, s); else s.connect(off.destination);
     s.start(0); return off.startRendering();
   }
-  const MAX_SECONDS = 60;
+  const MAX_SECONDS = 300; // 28 Dec 2026: 5 minutes (was 1 minute, and nothing told you a longer sound was cut)
   function trimBuffer(b) {
     if (b.duration <= MAX_SECONDS) return { buffer: b, trimmed: false };
     const len = Math.floor(MAX_SECONDS * b.sampleRate), out = newBuffer(Math.min(2, b.numberOfChannels), len, b.sampleRate);
@@ -9258,15 +9259,15 @@ nodes.push(el);cur=b.next;}return nodes;};
     s.sounds.push(asset); SS.sel = s.sounds.length - 1; refreshBlocks(); SS.sig = soundSig(); renderSoundList(true); return asset;
   }
   async function uploadSounds(files) {
-    let ok = 0;
+    let ok = 0, cut = '';
     for (const f of files) {
       try {
         const { buffer, trimmed } = trimBuffer(await ac().decodeAudioData(await f.arrayBuffer()));
         const a = addSound(f.name.replace(/\.[^.]+$/, '').slice(0, 50) || 'sound', buffer, { source: 'upload' });
-        ok++; if (trimmed) status(`“${a.name}” was longer than ${MAX_SECONDS} seconds, so only the first ${MAX_SECONDS} seconds were kept.`);
+        ok++; if (trimmed) cut = `“${a.name}” is longer than ${MAX_SECONDS / 60} minutes: only the first ${MAX_SECONDS / 60} minutes were kept.`;
       } catch (e) { snack(`“${f.name}” isn't a sound file this browser can open. Try mp3 or wav.`); }
     }
-    if (ok) { showPane('edit'); status(ok === 1 ? 'Sound added.' : ok + ' sounds added.'); /* 9 Nov BUG-B2-01: always the latest news */ toast(ok === 1 ? 'Sound added' : ok + ' sounds added'); }
+    if (ok) { showPane('edit'); if (cut) { status(cut); toast(cut); return; } status(ok === 1 ? 'Sound added.' : ok + ' sounds added.'); /* 9 Nov BUG-B2-01: always the latest news */ toast(ok === 1 ? 'Sound added' : ok + ' sounds added'); }
   }
   async function toggleRecord() {
     const btn = by('gwSndRecordBtn');
@@ -9710,15 +9711,35 @@ window.GW_SONG_HOST = {
     return own(b, '.block-input').map(i => lit(i.value));
   }
   const touchNode = s => s === 'edge' ? { type: 'touching_edge' } : (!s || s === 'mouse-pointer') ? { type: 'touching_pointer' } : { type: 'touching_sprite', target: s };
+  /* ---- 28 Dec 2026 (bug hunt): blocks inside menus, like Scratch: "broadcast (join level 2)", "switch costume to (n)", "touching (who)?".
+     They ran, but were not shown, and one could not be dropped in. The block is kept in data-gw9-menu-expr as before ([{ i: which menu, node }]);
+     a round slot shows it in place of the menu. */
+  const MENU_IN = { __proto__: null, switch_costume: [0], set_backdrop: [0], set_backdrop_wait: [0], play_sound: [0], start_sound: [0], broadcast: [0], broadcast_wait: [0], goto_target: [0], glide_target: [0], point_towards: [0], create_clone: [0],
+    key_pressed: [0], touching_pointer: [0], touching_sprite: [0], distance_to: [0], sprite_prop: [1] };
+  const menuList = b => { try { const a = JSON.parse(b.dataset.gw9MenuExpr || '[]'); return Array.isArray(a) ? a.filter(x => x && x.node) : []; } catch { return []; } };
+  const menuBlock = (b, i) => { const x = menuList(b).find(q => q.i === i); return x ? { targetExpr: x.node } : {}; };
+  function setMenuBlock(b, i, node) {
+    const a = menuList(b).filter(x => x.i !== i); if (node && node.type && node.type !== 'literal') a.push({ i, node }); a.sort((p, q) => p.i - q.i);
+    if (a.length) b.dataset.gw9MenuExpr = JSON.stringify(a); else delete b.dataset.gw9MenuExpr;
+    b.__gwMx = undefined; b.__gwFL = null; b.__gw9mx = null;
+  }
+  function menuSlots(b) {
+    const g = G9(), sels = [...b.querySelectorAll('.block-select')].filter(x => x.closest('.scratch-block') === b), want = menuList(b), have = [...b.querySelectorAll('.gw-menu-slot')].filter(x => x.closest('.scratch-block') === b);
+    sels.forEach((s, i) => { const x = want.find(q => q.i === i); let el = have.find(q => q.dataset.menuIndex === String(i));
+      if (!x) { el?.remove(); s.classList.remove('gw-menu-under'); return; }
+      if (!el) { el = h('span', { class: 'gw-menu-slot', 'data-slot-kind': 'value', 'data-menu-index': String(i) }); s.after(el); }
+      s.classList.add('gw-menu-under'); const j = JSON.stringify(x.node); if (!el._gwRootNode || el.dataset.expr !== j) { el.__quiet = true; try { g.setSlotNode(el, x.node); } finally { el.__quiet = false; } } });
+  }
+  function menuSync(root) { if (!root?.classList?.contains('gw-menu-slot') || root.__quiet) return; const b = root.closest('.scratch-block'); if (!b) return; const n = root._gwRootNode; setMenuBlock(b, +root.dataset.menuIndex, n && JSON.parse(JSON.stringify(n))); if (!n || n.type === 'literal') menuSlots(b); }
   function nodeFromBlock(b) {
     const t = b?.dataset?.type; if (!t || !NESTABLE(t)) return null;
     const ins = own(b, '.block-input').map(i => i.value);
     switch (t) {
       case 'get_param': case 'get_param_bool': return { type: 'parameter', name: b.dataset.param || b.textContent.trim(), kind: t === 'get_param_bool' ? 'boolean' : 'value' };
-      case 'key_pressed': return { type: t, key: selOf(b) || 'space' };
-      case 'touching_pointer': case 'touching_sprite': return touchNode(selOf(b));
-      case 'distance_to': return { type: t, target: selOf(b) || 'mouse-pointer' };
-      case 'sprite_prop': { const ss = own(b, '.block-select').map(x => x.value); return { type: t, prop: ss[0] || 'x position', target: ss[1] || '_stage_' }; } // v15.36.0
+      case 'key_pressed': return { type: t, key: selOf(b) || 'space', ...menuBlock(b, 0) };
+      case 'touching_pointer': case 'touching_sprite': { const m = menuBlock(b, 0); return m.targetExpr ? { type: 'touching_sprite', target: '', ...m } : touchNode(selOf(b)); }
+      case 'distance_to': return { type: t, target: selOf(b) || 'mouse-pointer', ...menuBlock(b, 0) };
+      case 'sprite_prop': { const ss = own(b, '.block-select').map(x => x.value); return { type: t, prop: ss[0] || 'x position', target: ss[1] || '_stage_', ...menuBlock(b, 1) }; } // v15.36.0
       case 'get_var': return { type: t, name: selOf(b) || 'my variable' };
       case 'list_length': return { type: t, name: selOf(b) || 'my list' };
       case 'list_item': return { type: t, name: selOf(b) || 'my list', index: lit(ins[0] ?? 1) };
@@ -9738,7 +9759,7 @@ window.GW_SONG_HOST = {
     const base = g.evalNode;
     const num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
     g.evalNode = function (thread, node, expected, owner) {
-      const E = Eng();
+      const E = Eng(); if (node && node.targetExpr && g.askMenu) { const q = g.askMenu(thread, node, owner); if (q !== node) return g.evalNode(thread, q, expected, owner); }
       switch (node?.type) {
         /* Episode 5.3 (owner's zombie game: 150 zombies asking "touching map?" looked through all 200 sprites each time): the
            sprites with that exact name come from an index (same sprites, same order), the rest is unchanged. */
@@ -9800,7 +9821,7 @@ window.GW_SONG_HOST = {
     s.addEventListener('change', () => onChange(s.value));
     return s;
   }
-  function commit(root, reason) { if (!root?._gwRootNode) return; try { root.dataset.expr = JSON.stringify(root._gwRootNode); } catch {} history(reason || 'edit block'); }
+  function commit(root, reason) { if (!root?._gwRootNode) return; try { root.dataset.expr = JSON.stringify(root._gwRootNode); } catch {} menuSync(root); history(reason || 'edit block'); }
   function rerender(root, reason) { if (!root?._gwRootNode) return; G9().setSlotNode(root, root._gwRootNode); history(reason || 'edit block'); }
   function litInput(node, root) {
     const inp = h('input', { class: 'gw7-lit', type: 'text', value: String(node.value ?? ''), 'aria-label': 'value', spellcheck: 'false', autocomplete: 'off' });
@@ -9827,21 +9848,22 @@ window.GW_SONG_HOST = {
     const c = colorOf(t); if (c) chip.style.setProperty('--gw7-chip', c);
     const w = s => chip.appendChild(h('span', { class: 'gw7-w', text: s }));
     const lists = () => Object.keys(E.lists || {});
+    const inMenu = () => { if (!node.targetExpr || node.targetExpr.type === 'literal') return false; chip.appendChild(sock(node, 'targetExpr', 'value', root)); return true; };
     switch (t) {
-      case 'key_pressed': w('key'); chip.appendChild(select(KEYS, node.key || 'space', v => { node.key = v; commit(root, 'choose key'); }, 'key')); w('pressed?'); break;
+      case 'key_pressed': w('key'); if (inMenu()) { w('pressed?'); break; } chip.appendChild(select(KEYS, node.key || 'space', v => { node.key = v; commit(root, 'choose key'); }, 'key')); w('pressed?'); break;
       case 'touching_pointer': case 'touching_edge': case 'touching_sprite': {
         const cur = t === 'touching_edge' ? 'edge' : t === 'touching_pointer' ? 'mouse-pointer' : node.target;
-        w('touching');
+        w('touching'); if (inMenu()) { w('?'); break; }
         chip.appendChild(select(['mouse-pointer', 'edge', ...otherSprites(root)], cur, v => { const n = touchNode(v); Object.keys(node).forEach(k => delete node[k]); Object.assign(node, n); rerender(root, 'choose what to touch'); }, 'touching what'));
         w('?'); break;
       }
-      case 'distance_to': w('distance to'); chip.appendChild(select(['mouse-pointer', ...otherSprites(root)], node.target || 'mouse-pointer', v => { node.target = v; commit(root, 'choose target'); }, 'distance to what')); break;
+      case 'distance_to': w('distance to'); if (inMenu()) break; chip.appendChild(select(['mouse-pointer', ...otherSprites(root)], node.target || 'mouse-pointer', v => { node.target = v; commit(root, 'choose target'); }, 'distance to what')); break;
       case 'get_var': chip.appendChild(select(Object.keys(E.variables || {}), node.name || 'my variable', v => { node.name = v; commit(root, 'choose variable'); }, 'variable')); break;
       case 'parameter': w(node.name || 'arg1'); break;
       case 'list_contents': chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'backdrop_number': w('backdrop #'); break;
       case 'backdrop_name': w('backdrop name'); break;
-      case 'sprite_prop': chip.appendChild(select(['x position', 'y position', 'direction', 'costume #', 'costume name', 'size', 'volume', 'backdrop #', 'backdrop name'], node.prop || 'x position', v => { node.prop = v; commit(root, 'choose property'); }, 'property')); w('of'); chip.appendChild(select(['_stage_', ...otherSprites(null)], node.target || '_stage_', v => { node.target = v; commit(root, 'choose sprite'); }, 'sprite')); break;
+      case 'sprite_prop': chip.appendChild(select(['x position', 'y position', 'direction', 'costume #', 'costume name', 'size', 'volume', 'backdrop #', 'backdrop name'], node.prop || 'x position', v => { node.prop = v; commit(root, 'choose property'); }, 'property')); w('of'); if (inMenu()) break; chip.appendChild(select(['_stage_', ...otherSprites(null)], node.target || '_stage_', v => { node.target = v; commit(root, 'choose sprite'); }, 'sprite')); break;
       case 'list_length': w('length of'); chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'list_item': w('item'); chip.appendChild(sock(node, 'index', 'value', root)); w('of'); chip.appendChild(select(lists(), node.name || 'my list', v => { node.name = v; commit(root, 'choose list'); }, 'list')); break;
       case 'call_rep': { let i = 0; chip.style.setProperty('--gw7-chip', '#FF6680'); String(node.proc || '').split(/(%[sbn])/).forEach(p => { if (/^%[sbn]$/.test(p)) { const k = i++; chip.appendChild(sock(node, 'args.' + k, p === '%b' ? 'boolean' : 'value', root)); } else if (p.trim()) w(p.trim()); }); break; } // compat 10 Dec: a My Block that gives a value
@@ -9881,12 +9903,14 @@ window.GW_SONG_HOST = {
       if (slot.dataset.cmd === '1') slot.appendChild(h('input', { class: 'block-input', type: 'text', 'data-slot-proxy': '1', style: 'display:none', value: node.type === 'literal' ? String(node.value ?? '') : '', 'aria-hidden': 'true', tabindex: '-1' }));
       try { const j = JSON.stringify(node); if (slot.dataset.expr !== j) slot.dataset.expr = j; } catch {}
     };
+    const set0 = g.setSlotNode; g.setSlotNode = function (slot, node) { const r = set0.apply(this, arguments); if (slot?.classList?.contains('gw-menu-slot')) { if (!node) slot._gwRootNode = null; menuSync(slot); } return r; };
     g.refreshRoot = (rootSlot, node) => { if (rootSlot) g.setSlotNode(rootSlot, rootSlot._gwRootNode || node); };
     return true;
   }
   /* blocks restored by undo, load or duplicate are plain HTML: draw them again so they can be edited */
   function rehydrate() {
     const ws = WS(), g = G9(); if (!ws || !g?.__v1571r) return;
+    ws.querySelectorAll('[data-gw9-menu-expr]').forEach(menuSlots);
     ws.querySelectorAll('.gw-input-slot[data-expr]').forEach(slot => { if (slot._gwRootNode) return; const n = g.slotNode(slot); if (n) g.renderSlotNode(slot, n); });
     // operator blocks: the number boxes become real, typeable boxes
     ws.querySelectorAll('.scratch-block[data-type^="op_"] > .gw-input-slot[data-slot-kind="value"]:not([data-expr])').forEach(slot => g.setSlotNode(slot, lit(literalOf(slot))));
@@ -9912,10 +9936,18 @@ window.GW_SONG_HOST = {
     return slot;
   }
   window.GW_V1571_SLOTIFY = slotify;
+  // a menu that takes a round block: the menu of a block, or the menu inside a round block that sits in a slot
+  const CHIP_MENU = { __proto__: null, key_pressed: 0, touching_pointer: 0, touching_edge: 0, touching_sprite: 0, distance_to: 0, sprite_prop: 1 };
+  function menuTaker(el) {
+    if (el?.matches?.('select.block-select')) { const b = el.closest('.scratch-block'), L = b && el.closest('#workspaceCanvas') && MENU_IN[b.dataset.type]; return !!L && L.includes([...b.querySelectorAll('.block-select')].filter(x => x.closest('.scratch-block') === b).indexOf(el)); }
+    if (el?.matches?.('select.gw7-sel')) { const c = el.closest('.gw7-chip'), i = c?._gw7node && CHIP_MENU[c._gw7node.type]; return i !== undefined && !!el.closest('#workspaceCanvas') && [...c.children].filter(x => x.matches('select.gw7-sel')).indexOf(el) === i; }
+    return false;
+  }
   function slotAt(x, y) {
     for (const el of document.elementsFromPoint(x, y)) {
       if (roundInput(el) && !(DR.stack && DR.stack.contains(el)) && !el.closest('[data-dragging="true"]')) return el;
-      const slot = el.closest?.('.gw-expr-slot, .gw-input-slot');
+      if (menuTaker(el) && !(DR.stack && DR.stack.contains(el)) && !el.closest('[data-dragging="true"]')) return el;
+      const slot = el.closest?.('.gw-expr-slot, .gw-input-slot, .gw-menu-slot');
       if (!slot || !slot.closest('#workspaceCanvas') || slot.closest('[data-dragging="true"]')) continue;
       if (DR.stack && DR.stack.contains(slot)) continue;
       if (slot.classList.contains('gw-expr-slot') && !slot._gw7) continue;
@@ -9931,6 +9963,12 @@ window.GW_SONG_HOST = {
   }
   function nestInto(target, el) {
     const g = G9(), node = nodeFromBlock(el); if (!node || !g?.setSlotNode) return false;
+    if (menuTaker(target)) { // 28 Dec 2026: dropped on a menu
+      const stack = el.closest('.block-stack'), chip = target.closest('.gw7-chip'); let root;
+      if (chip) { const nd = chip._gw7node; root = target.closest('.gw-input-slot,.gw-menu-slot'); if (!nd || !root?._gwRootNode) return false; if (/^touching_/.test(nd.type)) { nd.type = 'touching_sprite'; nd.target = ''; } nd.targetExpr = node; el.remove(); g.setSlotNode(root, root._gwRootNode); }
+      else { const b = target.closest('.scratch-block'), i = [...b.querySelectorAll('.block-select')].filter(x => x.closest('.scratch-block') === b).indexOf(target); el.remove(); setMenuBlock(b, i, node); menuSlots(b); root = b.querySelector('.gw-menu-slot'); }
+      if (stack && !stack.querySelector('.scratch-block')) stack.remove(); if (root) pop(root); history('drop block into menu'); return true;
+    }
     let root = target;
     if (target.classList.contains('gw-expr-slot')) { if (!target._gw7) return false; root = target._gw7.root; }
     const stack = el.closest('.block-stack'); el.remove(); if (stack && !stack.querySelector('.scratch-block')) stack.remove();
@@ -9952,10 +9990,12 @@ window.GW_SONG_HOST = {
     const mine = sel => [...b.querySelectorAll(sel)].filter(i => (!i.closest('.block-c-body') && !i.closest('.gw-input-slot')) || i.dataset.slotProxy === '1');
     mine('.block-input').forEach((inp, i) => { if (inputs[i] != null) { inp.value = String(inputs[i]); inp.setAttribute('value', String(inputs[i])); const ph = inp.closest('.gw-input-slot')?.querySelector('.gw-slot-placeholder'); if (ph) ph.textContent = String(inputs[i]); } });
     mine('.block-select').forEach((sel, i) => { let v = selects[i]; if (v == null) return; if (window.GW?.__optPick) v = GW.__optPick(sel, v); if (![...sel.options].some(o => o.value === v)) { const ci = [...sel.options].find(o => o.value.toLowerCase() === v.toLowerCase()); if (ci) v = ci.value; } if (![...sel.options].some(o => o.value === v)) sel.appendChild(h('option', { value: v, text: v })); sel.value = v; [...sel.options].forEach(o => o.toggleAttribute('selected', o.value === v)); });
+    delete b.dataset.gw9MenuExpr; b.querySelectorAll('.gw-menu-slot').forEach(x => x.remove()); b.querySelectorAll('.gw-menu-under').forEach(x => x.classList.remove('gw-menu-under'));
     return b;
   }
   const litVal = (n, d) => n?.type === 'literal' ? n.value : d;
-  function blockFromNode(n) {
+  function blockFromNode(n) { const b = blockFromNode0(n), x = n?.targetExpr; if (b && x && x.type !== 'literal' && MENU_IN[b.dataset.type]) { setMenuBlock(b, MENU_IN[b.dataset.type][0], x); menuSlots(b); } return b; }
+  function blockFromNode0(n) {
     const t = n?.type; if (!t || t === 'literal') return null;
     if (t === 'parameter') return window.GW_V1580_MYBLOCKS?.paramBlock?.(n.name, n.kind) || null;
     try {
@@ -9994,7 +10034,7 @@ window.GW_SONG_HOST = {
     if (holder?.classList.contains('gw-expr-slot') && holder._gw7) {
       const c = holder._gw7; root = c.root; g.setByPath(c.parent, c.path, holder.dataset.exprKind === 'value' ? lit('') : null); g.setSlotNode(root, root._gwRootNode);
     } else {
-      root = chip.closest('.gw-input-slot'); if (!root) return;
+      root = chip.closest('.gw-input-slot,.gw-menu-slot'); if (!root) return;
       const inOp = /^op_/.test(root.closest('.scratch-block')?.dataset.type || '');
       g.setSlotNode(root, root.dataset.slotKind === 'value' && (inOp || root.dataset.cmd === '1') ? lit(root.dataset.lit ?? '') : null);
     }
@@ -10260,7 +10300,7 @@ window.GW_SONG_HOST = {
     d.pass = d.helper && d.recipes >= 12 && d.recipesBuild && d.evaluatorExtended && d.rendererInstalled && d.conditionReadsTypedSlots && d.filterFn && d.filterHookedToDoubleClick && d.badgeRule;
     return d;
   }
-  window.GW_V1571 = { blk, cblk, blocks: { blk, cblk, ifEdge, firstSound }, showAnswer, nodeFromBlock, blockFromNode, fillOpSlots, nestInto, addRecipe, undoVar, match, checkProject, showAll, rehydrate, recipes: RECIPES, tips: TIPS, diagnostics, parts: PARTS, bool: BOOL, value: VALUE, argkind: ARGKIND, words: WORD };
+  window.GW_V1571 = { menuSlots, setMenuBlock, blk, cblk, blocks: { blk, cblk, ifEdge, firstSound }, showAnswer, nodeFromBlock, blockFromNode, fillOpSlots, nestInto, addRecipe, undoVar, match, checkProject, showAll, rehydrate, recipes: RECIPES, tips: TIPS, diagnostics, parts: PARTS, bool: BOOL, value: VALUE, argkind: ARGKIND, words: WORD };
   window.GW_RUN_V1571_BLOCKS_TEST = diagnostics;
   let tries = 0;
   const boot = () => {
@@ -10843,7 +10883,7 @@ window.GW_SONG_HOST = {
   };
   /* 28 Dec 2026 (kid test): a clone shares the costume's picture but has its own note of its size and centre. After Convert to Bitmap, or a
      drawing that grew, the picture had more pixels and the clones on the stage became huge. Now they get the new numbers too. */
-  GW.costumeSaved = c => { for (const s of Engine.sprites) if (s?.isClone) for (const k of s.costumes || []) if (k !== c && k.canvas === c.canvas) { k.res = c.res; k.natural = c.natural; k.rc = c.rc && { ...c.rc }; k.dataFormat = c.dataFormat; k.__gwHQ = null; if (c.svg) k.svg = c.svg; else delete k.svg; } };
+  GW.costumeSaved = c => { if (c) c.__gwEd = (c.__gwEd || 0) + 1; for (const s of Engine.sprites) if (s?.isClone) for (const k of s.costumes || []) if (k !== c && k.canvas === c.canvas) { k.res = c.res; k.natural = c.natural; k.rc = c.rc && { ...c.rc }; k.dataFormat = c.dataFormat; k.__gwHQ = null; if (c.svg) k.svg = c.svg; else delete k.svg; } };
   GW.cloneCount = function () { const a = Engine.sprites; if (Engine.__ncArr !== a || Engine.__ncLen !== a.length) { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] && a[i].isClone) n++; Engine.__nc = n; Engine.__ncArr = a; Engine.__ncLen = a.length; } return Engine.__nc; };
   GW.deleteClone = function (sprite) {
     if (!sprite?.isClone) return;
@@ -11594,8 +11634,8 @@ window.GW_SONG_HOST = {
       if (op === 'motion_goto' || op === 'motion_glideto') {
         const to = menuVal(b, 'TO'), secs = op === 'motion_glideto' ? [input(b, 'SECS')] : [];
         const tr = b.fields?.TO ? null : input(b, 'TO'), tmx = tr?.node ? JSON.stringify([{ i: 0, node: tr.node }]) : ''; // 2 Dec (found with a test against real Scratch): a reporter in the menu ("go to (join "B" "")") was dropped and the block went to a random position
-        if (op === 'motion_goto') { const gt = blk('goto_target'); if (gt) { setSelect(gt.querySelector('.block-select'), to || 'random position'); if (tmx) gt.dataset.gw9MenuExpr = tmx; return { el: gt }; } }
-        if (op === 'motion_glideto') { const gg = blk('glide_target'); if (gg) { setSelect(gg.querySelector('.block-select'), to || 'random position'); fillInputs(gg, secs); if (tmx) gg.dataset.gw9MenuExpr = tmx; return { el: gg }; } } // 2 Nov: its own block now
+        if (op === 'motion_goto') { const gt = blk('goto_target'); if (gt) { setSelect(gt.querySelector('.block-select'), to || 'random position'); if (tmx) { gt.dataset.gw9MenuExpr = tmx; window.GW_V1571?.menuSlots?.(gt); } return { el: gt }; } }
+        if (op === 'motion_glideto') { const gg = blk('glide_target'); if (gg) { setSelect(gg.querySelector('.block-select'), to || 'random position'); fillInputs(gg, secs); if (tmx) { gg.dataset.gw9MenuExpr = tmx; window.GW_V1571?.menuSlots?.(gg); } return { el: gg }; } } // 2 Nov: its own block now
         if (to === 'random position' && op === 'motion_goto') return { el: blk('goto_random') };
         const xy = to === 'random position' ? [{ node: { type: 'op_random', args: [lit(-240), lit(240)] } }, { node: { type: 'op_random', args: [lit(-180), lit(180)] } }]
           : to === 'mouse-pointer' ? [{ node: { type: 'mouse_x' } }, { node: { type: 'mouse_y' } }]
@@ -11630,7 +11670,7 @@ window.GW_SONG_HOST = {
       fillInputs(el, ins.map(n => input(b, n)));
       const selects = [...el.querySelectorAll('.block-select')].filter(s => s.closest('.scratch-block') === el);
       sels.forEach((n, i) => setSelect(selects[i], op === 'motion_pointtowards' && menuVal(b, n) === 'random position' ? 'random direction' : menuVal(b, n), /^(COSTUME|BACKDROP|SOUND_MENU|SOUND|VARIABLE|LIST)$/.test(n))); // 28 Dec 2026: names are exact (a sound "pop" is not "Pop")
-      const mx = []; sels.forEach((n, i) => { if (b.fields?.[n]) return; const r0 = input(b, n); if (r0?.node) mx.push({ i, node: r0.node }); }); if (mx.length) el.dataset.gw9MenuExpr = JSON.stringify(mx);
+      const mx = []; sels.forEach((n, i) => { if (b.fields?.[n]) return; const r0 = input(b, n); if (r0?.node) mx.push({ i, node: r0.node }); }); if (mx.length) { el.dataset.gw9MenuExpr = JSON.stringify(mx); window.GW_V1571?.menuSlots?.(el); }
       if (b.inputs?.CONDITION || ['control_if', 'control_if_else', 'control_wait_until', 'control_repeat_until'].includes(op)) {
         const slot = el.querySelector('.gw-input-slot[data-slot-kind="boolean"]'); const c = cond(b, 'CONDITION');
         if (slot) window.GW9.setSlotNode(slot, c);
@@ -14173,7 +14213,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       FN.op_mathop = (th, nd, ow) => mathop(G9.evalNode(th, nd.args?.[0], 'value', ow), nd.op);
       G9.fastK = { num, cmp, listIndex, mathop, nf }; G9.fastFN0 = Object.assign({}, FN); // step 2: the made code uses these very same helpers; a reporter another layer replaced later is not made into code
     }
-    G9.evalNode = function (th, node, expected, owner) { if (!node) return expected === 'boolean' ? false : ''; const f = FN[node.type]; return f ? f(th, node, owner) : slow.apply(this, arguments); };
+    /* 28 Dec 2026 (bug hunt): "touching (who)?", "x position of (who)", "distance to (who)" and "key (k) pressed?" ask for the block in their
+       menu first. One small copy per block keeps the answer, so the parts below stay as they were. */
+    const askMenu = (th, nd, ow) => { const v = String(G9.evalNode(th, nd.targetExpr, 'value', ow) ?? ''), c = nd.__c || Object.defineProperty(nd, '__c', { value: {}, enumerable: false }).__c;
+      if (nd.type === 'key_pressed') { c.type = nd.type; c.key = v; return c; }
+      const low = v === '_mouse_' ? 'mouse-pointer' : v === '_edge_' ? 'edge' : v;
+      if (/^touching_/.test(nd.type)) { c.type = low === 'mouse-pointer' ? 'touching_pointer' : low === 'edge' ? 'touching_edge' : 'touching_sprite'; c.target = low; return c; }
+      c.type = nd.type; c.prop = nd.prop; c.target = low; return c; };
+    G9.askMenu = (th, nd, ow) => (ASK[nd.type] === 1 && nd.targetExpr.type !== 'literal' ? askMenu(th, nd, ow) : nd);
+    const ASK = { __proto__: null, key_pressed: 1, touching_sprite: 1, touching_pointer: 1, touching_edge: 1, distance_to: 1, sprite_prop: 1 };
+    G9.evalNode = function (th, node, expected, owner) { if (!node) return expected === 'boolean' ? false : ''; if (node.targetExpr) { const q = G9.askMenu(th, node, owner); if (q !== node) return G9.evalNode(th, q, expected, owner); } const f = FN[node.type]; return f ? f(th, node, owner) : slow.apply(this, arguments); };
     G9.scratchCompare = cmp;
   })();
 
@@ -17107,6 +17156,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const CE = () => window.GW_V15_COSTUME_EDITOR;
   const E = window.Engine;
   const costume = () => { const s = E?.sprites?.[E.activeSpriteIndex]; return s?.costumes?.[s.activeCostume] || null; };
+  /* 28 Dec 2026 (bug hunt): the drawing area is 512 x 384. A photo of 2000 x 2000 was saved in that size after one stroke, and its detail was gone.
+     Now only the places you painted are taken from the drawing area; the rest stays the original picture. */
+  function keepFine(src, c, m, bx0, by0, W, H) {
+    const old = c.canvas; if (!old || !old.width || c.dataFormat === 'svg' || old.width < m.w * m.k * 1.1) return null; const S = old.width / (m.w * m.k); if (W * S * H * S > 16777216) return null;
+    try {
+      const base = document.createElement('canvas'); base.width = src.width; base.height = src.height; const bg = base.getContext('2d', { willReadFrequently: true }); bg.drawImage(old, m.ox, m.oy, m.w * m.k, m.h * m.k);
+      const A = bg.getImageData(bx0, by0, W, H), sg = src.getContext('2d', { willReadFrequently: true }), D = sg.getImageData(bx0, by0, W, H), a = A.data, d = D.data, mask = new ImageData(W, H), k = mask.data; let n = 0;
+      for (let i = 0; i < d.length; i += 4) { const al = Math.abs(a[i + 3] - d[i + 3]), df = al > 20 || (d[i + 3] > 20 && Math.abs(a[i] - d[i]) + Math.abs(a[i + 1] - d[i + 1]) + Math.abs(a[i + 2] - d[i + 2]) > 36); if (df) { k[i + 3] = 255; n++; } else d[i + 3] = 0; }
+      if (n > W * H * 0.9) return null;   // everything was painted over or moved: the drawing area is the picture
+      const mk = () => { const x = document.createElement('canvas'); x.width = W; x.height = H; return x; }, cm = mk(), cd = mk(); cm.getContext('2d').putImageData(mask, 0, 0); cd.getContext('2d').putImageData(D, 0, 0);
+      const out = document.createElement('canvas'); out.width = Math.max(1, Math.round(W * S)); out.height = Math.max(1, Math.round(H * S)); const g = out.getContext('2d');
+      g.drawImage(old, (m.ox - bx0) * S, (m.oy - by0) * S, old.width, old.height); if (!n) return out; g.imageSmoothingEnabled = false; g.globalCompositeOperation = 'destination-out'; g.drawImage(cm, 0, 0, out.width, out.height); g.globalCompositeOperation = 'source-over'; g.drawImage(cd, 0, 0, out.width, out.height); return out;
+    } catch { return null; }
+  }
   function saveBitmap(silent) {
     const src = by('gwBitmapCanvasV15'), c = costume(), mapFor = window.GW_VECTOR_EDITOR?.mapFor; if (!src || !c || !mapFor) return false;
     const m = mapFor(c);
@@ -17120,7 +17183,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if (grew) { bx0 = Math.floor(bx0); by0 = Math.floor(by0); bx1 = Math.ceil(bx1); by1 = Math.ceil(by1); } else { bx0 = m.ox; by0 = m.oy; bx1 = m.ox + m.w * m.k; by1 = m.oy + m.h * m.k; }
     const W = Math.max(1, Math.round(bx1 - bx0)), H = Math.max(1, Math.round(by1 - by0));
     const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').drawImage(src, bx0, by0, bx1 - bx0, by1 - by0, 0, 0, W, H);
-    const cv = c.canvas || (c.canvas = document.createElement('canvas')); cv.width = W; cv.height = H; cv.getContext('2d').drawImage(tmp, 0, 0);
+    const cv = c.canvas || (c.canvas = document.createElement('canvas')), fine = keepFine(src, c, m, bx0, by0, W, H);
+    if (fine) { const R = fine.width / W * m.k, rc0 = c.rc || { x: m.w / 2, y: m.h / 2 }; cv.width = fine.width; cv.height = fine.height; cv.getContext('2d').drawImage(fine, 0, 0);
+      c.res = Math.abs(R - Math.round(R)) < 0.02 ? Math.round(R) : R; c.natural = true; c.rc = { x: rc0.x + (m.ox - bx0) / m.k, y: rc0.y + (m.oy - by0) / m.k }; c.dataFormat = 'png'; delete c.svg; c.__gwHQ = null; window.GW?.costumeSaved?.(c); c.__gwBmp = { k: m.k, ox: bx0, oy: by0, W, H };
+      try { window.renderSpritesGrid?.(); window.GW?.refreshStage?.(); window.GW_V1570_STUDIO?.renderCostumeList?.(true); } catch {} if (!silent) try { window.GW?.toast?.('Costume saved (bitmap)'); } catch {} return true; }
+    cv.width = W; cv.height = H; cv.getContext('2d').drawImage(tmp, 0, 0);
     const rcOld = c.rc || { x: m.w / 2, y: m.h / 2 };
     c.res = grew ? m.k : W / m.w; c.natural = true; c.rc = grew ? { x: rcOld.x + (m.ox - bx0) / m.k, y: rcOld.y + (m.oy - by0) / m.k } : rcOld; c.dataFormat = 'png'; delete c.svg; c.__gwHQ = null; window.GW?.costumeSaved?.(c);
     if (grew || c.__gwBmp) c.__gwBmp = { k: grew ? m.k : c.res, ox: bx0, oy: by0, W, H };
@@ -22846,10 +22913,10 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     const c = { name: bd.name, canvas: cv, res, rc: bd.rc ? { x: bd.rc.x, y: bd.rc.y } : { x: 240, y: 180 }, natural: true, dataFormat: 'png', __gwBd: bd };
     if (typeof bd.image === 'string' && bd.image) {
       const im = imageFor(bd.image);
-      if (im.complete && im.naturalWidth) draw(im); else { cv.width = 480 * res; cv.height = 360 * res; im.addEventListener('load', () => { draw(im); c.__gwFp = fp(cv); }, { once: true }); }
+      if (im.complete && im.naturalWidth) draw(im); else { cv.width = 480 * res; cv.height = 360 * res; im.addEventListener('load', () => { draw(im); c.__gwFp = fp(cv) + '#' + (c.__gwEd || 0); }, { once: true }); }
       if (!bd.rc) { c.res = (im.naturalWidth || 480) / 480 || 1; }
     } else { cv.width = 480 * res; cv.height = 360 * res; c.rc = { x: 240, y: 180 }; } // a colour-only backdrop: an empty picture over its colour
-    c.__gwFp = fp(cv); return c;
+    c.__gwFp = fp(cv) + '#0'; return c;
   }
   // a cheap fingerprint of a picture, to know when the paint editor changed it
   const fpCv = document.createElement('canvas'); fpCv.width = 12; fpCv.height = 9;
@@ -22875,7 +22942,8 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     if (p.activeCostume !== lastPA) e.activeBackdrop = Math.max(0, Math.min(p.costumes.length - 1, p.activeCostume | 0));
     else if ((e.activeBackdrop | 0) !== lastEA && p.costumes[e.activeBackdrop | 0]) p.activeCostume = e.activeBackdrop | 0;
     lastPA = p.activeCostume; lastEA = e.activeBackdrop | 0;
-    const sig = sigOf(p).replace(/#\d+$/, ''), fps = p.costumes.map(c => fp(c.canvas));
+    const sig = sigOf(p).replace(/#\d+$/, ''), fps = p.costumes.map(c => fp(c.canvas) + '#' + (c.__gwEd || 0)); // 28 Dec 2026: small dots did not change the 12 x 9 fingerprint, so they never reached the stage; every save counts now
+   
     if (!(force || sig !== lastSig || p.costumes.some((c, i) => !c.__gwBd || fps[i] !== c.__gwFp))) return; lastSig = sig;
     // c.__gwBd is the backdrop the costume came from: its colour ("set backdrop color") and, if unchanged, its picture are kept
     // a backdrop painted new is called backdrop2, backdrop3 … like in Scratch (the paint editor calls it costume…)
