@@ -201,7 +201,7 @@
   }
   function classifyAll(){document.querySelectorAll('.scratch-block').forEach(classifyBlock);}
   function wire(){
-    buildTrackOptions();renderGroups();renderPicks();renderKeyboard();updateActiveInstrument();updateSliderLabels();['Synth Lead','Bass','Piano'].forEach(prepareInstrument);
+    buildTrackOptions();renderGroups();renderPicks();renderKeyboard();updateActiveInstrument();updateSliderLabels();if(!window.gwPlayer?.html||window.GW_MUSIC_SAMPLES)['Synth Lead','Bass','Piano'].forEach(prepareInstrument);
     ['gwPatchBrightness','gwPatchAttack','gwPatchRelease','gwPatchEcho','gwPatchVolume'].forEach(id=>by(id).addEventListener('input',updateSliderLabels));
     by('gwInstRange').addEventListener('change',()=>{renderKeyboard();setStatus('Note range changed.');});
     by('gwInstChord').onclick=playChord;by('gwInstArp').onclick=playArpeggio;by('gwInstStop').onclick=stopAll;by('gwInstRandomize').onclick=randomize;by('gwInstAddSound').onclick=addNoteToSprite;

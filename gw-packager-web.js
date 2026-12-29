@@ -38,22 +38,23 @@
     var st = document.createElement('style');
     st.textContent = 'html.gw-player body #gwpkGo:is(#gwP,*),html.gw-player body #gwpkGo *:is(#gwP,*),html.gw-player body #gwpkFull:is(#gwP,*),html.gw-player body #gwpkFull *:is(#gwP,*){visibility:visible!important}' +
       '#gwpkGo{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center;color:#fff;font-family:system-ui,"Segoe UI",sans-serif;cursor:pointer}' +
+      '#gwpkGo.over{justify-content:flex-end;padding-bottom:7vh;pointer-events:none;cursor:default}#gwpkGo.over button{pointer-events:auto}' +
       '#gwpkGo img{width:min(26vmin,150px);height:min(26vmin,150px);object-fit:contain}#gwpkGo b{font-size:clamp(22px,5.4vmin,44px);line-height:1.15;max-width:90vw;overflow-wrap:anywhere}' +
       '#gwpkGo button{font:800 clamp(18px,3.6vmin,26px)/1 system-ui,"Segoe UI",sans-serif;padding:.8em 1.7em;border:0;border-radius:.5em;background:#ffbf00;color:#241a00;cursor:pointer;box-shadow:0 .22em 0 #a87c00;transition:transform .08s}#gwpkGo button:hover{filter:brightness(1.07)}#gwpkGo button:active{transform:translateY(.12em)}#gwpkGo button:focus-visible{outline:3px solid #fff;outline-offset:4px}' +
       '#gwpkFull{position:fixed;right:10px;bottom:10px;z-index:99997;width:44px;height:44px;border:0;border-radius:10px;background:#0009;color:#fff;font-size:18px;cursor:pointer;opacity:.35}#gwpkFull:hover,#gwpkFull:focus-visible{opacity:1}@media (prefers-reduced-motion:reduce){#gwpkGo button{transition:none}}';
     document.head.appendChild(st);
     var full = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
-    var go = function (word) { return new Promise(function (ok) {
-      var el = document.createElement('div'), b = document.createElement('b'), bt = document.createElement('button'); el.id = 'gwpkGo'; el.style.background = I.loading.bg;
-      if (I.icon) { var im = document.createElement('img'); im.src = I.icon; im.alt = ''; el.appendChild(im); }
-      b.textContent = I.title; bt.type = 'button'; bt.textContent = word; el.appendChild(b); el.appendChild(bt); document.body.appendChild(el); try { bt.focus({ preventScroll: true }); } catch (e) {}
-      el.addEventListener('click', function () { if (I.fullscreen && !document.fullscreenElement) full(); el.remove(); try { window.focus(); } catch (e) {} ok(); }, { once: true }); }); };
+    var go = function (word, over) { return new Promise(function (ok) {
+      var el = document.createElement('div'), b = document.createElement('b'), bt = document.createElement('button'); el.id = 'gwpkGo'; if (over) el.className = 'over'; else el.style.background = I.loading.bg;
+      if (I.icon && !over) { var im = document.createElement('img'); im.src = I.icon; im.alt = ''; el.appendChild(im); }
+      b.textContent = I.title; bt.type = 'button'; bt.textContent = word; if (!over) el.appendChild(b); el.appendChild(bt); document.body.appendChild(el); try { bt.focus({ preventScroll: true }); } catch (e) {}
+      (over ? bt : el).addEventListener('click', function () { if (I.fullscreen && !document.fullscreenElement) full(); el.remove(); try { window.focus(); } catch (e) {} ok(); }, { once: true }); }); };
     try { Object.defineProperty(document, 'title', { configurable: true, get: function () { return I.title; }, set: function () {} }); } catch (e) {}   // the tab keeps the game's name
     window.gwPlayer = { html: true,
       info: function () { return Promise.resolve(I); },
       project: function () { return new Promise(function (ok, no) { setTimeout(function () { try { var el = document.getElementById('gwpkProject'), s = atob(el.textContent.trim()), n = s.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = s.charCodeAt(i); el.remove(); ok({ name: I.file, bytes: a }); } catch (e) { no(new Error('the project inside this file is damaged.')); } }, 30); }); },
       start: function () { if (I.fullButton && document.fullscreenEnabled) { var f = document.createElement('button'); f.id = 'gwpkFull'; f.type = 'button'; f.title = 'Full screen'; f.setAttribute('aria-label', 'Full screen'); f.innerHTML = '<i class="fa-solid fa-expand" aria-hidden="true"></i>'; f.onclick = function () { full(); f.blur(); }; document.body.appendChild(f); } return go('Play'); },
-      again: function () { return go('Play again'); } };
+      again: function () { return go('Play again', true); } };   // 28 Dec 2026: only a button over the last picture, so "Game over" and the score stay visible
   }
 
   let shell = null;   // app.html with every script, style and font inside; the same for every game, so it is made once
@@ -100,7 +101,7 @@
     history.replaceState(null, '', location.pathname); }
   let last = null;
   window.gwPack = {
-    web: true,
+    web: true, fileName: clean,
     init: async () => { if (token && window.opener) window.opener.postMessage({ gwpkReady: token }, location.origin); return { project: pending, gwarp: '', platform: 'web', limitGB: 1, base: 0 }; },
     openProject: () => pick('.sb3,.gb3'), pickImage: w => pick(w === 'icon' ? '.png,.svg,.ico,.jpg,.jpeg,.webp,.bmp,.gif' : '.png,.gif,.jpg,.jpeg,.webp,.svg,.bmp'),
     make: async o => { const name = clean(o.name); let blob = await game(o), kind = 'html';

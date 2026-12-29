@@ -15,7 +15,7 @@ if (window.gwPack) document.write('<meta http-equiv="Content-Security-Policy" co
 <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
 <script src="lib/jszip.min.js"></script>
 <script src="gw-tower.js"></script>
-<script src="gw-packager-web.js?v=15860"></script>
+<script src="gw-packager-web.js?v=15880"></script>
 <style>
 :root{--win:#2c2c2a;--panel:#444441;--inset:#232321;--line:#5f5e5a;--text:#f1efe8;--sub:#b4b2a9;--muted:#888780;
  --accent:#534ab7;--accent2:#7f77dd;--ink:#eeedfe;--soft:#cecbf6;--stage:#26215c;--volt:#fac775;--volt2:#ef9f27;--bad:#f09b8a}
@@ -189,6 +189,8 @@ const defaults = P => {
 Object.assign(S, defaults(null));
 
 /* ---------- the project ---------- */
+// 28 Dec 2026: any cell of any layer that is not empty
+const hasTiles = m => Object.values(m?.layers || {}).some(l => Array.isArray(l?.tiles) && l.tiles.some(Number));
 async function readProject(bytes, fileName, from) {
   if (!window.JSZip) throw new Error('JSZip is missing');
   let zip; try { zip = await JSZip.loadAsync(bytes); } catch { throw new Error('This file is not a project (it is not a zip).'); }
@@ -208,9 +210,13 @@ async function readProject(bytes, fileName, from) {
   // only Scratch's own blocks and extensions (and no tile maps)? Then it is a "Scratch-only" project
   const SCRATCH_OP = /^(motion|looks|sound|event|control|sensing|operator|data|procedures|argument|pen|music|videoSensing|text2speech|translate|makeymakey|microbit|ev3|boost|wedo2|gdxfor)_/;
   const SCRATCH_EXT = new Set(['pen', 'music', 'videoSensing', 'text2speech', 'translate', 'makeymakey', 'microbit', 'ev3', 'boost', 'wedo2', 'gdxfor']);
-  let scratchOnly = !/\.gb3$/i.test(fileName) && (Array.isArray(pj.extensions) ? pj.extensions : []).every(x => SCRATCH_EXT.has(x));
+  let scratchOnly = (Array.isArray(pj.extensions) ? pj.extensions : []).every(x => SCRATCH_EXT.has(x));
   for (const t of T) { if (!scratchOnly) break; for (const b of Object.values(t.blocks || {})) if (b && typeof b === 'object' && !Array.isArray(b) && b.opcode && !SCRATCH_OP.test(b.opcode)) { scratchOnly = false; break; } }
-  return { zip, bytes, fileName, from, title, ext: /\.gb3$/i.test(fileName) ? '.gb3' : '.sb3', gwarp, scratchOnly, stored, sprites, blocks, costumes, sounds, cloud, gallery: Object.keys(pj.extensionURLs || {}).length > 0, music: (pj.extensions || []).includes('music') || /"opcode":"music_/.test(JSON.stringify(pj.targets)),
+  let tiles = false;   // 28 Dec 2026: really has a tile map (was decided by the .gb3 in the file name)
+  for (const n of ['gwarp-project2.json', 'gwarp-project.json']) { const f = zip.file(n); if (!f) continue; try { const m = JSON.parse(await f.async('string')); tiles = hasTiles(m.tilemap) || (m.sprites || []).some(s => hasTiles(s?.tilemap)); break; } catch {} }
+  if (tiles) scratchOnly = false;
+  const ids = [...new Set(T.flatMap(t => [t.isStage ? '' : 'n:' + t.name, ...(t.costumes || []).map(c => String(c.assetId || ''))]).filter(Boolean))].slice(0, 80);
+  return { zip, bytes, fileName, from, title, tiles, ids, ext: /\.gb3$/i.test(fileName) ? '.gb3' : '.sb3', gwarp, scratchOnly, stored, sprites, blocks, costumes, sounds, cloud, gallery: Object.keys(pj.extensionURLs || {}).length > 0, music: (pj.extensions || []).includes('music') || /"opcode":"music_/.test(JSON.stringify(pj.targets)),
     exts: Array.isArray(pj.extensions) ? pj.extensions.map(String) : [], urls: new Map() };
 }
 async function costumeOf(i) {   // { url, bytes, type } of a sprite's current costume
@@ -221,22 +227,31 @@ async function costumeOf(i) {   // { url, bytes, type } of a sprite's current co
   const out = { url: URL.createObjectURL(new Blob([bytes], { type })), bytes, type, ext: '.' + (c.dataFormat === 'jpg' ? 'jpg' : c.dataFormat) };
   P.urls.set(i, out); return out;
 }
-const key = () => 'gwpk:v1:' + (S.project?.title || '');
+/* 28 Dec 2026: another game with the same file name gets its own place (a project is known by its sprites' names and pictures);
+   only options that differ from the project's / ZapWarp's own are kept, so the others keep following them; chosen pictures are kept too */
+const same = (a, b) => { if (!a) return true; const x = new Set(a), n = b.filter(q => x.has(q)).length; return !a.length && !b.length || n / Math.max(1, new Set([...a, ...b]).size) >= .3; };
+const key = () => { const P = S.project; if (!P) return 'gwpk:v1:'; if (P.key) return P.key;
+  for (let i = 1; i < 9; i++) { const k = 'gwpk:v1:' + P.title + (i > 1 ? '#' + i : ''); let o = null; try { o = JSON.parse(localStorage.getItem(k) || 'null'); } catch {} if (!o || same(o.ids, P.ids)) return P.key = k; } return P.key = 'gwpk:v1:' + P.title; };
+const pics = (mode, fn) => new Promise(ok => { try { const r = indexedDB.open('gwpk', 1); r.onupgradeneeded = () => r.result.createObjectStore('pics'); r.onerror = () => ok(null);
+  r.onsuccess = () => { try { const q = fn(r.result.transaction('pics', mode).objectStore('pics')); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); } catch { ok(null); } }; } catch { ok(null); } });
+const keepPic = (what, v) => pics('readwrite', s => s.put(v, key() + '|' + what)), keptPic = what => pics('readonly', s => s.get(key() + '|' + what));
 function remember() {
   if (!S.project) return;
-  try { localStorage.setItem(key(), JSON.stringify({ name: S.name, version: S.version, opt: S.opt, stage: S.stage,
-    icon: { kind: S.icon.kind === 'file' ? 'logo' : S.icon.kind, sprite: S.icon.sprite },
-    loading: { kind: S.loading.kind === 'image' ? 'tower' : S.loading.kind, sprite: S.loading.sprite, text: S.loading.text, bg: S.loading.bg } })); } catch {}
+  try { localStorage.setItem(key(), JSON.stringify({ name: S.name, version: S.version, ids: S.project.ids, opt: Object.fromEntries(Object.entries(S.opt).filter(([k, v]) => v !== S.project.base[k])), stage: S.stage,
+    icon: { kind: S.icon.kind === 'file' && !S.icon.ico ? 'logo' : S.icon.kind, sprite: S.icon.sprite },
+    loading: { kind: S.loading.kind === 'image' && !S.loading.bytes ? 'tower' : S.loading.kind, sprite: S.loading.sprite, text: S.loading.text, bg: S.loading.bg } })); } catch {}
 }
 async function useProject(bytes, fileName, from, title, settings) {
   try {
     const P = await readProject(bytes, fileName, from); if (title) P.title = title; if (settings && typeof settings === 'object') P.settings = settings;
-    S.project = P; Object.assign(S, defaults(P)); S.name = P.title.slice(0, 60); S.version = '1.0.0'; S.made = null; S.error = '';
+    S.project = P; Object.assign(S, defaults(P)); P.base = { ...S.opt }; S.name = P.title.slice(0, 60); S.version = '1.0.0'; S.made = null; S.error = '';
     let saved = null; try { saved = JSON.parse(localStorage.getItem(key()) || 'null'); } catch {}
     if (saved) { S.name = saved.name || S.name; S.version = saved.version || S.version; Object.assign(S.opt, saved.opt || {}); Object.assign(S.stage, saved.stage || {});
       if (saved.icon?.kind === 'sprite' && P.sprites[saved.icon.sprite]) { S.icon.kind = 'sprite'; S.icon.sprite = saved.icon.sprite; await iconFromSprite(saved.icon.sprite); }
+      if (saved.icon?.kind === 'file') { const f = await keptPic('icon'); if (f?.bytes) try { await setIcon(f); } catch {} }
       Object.assign(S.loading, { kind: saved.loading?.kind || 'tower', sprite: saved.loading?.sprite ?? -1, text: saved.loading?.text || '', bg: saved.loading?.bg || '#05070f' });
-      if (S.loading.kind === 'sprite' && !P.sprites[S.loading.sprite]) S.loading.kind = 'tower'; }
+      if (S.loading.kind === 'sprite' && !P.sprites[S.loading.sprite]) S.loading.kind = 'tower';
+      if (S.loading.kind === 'image') { const f = await keptPic('loading'); if (f?.bytes) Object.assign(S.loading, { bytes: f.bytes, ext: f.ext, file: f.name, url: URL.createObjectURL(new Blob([f.bytes], { type: f.ext === '.svg' ? 'image/svg+xml' : '' })) }); else S.loading.kind = 'tower'; } }
     $('#projLabel').textContent = `${fileName} · from ${from}`;
     render(); preview();
   } catch (e) { S.error = String(e.message || e); render(); }
@@ -272,6 +287,9 @@ async function iconFromSprite(i) {
 }
 async function iconFromFile() {
   const f = await K?.pickImage('icon'); if (!f) return; if (f.error) { S.icon.warn = f.error; return; }
+  await setIcon(f); keepPic('icon', { name: f.name, bytes: f.bytes }); remember();
+}
+async function setIcon(f) {
   const isIco = f.bytes[0] === 0 && f.bytes[1] === 0 && f.bytes[2] === 1 && f.bytes[3] === 0, svg = /\.svg$/i.test(f.name);
   const url = URL.createObjectURL(new Blob([f.bytes], { type: svg ? 'image/svg+xml' : isIco ? 'image/x-icon' : '' }));
   const img = await loadImg(url);
@@ -284,7 +302,8 @@ async function loadingFromFile() {
   const f = await K?.pickImage('loading'); if (!f) return; if (f.error) { S.error = f.error; return; }
   const ext = (f.name.match(/\.(png|gif|jpe?g|webp|svg|bmp)$/i) || [''])[0].toLowerCase(); if (!ext) { S.error = 'Choose a PNG, GIF, JPG, WebP, SVG or BMP picture.'; return; }
   const url = URL.createObjectURL(new Blob([f.bytes], { type: ext === '.svg' ? 'image/svg+xml' : '' }));
-  Object.assign(S.loading, { kind: 'image', bytes: f.bytes, ext, url, file: f.name });
+  await loadImg(url); S.error = '';   // 28 Dec 2026: a broken picture is told, like for the icon
+  Object.assign(S.loading, { kind: 'image', bytes: f.bytes, ext, url, file: f.name }); keepPic('loading', { name: f.name, bytes: f.bytes, ext }); remember();
 }
 async function loadingAsset() {   // { bytes, ext } for the game
   const L = S.loading;
@@ -341,13 +360,13 @@ function stepProject(B) {
   if (!P) { B.append(drop); return; }
   B.append(h('div', { class: 'card' },
     h('div', { style: 'display:flex;gap:12px;align-items:center' }, h('div', { class: 'badge', style: 'width:38px;height:38px;font-size:18px' }, P.ext === '.gb3' ? 'G' : icon('fa-cat')),
-      h('div', {}, h('b', { style: 'font-size:15px', text: P.fileName }), h('div', { style: 'color:var(--muted);font-size:12px', text: `${MB(P.bytes.length)} · ${P.gwarp ? (P.ext === '.gb3' ? 'ZapWarp project with tile maps (.gb3)' : 'ZapWarp project') : 'Scratch project (.sb3)'} · from ${P.from}` }))),
+      h('div', {}, h('b', { style: 'font-size:15px', text: P.fileName }), h('div', { style: 'color:var(--muted);font-size:12px', text: `${MB(P.bytes.length)} · ${P.gwarp ? (P.tiles ? 'ZapWarp project with tile maps' : 'ZapWarp project') + (P.ext === '.gb3' ? ' (.gb3)' : '') : 'Scratch project (.sb3)'} · from ${P.from}` }))),
     h('div', { class: 'facts' }, [['Sprites', P.sprites.length], ['Costumes', P.costumes], ['Sounds', P.sounds], ['Blocks', P.blocks]].map(([k, v]) => h('div', { class: 'fact' }, h('b', { text: v.toLocaleString() }), h('small', { text: k })))),
     P.exts.length ? h('div', {}, h('div', { class: 'group', text: 'Extensions' }), h('div', { class: 'chips' }, P.exts.map(x => h('span', { class: 'chip', text: x })))) : null));
   B.append(h('div', { class: 'note' }, icon(P.stored ? 'fa-floppy-disk' : 'fa-circle-info'), h('span', { text: P.stored ? 'This project has its own stored settings (frame rate, clones, limits…). G Packager starts from them.'
     : P.settings ? 'G Packager starts from the settings ZapWarp has now (frame rate, turbo, smooth motion, fencing, limits).' : 'G Packager starts from Scratch’s settings.' })));
   B.append(h('div', { class: 'note' }, icon('fa-clone'), h('span', { text: P.scratchOnly ? 'Only Scratch blocks: infinite clones start off, like in Scratch.' : 'Uses ZapWarp or TurboWarp blocks: infinite clones start on.' })));
-  if (P.ext === '.gb3') B.append(h('div', { class: 'note' }, icon('fa-map'), h('span', { text: 'Every tile map and tile picture is inside the project, so it goes inside the app too.' })));
+  if (P.tiles) B.append(h('div', { class: 'note' }, icon('fa-map'), h('span', { text: 'Every tile map and tile picture is inside the project, so it goes inside the app too.' })));
   B.append(h('div', { style: 'margin-top:12px' }, drop));
 }
 function stepGame(B) {
@@ -357,7 +376,7 @@ function stepGame(B) {
     row('Frame rate', 'How many times a second the game updates. Scratch games are made for 30.', h('div', { style: 'display:flex;gap:8px;align-items:center' },
       seg([[30, '30'], [60, '60'], [120, '120'], [0, 'Screen'], ['own', 'Own']], [30, 60, 120, 0].includes(O.fps) ? O.fps : 'own', 'Frame rate', v => { if (v === 'own') { fpsIn.classList.remove('hide'); fpsIn.focus(); } else { fpsIn.classList.add('hide'); O.fps = v; } }),
       (fpsIn = h('input', { class: 'in num' + ([30, 60, 120, 0].includes(O.fps) ? ' hide' : ''), type: 'number', min: '1', max: '250', value: String(O.fps || 30), 'aria-label': 'Own frame rate',
-        oninput: e => { O.fps = Math.max(1, Math.min(250, Math.round(Number(e.target.value) || 30))); remember(); } })))),
+        oninput: e => { O.fps = Math.max(1, Math.min(250, Math.round(Number(e.target.value) || 30))); remember(); meta(); }, onchange: e => { e.target.value = String(O.fps); } })))),
     row('Smooth motion', 'Sprites glide between frames on fast screens (TurboWarp calls it interpolation).', sw(O.smooth, 'Smooth motion', v => O.smooth = v)),
     row('Max quality render (HQ, up to 2K)', 'Sharp pen lines, vector costumes and text, up to 1920 × 1440.', sw(O.hq, 'Max quality render', v => O.hq = v)),
     group('Limits'),
@@ -411,7 +430,7 @@ function stepLook(B) {
   paintIcon();
   // the loading screen
   const lbox = h('div', {});
-  B.append(group('Loading screen'), row('Shown while the game loads', 'The electric tower fills up as the game loads.', seg([['tower', 'Electric tower'], ['image', 'Picture or GIF'], ['sprite', 'Sprite'], ['text', 'Text']], L.kind, 'Loading screen',
+  B.append(group('Loading screen'), row('Shown while the game loads', { tower: 'The electric tower fills up as the game loads.', image: 'Your picture, with a bar that fills up as the game loads.', sprite: 'The sprite’s picture, with a bar that fills up as the game loads.', text: 'Your words, with a bar that fills up as the game loads.' }[L.kind] || '', seg([['tower', 'Electric tower'], ['image', 'Picture or GIF'], ['sprite', 'Sprite'], ['text', 'Text']], L.kind, 'Loading screen',
     v => { L.kind = v; remember(); render(); preview(); })), lbox);
   if (S.error && S.step === 3) lbox.append(h('div', { class: 'note warn' }, icon('fa-triangle-exclamation'), h('span', { text: S.error })));
   if (L.kind === 'image') lbox.append(h('div', { class: 'iconrow', style: 'padding:6px 0' }, h('button', { class: 'btn', type: 'button', onclick: async () => { try { await loadingFromFile(); } catch (e) { S.error = String(e.message || e); } render(); preview(); } }, icon('fa-image'), L.file ? 'Choose another…' : 'Choose a picture or GIF…'),
@@ -429,7 +448,7 @@ function stepMake(B) {
   if (WEB) { const zip = S.stage.format === 'zip';
     B.append(h('div', { class: 'card' }, row('What you get', zip ? 'For game sites like itch.io: upload the .zip and choose “played in the browser”.' : 'One file. Open it to play, send it to a friend, or put it on your own website.',
         seg([['html', 'One .html file'], ['zip', '.zip for game sites']], S.stage.format || 'html', 'What you get', v => { S.stage.format = v; remember(); render(); })),
-      row('Name', '', h('b', { text: (S.name.trim() || P.title) + (zip ? '.zip' : '.html') })), row('Size', 'You see the exact size when it is made.', h('span', { text: 'about ' + MB(est) }))));
+      row('Name', '', h('b', { text: (K?.fileName || String)(S.name.trim() || P.title) + (zip ? '.zip' : '.html') })), row('Size', 'You see the exact size when it is made.', h('span', { text: 'about ' + MB(est) }))));
     B.append(h('div', { class: 'note' }, icon('fa-wifi'), h('span', { text: P.gallery ? 'This game uses extensions from the gallery. They are loaded from the internet, so the player needs to be online.' : 'The game also plays without internet.' })));
     B.append(h('div', { class: 'note' }, icon('fa-heart'), h('span', { text: 'If your game uses pictures, sounds or extensions that other people made, name them in your game or next to the download.' })));
     if (S.error) B.append(h('div', { class: 'note warn' }, icon('fa-triangle-exclamation'), h('span', { text: S.error })));
@@ -441,7 +460,7 @@ function stepMake(B) {
     row('Size', 'Exact size shows when it is made.', h('span', { text: 'about ' + MB(est) })),
     row('Format', est < (I?.limitGB || 1) * 1024 ** 3 ? 'Under 1 GB: one file to send or upload.' : '1 GB or more: a .zip with the .exe and its .data file (unzip it all, then open the .exe).',
       h('span', { text: est < (I?.limitGB || 1) * 1024 ** 3 ? 'One .exe' : '.zip (.exe + .data)' })),
-    row('Inside', 'The ZapWarp player, your project' + (P.ext === '.gb3' ? ' with its tile maps' : '') + ', the icon and the loading screen.', null)));
+    row('Inside', 'The ZapWarp player, your project' + (P.tiles ? ' with its tile maps' : '') + ', the icon and the loading screen.', null)));
   B.append(h('div', { class: 'note' }, icon('fa-bolt'), h('span', { text: 'The first start on each PC unpacks the game once (a few seconds, with a progress bar); after that it opens straight away. Windows may ask “Run anyway?” the first time, because the app is new and not signed.' })));
   if (S.error) B.append(h('div', { class: 'note warn' }, icon('fa-triangle-exclamation'), h('span', { text: S.error })));
   if (S.made) { const R = S.made;

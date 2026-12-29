@@ -1730,7 +1730,7 @@ body.gw-calm #workspaceCanvas .scratch-block[data-type="when_flag"]::before,body
 .gw8-dlg-body{padding:16px;overflow:auto;font-size:13.5px;line-height:1.55}
 .gw8-dlg-text{margin:0;white-space:pre-line}
 .gw8-dlg-small{margin:10px 0 0;font-size:12px;color:#a3abc9}
-.gw8-dlg-foot{display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid #2b3253}
+.gw8-dlg-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid #2b3253}
 .gw8-drop{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 14px;border:2px dashed #4c3a8f;border-radius:14px;background:#0f1324;cursor:pointer;text-align:center}
 .gw8-drop i{font-size:30px;color:#a78bfa}
 .gw8-drop span{font-size:12px;color:#a3abc9}
@@ -19294,7 +19294,16 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     retry: 'Lost the cloud server; trying again soon',
     error: 'The cloud server didn’t work; cloud variables stay on this computer'
   };
-  function setState(s, why = '') { st.state = s; st.why = why; paint(); try { dispatchEvent(new CustomEvent('gwarp-cloud-state', { detail: { state: s, why } })); } catch {} }
+  /* 28 Dec 2026: a packaged game really keeps "Keep on this computer" values (high scores) after it is closed. By the game's name, so an update of the game keeps them too */
+  const KEEP = window.gwPlayer && !window.gwPlayer.web ? 'gwarp-cloud-values:' : ''; let kept = null;
+  const keepKey = () => KEEP + (by('projectTitle')?.value || 'game').trim();
+  function keepLocal() {
+    if (!KEEP || kept || !names().length) return; kept = keepKey(); const g = GV(); let v = {}; try { v = JSON.parse(store.get(kept) || '{}') || {}; } catch {}
+    names().forEach(n => { if (Object.hasOwn(v, n) && validValue(v[n])) g[n] = v[n]; });
+    const save = () => { if (st.state !== 'local') return; const o = {}; names().forEach(n => { if (validValue(GV()[n])) o[n] = GV()[n]; }); const t = JSON.stringify(o); if (t !== save.last) store.set(kept, save.last = t); };
+    setInterval(save, 500); addEventListener('pagehide', save);
+  }
+  function setState(s, why = '') { st.state = s; st.why = why; if (s === 'local') keepLocal(); paint(); try { dispatchEvent(new CustomEvent('gwarp-cloud-state', { detail: { state: s, why } })); } catch {} }
   function button() {
     let b = by('gw15CloudBtn'); if (b) return b;
     const stop = by('stopBtn'); if (!stop) return null;
@@ -19476,6 +19485,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
 
   window.GW_CLOUD = {
     SERVER, names, validValue, roomFor, queue: request, start, disconnect, projectChanging, openPanel,
+    prepare() { if (KEEP && (window.GW_CLOUD_PRESET === 'local' || (window.GW_CLOUD_PRESET !== 'online' && store.get(OK_KEY(roomFor())) === 'no'))) setState('local', 'kept on this computer (G Packager)'); },   // before the green flag, so scripts see the kept values
     set nextSource(v) { st.nextSource = v || null; }, get nextSource() { return st.nextSource; },
     get state() { return st.state; }, get user() { return st.user; }, get room() { return st.room; }, get source() { return st.source; },
     stats: () => ({ state: st.state, why: st.why, room: st.room, user: st.user, sent: st.sent, received: st.received, pending: st.pending.size })
@@ -29689,7 +29699,7 @@ window.GW_PACK=pack=>{try{if(!pack||typeof pack!=='object'||!Array.isArray(pack.
  P.loadLazy=(onProgress)=>{if(lazyP)return lazyP;const list=P.lazy.splice(0);lazyP=(async()=>{let i=0;for(const it of list){curBase=it.base;curSource=it.source;const ok=await addScript(it.src);if(!ok)P.failed.push(it.src);i++;try{onProgress&&onProgress(i,list.length);}catch(e){}await new Promise(r=>setTimeout(r,0));}
    plug();})();return lazyP;};
  function plug(){try{const L=window.GW_SPRITE_LIBRARY;if(L&&L.addArt)P.costumes.forEach(c=>L.addArt(c.name,c.kind,c.svg));if(L&&Array.isArray(L.art)){const have=new Set(L.art.map(a=>a.name+'|'+a.svg.length));P.costumes.forEach(c=>{const k=c.name+'|'+c.svg.length;if(!have.has(k)){have.add(k);L.art.push({name:c.name,kind:c.kind,svg:c.svg});}});}}catch(e){}}
- async function boot(){await loadList('packs/','packs');if(dev()){await loadList('packs-dev/','packs-dev (Developer mode)');if(navigator.onLine!==false)await loadList('https://cdn.jsdelivr.net/gh/Creapter1/zapwarp@dev-packs/packs-dev/','GitHub dev branch (Developer mode)');}
+ async function boot(){if(window.gwPlayer?.html)return;await loadList('packs/','packs');if(dev()){await loadList('packs-dev/','packs-dev (Developer mode)');if(navigator.onLine!==false)await loadList('https://cdn.jsdelivr.net/gh/Creapter1/zapwarp@dev-packs/packs-dev/','GitHub dev branch (Developer mode)');}
   plug();
   window.dispatchEvent(new CustomEvent('gwarp-packs-loaded',{detail:{loaded:P.loaded.length,costumes:P.costumes.length,melodies:P.melodies.length,extensions:P.extensions.length,failed:P.failed.length}}));
   if(dev()&&(P.loaded.length||P.failed.length))try{window.GW?.toast?.(`Packs: ${P.loaded.length} loaded (${P.costumes.length} costumes, ${P.melodies.length} melodies, ${P.extensions.length} extensions)${P.failed.length?' · '+P.failed.length+' skipped':''}`);}catch(e){}}
@@ -30304,7 +30314,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       pct(100);
       fit(); sharp(); document.documentElement.classList.add('gw-player-ready');
       try { document.activeElement?.blur?.(); window.focus(); } catch {}
-      if (P.web) webBar(info, pjName); else { if (P.start) { await P.start(); fit(); } by('greenFlagBtn')?.click(); }   // 27 Dec 2026: a game made as a web page waits for its Play button (sound needs a click); 15 Dec 2026: the web player waits for its green flag
+      if (P.web) webBar(info, pjName); else { try { window.GW_CLOUD?.prepare?.(); } catch {} if (P.start) { await P.start(); fit(); } by('greenFlagBtn')?.click(); }   // 27 Dec 2026: a game made as a web page waits for its Play button (sound needs a click); 15 Dec 2026: the web player waits for its green flag
       if (info?.options?.closeWhenStopped !== false) closeWhenStopped();
       await wait(150);
       if (load) { load.style.opacity = '0'; setTimeout(() => { try { window.GW_LOADER?.stop?.(load); } catch {} load.remove(); }, 260); } else L.hide();

@@ -18,6 +18,7 @@
      Speed: no measurable change - one-time start-up work, then additive wrappers. */
   (function loadSongIdentity(){
     try{
+      if(window.gwPlayer&&window.gwPlayer.html)return; // 28 Dec 2026: a packaged game is one file and has no editor: ask for nothing else
       if(localStorage.getItem('gwarp-off-song-identity')==='1')return;
       var base=(document.currentScript&&document.currentScript.src||'').replace(/[?#].*$/,'').replace(/[^\/]*$/,'');
       /* 10 Dec 2026 (bigproj): the add-ons get this file's own ?v= release tag, so after an update a browser never mixes a new
