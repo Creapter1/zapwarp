@@ -4829,15 +4829,15 @@ window.GW_LOADER=(function(){
                 case 'delete_clone': GW.deleteClone(this.sprite); this.finished=true; return;
                 case 'set_var': GW.setVar(sel,text(0)); return;
                 case 'change_var': GW.setVar(sel,GW.num(GW.getVar(sel),0)+n(0)); return;
-                case 'show_var': Engine.variableVisible[sel]=true;GW.ensureMonitor('var',sel);GW.refreshVariableMonitors();return;
-                case 'hide_var': Engine.variableVisible[sel]=false;GW.refreshVariableMonitors();return;
+                case 'show_var': {const q=window.GW_MONITORS?.key?.(sel,this.sprite)??sel;Engine.variableVisible[q]=true;GW.ensureMonitor('var',q);GW.refreshVariableMonitors();return;}
+                case 'hide_var': Engine.variableVisible[window.GW_MONITORS?.key?.(sel,this.sprite)??sel]=false;GW.refreshVariableMonitors();return;
                 case 'list_add': {const a=GW.list(sel);if(a.length<200000||window.GW?.listCapOff?.())a.push(text(0));GW.refreshListMonitors();return;}
                 case 'list_delete': {const a=GW.list(sel),i=GW.toListIndex(text(0),a.length,true);if(i==='ALL')a.length=0;else if(i)a.splice(i-1,1);GW.refreshListMonitors();return;}
                 case 'list_insert': {const a=GW.list(sel),i=GW.toListIndex(text(1),a.length+1,false);if(i&&i<=(window.GW?.listCapOff?.()?Infinity:200000))a.splice(i-1,0,text(0));GW.refreshListMonitors();return;}
                 case 'list_replace': {const a=GW.list(sel),i=GW.toListIndex(text(0),a.length,false);if(i)a[i-1]=text(1);GW.refreshListMonitors();return;}
                 case 'list_clear': GW.lists[sel]=[];GW.refreshListMonitors();return;
-                case 'list_show': Engine.listVisible[sel]=true;GW.ensureMonitor('list',sel);GW.refreshListMonitors();return;
-                case 'list_hide': Engine.listVisible[sel]=false;GW.refreshListMonitors();return;
+                case 'list_show': Engine.listVisible[window.GW_MONITORS?.key?.(sel,this.sprite,true)??sel]=true;GW.refreshListMonitors();return;
+                case 'list_hide': Engine.listVisible[window.GW_MONITORS?.key?.(sel,this.sprite,true)??sel]=false;GW.refreshListMonitors();return;
                 case 'ask': { const ans=window.prompt(text(0),'') ?? ''; Engine.answer=ans; GW.ensureMonitor('var','answer'); Engine.variables.answer=ans; GW.refreshVariableMonitors(); return; }
                 case 'reset_timer': Engine.timerStarted=Engine.clockNow?Engine.clockNow():performance.now(); return;
                 case 'timer': return ((Engine.clockNow?Engine.clockNow():performance.now())-Engine.timerStarted)/1000;
@@ -11350,7 +11350,7 @@ window.GW_SONG_HOST = {
   }
 
   /* ---------- blocks ---------- */
-  const SEL = { _myself_: 'myself', _mouse_: 'mouse-pointer', _edge_: 'edge', _random_: 'random position', _stage_: '_stage_' };
+  const SEL = { __proto__: null, _myself_: 'myself', _mouse_: 'mouse-pointer', _edge_: 'edge', _random_: 'random position', _stage_: '_stage_' };
   const CMD = {
     motion_movesteps: ['move', ['STEPS']], motion_turnright: ['turn_cw', ['DEGREES']], motion_turnleft: ['turn_ccw', ['DEGREES']],
     motion_gotoxy: ['goto_xy', ['X', 'Y']], motion_glidesecstoxy: ['glide_xy', ['SECS', 'X', 'Y']], motion_pointindirection: ['point_direction', ['DIRECTION']],
@@ -11388,6 +11388,7 @@ window.GW_SONG_HOST = {
     griffpatch_setScroll: ['phys_set_scroll', ['ox', 'oy']], griffpatch_changeScroll: ['phys_change_scroll', ['ox', 'oy']],
     DTcameracontrols_setCol: ['cam_set_col', ['val']], customanglelist_switchToExactAngle: ['angle_costume', ['PREFIX', 'DIR', 'ANGLES']]
   };
+  const PRIM_OP = { __proto__: null, math_number: 4, math_positive_number: 5, math_whole_number: 6, math_integer: 7, math_angle: 8, colour_picker: 9, text: 10 };
   function converter(pj, target, ctx) {
     const B = target.blocks || {};
     const lit = v => ({ type: 'literal', value: v == null ? '' : String(v) });
@@ -11397,14 +11398,17 @@ window.GW_SONG_HOST = {
       const inp = b?.inputs?.[name]; if (!inp) return { lit: '' };
       const v = inp[1];
       if (Array.isArray(v)) {
-        if (v[0] === 12) return { node: { type: 'get_var', name: v[1] } };
-        if (v[0] === 13) return { node: { type: 'list_contents', name: v[1] } };
+        const hid = inp[2], sh = Array.isArray(hid) && hid[1] != null && hid[1] !== '' ? { sh: String(hid[1]), sty: hid[0] } : {};
+        if (v[0] === 12) return { node: { type: 'get_var', name: v[1], ...sh } };
+        if (v[0] === 13) return { node: { type: 'list_contents', name: v[1], ...sh } };
         return { lit: v[1] };
       }
       if (typeof v === 'string' && B[v]) {
         const x = B[v];
         if (x.shadow) { const fv = firstField(x); return { lit: fv, menu: true }; }
-        return { node: node(v) };
+        const nd = node(v), hid = inp[2], hs = typeof hid === 'string' ? B[hid] : null; // 28 Dec 2026 (bug hunt): the value under a dropped-in block is kept, so it is there again when the block is taken out
+        if (nd.type !== 'literal') { const hv = Array.isArray(hid) ? hid[1] : hs?.shadow && /^(math_|text$|colour_picker)/.test(hs.opcode) ? firstField(hs) : null; if (hv != null && hv !== '') { nd.sh = String(hv); const ty = Array.isArray(hid) ? hid[0] : PRIM_OP[hs.opcode]; if (ty) nd.sty = ty; } }
+        return { node: nd };
       }
       const shadow = inp[2]; if (Array.isArray(shadow)) return { lit: shadow[1] };
       return { lit: '' };
@@ -11412,10 +11416,12 @@ window.GW_SONG_HOST = {
     const valNode = r => r.node || lit(r.lit);
     // v15.47.1: a reporter dropped into a menu input (e.g. join "i found you//" (n)) - keep it, worked out when the block runs
     const dynMenu = (b, name) => { const inp = b?.inputs?.[name]; const v = inp && inp[1]; if (typeof v !== 'string') return null; const x = B[v]; if (!x || x.shadow) return null; try { return node(v); } catch { return null; } };
-    const menuVal = (b, name) => { const r = b.fields?.[name] ? { lit: field(b, name) } : input(b, name); const v = r.node ? null : r.lit; return v == null ? '' : (SEL[v] ?? v); };
+    const tx = e => (e ? { targetExpr: e } : {});
+    const menuVal = (b, name) => { const r = b.fields?.[name] ? { lit: field(b, name) } : input(b, name); let v = r.node ? null : r.lit; if (r.node) { const hid = b.inputs?.[name]?.[2]; v = Array.isArray(hid) ? hid[1] : hid && B[hid]?.shadow ? firstField(B[hid]) : null; } return v == null ? '' : (SEL[v] ?? v); }; // 28 Dec 2026: with a block in the menu, the choice under it is kept
     // v15.10.0: extension reporters G-Warp runs itself remember their original block, so saving writes them back
     function node(id) {
       const r = node0(id), b = B[id];
+      if (r && b?.comment) r.cm = b.comment; // 28 Dec 2026: a comment on a round block stays on it
       if (r && b && r.type !== 'literal' && r.type !== 'ext_rep' && isExtOp(b.opcode)) {
         const menus = {}, argNames = [];
         Object.keys(b.inputs || {}).forEach(k => { const sh = shadowInfo(b, k); if (sh) menus[k] = { ...sh, value: input(b, k).lit ?? '' }; else argNames.push(k); });
@@ -11435,19 +11441,19 @@ window.GW_SONG_HOST = {
         case 'looks_costumenumbername': return { type: field(b, 'NUMBER_NAME') === 'name' ? 'costume_name' : 'costume_number' };
         case 'looks_backdropnumbername': return { type: field(b, 'NUMBER_NAME') === 'name' ? 'backdrop_name' : 'backdrop_number' };
         case 'sound_volume': return { type: 'volume_reporter' };
-        case 'sensing_touchingobject': { const m = M('TOUCHINGOBJECTMENU'); return m === 'edge' ? { type: 'touching_edge' } : m === 'mouse-pointer' ? { type: 'touching_pointer' } : { type: 'touching_sprite', target: m }; }
+        case 'sensing_touchingobject': { const m = M('TOUCHINGOBJECTMENU'); const x = dynMenu(b, 'TOUCHINGOBJECTMENU'); if (x) return { type: 'touching_sprite', target: '', targetExpr: x }; return m === 'edge' ? { type: 'touching_edge' } : m === 'mouse-pointer' ? { type: 'touching_pointer' } : { type: 'touching_sprite', target: m }; } // 28 Dec 2026: a variable in the menu is kept
         case 'sensing_touchingcolor': return { type: 'touching_color', args: [I('COLOR')] }; // v15.50.8
         case 'sensing_coloristouchingcolor': return { type: 'color_touching', args: [I('COLOR'), I('COLOR2')] };
-        case 'sensing_keypressed': return { type: 'key_pressed', key: String(M('KEY_OPTION') || 'space') };
+        case 'sensing_keypressed': return { type: 'key_pressed', key: String(M('KEY_OPTION') || 'space'), ...tx(dynMenu(b, 'KEY_OPTION')) };
         case 'sensing_mousedown': return { type: 'mouse_down' };
         case 'sensing_mousex': return { type: 'mouse_x' };
         case 'sensing_mousey': return { type: 'mouse_y' };
-        case 'sensing_distanceto': return { type: 'distance_to', target: M('DISTANCETOMENU') || 'mouse-pointer' };
+        case 'sensing_distanceto': return { type: 'distance_to', target: M('DISTANCETOMENU') || 'mouse-pointer', ...tx(dynMenu(b, 'DISTANCETOMENU')) };
         case 'sensing_timer': return { type: 'timer' };
         case 'sensing_answer': return { type: 'answer' }; case 'sensing_username': return { type: 'username' };
         case 'sensing_current': return { type: 'current_part', part: field(b, 'CURRENTMENU') || 'YEAR' };
         case 'sensing_dayssince2000': return { type: 'days_since_2000' };
-        case 'sensing_of': return { type: 'sprite_prop', prop: field(b, 'PROPERTY') || 'x position', target: M('OBJECT') || '_stage_' };
+        case 'sensing_of': return { type: 'sprite_prop', prop: field(b, 'PROPERTY') || 'x position', target: M('OBJECT') || '_stage_', ...tx(dynMenu(b, 'OBJECT')) };
         case 'operator_add': return { type: 'op_add', args: [I('NUM1'), I('NUM2')] };
         case 'operator_subtract': return { type: 'op_sub', args: [I('NUM1'), I('NUM2')] };
         case 'operator_multiply': return { type: 'op_mul', args: [I('NUM1'), I('NUM2')] };
@@ -11502,14 +11508,18 @@ window.GW_SONG_HOST = {
       }
       if (isExtOp(op) && ctx.probe) return { type: 'ext_rep' };
       if (isExtOp(op)) { // v15.10.0: blocks from extensions are kept with their inputs and run by the extension bridge
-        const p = op.indexOf('_'), ext = op.slice(0, p), args = {}, fields = {}, shadows = {};
-        Object.keys(b.inputs || {}).forEach(k => { const r = input(b, k); args[k] = r.node || lit(r.lit); const sh = shadowInfo(b, k); if (sh) shadows[k] = sh; });
+        const p = op.indexOf('_'), ext = op.slice(0, p), args = {}, fields = {}, shadows = {}; let prims;
+        Object.keys(b.inputs || {}).forEach(k => { const r = input(b, k); args[k] = r.node || lit(r.lit); const sh = shadowInfo(b, k); if (sh) shadows[k] = sh; const pr = primInfo(b, k); if (pr) (prims ||= {})[k] = pr; });
         Object.entries(b.fields || {}).forEach(([k, v]) => { fields[k] = Array.isArray(v) ? v[0] : v; });
         ctx.extOps.add(op); ctx.count[op] = (ctx.count[op] || 0) + 1; (window.GW_EXT_NODES || (window.GW_EXT_NODES = new Set())).add(ext); if (OWN_RUN_EXT.has(ext)) ctx.unsupported.add(op);
-        return { type: 'ext_rep', ext, opcode: op.slice(p + 1), args, fields, shadows };
+        return { type: 'ext_rep', ext, opcode: op.slice(p + 1), args, fields, shadows, ...(prims ? { prims } : {}) };
       }
       ctx.unsupported.add(op); ctx.count[op] = (ctx.count[op] || 0) + 1;
-      return lit('');
+      if (b.shadow || !/_/.test(op)) return lit('');
+      { const p = op.indexOf('_'), args = {}, fields = {}, shadows = {}; // 28 Dec 2026: an unknown block of a normal category ("online?") is kept too, it used to be thrown away
+        Object.keys(b.inputs || {}).forEach(k => { const r = input(b, k); args[k] = r.node || lit(r.lit); const sh = shadowInfo(b, k); if (sh) shadows[k] = sh; });
+        Object.entries(b.fields || {}).forEach(([k, v]) => { fields[k] = Array.isArray(v) ? v[0] : v; });
+        return { type: 'ext_rep', ext: op.slice(0, p), opcode: op.slice(p + 1), args, fields, shadows, bool: op === 'sensing_online' || undefined }; }
     }
     function cond(b, name) { const r = input(b, name); return r.node || null; }
     const tpl = t => document.querySelector(`#paletteContainer .cat-section [data-type="${t}"]:not([data-proc])`);
@@ -11520,17 +11530,20 @@ window.GW_SONG_HOST = {
       return b;
     }
     const ownInputs = b => [...b.querySelectorAll('.block-input')].filter(i => i.closest('.scratch-block') === b && i.dataset.slotProxy !== '1' && !i.closest('.gw-input-slot'));
-    function setSelect(sel, v) { if (!sel || v == null || v === '') return; v = String(v); if (window.GW?.__optPick) v = GW.__optPick(sel, v); if (![...sel.options].some(o => o.value === v)) { const ci = [...sel.options].find(o => o.value.toLowerCase() === v.toLowerCase()); if (ci) v = ci.value; } if (![...sel.options].some(o => o.value === v)) sel.appendChild(h('option', { value: v, text: v })); sel.value = v; [...sel.options].forEach(o => o.toggleAttribute('selected', o.value === v)); }
+    function setSelect(sel, v, exact) { if (!sel || v == null || v === '') return; v = String(v); if (window.GW?.__optPick && !exact) v = GW.__optPick(sel, v); if (!exact && ![...sel.options].some(o => o.value === v)) { const ci = [...sel.options].find(o => o.value.toLowerCase() === v.toLowerCase()); if (ci) v = ci.value; } if (![...sel.options].some(o => o.value === v)) sel.appendChild(h('option', { value: v, text: v })); sel.value = v; [...sel.options].forEach(o => o.toggleAttribute('selected', o.value === v)); }
     function fillInputs(b, list) {
       const ins = ownInputs(b);
       list.forEach((r, i) => {
         const el = ins[i]; if (!el) return;
-        if (r.node) { const slot = window.GW_V1571_SLOTIFY(el); window.GW9.setSlotNode(slot, r.node); }
+        if (r.node) { const slot = window.GW_V1571_SLOTIFY(el); if (r.node.sh != null) slot.dataset.lit = r.node.sh; window.GW9.setSlotNode(slot, r.node); }
+        else if (/[\r\n]/.test(String(r.lit ?? '')) && el.type !== 'color') window.GW9.setSlotNode(window.GW_V1571_SLOTIFY(el), lit(r.lit)); // 28 Dec 2026: a text box drops line breaks, so a text with lines is kept beside it
         else { el.value = String(r.lit ?? ''); el.setAttribute('value', el.value); }
       });
     }
     // v15.10.0: a command / C-block / hat from an extension, kept with its inputs (reporters too) for the extension bridge
     function shadowInfo(b, name) { const v = b?.inputs?.[name]?.[1]; const x = typeof v === 'string' ? B[v] : null; if (x && x.shadow && Object.keys(x.fields || {}).length === 1 && !/^(math_|text$|colour_picker|note$|matrix$)/.test(x.opcode)) return { opcode: x.opcode, field: Object.keys(x.fields)[0] }; return null; }
+    /* 28 Dec 2026: what kind of box an extension's input has (number, angle, piano note, LED grid), so saving gives the same box back */
+    function primInfo(b, name) { const inp = b?.inputs?.[name]; if (!inp) return null; for (const v of [inp[1], inp[2]]) { if (Array.isArray(v)) { if (v[0] >= 4 && v[0] <= 10) return { t: v[0] }; continue; } const x = typeof v === 'string' ? B[v] : null; if (!x?.shadow) continue; if (PRIM_OP[x.opcode]) return { t: PRIM_OP[x.opcode] }; if (/^(note|matrix)$/.test(x.opcode)) return { opcode: x.opcode, field: Object.keys(x.fields || {})[0] }; } return null; }
     function extBlock(b) {
       const op = b.opcode, p = op.indexOf('_'), ext = op.slice(0, p), code = op.slice(p + 1);
       ctx.extOps.add(op); ctx.count[op] = (ctx.count[op] || 0) + 1; if (OWN_RUN_EXT.has(ext)) ctx.unsupported.add(op);
@@ -11538,8 +11551,8 @@ window.GW_SONG_HOST = {
       const el = h('div', { class: 'scratch-block gw10-ext gw-stack-block', 'data-type': 'ext_cmd', 'data-ext-id': ext, 'data-opcode': code, title: `${ext}: ${code}` });
       el.appendChild(h('span', { class: 'gw10-ext-name', text: `${ext} · ${code.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ')}` }));
       Object.entries(fields).forEach(([k, v]) => el.appendChild(h('span', { class: 'gw10-ext-field', title: k, text: String(v) })));
-      const names = Object.keys(b.inputs || {}).filter(n => !/^SUBSTACK\d*$/.test(n)), shadows = {};
-      names.forEach(n => {
+      const names = Object.keys(b.inputs || {}).filter(n => !/^SUBSTACK\d*$/.test(n)), shadows = {}, prims = {};
+      names.forEach(n => { const pr = primInfo(b, n); if (pr) prims[n] = pr;
         el.appendChild(h('span', { class: 'gw10-ext-arg', text: n.toLowerCase() }));
         const inp = h('input', { class: 'block-input', type: 'text', 'data-ext-arg': n }); el.appendChild(inp);
         const r = input(b, n), sh = shadowInfo(b, n); if (sh) shadows[n] = sh;
@@ -11547,7 +11560,7 @@ window.GW_SONG_HOST = {
         else { inp.value = String(r.lit ?? ''); inp.setAttribute('value', inp.value); }
       });
       el.dataset.extFields = JSON.stringify(fields);
-      el.dataset.sb3 = JSON.stringify({ opcode: op, fields: b.fields || {}, shadows, inputs: names });
+      el.dataset.sb3 = JSON.stringify({ opcode: op, fields: b.fields || {}, shadows, prims, inputs: names });
       if (b.inputs?.SUBSTACK || b.inputs?.SUBSTACK1 || b.inputs?.SUBSTACK2) { el.appendChild(h('div', { class: 'block-c-body' })); if (b.inputs?.SUBSTACK2) el.appendChild(h('div', { class: 'block-c-body block-c-else' })); if (!b.inputs?.SUBSTACK && b.inputs?.SUBSTACK1) el.dataset.gwSub1 = '1'; }
       const more = Object.keys(b.inputs || {}).map(n => +(/^SUBSTACK(\d+)$/.exec(n) || [])[1]).filter(n => n > 2), last = Math.max(0, ...more);
       if (last) while (el.querySelectorAll(':scope > .block-c-body').length < last) el.appendChild(h('div', { class: 'block-c-body' + (el.querySelector(':scope > .block-c-body') ? ' block-c-else' : '') }));
@@ -11601,13 +11614,14 @@ window.GW_SONG_HOST = {
         // a reporter left on its own in the workspace
         if (!b.topLevel || b.next || b.shadow) return { el: unsupported(b) };
         const n = node(id); const t = n.type === 'literal' ? null : n.type;
-        const el = t && blk(t === 'touching_edge' || t === 'touching_sprite' ? 'touching_pointer' : t);
+        const A7 = window.GW_V1571; let el = null; // 28 Dec 2026: a loose round block keeps its menu choice, its values and the blocks inside it
+        if (t && t !== 'ext_rep' && A7?.blockFromNode) { try { el = A7.blockFromNode(n); if (el) A7.fillOpSlots?.(el, n); } catch { el = null; } }
+        if (!el) el = t && blk(t === 'touching_edge' || t === 'touching_sprite' ? 'touching_pointer' : t);
         if (!el && t && t !== 'literal') { // a reporter lying on its own: it never runs (in Scratch either), so keep it without calling it unsupported
           const lo = h('div', { class: 'scratch-block gw7-unsupported gw9-loose gw-stack-block', 'data-type': 'unsupported', title: 'A reporter block lying on its own in the code area. It does nothing (like in Scratch).' }, h('span', { text: b.opcode.replace(/_/g, ' ') }));
           lo.dataset.sb3 = JSON.stringify({ opcode: b.opcode, fields: b.fields || {} }); return { el: lo };
         }
         if (!el) return { el: unsupported(b) };
-        if (/^op_/.test(t) && Array.isArray(n.args)) el.querySelectorAll(':scope > .gw-input-slot').forEach(s => { const a = n.args[+s.dataset.slotIndex]; if (a) window.GW9.setSlotNode(s, a); });
         return { el };
       }
       const [t, ins = [], sels = []] = map;
@@ -11615,7 +11629,7 @@ window.GW_SONG_HOST = {
       if (isExtOp(op)) el.dataset.sb3x = JSON.stringify({ opcode: op, shadows: Object.fromEntries(sels.map(n => [n, shadowInfo(b, n)]).filter(x => x[1])), menuInputs: sels.filter(n => !b.fields?.[n]) });
       fillInputs(el, ins.map(n => input(b, n)));
       const selects = [...el.querySelectorAll('.block-select')].filter(s => s.closest('.scratch-block') === el);
-      sels.forEach((n, i) => setSelect(selects[i], menuVal(b, n)));
+      sels.forEach((n, i) => setSelect(selects[i], op === 'motion_pointtowards' && menuVal(b, n) === 'random position' ? 'random direction' : menuVal(b, n), /^(COSTUME|BACKDROP|SOUND_MENU|SOUND|VARIABLE|LIST)$/.test(n))); // 28 Dec 2026: names are exact (a sound "pop" is not "Pop")
       const mx = []; sels.forEach((n, i) => { if (b.fields?.[n]) return; const r0 = input(b, n); if (r0?.node) mx.push({ i, node: r0.node }); }); if (mx.length) el.dataset.gw9MenuExpr = JSON.stringify(mx);
       if (b.inputs?.CONDITION || ['control_if', 'control_if_else', 'control_wait_until', 'control_repeat_until'].includes(op)) {
         const slot = el.querySelector('.gw-input-slot[data-slot-kind="boolean"]'); const c = cond(b, 'CONDITION');
@@ -11647,6 +11661,21 @@ window.GW_SONG_HOST = {
   const OWN_RUN_EXT = new Set(['DTcameracontrols', 'lmsLooksPlus', 'lmsclonesplus', 'runtimeoptions', 'lmsSoundExpanded', 'cubesterKeySimulation', 'strings', 'tw', 'griffpatch', 'layerExplorer', 'customanglelist']); // run by G-Warp itself; their missing blocks are listed as not supported
   const isExtOp = op => { const p = String(op).indexOf('_'); return (p > 0 && !CORE_OPS.has(String(op).slice(0, p))) || !!window.GW_PM_EXTRA?.has(op); }; // v15.10.0: PenguinMod's extra blocks in the normal categories run through the extension bridge too
 
+  /* 28 Dec 2026 (bug hunt): what a Scratch / TurboWarp project holds that ZapWarp does not use itself, or only from here: the stage's own volume,
+     tempo and camera settings, TurboWarp's custom fonts, and data that extensions keep in the project. All of it was lost when saving. */
+  async function keepFrom(pj, stage, sprites, zip) {
+    const k = {}, st = {}; for (const n of ['volume', 'tempo', 'videoTransparency', 'videoState', 'textToSpeechLanguage']) if (stage[n] !== undefined) st[n] = stage[n]; k.stage = st;
+    if (pj.extensionStorage && Object.keys(pj.extensionStorage).length) k.ext = pj.extensionStorage; if (stage.extensionStorage) k.stageExt = stage.extensionStorage;
+    const se = {}; sprites.forEach(t => { if (t.extensionStorage) se['$' + t.name] = t.extensionStorage; }); if (Object.keys(se).length) k.spriteExt = se;
+    if (Array.isArray(pj.customFonts) && pj.customFonts.length) { k.fonts = pj.customFonts; k.fontFiles = {}; for (const f of pj.customFonts) if (f?.md5ext && zip) { const b = await zip.bytes(f.md5ext); if (b) k.fontFiles[f.md5ext] = b64(b); } }
+    return k;
+  }
+  window.GW_KEEP_FONTS = async k => { for (const f of k?.fonts || []) { const d = f && !f.system && k.fontFiles?.[f.md5ext]; if (d) try { const ff = new FontFace(f.family, `url(data:font/${String(f.md5ext).split('.').pop()};base64,${d})`); await ff.load(); document.fonts.add(ff); window.GW_DETAILS?.fonts?.set?.(f.family, `data:font/${String(f.md5ext).split('.').pop()};base64,${d}`); } catch {} } };
+  addEventListener('gwarp-project-keep', () => { const k = window.GW?.__keep, E = window.Engine; window.GW_KEEP_FONTS(k); const sp = E?.sprites?.find(s => s?.stageProxy && !s.isClone); if (sp && k?.stage?.volume != null) sp.volume = Number(k.stage.volume); });
+
+  /* 28 Dec 2026: a variable or list block lying loose in the code area is written as [12, name, id, x, y]; it was skipped, and gone after saving */
+  function looseVars(t) { const B = t?.blocks || {}; for (const [k, b] of Object.entries(B)) if (Array.isArray(b) && (b[0] === 12 || b[0] === 13) && b.length > 3) { const l = b[0] === 13; B[k] = { opcode: l ? 'data_listcontents' : 'data_variable', next: null, parent: null, inputs: {}, fields: { [l ? 'LIST' : 'VARIABLE']: [b[1], b[2]] }, shadow: false, topLevel: true, x: b[3] || 0, y: b[4] || 0 }; } }
+
   /* ---------- import ---------- */
   async function importSB3(file) {
     const warn = [], ctx = { unsupported: new Set(), procs: {}, count: {}, extOps: new Set() }; const t0 = performance.now(); window.GW_EXT_NODES = new Set();
@@ -11669,7 +11698,8 @@ window.GW_SONG_HOST = {
       // variables + lists (G-Warp keeps one shared set; sprite variables are added too)
       Engine.variables = {}; Engine.lists = {}; Engine.variableVisible = {}; Engine.listVisible = {};
       const GV = window.GW_VARS ? GW_VARS.globals() : Engine.variables, GL = window.GW_VARS ? GW_VARS.globalLists() : Engine.lists;
-      const addVars = t => { Object.values(t.variables || {}).forEach(([n, v]) => { if (!(n in GV)) { GV[n] = v; Engine.variableVisible[n] = false; } }); Object.values(t.lists || {}).forEach(([n, v]) => { if (!(n in GL)) { GL[n] = Array.isArray(v) ? v.slice() : []; Engine.listVisible[n] = false; } }); };
+      const has = Object.hasOwn; // 28 Dec 2026: a variable may be called "constructor"
+      const addVars = t => { Object.values(t.variables || {}).forEach(([n, v]) => { if (!has(GV, n)) { GV[n] = v; Engine.variableVisible[n] = false; } }); Object.values(t.lists || {}).forEach(([n, v]) => { if (!has(GL, n)) { GL[n] = Array.isArray(v) ? v.slice() : []; Engine.listVisible[n] = false; } }); };
       addVars(stage); if (!window.GW_VARS) sprites.forEach(addVars);
       (pj.monitors || []).forEach(m => { const n = m.params?.VARIABLE ?? m.params?.LIST; if (m.opcode === 'data_variable' && n in Engine.variables) Engine.variableVisible[n] = !!m.visible; if (m.opcode === 'data_listcontents' && n in Engine.lists) Engine.listVisible[n] = !!m.visible; });
       try { window.GW_MONITORS?.fromProject?.(pj.monitors || []); } catch (e) { console.warn('[G-Warp monitors]', e); }   // 8 Dec 2026: the saved boxes come back as they were (gw-monitors-js)
@@ -11717,7 +11747,7 @@ window.GW_SONG_HOST = {
       const placed = [];
       const targets = [...sprites, ...(hasStageScripts ? [stage] : [])];
       targets.forEach((t, idx) => {
-        const conv = converter(pj, t, ctx), B = conv.B;
+        looseVars(t); const conv = converter(pj, t, ctx), B = conv.B;
         const tops = Object.entries(B).filter(([, b]) => b && typeof b === 'object' && !Array.isArray(b) && b.topLevel && !b.shadow);
         const cms = Object.values(t.comments || {}).filter(c => c && typeof c.text === 'string'); // v15.50.9: comments count too, so none ends up off the left/top edge
         const xs = [...tops.map(([, b]) => Number(b.x) || 0), ...cms.map(c => Number(c.x) || 0)], ys = [...tops.map(([, b]) => Number(b.y) || 0), ...cms.map(c => Number(c.y) || 0)];
@@ -11740,8 +11770,9 @@ window.GW_SONG_HOST = {
           st.style.left = Math.round((Number(cm.x) || 0) - minX + 40) + 'px'; st.style.top = Math.max(0, Math.round((Number(cm.y) || 0) - minY + 40)) + 'px';
           st.innerHTML = '<div class="gw38-comment"><div class="gw38-bar"><button type="button" class="gw38-fold" title="Fold / unfold">▾</button><span>Comment</span><button type="button" class="gw38-x" title="Delete comment" aria-label="Delete comment">×</button></div><textarea spellcheck="false" placeholder="Say what this script does…"></textarea></div>';
           const c = st.firstElementChild; c.querySelector('textarea').textContent = cm.text; if (cm.minimized) c.dataset.folded = '1';
-          if (Number(cm.width) > 60) c.style.width = Math.round(Number(cm.width)) + 'px';
+          if (Number(cm.width) > 60) c.style.width = Math.round(Number(cm.width)) + 'px'; if (Number(cm.height) > 60) { c.dataset.h = Math.round(Number(cm.height)); c.querySelector('textarea').style.height = c.dataset.th = Math.max(24, Math.round(Number(cm.height)) - 26) + 'px'; }
           if (cm.blockId) { const el = [...ws.querySelectorAll(':scope > .block-stack')].filter(q => q.dataset.owner === String(idx)).flatMap(q => [...q.querySelectorAll('.scratch-block')]).find(x => x.__gwSid === cm.blockId); // 6 Dec: a note on a block follows that block
+            if (!el) c.dataset.gwForNode = Object.keys(t.comments).find(k => t.comments[k] === cm) || ''; // 28 Dec 2026: it is on a round block inside another one
             if (el) { const cid = 'c' + String(cm.blockId).replace(/[^\w-]/g, '').slice(0, 24) + '_' + idx; el.dataset.gwCid = cid; c.dataset.gwFor = cid; } }
           ws.appendChild(st);
         });
@@ -11787,6 +11818,7 @@ window.GW_SONG_HOST = {
         // v15.9.0: details for the project health report
         platform: pj.meta?.platform?.name || (pj.meta?.agent ? 'Scratch' : 'Scratch'), extensions: pj.extensions || [], extensionURLs: pj.extensionURLs || {}, counts: ctx.count, megabytes: Math.round((file.size || 0) / 1e5) / 10, seconds: Math.round((performance.now() - t0) / 100) / 10,
         costumes: Engine.sprites.reduce((n, s) => n + (s.costumes?.length || 0), 0), localVariables: Engine.sprites.reduce((n, s) => n + Object.keys(s.localVars || {}).length, 0), sourceBlocks: pj.targets.reduce((n, t) => n + Object.values(t.blocks || {}).filter(b => b && typeof b === 'object' && !Array.isArray(b) && !b.shadow).length, 0) };
+      GW.__keep = await keepFrom(pj, stage, sprites, zip); window.dispatchEvent(new CustomEvent('gwarp-project-keep'));
       window.GW_LAST_SB3_IMPORT = report; GW.__projectExt = { ids: [...(pj.extensions || [])], urls: { ...(pj.extensionURLs || {}) } };
       try { window.GW_HEALTH?.fromImport?.(report); } catch {}
       showReport(report);
@@ -11820,7 +11852,7 @@ window.GW_SONG_HOST = {
       if (!window.GW_VARS) sprites.forEach(t => Object.values(t.variables || {}).forEach(addVar));
       const ws = by('workspaceCanvas'), taken = new Set(Engine.sprites.map(x => x.name));
       const place = (t, idx) => {
-        const conv = converter({ targets }, t, ctx), B = conv.B;
+        looseVars(t); const conv = converter({ targets }, t, ctx), B = conv.B;
         const tops = Object.entries(B).filter(([, b]) => b && typeof b === 'object' && !Array.isArray(b) && b.topLevel && !b.shadow);
         const cms = Object.values(t.comments || {}).filter(c => c && typeof c.text === 'string');
         const minX = Math.min(0, ...tops.map(([, b]) => Number(b.x) || 0), ...cms.map(c => Number(c.x) || 0)), minY = Math.min(0, ...tops.map(([, b]) => Number(b.y) || 0), ...cms.map(c => Number(c.y) || 0));
@@ -11837,8 +11869,9 @@ window.GW_SONG_HOST = {
           st.style.left = Math.round((Number(cm.x) || 0) - minX + 40) + 'px'; st.style.top = Math.max(0, Math.round((Number(cm.y) || 0) - minY + top0)) + 'px';
           st.innerHTML = '<div class="gw38-comment"><div class="gw38-bar"><button type="button" class="gw38-fold" title="Fold / unfold">▾</button><span>Comment</span><button type="button" class="gw38-x" title="Delete comment" aria-label="Delete comment">×</button></div><textarea spellcheck="false" placeholder="Say what this script does…"></textarea></div>';
           const c = st.firstElementChild; c.querySelector('textarea').textContent = cm.text; if (cm.minimized) c.dataset.folded = '1';
-          if (Number(cm.width) > 60) c.style.width = Math.round(Number(cm.width)) + 'px';
+          if (Number(cm.width) > 60) c.style.width = Math.round(Number(cm.width)) + 'px'; if (Number(cm.height) > 60) { c.dataset.h = Math.round(Number(cm.height)); c.querySelector('textarea').style.height = c.dataset.th = Math.max(24, Math.round(Number(cm.height)) - 26) + 'px'; }
           if (cm.blockId) { const el = [...ws.querySelectorAll(':scope > .block-stack')].filter(q => q.dataset.owner === String(idx)).flatMap(q => [...q.querySelectorAll('.scratch-block')]).find(x => x.__gwSid === cm.blockId); // 6 Dec: a note on a block follows that block
+            if (!el) c.dataset.gwForNode = Object.keys(t.comments).find(k => t.comments[k] === cm) || ''; // 28 Dec 2026: it is on a round block inside another one
             if (el) { const cid = 'c' + String(cm.blockId).replace(/[^\w-]/g, '').slice(0, 24) + '_' + idx; el.dataset.gwCid = cid; c.dataset.gwFor = cid; } }
           ws.appendChild(st);
         });
@@ -11977,7 +12010,7 @@ window.GW_SONG_HOST = {
       tilemap: tm, behaviorSystem: bs, extensionsAgreed: [...agreed],
       tileMaps: (() => { const M = Engine.tileMaps; if (!M) return undefined; const used = new Set(Engine.sprites.map(s => s.gwTileSprite?.map).filter(Boolean)), out = {};   // 5 Dec: Tiled maps of tile sprites (.gb3)
         for (const k of Object.keys(M)) if (used.has(k)) out[k] = light ? { id: k, v: M[k].v || 0 } : M[k]; return Object.keys(out).length ? out : undefined; })(),
-      projectExt: window.GW?.__projectExt || null, projectRuntime: { twLists: window.GW?.__twLists === true, notScratch: !!window.GW?.__notScratch, fence: window.GW?.__projectFence ?? null, sb3: !!window.GW?.__sb3Project, cloneLimit: Number.isFinite(Engine.cloneLimit) ? Engine.cloneLimit : (Engine.cloneLimit === Infinity ? 1e308 : null), fps: window.GW_SETTINGS?.get?.().projectFps ?? null, miscLimits: window.GW?.__projectMiscLimits ?? null, hq: window.GW?.__projectHQ ?? null, twConfig: window.GW_PROJECT_SETTINGS?.json?.() ?? null }, // v15.10.0; Dec 7: twConfig = settings stored in the project
+      keep: window.GW?.__keep || undefined, projectExt: window.GW?.__projectExt || null, projectRuntime: { twLists: window.GW?.__twLists === true, notScratch: !!window.GW?.__notScratch, fence: window.GW?.__projectFence ?? null, sb3: !!window.GW?.__sb3Project, cloneLimit: Number.isFinite(Engine.cloneLimit) ? Engine.cloneLimit : (Engine.cloneLimit === Infinity ? 1e308 : null), fps: window.GW_SETTINGS?.get?.().projectFps ?? null, miscLimits: window.GW?.__projectMiscLimits ?? null, hq: window.GW?.__projectHQ ?? null, twConfig: window.GW_PROJECT_SETTINGS?.json?.() ?? null }, // v15.10.0; Dec 7: twConfig = settings stored in the project
       metadata: { engine: 'G-Warp ' + BUILD().label, saved: new Date().toISOString() }
     };
   }
@@ -11994,6 +12027,7 @@ window.GW_SONG_HOST = {
       agreed.clear();
       try {
         const data = JSON.parse(await file.text());
+        GW.__keep = data.keep || null;
         try { window.GW_SPARK_TAB?.fromProject?.(data.gwSpark); } catch (e) { console.warn('[Spark Studio] open', e); }
         const non = Engine.sprites.filter(s => !s.isClone), LZ = window.GW_V1580_SB3?.bgDraw, lazy = [], jobs = [];
         for (let i = 0; i < non.length; i++) {
@@ -12683,6 +12717,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const B = {}; let n = 0;
     const id = () => 'gw' + (++n).toString(36) + Math.random().toString(36).slice(2, 6);
     const add = (b, parent = null) => { const k = id(); B[k] = { opcode: b.opcode, next: null, parent, inputs: b.inputs || {}, fields: b.fields || {}, shadow: !!b.shadow, topLevel: !!b.topLevel, ...(b.mutation ? { mutation: b.mutation } : {}), ...(b.topLevel ? { x: b.x || 0, y: b.y || 0 } : {}) }; return k; };
+    const hid = (name, nd) => nd?.sh != null ? [nd.sty || prim(name, '')[0], String(nd.sh)] : prim(name, ''); // the value under a dropped-in block
     const prim = (name, v) => [ANG.has(name) ? 8 : TXT.has(name) ? 10 : 4, String(v ?? '')];
     const varId = name => ctx.varIds[name] || (ctx.varIds[name] = id()), listId = name => ctx.listIds[name] || (ctx.listIds[name] = id()), bcId = name => ctx.bcIds[name] || (ctx.bcIds[name] = id());
     const menuShadow = (opcode, field, value, parent) => { const k = add({ opcode, fields: { [field]: [value, null] }, shadow: true }, parent); return [1, k]; };
@@ -12690,15 +12725,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     function inputFromNode(node, name, parent, bool) {
       if (!node) return bool ? null : [1, prim(name, '')];
       if (node.type === 'literal') return bool ? null : [1, prim(name, node.value)];
-      if (node.type === 'get_var') return [3, [12, node.name, varId(node.name)], prim(name, '')];
-      if (node.type === 'list_contents') return [3, [13, node.name, listId(node.name)], prim(name, '')];
+      if (node.type === 'get_var') return [3, [12, node.name, varId(node.name)], hid(name, node)];
+      if (node.type === 'list_contents') return [3, [13, node.name, listId(node.name)], hid(name, node)];
       const k = reporter(node, parent); if (!k) return bool ? null : [1, prim(name, '')];
-      return bool ? [2, k] : [3, k, prim(name, '')];
+      return bool ? [2, k] : [3, k, hid(name, node)];
     }
+    const TARGETS = { __proto__: null, 'mouse-pointer': '_mouse_', edge: '_edge_', myself: '_myself_' };
     function reporter(node, parent) {
-      const k = id(); const set = (opcode, inputs = {}, fields = {}, extra = {}) => { B[k] = { opcode, next: null, parent, inputs, fields, shadow: false, topLevel: false, ...extra }; return k; };
+      const k = id(); if (node.cm) ctx.cms[node.cm] = k; const set = (opcode, inputs = {}, fields = {}, extra = {}) => { B[k] = { opcode, next: null, parent, inputs, fields, shadow: false, topLevel: false, ...extra }; return k; };
+      if (node.type === 'get_var') return set('data_variable', {}, { VARIABLE: [node.name, varId(node.name)] }); if (node.type === 'list_contents') return set('data_listcontents', {}, { LIST: [node.name, listId(node.name)] }); // 28 Dec 2026: lying loose in the code area
       const I = (nm, nd, bool) => { const v = inputFromNode(nd, nm, k, bool); return v ? { [nm]: v } : {}; };
-      const target = (menuOp, field, t, extraMap = {}) => ({ [field]: menuShadow(menuOp, field, extraMap[t] || t, k) });
+      const target = (menuOp, field, t, extraMap = {}) => { const sh = menuShadow(menuOp, field, (Object.hasOwn(extraMap, t) && extraMap[t]) || t, k), e = node.targetExpr; if (e && e.type !== 'literal') { const v = inputFromNode(e, field, k, false); if (v && v[0] === 3) return { [field]: [3, v[1], sh[1]] }; } return { [field]: sh }; }; // 28 Dec 2026: a block in the menu is saved
       switch (node.type) {
         case 'x_position': return set('motion_xposition'); case 'y_position': return set('motion_yposition'); case 'direction': return set('motion_direction');
         case 'size_reporter': return set('looks_size'); case 'costume_number': return set('looks_costumenumbername', {}, { NUMBER_NAME: ['number', null] }); case 'costume_name': return set('looks_costumenumbername', {}, { NUMBER_NAME: ['name', null] });
@@ -12706,9 +12743,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         case 'volume_reporter': return set('sound_volume');
         case 'touching_pointer': return set('sensing_touchingobject', target('sensing_touchingobjectmenu', 'TOUCHINGOBJECTMENU', '_mouse_'));
         case 'touching_edge': return set('sensing_touchingobject', target('sensing_touchingobjectmenu', 'TOUCHINGOBJECTMENU', '_edge_'));
-        case 'touching_sprite': return set('sensing_touchingobject', target('sensing_touchingobjectmenu', 'TOUCHINGOBJECTMENU', node.target));
+        case 'touching_sprite': return set('sensing_touchingobject', target('sensing_touchingobjectmenu', 'TOUCHINGOBJECTMENU', node.target || '_mouse_'));
         case 'touching_color': case 'color_touching': { // v15.50.8: colour inputs are Scratch colour pickers ([9, "#rrggbb"])
-          const col = (nm, a) => { if (!a || a.type === 'literal') { let v = String(a?.value ?? '#000000').trim(); if (/^-?\d+(\.\d+)?$/.test(v)) v = '#' + ((Number(v) >>> 0) & 0xffffff).toString(16).padStart(6, '0'); if (!/^#[0-9a-f]{6}$/i.test(v)) v = '#000000'; return { [nm]: [1, [9, v]] }; } const r = inputFromNode(a, nm, k, false); if (r && r[0] === 3) r[2] = [9, '#000000']; return r ? { [nm]: r } : {}; };
+          const col = (nm, a) => { if (!a || a.type === 'literal') { let v = String(a?.value ?? '#000000').trim(); if (/^-?\d+(\.\d+)?$/.test(v)) v = '#' + ((Number(v) >>> 0) & 0xffffff).toString(16).padStart(6, '0'); if (!/^#[0-9a-f]{6}$/i.test(v)) v = '#000000'; return { [nm]: [1, [9, v]] }; } const r = inputFromNode(a, nm, k, false); if (r && r[0] === 3) r[2] = [9, /^#[0-9a-f]{6}$/i.test(a.sh || '') ? a.sh : '#000000']; return r ? { [nm]: r } : {}; };
           return node.type === 'touching_color' ? set('sensing_touchingcolor', col('COLOR', node.args?.[0])) : set('sensing_coloristouchingcolor', { ...col('COLOR', node.args?.[0]), ...col('COLOR2', node.args?.[1]) });
         }
         case 'key_pressed': return set('sensing_keypressed', target('sensing_keyoptions', 'KEY_OPTION', node.key || 'space'));
@@ -12716,7 +12753,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         case 'distance_to': return set('sensing_distanceto', target('sensing_distancetomenu', 'DISTANCETOMENU', node.target || 'mouse-pointer', { 'mouse-pointer': '_mouse_' }));
         case 'timer': return set('sensing_timer'); case 'answer': return set('sensing_answer'); case 'username': return set('sensing_username'); case 'days_since_2000': return set('sensing_dayssince2000');
         case 'current_part': return set('sensing_current', {}, { CURRENTMENU: [node.part || 'YEAR', null] }); case 'current_time': return set('sensing_current', {}, { CURRENTMENU: ['HOUR', null] });
-        case 'sprite_prop': return set('sensing_of', { OBJECT: menuShadow('sensing_of_object_menu', 'OBJECT', node.target || '_stage_', k) }, { PROPERTY: [node.prop || 'x position', null] });
+        case 'sprite_prop': return set('sensing_of', target('sensing_of_object_menu', 'OBJECT', node.target || '_stage_'), { PROPERTY: [node.prop || 'x position', null] });
         case 'op_add': case 'op_sub': case 'op_mul': case 'op_div': case 'op_mod': { const op = { op_add: 'operator_add', op_sub: 'operator_subtract', op_mul: 'operator_multiply', op_div: 'operator_divide', op_mod: 'operator_mod' }[node.type]; return set(op, { ...I('NUM1', node.args?.[0]), ...I('NUM2', node.args?.[1]) }); }
         case 'op_random': return set('operator_random', { ...I('FROM', node.args?.[0]), ...I('TO', node.args?.[1]) });
         case 'op_gt': case 'op_lt': case 'op_eq': return set({ op_gt: 'operator_gt', op_lt: 'operator_lt', op_eq: 'operator_equals' }[node.type], { ...I('OPERAND1', node.args?.[0]), ...I('OPERAND2', node.args?.[1]) });
@@ -12739,7 +12776,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           return set('procedures_call', inputs, {}, { mutation: { ...m, tagName: 'mutation', children: [], proccode: node.proc, argumentids: JSON.stringify(ids) } }); }
         case 'ext_rep': { // v15.10.0
           const inputs = {}, fields = {}; ctx.exts.add(node.ext);
-          Object.entries(node.args || {}).forEach(([nm, a]) => { const sh = node.shadows?.[nm]; if (sh && (!a || a.type === 'literal')) inputs[nm] = menuShadow(sh.opcode, sh.field, a?.value ?? '', k); else { const v = inputFromNode(a, nm, k, false); if (v) inputs[nm] = v; } });
+          Object.entries(node.args || {}).forEach(([nm, a]) => { const sh = node.shadows?.[nm]; const pr = node.prims?.[nm]; if (sh && (!a || a.type === 'literal')) inputs[nm] = menuShadow(sh.opcode, sh.field, a?.value ?? '', k); else if (pr && (!a || a.type === 'literal')) inputs[nm] = pr.t ? [1, [pr.t, String(a?.value ?? '')]] : menuShadow(pr.opcode, pr.field, a?.value ?? '', k); else { const v = inputFromNode(a, nm, k, false); if (v) inputs[nm] = v; } });
           Object.entries(node.fields || {}).forEach(([nm, v]) => { fields[nm] = [v, null]; });
           return set(node.ext + '_' + node.opcode, inputs, fields);
         }
@@ -12765,7 +12802,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       return out;
     }
     const sel = b => own(b, '.block-select')[0]?.value ?? '';
-    const MAP_SPRITE = v => v === 'mouse-pointer' ? '_mouse_' : v === 'myself' ? '_myself_' : v === 'edge' ? '_edge_' : v;
+    const MAP_SPRITE = v => v === 'random direction' || v === 'random position' ? '_random_' : v === 'mouse-pointer' ? '_mouse_' : v === 'myself' ? '_myself_' : v === 'edge' ? '_edge_' : v;
     function command(b, parent) {
       const t = b.dataset.type, k = id();
       const done = (opcode, inputs = {}, fields = {}, extra = {}) => { B[k] = { opcode, next: null, parent, inputs, fields, shadow: false, topLevel: !parent, ...extra }; return k; };
@@ -12800,7 +12837,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
           const nm = el.dataset.extArg; if (!nm) return;
           if (el.classList.contains('gw-input-slot')) { const v = inputFromNode(window.GW9?.slotNode?.(el), nm, k, false); if (v) inputs[nm] = v; return; }
           const v = el.value ?? '';
-          inputs[nm] = sh[nm] ? menuShadow(sh[nm].opcode, sh[nm].field, v, k) : [1, [10, String(v)]];
+          const pr = o.prims?.[nm]; inputs[nm] = sh[nm] ? menuShadow(sh[nm].opcode, sh[nm].field, v, k) : pr?.opcode ? menuShadow(pr.opcode, pr.field, v, k) : [1, [pr?.t || 10, String(v)]];
         });
         ctx.exts.add(b.dataset.extId);
         done(opcode, inputs, fields);
@@ -12843,7 +12880,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
       const fieldOnly = { when_key: ['event_whenkeypressed', 'KEY_OPTION'], when_broadcast: ['event_whenbroadcastreceived', 'BROADCAST_OPTION'], when_backdrop: ['event_whenbackdropswitchesto', 'BACKDROP'], set_rotation_style: ['motion_setrotationstyle', 'STYLE'], go_front_back: ['looks_gotofrontback', 'FRONT_BACK'] };
       if (fieldOnly[t]) { const [op, f] = fieldOnly[t]; const v = sel(b); return done(op, {}, { [f]: [v, t === 'when_broadcast' ? bcId(v) : null] }); }
-      if (t === 'broadcast' || t === 'broadcast_wait') { const v = sel(b); return done(t === 'broadcast' ? 'event_broadcast' : 'event_broadcastandwait', { BROADCAST_INPUT: [1, [11, v, bcId(v)]] }); }
+      if (t === 'broadcast' || t === 'broadcast_wait') { const v = sel(b); { let mx = null; try { mx = JSON.parse(b.dataset.gw9MenuExpr || 'null'); } catch {} const e = Array.isArray(mx) ? mx.find(x => x && x.i === 0 && x.node) : null, r = e && inputFromNode(e.node, 'BROADCAST_INPUT', k, false); if (r && r[0] === 3) return done(t === 'broadcast' ? 'event_broadcast' : 'event_broadcastandwait', { BROADCAST_INPUT: [3, r[1], [11, v, bcId(v)]] }); } /* 28 Dec 2026: broadcast (join "level" n) was saved as the message in the menu */ return done(t === 'broadcast' ? 'event_broadcast' : 'event_broadcastandwait', { BROADCAST_INPUT: [1, [11, v, bcId(v)]] }); }
       if (t === 'stop') { const v = sel(b) || 'all'; return done('control_stop', {}, { STOP_OPTION: [v, null] }, { mutation: { tagName: 'mutation', children: [], hasnext: String(v === 'other scripts in sprite') } }); }
       // v15.50.8: a menu input holding a reporter (e.g. "switch costume to ((Player ID * 5) - 4)") is written back
       // as that reporter over the menu shadow, like Scratch does - it used to be saved as the plain menu value.
@@ -12899,7 +12936,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
      format, made by the same converter the .sb3 save uses, for the run-without-screen-refresh compiler (gw-warp.js).
      Returns { blocks, tops: Map(stack element -> id of its top block) }. Reads the code area only, changes nothing. */
   window.GW_SCRATCH_JSON = { spriteBlocks(s) {
-    const ctx = { varIds: {}, listIds: {}, bcIds: {}, procs: {}, procsAll: {}, dropped: new Set(), exts: new Set() };
+    const D0 = () => Object.create(null), ctx = { varIds: D0(), listIds: D0(), bcIds: D0(), procs: D0(), procsAll: D0(), cms: D0(), dropped: new Set(), exts: new Set() };
     document.querySelectorAll('#workspaceCanvas .scratch-block[data-type="define_custom"]').forEach(d => { const names = JSON.parse(d.dataset.argnames || '[]'); ctx.procsAll[d.dataset.proc || ''] = { ids: names.map((_, i) => 'arg' + i + '_' + md5(new TextEncoder().encode((d.dataset.proc || '') + i)).slice(0, 8)), types: JSON.parse(d.dataset.argtypes || '[]'), warp: d.dataset.warp === 'true' }; });
     Object.entries(ctx.procsAll).forEach(([k, v]) => { ctx.procs[k] = v; });
     const X = exporter(ctx), tops = new Map(), E = window.Engine;
@@ -12922,23 +12959,25 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const asset = (bytes, ext, src) => { const h = md5(bytes); const name = h + '.' + ext; if (!assets.has(name)) { assets.set(name, 1); files.push({ name, data: bytes }); } if (typeof src === 'string' && src.length > 4096) srcAssets.set(src, name); return { assetId: h, md5ext: name }; };
     const costume = c => {
       if (c.svg && c.dataFormat === 'svg') { const a = asset(new TextEncoder().encode(c.svg), 'svg', c.svg); return { name: c.name, bitmapResolution: 1, dataFormat: 'svg', ...a, rotationCenterX: (c.rc?.x ?? 0) + window.GW_SVG_ORIGIN(c.svg)[0], rotationCenterY: (c.rc?.y ?? 0) + window.GW_SVG_ORIGIN(c.svg)[1] }; } // v15.51.0: Scratch's SVG origin
-      const u = c.canvas.toDataURL('image/png'), a = asset(fromDataUrl(u), 'png', u); // = canvasPng, keeping the text for srcAssets
-      if (c.rc) { const r = c.res || 1; return { name: c.name, bitmapResolution: r, dataFormat: 'png', ...a, rotationCenterX: c.rc.x * r, rotationCenterY: c.rc.y * r }; }
+      /* 28 Dec 2026 (bug hunt): Scratch and TurboWarp refuse a project whose picture has 3.2 pixels per step: it must be a whole number */
+      let cv0 = c.canvas, r0 = c.res || 1; if (c.rc && (!Number.isInteger(r0) || r0 < 1)) { const R = Math.max(1, Math.ceil(r0 - 0.01)), n = document.createElement('canvas'); n.width = Math.max(1, Math.round(cv0.width * R / r0)); n.height = Math.max(1, Math.round(cv0.height * R / r0)); const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv0, 0, 0, n.width, n.height); cv0 = n; r0 = R; }
+      const u = cv0.toDataURL('image/png'), a = asset(fromDataUrl(u), 'png', u); // = canvasPng, keeping the text for srcAssets
+      if (c.rc) { const r = r0; return { name: c.name, bitmapResolution: r, dataFormat: 'png', ...a, rotationCenterX: c.rc.x * r, rotationCenterY: c.rc.y * r }; }
       return { name: c.name, bitmapResolution: 1, dataFormat: 'png', ...a, rotationCenterX: c.canvas.width / 2, rotationCenterY: c.canvas.height / 2 };
     };
     const sound = s => { if (!s?.dataUrl) return null; const bytes = fromDataUrl(s.dataUrl); const ext = (s.dataFormat || (/audio\/mpeg/.test(s.dataUrl) ? 'mp3' : 'wav')).toLowerCase(); const w = ext === 'wav' ? wavInfo(bytes) : null; const a = asset(bytes, ext, s.dataUrl); return { name: s.name, ...a, dataFormat: ext, format: '', rate: w?.rate || s.sampleRate || 22050, sampleCount: w?.sampleCount || Math.round((s.duration || 0) * (s.sampleRate || 22050)) }; };
-    const ctx = { varIds: {}, listIds: {}, bcIds: {}, procs: {}, procsAll: {}, dropped: new Set(), exts: new Set() };
+    const D0 = () => Object.create(null), ctx = { varIds: D0(), listIds: D0(), bcIds: D0(), procs: D0(), procsAll: D0(), cms: D0(), dropped: new Set(), exts: new Set() };
     // custom block signatures first (calls may come before definitions)
     document.querySelectorAll('#workspaceCanvas .scratch-block[data-type="define_custom"]').forEach(d => { const names = JSON.parse(d.dataset.argnames || '[]'); ctx.procsAll[d.dataset.proc || ''] = { ids: names.map((_, i) => 'arg' + i + '_' + md5(new TextEncoder().encode((d.dataset.proc || '') + i)).slice(0, 8)), types: JSON.parse(d.dataset.argtypes || '[]'), warp: d.dataset.warp === 'true' }; });
     const stacksOf = s => [...document.querySelectorAll('#workspaceCanvas > .block-stack')].filter(st => E.sprites[Number(st.dataset.owner)] === s);
     const blocksFor = s => {
-      ctx.procs = {}; Object.entries(ctx.procsAll).forEach(([k, v]) => { ctx.procs[k] = v; });
+      ctx.cms = D0(); ctx.procs = D0(); Object.entries(ctx.procsAll).forEach(([k, v]) => { ctx.procs[k] = v; });
       const X = exporter(ctx); const orig = X.B;
-      stacksOf(s).forEach(st => { const kids = [...st.children].filter(x => x.classList.contains('scratch-block')); if (!kids.length) return; const f = X.chain(kids, null); if (f) { orig[f].topLevel = true; orig[f].parent = null; orig[f].x = Math.round(parseFloat(st.style.left) || 0); orig[f].y = Math.round(parseFloat(st.style.top) || 0); } });
-      return orig;
+      stacksOf(s).forEach(st => { const kids = [...st.children].filter(x => x.classList.contains('scratch-block')); if (!kids.length) return; const f = X.chain(kids, null); if (f) { orig[f].topLevel = true; orig[f].parent = null; orig[f].x = Math.round((parseFloat(st.style.left) || 0) - 40); orig[f].y = Math.round((parseFloat(st.style.top) || 0) - 40); /* 28 Dec 2026: opening adds 40, so saving takes it off; scripts moved a bit every time */ } });
+      Object.defineProperty(orig, '__cms', { value: ctx.cms, enumerable: false }); return orig;
     };
     // v15.50.9: G-Warp comments are saved as Scratch workspace comments (they were left out before)
-    const commentsFor = (s, blocks) => { const out = {}; stacksOf(s).forEach(st => { const c = st.querySelector(':scope > .gw38-comment'); if (!c) return; const ta = c.querySelector('textarea'); const text = String(ta?.value ?? ta?.textContent ?? ''); out['gwc' + md5(new TextEncoder().encode(s.name + '|' + st.style.left + '|' + st.style.top + '|' + text)).slice(0, 12)] = { blockId: (f => f ? ([...document.querySelectorAll('#workspaceCanvas [data-gw-cid="' + CSS.escape(f) + '"]')].find(x => (x.closest('.block-stack')?.dataset.owner || '') === (st.dataset.owner || ''))?.__gwExpId || null) : null)(c.dataset.gwFor), x: Math.round(parseFloat(st.style.left) || 0), y: Math.round(parseFloat(st.style.top) || 0), width: Math.round(c.offsetWidth || parseFloat(c.style.width) || 200), height: Math.round(c.offsetHeight || 200), minimized: c.classList.contains('gw38-folded') || c.dataset.folded === '1', text }; }); if (blocks) for (const [k, cm] of Object.entries(out)) { if (cm.blockId && blocks[cm.blockId]) blocks[cm.blockId].comment = k; else cm.blockId = null; } return out; };
+    const commentsFor = (s, blocks) => { const out = {}; stacksOf(s).forEach(st => { const c = st.querySelector(':scope > .gw38-comment'); if (!c) return; const ta = c.querySelector('textarea'); const text = String(ta?.value ?? ta?.textContent ?? ''); out['gwc' + md5(new TextEncoder().encode(s.name + '|' + st.style.left + '|' + st.style.top + '|' + text)).slice(0, 12)] = { blockId: (f => f ? ([...document.querySelectorAll('#workspaceCanvas [data-gw-cid="' + CSS.escape(f) + '"]')].find(x => (x.closest('.block-stack')?.dataset.owner || '') === (st.dataset.owner || ''))?.__gwExpId || null) : (blocks?.__cms?.[c.dataset.gwForNode] || null))(c.dataset.gwFor), x: Math.round((parseFloat(st.style.left) || 0) - 40), y: Math.round((parseFloat(st.style.top) || 0) - 40), width: Math.round(c.offsetWidth || parseFloat(c.style.width) || 200), height: Math.round((c.dataset.folded === '1' || (c.dataset.th && c.querySelector('textarea')?.style.height === c.dataset.th) ? 0 : c.offsetHeight) || +c.dataset.h || 200), minimized: c.classList.contains('gw38-folded') || c.dataset.folded === '1', text }; }); if (blocks) for (const [k, cm] of Object.entries(out)) { if (cm.blockId && blocks[cm.blockId]) blocks[cm.blockId].comment = k; else cm.blockId = null; } return out; };
     const targets = [];
     const bds = (E.backdrops || []).map(bd => { if (bd.image) { const im = new Image(); im.src = bd.image; } const cv = document.createElement('canvas'); cv.width = 480; cv.height = 360; const g = cv.getContext('2d'); g.fillStyle = bd.color || '#ffffff'; g.fillRect(0, 0, 480, 360); return { bd, cv }; });
     for (const x of bds) { if (x.bd.image) { const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = x.bd.image; }); if (im) { const g = x.cv.getContext('2d'); if (x.bd.rc) g.drawImage(im, 240 - x.bd.rc.x, 180 - x.bd.rc.y, im.naturalWidth / (x.bd.res || 1), im.naturalHeight / (x.bd.res || 1)); else g.drawImage(im, 0, 0, 480, 360); } } }
@@ -12949,18 +12988,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const variables = {}; Object.entries(GV).forEach(([nm, v]) => { variables[ctx.varIds[nm] || (ctx.varIds[nm] = 'var' + md5(new TextEncoder().encode(nm)).slice(0, 12))] = /^☁ \S/.test(nm) ? [nm, v, true] : [nm, v]; }); // v15.15.0: [name, value, true] = cloud
     const lists = {}; Object.entries(GL).forEach(([nm, v]) => { lists[ctx.listIds[nm] || (ctx.listIds[nm] = 'list' + md5(new TextEncoder().encode(nm)).slice(0, 12))] = [nm, Array.isArray(v) ? v.slice() : []]; });
     const broadcasts = {}; Object.entries(ctx.bcIds).forEach(([nm, k]) => { broadcasts[k] = nm; });
-    targets.push({ isStage: true, name: 'Stage', variables, lists, broadcasts, blocks: stageBlocks, comments: stageProxy ? commentsFor(stageProxy, stageBlocks) : {}, currentCostume: Math.max(0, E.activeBackdrop || 0), costumes: bds.map(({ bd, cv }) => (bd.svg && bd.image === bd.svgImage) ? { name: bd.name, bitmapResolution: 1, dataFormat: 'svg', ...asset(new TextEncoder().encode(bd.svg), 'svg', bd.svg), rotationCenterX: (bd.svgRc?.x ?? 240) + window.GW_SVG_ORIGIN(bd.svg)[0], rotationCenterY: (bd.svgRc?.y ?? 180) + window.GW_SVG_ORIGIN(bd.svg)[1] } : ({ name: bd.name, bitmapResolution: 1, dataFormat: 'png', ...asset(canvasPng(cv), 'png'), rotationCenterX: 240, rotationCenterY: 180 })), /* v15.50.8: an unchanged SVG backdrop is saved as the same SVG */ sounds: (stageProxy?.sounds || []).map(sound).filter(Boolean), volume: 100, layerOrder: 0, tempo: 60, videoTransparency: 50, videoState: 'on', textToSpeechLanguage: null });
+    targets.push({ isStage: true, name: 'Stage', variables, lists, broadcasts, blocks: stageBlocks, comments: stageProxy ? commentsFor(stageProxy, stageBlocks) : {}, currentCostume: Math.max(0, E.activeBackdrop || 0), costumes: bds.map(({ bd, cv }) => bd.rc && /^data:image\/png/.test(bd.image || '') && Number.isInteger(bd.res || 1) && (bd.res || 1) >= 1 && /^#f{6}$/i.test(bd.color || '#ffffff') && !(bd.svg && bd.image === bd.svgImage) ? { name: bd.name, bitmapResolution: bd.res || 1, dataFormat: 'png', ...asset(fromDataUrl(bd.image), 'png', bd.image), rotationCenterX: bd.rc.x * (bd.res || 1), rotationCenterY: bd.rc.y * (bd.res || 1) } /* 28 Dec 2026: a big backdrop keeps its size */ : (bd.svg && bd.image === bd.svgImage) ? { name: bd.name, bitmapResolution: 1, dataFormat: 'svg', ...asset(new TextEncoder().encode(bd.svg), 'svg', bd.svg), rotationCenterX: (bd.svgRc?.x ?? 240) + window.GW_SVG_ORIGIN(bd.svg)[0], rotationCenterY: (bd.svgRc?.y ?? 180) + window.GW_SVG_ORIGIN(bd.svg)[1] } : ({ name: bd.name, bitmapResolution: 1, dataFormat: 'png', ...asset(canvasPng(cv), 'png'), rotationCenterX: 240, rotationCenterY: 180 })), /* v15.50.8: an unchanged SVG backdrop is saved as the same SVG */ sounds: (stageProxy?.sounds || []).map(sound).filter(Boolean), volume: 100, layerOrder: 0, tempo: 60, videoTransparency: 50, videoState: 'on', textToSpeechLanguage: null, ...(window.GW?.__keep?.stage || {}), ...(stageProxy && Number.isFinite(stageProxy.volume) ? { volume: stageProxy.volume } : {}), ...(window.GW?.__keep?.stageExt ? { extensionStorage: GW.__keep.stageExt } : {}) });
     const order = window.GW?.drawOrder ? window.GW.drawOrder().filter(s => sprites.includes(s)) : sprites;
     spriteTargets.forEach(({ s, blocks }) => {
-      targets.push({ isStage: false, name: s.name, variables: Object.fromEntries(Object.entries(s.localVars || {}).map(([nm, v]) => [vid(nm), [nm, v]])), lists: Object.fromEntries(Object.entries(s.localLists || {}).map(([nm, v]) => [lid(nm), [nm, Array.isArray(v) ? v.slice() : []]])), broadcasts: {}, blocks, comments: commentsFor(s, blocks), currentCostume: s.activeCostume || 0, costumes: (s.costumes || []).map(costume), sounds: (s.sounds || []).map(sound).filter(Boolean), volume: s.volume ?? 100, layerOrder: order.indexOf(s) + 1, visible: s.visible !== false, x: Math.round(s.x * 1000) / 1000, y: Math.round(s.y * 1000) / 1000, size: s.size ?? 100, direction: s.direction ?? 90, draggable: !!s.draggable, rotationStyle: s.rotationStyle || 'all around' });
+      targets.push({ isStage: false, name: s.name, variables: Object.fromEntries(Object.entries(s.localVars || {}).map(([nm, v]) => [vid(nm), [nm, v]])), lists: Object.fromEntries(Object.entries(s.localLists || {}).map(([nm, v]) => [lid(nm), [nm, Array.isArray(v) ? v.slice() : []]])), broadcasts: {}, blocks, comments: commentsFor(s, blocks), currentCostume: s.activeCostume || 0, costumes: (s.costumes || []).map(costume), sounds: (s.sounds || []).map(sound).filter(Boolean), volume: s.volume ?? 100, layerOrder: order.indexOf(s) + 1, visible: s.visible !== false, x: Math.round(s.x * 1000) / 1000, y: Math.round(s.y * 1000) / 1000, size: s.size ?? 100, direction: s.direction ?? 90, draggable: !!s.draggable, rotationStyle: s.rotationStyle || 'all around', ...(window.GW?.__keep?.spriteExt?.['$' + s.name] ? { extensionStorage: GW.__keep.spriteExt['$' + s.name] } : {}) });
     });
     const monitors = (() => { try { return window.GW_MONITORS?.toProject?.({ GV, GL, E, vid, lid }) || null; } catch (e) { console.warn('[G-Warp monitors]', e); return null; } })() || Object.keys(GV).filter(nm => E.variableVisible?.[nm]).map(nm => ({ id: ctx.varIds[nm], mode: 'default', opcode: 'data_variable', params: { VARIABLE: nm }, spriteName: null, value: E.variables[nm], width: 0, height: 0, x: 5, y: 5, visible: true, sliderMin: 0, sliderMax: 100, isDiscrete: true }));
     // v15.10.0: list the extensions the project uses (and where TurboWarp can load them from)
+    (monitors || []).forEach(m => { const p = String(m.opcode).split('_')[0]; if (!/^(motion|looks|sound|event|control|sensing|operator|data)$/.test(p)) ctx.exts.add(p); });
     const extIds = [...ctx.exts].filter(x => x && !/^(motion|looks|sound|event|control|sensing|operator|data|procedures|argument)$/.test(x)), knownURLs = { ...(window.GW?.__projectExt?.urls || {}) };
     try { window.GW_EXT_BRIDGE?.registry?.forEach((r, id) => { if (r.url && /^https?:/.test(r.url)) knownURLs[id] = r.url; }); } catch {}
+    const TW_URL = { __proto__: null, DTcameracontrols: 'DT/cameracontrols', lmsLooksPlus: 'Lily/LooksPlus', lmsclonesplus: 'Lily/ClonesPlus', runtimeoptions: 'runtime-options', lmsSoundExpanded: 'Lily/SoundExpanded', cubesterKeySimulation: 'CubesterYT/KeySimulation', strings: 'text', griffpatch: 'box2d', layerExplorer: 'SharkPool/Layer-Explorer' }; // 28 Dec 2026: TurboWarp could not open a project with camera blocks ("Unknown extension")
+    extIds.forEach(id => { if (!knownURLs[id] && TW_URL[id]) knownURLs[id] = 'https://extensions.turbowarp.org/' + TW_URL[id] + '.js'; });
     const extensionURLs = {}; extIds.forEach(id => { if (knownURLs[id]) extensionURLs[id] = knownURLs[id]; });
     try { const tc = window.GW_PROJECT_SETTINGS?.comment?.(); const st = targets.find(t => t.isStage); if (st) { st.comments = Object.fromEntries(Object.entries(st.comments || {}).filter(([, c]) => !/_twconfig_/.test(c?.text || ''))); if (tc) st.comments['gwTwConfig'] = tc; } } catch (e) {} // Dec 7: settings stored in the project, the TurboWarp way
     const pj = { targets, monitors, extensions: extIds, ...(Object.keys(extensionURLs).length ? { extensionURLs } : {}), meta: { semver: '3.0.0', vm: '0.2.0', agent: 'G-Warp ' + (window.GW_BUILD?.label || '') } };
+    { const k = window.GW?.__keep; if (k?.ext) pj.extensionStorage = k.ext; if (k?.fonts) { pj.customFonts = k.fonts; Object.entries(k.fontFiles || {}).forEach(([n, d]) => files.push({ name: n, data: fromDataUrl(',' + d) })); } }
     try { const w = window.GW_SPARK_TAB?.toProject?.(); if (w) pj.gwSpark = w; } catch (e) { console.warn('[Spark Studio] save', e); } // 26 Dec 2026: your Spark Studio music (tracks, 4 levels, the song) is saved in the project; Scratch ignores it
     const late = typeof opts.lateExtra === 'function' ? ((await opts.lateExtra({ srcAssets, assets, md5, fromDataUrl })) || []) : []; // 2 Dec: files made once the pictures and sounds are written
     const blob = await zipDeflate([{ name: 'project.json', data: new TextEncoder().encode(JSON.stringify(pj)) }, ...files, ...(opts.extraFiles || []), ...late]); // v15.23.0: compressed
@@ -13184,10 +13227,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if (k === '__gwProxy') return true;
         if (k === 'toJSON') return () => ({ ...G() }); // snapshots (undo, LAN) keep only the shared ones
         const g = G(); if (typeof k !== 'string') return g[k];
-        const l = L(); return hasOwn(l, k) ? l[k] : g[k];
+        const l = L(); return hasOwn(l, k) ? l[k] : hasOwn(g, k) ? g[k] : undefined;
       },
       set(_, k, v) { const l = L(); if (typeof k === 'string' && hasOwn(l, k)) l[k] = v; else G()[k] = v; return true; },
-      has(_, k) { return k in G() || hasOwn(L(), k); },
+      has(_, k) { return hasOwn(G(), k) || hasOwn(L(), k); },
       deleteProperty(_, k) { const l = L(); if (hasOwn(l, k)) delete l[k]; else delete G()[k]; return true; },
       ownKeys() { const l = L(); return [...new Set([...Reflect.ownKeys(G()), ...(l ? Object.keys(l) : [])])]; },
       getOwnPropertyDescriptor(_, k) { const l = L(); if (hasOwn(l, k)) return { value: l[k], writable: true, enumerable: true, configurable: true }; const d = Reflect.getOwnPropertyDescriptor(G(), k); if (d) d.configurable = true; return d; }
@@ -23222,11 +23265,12 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
   const by = id => document.getElementById(id);
   const E = () => window.Engine || {};
   const nameOf = chip => chip.querySelector('.block-select')?.value || '';
-  function set(n, on) { const e = E(); e.variableVisible = e.variableVisible || {}; e.variableVisible[n] = on; try { if (on) window.GW?.ensureMonitor?.('var', n); window.GW?.refreshVariableMonitors?.(); } catch {} }
+  const kOf = n => window.GW_MONITORS?.key?.(n, E().sprites?.[E().activeSpriteIndex]) ?? n;
+  function set(n, on) { const e = E(); n = kOf(n); e.variableVisible = e.variableVisible || {}; e.variableVisible[n] = on; try { if (on) window.GW?.ensureMonitor?.('var', n); window.GW?.refreshVariableMonitors?.(); } catch {} }
   function decorate() {
     const sec = by('sec-variables'); if (!sec) return;
     sec.querySelectorAll('.gw9-var-chip').forEach(chip => {
-      if (chip.parentElement?.classList.contains('gw34-row') || /only\)$/.test(chip.title || '')) return;
+      if (chip.parentElement?.classList.contains('gw34-row')) return;
       const row = document.createElement('div'); row.className = 'gw34-row';
       const cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'gw34-mon'; cb.title = 'Show this variable on the stage';
       cb.addEventListener('change', () => set(nameOf(chip), cb.checked)); cb.addEventListener('pointerdown', e => e.stopPropagation());
@@ -23234,7 +23278,7 @@ html.zwc-light #gwCosTabs .gw-costab-betatag{color:#92400e;border-color:#d97706;
     });
     sync();
   }
-  function sync() { const v = E().variableVisible || {}; document.querySelectorAll('#sec-variables .gw34-row').forEach(r => { const cb = r.querySelector('.gw34-mon'), n = nameOf(r.querySelector('.gw9-var-chip') || r); if (cb) cb.checked = v[n] === true; }); }
+  function sync() { const v = E().variableVisible || {}; document.querySelectorAll('#sec-variables .gw34-row').forEach(r => { const cb = r.querySelector('.gw34-mon'), n = nameOf(r.querySelector('.gw9-var-chip') || r); if (cb) cb.checked = v[kOf(n)] === true; }); }
   function start(n = 0) {
     if (window.GW_FEATURE_OFF?.('varCheckboxes')) return;
     const sec = by('sec-variables'); if (!sec) return (window.GW_TRY||((a,b)=>a<b))(n, 80) && setTimeout(() => start(n + 1), 250);
@@ -27235,10 +27279,10 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
 .gwc-lm .rows{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;padding:2px 0}
 .gwc-lm .empty{text-align:center;color:#8a8fa6;margin-top:6px}
 .gwc-lm .r{position:absolute;left:0;right:0;height:22px;display:flex;align-items:center;gap:4px;padding:0 4px 0 2px}
-.gwc-lm .r .i{width:18px;text-align:right;font-weight:700;flex:none;color:#575e75}
+.gwc-lm .r .i{width:var(--iw,18px);text-align:right;font-weight:700;flex:none;color:#575e75}
 .gwc-lm .r .v{flex:1;min-width:0;height:19px;line-height:19px;padding:0 5px;border-radius:4px;background:#ff661a;color:#fff;border:1px solid #e64d00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}
 .gwc-lm .r input{flex:1;min-width:0;height:19px;padding:0 5px;border-radius:4px;border:2px solid #ff661a;background:#fff;color:#222;font:12px Arial,sans-serif;outline:none}
-.gwc-lm .r .x{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:none;color:#575e75;font-size:12px;line-height:18px;cursor:pointer;visibility:hidden}.gwc-lm .r:hover .x,.gwc-lm .r.ed .x,.gwc-lm .r .x:focus-visible{visibility:visible}.gwc-lm .r .x:hover{background:#ff661a2e;color:#e64d00}@media (hover:none){.gwc-lm .r .x{visibility:visible}}
+.gwc-lm .f .len{white-space:nowrap}.gwc-lm .r .x{position:absolute;right:5px;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:#ff661a;color:#fff;font-size:12px;line-height:18px;cursor:pointer;visibility:hidden}.gwc-lm .r:hover .x,.gwc-lm .r.ed .x,.gwc-lm .r .x:focus-visible{visibility:visible}.gwc-lm .r .x:hover{background:#ff661a2e;color:#e64d00}@media (hover:none){.gwc-lm .r .x{visibility:visible}}
 .gwc-lm .f{display:flex;align-items:center;justify-content:space-between;padding:2px 6px;background:#fff;border-top:1px solid #c4cfe0;font-weight:700}
 .gwc-lm .f button{border:0;background:none;color:#575e75;font:900 14px Arial;cursor:pointer;padding:0 4px;line-height:1}
 .gwc-lm .f .rz{cursor:nwse-resize;font:900 12px Arial;color:#8a8fa6;padding:0 2px}
@@ -27261,11 +27305,13 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
 (()=>{const by=id=>document.getElementById(id),E=()=>window.Engine,h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x==='text')e.textContent=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v!=null)e.setAttribute(x,v);}k.flat().forEach(c=>c!=null&&e.appendChild(typeof c==='string'?document.createTextNode(c):c));return e;};
  const own=(o,n)=>!!o&&Object.prototype.hasOwnProperty.call(o,n);
  const RH=22;const POS={};   // name -> {x,y,w,h} in stage units (480 x 360)
- function arrOf(n){const e=E();if(own(e.lists,n))return e.lists[n];for(const s of e.sprites||[]){if(s&&!s.isClone&&own(s.localLists,n))return s.localLists[n];}return null;}
- function names(){const e=E(),out=[];Object.keys(e.lists||{}).forEach(n=>out.push(n));const me=e.sprites?.[e.activeSpriteIndex];Object.keys(me?.localLists||{}).forEach(n=>{if(!out.includes(n))out.push(n);});return out;}
+ const SEP='\u0001',rn=k=>{const i=k.indexOf(SEP);return i<0?k:k.slice(0,i);},so=k=>{const i=k.indexOf(SEP);return i<0?null:k.slice(i+1);}; /* 28 Dec 2026: a sprite's own list is called name + SEP + sprite here */
+ const G=()=>window.GW_VARS?window.GW_VARS.globalLists():(E().lists||{});
+ function arrOf(n){const q=so(n);if(q===null){const g=G();return own(g,n)?g[n]:null;}const s=(E().sprites||[]).find(x=>x&&!x.isClone&&x.name===q),r=rn(n);return s&&own(s.localLists,r)?s.localLists[r]:null;}
+ function names(){const out=Object.keys(G());for(const s of E().sprites||[])if(s&&!s.isClone)for(const n of Object.keys(s.localLists||{}))out.push(n+SEP+s.name);return out;}
  const visible=n=>{const e=E();return arrOf(n)!==null&&e.listVisible?.[n]===true;};
  const stageBox=()=>by('stageCanvas')?.parentElement;
- const K=()=>{const c=by('stageCanvas');return c&&c.getBoundingClientRect().width?c.getBoundingClientRect().width/480:1;};
+ const K=()=>{const c=by('stageCanvas');return c&&c.getBoundingClientRect().width?c.getBoundingClientRect().width/480:1;},KL=()=>{const c=by('stageCanvas');return c&&c.offsetWidth?c.offsetWidth/480:1;};
  /* 1 Dec (speed): the list boxes are only made in build(), so they are kept in MADE; looking them up searched the whole page
     (code area included) for every shown list on every list change */
  const MADE=new Set();
@@ -27273,7 +27319,7 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
  function build(n,idx){const box=stageBox();if(!box)return null;let m=mon(n);if(m)return m;
   if(!POS[n]){const vars=[...document.querySelectorAll('[data-var-monitor]')].filter(v=>v.style.display!=='none'&&v.offsetParent).length;POS[n]={x:5+(idx%4)*108,y:5+vars*26+Math.floor(idx/4)*190,w:100,h:170};}   // next to each other, under the variable boxes
   m=h('div',{class:'gwc-lm','data-list':n,role:'listbox','aria-label':'List '+n});
-  const t=h('div',{class:'t',text:n,title:'Drag to move this list. Right-click for import / export / hide.'});
+  const t=h('div',{class:'t',text:so(n)!==null?so(n)+': '+rn(n):n,title:'Drag to move this list. Right-click for import / export / hide.'});
   const rows=h('div',{class:'rows'}),foot=h('div',{class:'f'},h('button',{type:'button',title:'Add an item',text:'+',onclick:e=>{e.stopPropagation();const a=arrOf(n);if(!a)return;a.push('');paint(m,true);edit(m,a.length-1);}}),h('span',{class:'len'}),h('span',{class:'rz',text:'=',title:'Drag to resize'}));
   m.append(t,rows,foot);box.appendChild(m);MADE.add(m);place(m);
   rows.addEventListener('scroll',()=>paint(m,true));
@@ -27283,7 +27329,7 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
   m.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();menu(e.clientX,e.clientY,n);});
   m.addEventListener('pointerdown',e=>e.stopPropagation());   // clicks on the list never reach the stage / sprites
   return m;}
- function place(m){const p=POS[m.dataset.list],k=K();m.style.left=p.x*k+'px';m.style.top=p.y*k+'px';m.style.width=Math.max(80,p.w*k)+'px';m.style.height=Math.max(90,p.h*k)+'px';}
+ function place(m){const p=POS[m.dataset.list],k=KL();if(!p)return;const s=[p.x,p.y,p.w,p.h,k].join();if(m.__pl===s)return;m.__pl=s;m.style.left=p.x*k+'px';m.style.top=p.y*k+'px';m.style.width=Math.max(80,p.w)+'px';m.style.height=Math.max(90,p.h)+'px';m.style.transformOrigin='0 0';m.style.transform=k===1?'':'scale('+k+')';} /* 28 Dec 2026: drawn at 480 x 360 and scaled once, like the variable boxes (it was twice too big in full screen and too big on the small stage) */
  function drag(handle,m,kind){handle.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();e.stopPropagation();const p=POS[m.dataset.list],k=K(),sx=e.clientX,sy=e.clientY,o={...p};
   const mv=ev=>{const dx=(ev.clientX-sx)/k,dy=(ev.clientY-sy)/k;if(kind==='move'){p.x=Math.max(0,Math.min(480-30,o.x+dx));p.y=Math.max(0,Math.min(360-20,o.y+dy));}else{p.w=Math.max(70,Math.min(480,o.w+dx));p.h=Math.max(70,Math.min(360,o.h+dy));}place(m);paint(m,true);};
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);};addEventListener('pointermove',mv);addEventListener('pointerup',up);});}
@@ -27300,7 +27346,7 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
   // 3 Nov (owner bug): while typing, scrolling used to leave the other items blank. Now the box keeps drawing the
   // items around you and only the row you are typing in is kept as it is (so the text box never loses focus).
   const keep=editing&&editing.m===m?rows.querySelector(`.r[data-i="${editing.i}"]`):null;
-  [...rows.children].forEach(c=>{if(c!==keep)c.remove();});if(!len){rows.appendChild(h('div',{class:'empty',text:'(empty)'}));return;}
+  rows.style.setProperty('--iw',Math.max(18,String(len).length*7+4)+'px');[...rows.children].forEach(c=>{if(c!==keep)c.remove();});if(!len){rows.appendChild(h('div',{class:'empty',text:'(empty)'}));return;}
   const spacer=h('div',{style:`height:${len*RH+4}px`});rows.insertBefore(spacer,rows.firstChild);
   for(let i=first;i<last;i++){if(keep&&i===editing.i)continue;const r=h('div',{class:'r','data-i':String(i),style:`top:${i*RH+2}px`},h('span',{class:'i',text:String(i+1)}),h('span',{class:'v',text:LMT(a[i]),title:LMT(a[i])}),xb(i));rows.appendChild(r);}}
  function edit(m,i){const n=m.dataset.list,a=arrOf(n);if(!a||i<0||i>=a.length)return;const rows=m.querySelector('.rows');
@@ -27308,16 +27354,16 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
   editing=null;paint(m,true);const r=rows.querySelector(`.r[data-i="${i}"]`);if(!r)return;const v=r.querySelector('.v');
   const inp=h('input',{type:'text',value:String(a[i]),'aria-label':'Item '+(i+1)});v.replaceWith(inp);r.classList.add('ed');editing={m,i};inp.focus();inp.select();
   let done=false;const fin=(save,next)=>{if(done)return;done=true;editing=null;if(save&&!inp.__gwDel)a[i]=inp.value;paint(m,true);
-   if(next==='new'){a.splice(i+1,0,'');paint(m,true);edit(m,i+1);}else if(next==='down'&&i+1<a.length)edit(m,i+1);else if(next==='up'&&i>0)edit(m,i-1);
+   if(next==='new'){a.splice(i+1,0,'');paint(m,true);edit(m,i+1);}else if(next==='above'){a.splice(i,0,'');paint(m,true);edit(m,i);}else if(next==='down'&&i+1<a.length)edit(m,i+1);else if(next==='up'&&i>0)edit(m,i-1);
    try{window.GW8?.scheduleHistory?.('list edit');}catch(e){}};
-  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true,'new');}else if(e.key==='Escape'){fin(false);}
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();fin(true,e.shiftKey?'above':'new');}else if(e.key==='Escape'){fin(false);}
    else if(e.key==='ArrowDown'||e.key==='Tab'&&!e.shiftKey){e.preventDefault();fin(true,'down');}else if(e.key==='ArrowUp'||e.key==='Tab'&&e.shiftKey){e.preventDefault();fin(true,'up');}
    else if(e.key==='Backspace'&&inp.value===''){e.preventDefault();done=true;editing=null;a.splice(i,1);paint(m,true);if(a.length)edit(m,Math.max(0,i-1));}});
   inp.addEventListener('blur',()=>fin(true));}
  function menu(x,y,n){document.querySelectorAll('.gwc-lm-menu').forEach(e=>e.remove());const mm=h('div',{class:'gwc-lm-menu',role:'menu'});
   const it=(t,fn)=>mm.appendChild(h('button',{type:'button',role:'menuitem',text:t,onclick:()=>{mm.remove();fn();}}));
   it('Import (.txt / .csv)',()=>{const f=h('input',{type:'file',accept:'.txt,.csv,text/plain'});f.onchange=()=>{const r=new FileReader();r.onload=()=>{const a=arrOf(n);if(!a)return;a.length=0;a.push(...String(r.result).replace(/\r/g,'').split('\n').filter((l,i,all)=>!(i===all.length-1&&l==='')));refresh(true);};f.files[0]&&r.readAsText(f.files[0]);};f.click();});
-  it('Export (.txt)',()=>{const b=new Blob([(arrOf(n)||[]).join('\n')],{type:'text/plain'}),u=URL.createObjectURL(b),l=h('a',{href:u,download:n+'.txt'});document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);});
+  it('Export (.txt)',()=>{const b=new Blob([(arrOf(n)||[]).join('\n')],{type:'text/plain'}),u=URL.createObjectURL(b),l=h('a',{href:u,download:rn(n)+'.txt'});document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);});
   
   it('Hide',()=>setVisible(n,false));
   document.body.appendChild(mm);mm.style.left=Math.min(x,innerWidth-150)+'px';mm.style.top=Math.min(y,innerHeight-170)+'px';
@@ -27326,20 +27372,20 @@ body:not(.gwc-pal-hidden) #gwCategoryRail .cat-btn.gwc-pal-on{background:rgba(13
  function refresh(force){const ns=names(),box=stageBox();if(!box)return;let i=0;
   /* v15.60.2 (speed): one lookup of the list boxes instead of one search per list on every list change (a 27-list game ran this every frame) */
   const mons=new Map();for(const m of MADE){if(m.isConnected)mons.set(m.dataset.list,m);else MADE.delete(m);}
-  ns.forEach(n=>{if(visible(n)){const m=build(n,i++);if(m){m.style.display='';paint(m,force);}}else{const m=mons.get(n);if(m&&m.style.display!=='none')m.style.display='none';}});
+  ns.forEach(n=>{if(visible(n)){const m=build(n,i++);if(m){m.style.display='';place(m);paint(m,force);}}else{const m=mons.get(n);if(m&&m.style.display!=='none')m.style.display='none';}});
   mons.forEach((m,k)=>{if(!ns.includes(k))m.remove();});}
  /* palette: list blocks with checkboxes, and checkboxes for the variable blocks */
  let chipSig='';
  function chips(force){const sec=by('sec-lists'),btn=sec?.querySelector('.gw-manage'),tpl=document.querySelector('#paletteContainer [data-type="list_contents"]:not(.gwc-list-chip)');if(!sec||!btn)return;
-  const e=E(),me=e.sprites?.[e.activeSpriteIndex],glob=Object.keys(e.lists||{}),loc=Object.keys(me?.localLists||{});
-  const sig=glob.join('|')+'#'+loc.join('|')+'#'+[...glob,...loc].map(n=>visible(n)?1:0).join('');if(!force&&sig===chipSig&&sec.querySelector('.gwc-list-chips'))return;chipSig=sig;
+  const e=E(),me=e.sprites?.[e.activeSpriteIndex],glob=Object.keys(G()),loc=Object.keys(me?.localLists||{}),lk=n=>n+SEP+me.name;
+  const sig=glob.join('|')+'#'+loc.join('|')+'#'+[...glob,...loc.map(lk)].map(n=>visible(n)?1:0).join('');if(!force&&sig===chipSig&&sec.querySelector('.gwc-list-chips'))return;chipSig=sig;
   sec.querySelector('.gwc-list-chips')?.remove();const box=h('div',{class:'gwc-list-chips'});
-  const chip=n=>{const cb=h('input',{type:'checkbox',class:'gwc-chk',title:'Show this list on the stage','aria-label':'Show '+n+' on the stage'});cb.checked=visible(n);cb.addEventListener('change',()=>setVisible(n,cb.checked));
+  const chip=(n,q=n)=>{const cb=h('input',{type:'checkbox',class:'gwc-chk',title:'Show this list on the stage','aria-label':'Show '+n+' on the stage'});cb.checked=visible(q);cb.addEventListener('change',()=>setVisible(q,cb.checked));
    let blk;if(tpl){blk=tpl.cloneNode(true);blk.classList.add('gwc-list-chip');[...blk.childNodes].forEach(x=>{if(x.nodeType===3)x.textContent='';});const sel=blk.querySelector('select');if(sel){sel.innerHTML=`<option value="${n.replace(/"/g,'&quot;')}">${n.replace(/</g,'&lt;')}</option>`;sel.value=n;}blk.title='List "'+n+'" (drag it into a block)';}
    else blk=h('span',{class:'scratch-block bg-red-600',text:n});
    return h('div',{class:'gwc-chk-row'},cb,blk);};
   if(glob.length)box.appendChild(h('div',{class:'sub',text:'For all sprites:'}));glob.forEach(n=>box.appendChild(chip(n)));
-  if(loc.length){box.appendChild(h('div',{class:'sub',text:(me?.name||'This sprite')+' only:'}));loc.forEach(n=>box.appendChild(chip(n)));}
+  if(loc.length){box.appendChild(h('div',{class:'sub',text:(me?.name||'This sprite')+' only:'}));loc.forEach(n=>box.appendChild(chip(n,lk(n))));}
   btn.after(box);
   /* variables already have their own checkbox (feature varCheckboxes, gw34) - no second one here */}
  /* keep G-Warp's own refresh calls working: they now refresh these boxes */
@@ -27751,7 +27797,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  setInterval(boot,1000);})();</script>
 <style id="gw-cs-rmon-css">.gwc-rmon{position:absolute;left:2px;z-index:5;display:flex;align-items:center;gap:6px;padding:3px 6px 3px 8px;border-radius:6px;background:rgba(255,255,255,.92);color:#111;font:700 11px system-ui;box-shadow:0 1px 3px #0005;pointer-events:none;max-width:240px;white-space:nowrap}
 .gwc-rmon b{min-width:24px;padding:1px 6px;border-radius:5px;background:#4C97FF;color:#fff;text-align:center;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-.gwc-rrow .gw34-mon{accent-color:#8b5cf6;width:16px;height:16px;flex:none;cursor:pointer}.gwc-rmon.looks b{background:#9966FF}.gwc-rmon.sound b{background:#CF63CF}.gwc-rmon.sensing b{background:#5CB1D6}.gwc-rmon.stage b{background:#9966FF}
+.gwc-rrow .gw34-mon{accent-color:#8b5cf6;width:16px;height:16px;flex:none;cursor:pointer}.gwc-rmon.big span{display:none}.gwc-rmon.big b{font-size:15px}.gwc-rmon.looks b{background:#9966FF}.gwc-rmon.sound b{background:#CF63CF}.gwc-rmon.sensing b{background:#5CB1D6}.gwc-rmon.stage b{background:#9966FF}
 /* 7 Dec 2026 (owner: "the little checkmark box next to the reporters - align it like Scratch and make it nicer"): one row style
    for every palette check box (reporters, variables, lists): the box sits in the same left gutter, centred on its block, and looks like
    Scratch's - a white rounded square, blue with a white tick when on. */
@@ -27770,28 +27816,29 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
    number/name, answer, loudness - and its value shows on the stage. Sprite ones belong to the sprite ("G-Spark: x position"). */
 (()=>{const by=id=>document.getElementById(id);
  const T={x_position:['x position','motion',1],y_position:['y position','motion',1],direction:['direction','motion',1],costume_number:['costume #','looks',1],costume_name:['costume name','looks',1],size_reporter:['size','looks',1],volume_reporter:['volume','sound',1],
-  mouse_x:['mouse x','sensing'],mouse_y:['mouse y','sensing'],timer:['timer','sensing'],current_time:['current','sensing'],days_since_2000:['days since 2000','sensing'],username:['username','sensing'],loudness:['loudness','sensing'],answer:['answer','sensing'],backdrop_number:['backdrop #','stage'],backdrop_name:['backdrop name','stage']};
+  mouse_x:['mouse x','sensing'],mouse_y:['mouse y','sensing'],timer:['timer','sensing'],current_time:['current','sensing'],days_since_2000:['days since 2000','sensing'],username:['username','sensing'],loudness:['loudness','sensing'],answer:['answer','sensing'],backdrop_number:['backdrop #','stage'],backdrop_name:['backdrop name','stage'],tempo:['Music: tempo','sound']};
  const E=()=>window.Engine||{},spr=()=>E().sprites?.[E().activeSpriteIndex||0],on=()=>E().gwReporterMonitors||(E().gwReporterMonitors={});
- const keyOf=(t,s)=>T[t][2]?t+'@'+(s?.name||''):t;
+ const keyOf=(t,s)=>T[t][2]?t+'@'+(s?.name||''):t==='current_time'?t+'@'+unitOf().toLowerCase().replace(/ /g,''):t;
  const fmt=v=>{if(typeof v==='number'&&isFinite(v)&&!Number.isInteger(v))v=Math.round(v*100)/100;return String(v??'');};
  function unitOf(){const sel=document.querySelector('#paletteBlocks .scratch-block[data-type="current_time"] select');return sel?sel.value:'year';}
- function val(t,s){const now=new Date();
-  if(t==='current_time'){const u=unitOf();return /year/i.test(u)?now.getFullYear():/month/i.test(u)?now.getMonth()+1:/date/i.test(u)?now.getDate():/week/i.test(u)?now.getDay()+1:/hour/i.test(u)?now.getHours():/minute/i.test(u)?now.getMinutes():now.getSeconds();}
+ function val(t,s,unit){const now=new Date();if(t==='tempo'){const v=window.GW9?.evalNode?.({sprite:s||spr()},{type:'ext_rep',ext:'music',opcode:'getTempo',args:{}},'value');return v===''||v==null?60:v;}
+  if(t==='current_time'){const u=unit;if(/week/i.test(u))return now.getDay()+1;return /year/i.test(u)?now.getFullYear():/month/i.test(u)?now.getMonth()+1:/date/i.test(u)?now.getDate():/week/i.test(u)?now.getDay()+1:/hour/i.test(u)?now.getHours():/minute/i.test(u)?now.getMinutes():now.getSeconds();}
   if(t==='days_since_2000')return (Date.now()-Date.UTC(2000,0,1))/86400000;
   if(t==='backdrop_number')return (E().activeBackdrop||0)+1;if(t==='backdrop_name')return E().backdrops?.[E().activeBackdrop||0]?.name||'';
   try{return window.GW9?.evalNode?.({sprite:s},{type:t},'value');}catch(e){return '';}}
  function rows(){document.querySelectorAll('#paletteBlocks .scratch-block[data-type]').forEach(b=>{const t=b.dataset.type;if(!T[t]||b.parentElement.closest('.scratch-block'))return;if(b.parentElement.classList.contains('gw34-row'))return;
   const r=document.createElement('div');r.className='gw34-row gwc-rrow';const c=document.createElement('input');c.type='checkbox';c.className='gw34-mon';c.dataset.t=t;c.title='Show “'+T[t][0]+'” on the stage';
-  c.addEventListener('change',()=>{const k=keyOf(t,T[t][2]?spr():null);if(c.checked)on()[k]=true;else delete on()[k];draw(true);});c.addEventListener('pointerdown',e=>e.stopPropagation());
+  c.addEventListener('change',()=>{const k=keyOf(t,T[t][2]?spr():null);if(c.checked)on()[k]={};else delete on()[k];draw(true);});c.addEventListener('pointerdown',e=>e.stopPropagation());
   b.before(r);r.append(c,b);});
   document.querySelectorAll('#paletteBlocks .gwc-rrow input[data-t]').forEach(c=>{const t=c.dataset.t,k=keyOf(t,T[t][2]?spr():null);c.checked=!!on()[k];});}
  function draw(force){const box=by('stageCanvas')?.parentElement;if(!box)return;const want=Object.keys(on()),sprites=E().sprites||[];
   box.querySelectorAll('.gwc-rmon').forEach(el=>{if(!on()[el.dataset.k])el.remove();});
-  want.forEach(k=>{const [t,sn]=k.split('@');if(!T[t])return;const s=T[t][2]?sprites.find(x=>x&&!x.isClone&&x.name===sn):null;if(T[t][2]&&!s)return;
+  const KL=by('stageCanvas').offsetWidth/480||1;want.forEach(k=>{const at=k.indexOf('@'),t=at<0?k:k.slice(0,at),sn=at<0?'':k.slice(at+1);if(!T[t])return;const P=on()[k];const s=T[t][2]?sprites.find(x=>x&&!x.isClone&&x.name===sn):null;if(T[t][2]&&!s)return;
    let el=box.querySelector('.gwc-rmon[data-k="'+CSS.escape(k)+'"]');
-   if(!el){el=document.createElement('div');el.className='gwc-rmon '+T[t][1];el.dataset.k=k;el.innerHTML='<span></span><b></b>';box.appendChild(el);const H=box.clientHeight,ms=[...box.querySelectorAll('[data-var-monitor],[data-list-monitor],.gwc-rmon,.gwc-lm')].filter(m=>m!==el&&m.style.display!=='none'&&m.offsetParent);let placed=false;for(let col=0;col<4&&!placed;col++){const L=2+col*170;let y=2;ms.forEach(m=>{const ml=m.offsetLeft;if(ml>=L-8&&ml<L+160)y=Math.max(y,m.offsetTop+m.offsetHeight+4);});if(y+24<=H){el.style.left=L+'px';el.style.top=y+'px';placed=true;}}if(!placed){el.style.left='2px';el.style.top=Math.max(2,H-26)+'px';}}
-   const lab=(s?s.name+': ':'')+(t==='current_time'?'current '+unitOf():T[t][0]);if(el.firstChild.textContent!==lab)el.firstChild.textContent=lab;
-   const v=fmt(val(t,s));if(el.lastChild.textContent!==v)el.lastChild.textContent=v;});}
+   if(!el){el=document.createElement('div');el.className='gwc-rmon '+T[t][1];el.dataset.k=k;el.innerHTML='<span></span><b></b>';box.appendChild(el);const H=box.clientHeight,ms=[...box.querySelectorAll('[data-var-monitor],[data-list-monitor],.gwc-rmon,.gwc-lm')].filter(m=>m!==el&&m.style.display!=='none'&&m.offsetParent);let placed=false;for(let col=0;col<4&&!placed;col++){const L=2+col*170;let y=2;ms.forEach(m=>{const ml=m.offsetLeft;if(ml>=L-8&&ml<L+160)y=Math.max(y,m.offsetTop+m.offsetHeight+4);});if(y+24<=H){el.style.left=L+'px';el.style.top=y+'px';placed=true;}}if(!placed){el.style.left='2px';el.style.top=Math.max(2,H-26)+'px';}if(P&&typeof P==='object'&&!Number.isFinite(P.x)){P.x=(parseFloat(el.style.left)||0)/KL;P.y=(parseFloat(el.style.top)||0)/KL;}}
+   if(P&&Number.isFinite(P.x)){const l=P.x*KL+'px',tt=P.y*KL+'px',tf=KL===1?'':'scale('+KL+')';if(el.style.left!==l)el.style.left=l;if(el.style.top!==tt)el.style.top=tt;if(el.style.transform!==tf){el.style.transformOrigin='0 0';el.style.transform=tf;}}el.classList.toggle('big',P?.mode==='large');
+   const lab=(s?s.name+': ':'')+(t==='current_time'?'current '+(sn==='dayofweek'?'day of week':sn||unitOf()):T[t][0]);if(el.firstChild.textContent!==lab)el.firstChild.textContent=lab;
+   const v=fmt(val(t,s,sn||unitOf()));if(el.lastChild.textContent!==v)el.lastChild.textContent=v;});}
  setInterval(rows,1000);draw.gwRunCritical=true;draw.gwIdleSlow=1000;setInterval(draw,120); /* 9 Dec 2026 (A3): once a second while the editor sleeps *//* 1 Dec: monitors keep updating while a project runs */window.GW_REPORTER_MONITORS={types:T,on,draw};})();</script>
 <style id="gw-cs-fab-room">/* (2 Nov): room under the backdrop list and the sprite tiles, so the round add buttons never cover them */
 #spritesGrid{padding-bottom:62px}
@@ -28170,7 +28217,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  function rename(old,nu,list){const e=E(),bag=list?'lists':'variables',vis=list?'listVisible':'variableVisible',loc=list?'localLists':'localVars';
   const GB=list?window.GW_VARS?.globalLists?.():window.GW_VARS?.globals?.(),isGlobal=GB?Object.prototype.hasOwnProperty.call(GB,old):!!(e[bag]&&old in e[bag]); /* e.lists / e.variables mix in the selected sprite's locals, so check the real globals */
   if(isGlobal){const T=GB||e[bag];T[nu]=T[old];delete T[old];if(e[vis]&&old in e[vis]){e[vis][nu]=e[vis][old];delete e[vis][old];}}
-  else{const s=(e.sprites||[])[e.activeSpriteIndex],L=s&&s[loc];if(L&&old in L){L[nu]=L[old];delete L[old];}} /* 8 Nov (review P2): a 'this sprite only' rename changes only the selected sprite, not other sprites with the same name */
+  else{const s=(e.sprites||[])[e.activeSpriteIndex],L=s&&s[loc];if(L&&old in L){const M=window.GW_MONITORS,ko=M?.key?.(old,s,list);L[nu]=L[old];delete L[old];if(ko)M.rekey(ko,M.key(nu,s,list),list);}} /* 8 Nov (review P2): a 'this sprite only' rename changes only the selected sprite, not other sprites with the same name */
   document.querySelectorAll('.scratch-block').forEach(b=>{if(!usesName(b,old,list))return;(window.GW?.ownParts?GW.ownParts(b).selects:[...b.querySelectorAll('.block-select')]).forEach(x=>{if(x.value!==old)return;let o=[...x.options].find(o=>o.value===old);if(o){o.value=nu;o.textContent=nu;}x.value=nu;});});
   document.querySelectorAll('[data-expr]').forEach(sl=>{try{const j=JSON.parse(sl.dataset.expr);const walk=n=>{if(!n||typeof n!=='object')return;if(n.name===old&&(list?/^list_/.test(n.type):n.type==='get_var'))n.name=nu;Object.values(n).forEach(walk);};walk(j);sl.dataset.expr=JSON.stringify(j);if('_gwRootNode' in sl&&window.GW9?.setSlotNode)GW9.setSlotNode(sl,j);}catch(err){}}); /* 22 Nov: redraw the nested chip too - it kept the old name and its stale copy came back on the next edit */
   document.querySelectorAll(list?'[data-list-monitor]':'[data-var-monitor]').forEach(m=>{const a=list?'data-list-monitor':'data-var-monitor';if(m.getAttribute(a)===old)m.setAttribute(a,nu);});
@@ -28365,14 +28412,14 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  document.addEventListener('click',e=>{if(e.target.id==='stageCanvas'&&e.target.__gwcJustDragged){e.target.__gwcJustDragged=false;e.stopImmediatePropagation();}},true);
  // ---- variable boxes: always draggable ----
  const VP={};let vd=null;
- const K=()=>{const c=by('stageCanvas');const w=c&&c.getBoundingClientRect().width;return w?w/480:1;};
+ const K=()=>{const c=by('stageCanvas');const w=c&&c.getBoundingClientRect().width;return w?w/480:1;},KL=()=>{const c=by('stageCanvas'),w=c&&c.offsetWidth;return w?w/480:1;}; /* 28 Dec 2026: KL = layout size, for placing; K = size on the screen, for the mouse */
  document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('[data-var-monitor]');if(!m||e.button)return;if(e.target.closest('input,select,button'))return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const fr=m.offsetParent||m.parentElement,fb=fr.getBoundingClientRect(),mb=m.getBoundingClientRect(),k=K();
   vd={m,n:m.getAttribute('data-var-monitor'),sx:e.clientX,sy:e.clientY,ox:(mb.left-fb.left)/k,oy:(mb.top-fb.top)/k};m.classList.add('gwc-dragging');},true);
  addEventListener('pointermove',e=>{if(!vd)return;const k=K(),w=vd.m.offsetWidth/k,h=vd.m.offsetHeight/k;
   VP[vd.n]={x:Math.max(0,Math.min(480-Math.min(w,470),vd.ox+(e.clientX-vd.sx)/k)),y:Math.max(0,Math.min(360-Math.min(h,350),vd.oy+(e.clientY-vd.sy)/k))};place(vd.m);},true);
  addEventListener('pointerup',()=>{if(!vd)return;vd.m.classList.remove('gwc-dragging');vd=null;try{G().markDirty?.();}catch(err){}},true);
- function place(m,k){const p=VP[m.getAttribute('data-var-monitor')];if(!p)return;k=k||K();const l=p.x*k+'px',t=p.y*k+'px',S=m.style;if(S.left!==l||S.getPropertyPriority('left')!=='important')S.setProperty('left',l,'important');if(S.top!==t||S.getPropertyPriority('top')!=='important')S.setProperty('top',t,'important');if(S.right!=='auto')S.setProperty('right','auto','important');}
+ function place(m,k){const p=VP[m.getAttribute('data-var-monitor')];if(!p)return;k=KL();const l=p.x*k+'px',t=p.y*k+'px',S=m.style;if(S.left!==l||S.getPropertyPriority('left')!=='important')S.setProperty('left',l,'important');if(S.top!==t||S.getPropertyPriority('top')!=='important')S.setProperty('top',t,'important');if(S.right!=='auto')S.setProperty('right','auto','important');}
  // keep them where they were put (other code re-stacks the boxes) and never let anything lock them
  setInterval(()=>{/* 7 Dec 2026: only the stage's own boxes (it searched the whole page), measured once */const box=document.getElementById('stageCanvas')?.parentElement||document;let k=0;box.querySelectorAll('[data-var-monitor],.gwc-lm,[data-list-monitor]').forEach(m=>{if(m.style.getPropertyValue('pointer-events')==='none')m.style.removeProperty('pointer-events');if(m.hasAttribute('data-var-monitor')&&VP[m.getAttribute('data-var-monitor')])place(m,k||(k=K()));});},300);
  window.GW_STAGE_DRAG={varPos:VP};})();</script>
@@ -29889,12 +29936,18 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
 (() => {
   if (window.GW_MONITORS_OFF === true || !window.GW) return;
   const GW = window.GW, E = () => window.Engine || {}, by = id => document.getElementById(id);
-  const META = {};                                     // variable name -> { mode, min, max, discrete, sprite }
+  const META = Object.create(null);                                     // variable name -> { mode, min, max, discrete, sprite }
   const K = () => { const c = by('stageCanvas'), w = c && (c.offsetWidth || c.getBoundingClientRect().width); return w ? w / 480 : 1; };   // 12 Dec 2026: layout size; a full-screen stage is already scaled by its frame
-  const meta = n => META[n] || (META[n] = { mode: 'default', min: 0, max: 100, discrete: true, sprite: null });
-  const owner = n => { const m = META[n]; if (!m || !m.sprite) return null; return (E().sprites || []).find(s => s && !s.isClone && s.name === m.sprite) || null; };
-  const value = n => { const s = owner(n); if (s && s.localVars && s.localVars[n] !== undefined) return s.localVars[n]; return E().variables ? E().variables[n] : undefined; };
-  const setValue = (n, v) => { const s = owner(n); if (s && s.localVars && s.localVars[n] !== undefined) s.localVars[n] = v; else if (E().variables) E().variables[n] = v; };
+  /* 28 Dec 2026 (bug hunt): two sprites can each have their own "hp", and each has its own box. The box of a sprite's own variable or list is
+     called name + SEP + sprite; variables for all sprites keep their plain name. */
+  const SEP = '\u0001', realName = k => { const i = String(k).indexOf(SEP); return i < 0 ? k : k.slice(0, i); }, spriteOf = k => { const i = String(k).indexOf(SEP); return i < 0 ? null : k.slice(i + 1); };
+  const baseOf = s => s && s.isClone ? ((E().sprites || []).find(x => x && !x.isClone && x.name === s.name) || s) : s;
+  function key(n, s, list) { if (String(n).includes(SEP)) return n; s = baseOf(s === undefined ? (GW.__ctxSprite || E().sprites?.[E().activeSpriteIndex]) : s); const L = s && (list ? s.localLists : s.localVars); return L && Object.hasOwn(L, n) ? n + SEP + s.name : n; }
+  const meta = n => Object.hasOwn(META, n) ? META[n] : (META[n] = { mode: 'default', min: 0, max: 100, discrete: true, sprite: spriteOf(n) });
+  const owner = n => { const q = spriteOf(n); if (q === null) return null; return (E().sprites || []).find(s => s && !s.isClone && s.name === q) || null; };
+  const globals = () => window.GW_VARS ? window.GW_VARS.globals() : (E().variables || {});
+  const value = n => { const s = owner(n), r = realName(n); if (spriteOf(n) !== null) return s && s.localVars && Object.hasOwn(s.localVars, r) ? s.localVars[r] : undefined; const G = globals(); return Object.hasOwn(G, r) ? G[r] : undefined; };
+  const setValue = (n, v) => { const s = owner(n), r = realName(n); if (s) s.localVars[r] = v; else globals()[r] = v; };
   const show = v => { const t = typeof v === 'number' ? String(Number(v.toFixed(6))) : v === true ? 'true' : v === false ? 'false' : String(v ?? ''); return t.length > 10000 ? t.slice(0, 10000) + '…' : t; }; // 9 Dec (lag challenge): only the box text is cut (32M letters froze the page)
   const VP = () => (window.GW_STAGE_DRAG && window.GW_STAGE_DRAG.varPos) || null;
   function place(el, n, k) { const P = VP(), p = P && P[n]; if (!p) return; const l = p.x * k + 'px', t = p.y * k + 'px', S = el.style;
@@ -29906,12 +29959,12 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
       el.classList.add('gwm'); el.classList.toggle('gwm-large', mode === 'large'); el.textContent = '';
       const r = document.createElement('div'), l = document.createElement('span'), v = document.createElement('span'); r.className = 'gwm-r'; l.className = 'gwm-l'; v.className = 'gwm-v'; r.append(l, v); el.append(r);
       let s = null;
-      if (mode === 'slider') { s = document.createElement('input'); s.type = 'range'; s.className = 'gwm-s'; s.setAttribute('aria-label', n + ' slider');
+      if (mode === 'slider') { s = document.createElement('input'); s.type = 'range'; s.className = 'gwm-s'; s.setAttribute('aria-label', realName(n) + ' slider');
         s.addEventListener('input', () => { const y = Number(s.value); setValue(n, y); v.textContent = show(y); if (el.__gwm) el.__gwm.val = y; try { GW.markDirty?.(); } catch (e) {} });
         el.append(s); }
       p = el.__gwm = { mode, l, v, s, lab: null, val: {}, rng: '' };
     }
-    const lab = m && m.sprite ? m.sprite + ': ' + n : n; if (p.lab !== lab) { p.l.textContent = lab; p.lab = lab; }
+    const lab = spriteOf(n) !== null ? spriteOf(n) + ': ' + realName(n) : n; if (p.lab !== lab) { p.l.textContent = lab; p.lab = lab; }
     if (p.s) { const rng = m.min + ',' + m.max + ',' + m.discrete; if (p.rng !== rng) { p.s.min = String(m.min); p.s.max = String(m.max); p.s.step = m.discrete ? '1' : '0.01'; p.rng = rng; p.val = {}; } }
     if (p.val !== x) { p.val = x; p.v.textContent = show(x); if (p.s && document.activeElement !== p.s) p.s.value = String(Number(x) || 0); }
   }
@@ -29929,45 +29982,68 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   GW.refreshVariableMonitors = refreshSoon;
   const baseEnsure = GW.ensureMonitor;
   if (typeof baseEnsure === 'function') GW.ensureMonitor = function (kind, name) { const el = baseEnsure.apply(this, arguments); cache = null; if (el && kind !== 'list') refreshSoon(); return el; };
-  let lastK = 0; setInterval(() => { const k = K(); if (k !== lastK) { lastK = k; refreshSoon(); } }, 500);   // the stage changed size
+  let lastK = 0; setInterval(() => { const k = K(); if (k !== lastK) { lastK = k; refreshSoon(); } names(); }, 500);   // the stage changed size
+  // 28 Dec 2026: a sprite got another name: its boxes go with it (they stayed on the old name, with the old value)
+  const NM = new WeakMap(), ren = (o, a, b) => { if (o && Object.hasOwn(o, a)) { o[b] = o[a]; delete o[a]; } };
+  function rekey(a, b, list) { const e = E(); if (a === b) return; if (list) { ren(e.listVisible, a, b); ren(window.GW_LIST_MONITORS?.POS, a, b); document.querySelectorAll('.gwc-lm').forEach(m => { if (m.dataset.list === a) m.remove(); }); window.GW_LIST_MONITORS?.refresh?.(true); }
+    else { ren(e.variableVisible, a, b); if (META[a]) { META[b] = META[a]; delete META[a]; META[b].sprite = spriteOf(b); } ren(VP(), a, b); document.querySelectorAll('[data-var-monitor]').forEach(m => { if (m.getAttribute('data-var-monitor') === a) m.setAttribute('data-var-monitor', b); }); refreshSoon(); } }
+  function names() { for (const s of E().sprites || []) { if (!s || s.isClone) continue; const o = NM.get(s); NM.set(s, s.name); if (o === undefined || o === s.name) continue;
+    for (const n of Object.keys(E().variableVisible || {})) if (spriteOf(n) === o) rekey(n, realName(n) + SEP + s.name); for (const n of Object.keys(E().listVisible || {})) if (spriteOf(n) === o) rekey(n, realName(n) + SEP + s.name, true);
+    const R = E().gwReporterMonitors; for (const n of Object.keys(R || {})) if (n.endsWith('@' + o) && !n.startsWith('current_time@')) ren(R, n, n.slice(0, n.length - o.length) + s.name); } }
 
+  // ---- 28 Dec 2026: the boxes of the round blocks (x position, timer, answer...) are opened and saved too; ones ZapWarp can't show are kept as they are
+  const REP = { x_position: ['motion_xposition'], y_position: ['motion_yposition'], direction: ['motion_direction'], costume_number: ['looks_costumenumbername', { NUMBER_NAME: 'number' }], costume_name: ['looks_costumenumbername', { NUMBER_NAME: 'name' }],
+    size_reporter: ['looks_size'], volume_reporter: ['sound_volume'], mouse_x: ['sensing_mousex'], mouse_y: ['sensing_mousey'], timer: ['sensing_timer'], days_since_2000: ['sensing_dayssince2000'], username: ['sensing_username'], loudness: ['sensing_loudness'],
+    answer: ['sensing_answer'], backdrop_number: ['looks_backdropnumbername', { NUMBER_NAME: 'number' }], backdrop_name: ['looks_backdropnumbername', { NUMBER_NAME: 'name' }], tempo: ['music_getTempo'] };
+  let other = [];
+  function repOf(m) { if (m.opcode === 'sensing_current') return 'current_time@' + String(m.params?.CURRENTMENU || 'YEAR').toLowerCase(); for (const t in REP) { const [op, pr] = REP[t]; if (op === m.opcode && (!pr || pr.NUMBER_NAME === (m.params?.NUMBER_NAME || 'number'))) return m.spriteName ? t + '@' + m.spriteName : t; } return null; }
+  function repOut() { const out = [], k = K(); for (const [q, v] of Object.entries(E().gwReporterMonitors || {})) { const i = q.indexOf('@'), t = i < 0 ? q : q.slice(0, i), a = i < 0 ? null : q.slice(i + 1), cur = t === 'current_time', r = cur ? ['sensing_current', { CURRENTMENU: String(a || 'year').toUpperCase() }] : REP[t]; if (!r) continue;
+      if (!cur && a !== null && !(E().sprites || []).some(s => s && !s.isClone && s.name === a)) continue;
+      const el = [...document.querySelectorAll('.gwc-rmon')].find(x => x.dataset.k === q), x = Number.isFinite(v?.x) ? v.x : el?.offsetParent ? el.offsetLeft / k : 5, y = Number.isFinite(v?.y) ? v.y : el?.offsetParent ? el.offsetTop / k : 5;
+      out.push({ id: 'gw_' + q.replace(/[^\w@-]/g, '_'), mode: v?.mode || 'default', opcode: r[0], params: { ...(r[1] || {}) }, spriteName: cur ? null : a, value: '', width: 0, height: 0, x: Math.round(x), y: Math.round(y), visible: true, sliderMin: 0, sliderMax: 100, isDiscrete: true }); }
+    return out.concat(other.filter(m => !m.spriteName || (E().sprites || []).some(s => s && s.name === m.spriteName))); }
   // ---- a project's saved boxes (called by the .sb3 import, before its sprites are made)
   function fromProject(list) {
     for (const k in META) delete META[k];
     const P = VP(), L = window.GW_LIST_MONITORS && window.GW_LIST_MONITORS.POS, e = E(), shown = [];
     if (P) for (const k in P) delete P[k];
     if (L) for (const k in L) delete L[k];
+    document.querySelectorAll('[data-var-monitor],.gwc-lm,.gwc-rmon').forEach(m => m.remove()); // 28 Dec 2026: the last project's boxes do not lend this one their places
+    const R = e.gwReporterMonitors = {}; other = [];
     for (const m of list || []) {
-      const n = m && m.params && (m.params.VARIABLE ?? m.params.LIST); if (n == null) continue;
-      const x = Number(m.x), y = Number(m.y), xy = Number.isFinite(x) && Number.isFinite(y);
+      let n = m && m.params && (m.params.VARIABLE ?? m.params.LIST);
+      if (m && m.opcode !== 'data_variable' && m.opcode !== 'data_listcontents') { const t = repOf(m); if (!t) { other.push(m); continue; } if (!m.visible) continue; const ok = m.x != null && m.y != null && Number.isFinite(+m.x) && Number.isFinite(+m.y); R[t] = { mode: m.mode === 'large' ? 'large' : 'default', ...(ok ? { x: +m.x, y: +m.y } : {}) }; continue; }
+      if (n == null) continue; if (m.spriteName) n += SEP + m.spriteName;
+      const x = Number(m.x), y = Number(m.y), xy = m.x != null && m.y != null && Number.isFinite(x) && Number.isFinite(y);
       if (m.opcode === 'data_variable') {
-        const mm = meta(n); mm.mode = m.mode === 'large' ? 'large' : m.mode === 'slider' ? 'slider' : 'default'; mm.sprite = m.spriteName || null;
+        const mm = meta(n); mm.mode = m.mode === 'large' ? 'large' : m.mode === 'slider' ? 'slider' : 'default'; 
         if (m.sliderMin !== null && m.sliderMin !== undefined && Number.isFinite(+m.sliderMin)) mm.min = +m.sliderMin;
         if (m.sliderMax !== null && m.sliderMax !== undefined && Number.isFinite(+m.sliderMax)) mm.max = +m.sliderMax;
         mm.discrete = m.isDiscrete !== false;
         if (P && xy) P[n] = { x, y };
-        if (mm.sprite && e.variableVisible) e.variableVisible[n] = !!m.visible;
+        if (e.variableVisible) e.variableVisible[n] = !!m.visible;
         if (m.visible) shown.push(n);
-      } else if (m.opcode === 'data_listcontents' && L && xy) L[n] = { x, y, w: +m.width > 0 ? +m.width : 100, h: +m.height > 0 ? +m.height : 170 };
+      } else if (e.listVisible) { e.listVisible[n] = !!m.visible; if (L && xy && (m.visible || +m.width > 0)) L[n] = { x, y, w: +m.width > 0 ? +m.width : 100, h: +m.height > 0 ? +m.height : 200 }; }
     }
     cache = null;
     const showAll = () => { for (const n of shown) { try { GW.ensureMonitor('var', n); } catch (err) {} } refreshSoon(); };
-    showAll(); setTimeout(showAll, 400); setTimeout(showAll, 1500);   // again once the sprites (their own variables) exist
+    window.GW_LIST_MONITORS?.refresh?.(true); showAll(); setTimeout(showAll, 400); setTimeout(showAll, 1500);   // again once the sprites (their own variables) exist
   }
   // ---- saving: the boxes as Scratch keeps them (used by the .sb3 / .gb3 export)
   function toProject({ GV, GL, E: e, vid, lid }) {
     const P = VP() || {}, L = (window.GW_LIST_MONITORS && window.GW_LIST_MONITORS.POS) || {}, out = [], k = K();
-    const names = new Set([...Object.keys(META), ...Object.keys(GV || {}).filter(n => e.variableVisible?.[n])]);
+    const names = new Set([...Object.keys(META), ...Object.keys(e.variableVisible || {}).filter(n => e.variableVisible[n])]);
     for (const n of names) {
-      if (!(n in (GV || {})) && !owner(n)) continue;                 // a variable that is gone
+      if (value(n) === undefined) continue;                 // a variable that is gone
       const m = META[n] || { mode: 'default', min: 0, max: 100, discrete: true, sprite: null };
       let p = P[n]; if (!p) { const el = document.querySelector(`[data-var-monitor="${CSS.escape(n)}"]`); p = el && el.offsetParent ? { x: el.offsetLeft / k, y: el.offsetTop / k } : { x: 5, y: 5 }; }
-      out.push({ id: vid(n), mode: m.mode, opcode: 'data_variable', params: { VARIABLE: n }, spriteName: m.sprite || null, value: value(n) ?? 0, width: 0, height: 0,
+      out.push({ id: vid(realName(n)), mode: m.mode, opcode: 'data_variable', params: { VARIABLE: realName(n) }, spriteName: spriteOf(n), value: value(n) ?? 0, width: 0, height: 0,
         x: Math.round(p.x), y: Math.round(p.y), visible: e.variableVisible?.[n] !== false && (n in META ? !!e.variableVisible?.[n] : true), sliderMin: m.min, sliderMax: m.max, isDiscrete: m.discrete });
     }
-    for (const n of Object.keys(GL || {})) { const q = L[n], vis = e.listVisible?.[n] === true; if (!q && !vis) continue; const r = q || { x: 5, y: 5, w: 100, h: 170 };
-      out.push({ id: lid(n), mode: 'list', opcode: 'data_listcontents', params: { LIST: n }, spriteName: null, value: [], width: Math.round(r.w || 100), height: Math.round(r.h || 170), x: Math.round(r.x), y: Math.round(r.y), visible: vis }); }
-    return out;
+    const own = (e.sprites || []).filter(s => s && !s.isClone).flatMap(s => Object.keys(s.localLists || {}).map(n => n + SEP + s.name));
+    for (const n of [...Object.keys(GL || {}), ...own]) { const q = L[n], vis = e.listVisible?.[n] === true; if (!q && !vis) continue; const r = q || { x: 5, y: 5, w: 100, h: 170 };
+      out.push({ id: lid(realName(n)), mode: 'list', opcode: 'data_listcontents', params: { LIST: realName(n) }, spriteName: spriteOf(n), value: [], width: Math.round(r.w || 100), height: Math.round(r.h || 170), x: Math.round(r.x), y: Math.round(r.y), visible: vis }); }
+    return out.concat(repOut());
   }
   // ---- right-click a variable box
   const mk = (tag, cls, txt) => { const d = document.createElement(tag); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; };
@@ -29975,7 +30051,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   function openAt(root, x, y) { root.style.left = Math.max(4, Math.min(x, innerWidth - 300)) + 'px'; root.style.top = Math.max(4, Math.min(y, innerHeight - 300)) + 'px'; document.body.append(root); root.querySelector('button,input')?.focus(); }
   function menu(x, y, n) {
     closeMenu(); const m = meta(n), root = mk('div', 'gw16-menu gwm-menu'); root.setAttribute('role', 'menu'); root.setAttribute('aria-label', 'Variable box');
-    root.append(mk('div', 'gw16-sec', m.sprite ? m.sprite + ': ' + n : n));
+    root.append(mk('div', 'gw16-sec', spriteOf(n) !== null ? spriteOf(n) + ': ' + realName(n) : n));
     const item = (icon, label, on, fn) => { const b = mk('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.append(mk('i', 'fa-solid ' + icon), mk('span', null, label));
       b.addEventListener('click', () => { closeMenu(); fn(); try { GW.markDirty?.(); } catch (e) {} }); root.append(b); };
     item('fa-font', 'Normal readout', m.mode === 'default', () => { m.mode = 'default'; refreshSoon(); });
@@ -30000,7 +30076,7 @@ body.gwc-stage-sel #sec-motion > *:not(.gw9-cat-title):not(:first-child):not(#gw
   addEventListener('contextmenu', ev => { const el = ev.target.closest?.('[data-var-monitor]'); if (!el) return; ev.preventDefault(); ev.stopImmediatePropagation(); menu(ev.clientX, ev.clientY, el.getAttribute('data-var-monitor')); }, true);
   addEventListener('pointerdown', ev => { if (!ev.target.closest?.('.gwm-menu')) closeMenu(); }, true);
   addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMenu(); }, true);
-  window.GW_MONITORS = { fromProject, toProject, meta: META, refresh: refreshSoon };
+  window.GW_MONITORS = { fromProject, toProject, meta: META, refresh: refreshSoon, key, rekey, realName, spriteOf };
   refreshSoon();
 })();
 </script>
