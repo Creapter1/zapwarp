@@ -606,7 +606,7 @@
 "⚠ Dangerous only": "⚠ Nur gefährliche",
 "✓ Safe only": "✓ Nur sichere",
 "Drag a block here": "Zieh einen Block hierher",
-"Snap blocks together to wire up your sprite": "Steck Blöcke zusammen, damit deine Figur etwas tut",
+"Snap blocks together to wire up your sprite": "Steck Blöcke für deine Figur zusammen",
 "Camera": "Kamera",
 "Paint new costume": "Neues Kostüm malen",
 "Play the costumes": "Kostüme abspielen",
@@ -652,6 +652,9 @@
 "Kept only the selected part.": "Nur der ausgewählte Teil ist geblieben.",
 "Copied the selected part.": "Der ausgewählte Teil wurde kopiert.",
 "Pasted over the selected part.": "Über dem ausgewählten Teil eingefügt.",
-"Pasted at the end of the sound.": "Am Ende des Klangs eingefügt."
+"Pasted at the end of the sound.": "Am Ende des Klangs eingefügt.",
+"Resume": "Weiter",
+"Click Motion on the left to see the blocks.": "Klicke links auf Bewegung, um die Blöcke zu sehen.",
+"Save {0}.sb3": "{0}.sb3 speichern"
 }
 }

@@ -27192,7 +27192,7 @@ body.gw8-running:not(.gw-calm) #workspaceCanvas .scratch-block.block-c-shape.gw8
     const topZoom = by('gwWorkspaceZoomV15')?.closest('label'); if (topZoom) topZoom.style.setProperty('display', 'none', 'important');
     // Clean Up now really tidies blocks into columns
     const oldClean = by('gwCleanBlocksV15');
-    if (oldClean && oldClean.dataset.gw16 !== '1') { const b = oldClean.cloneNode(true); b.dataset.gw16 = '1'; oldClean.replaceWith(b); b.addEventListener('click', cleanUpPlus); }
+    if (oldClean && oldClean.dataset.gw16 !== '1') { const b = oldClean.cloneNode(true); b.dataset.gw16 = '1'; { const t = [...b.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim()).pop(); if (t) t.nodeValue = ' Clean Up'; } /* 28 Dec 2026: the English word, or the first language stayed on it for good */ oldClean.replaceWith(b); b.addEventListener('click', cleanUpPlus); }
     addBlockContextItems();
     const lab = by('gwWorkspaceZoomLabelV15');
     if (lab && !lab.__gw16) { lab.__gw16 = true; lab.style.cursor = 'pointer'; lab.title = 'Click to reset the zoom to 100%'; lab.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); try { window.GW_V1590_SETTINGS?.setZoom?.(1); } catch {} }); }
@@ -27334,8 +27334,8 @@ window.GW_SELECT_SEARCH={open,close};})();
   row.innerHTML='<span><b>Fit the app to the window</b><small>A smaller window zooms the whole app out, so nothing is cut off. Off = normal size (you may need to scroll).</small></span>';row.prepend(c);wrap.appendChild(row);},900);})();</script>
 <script id="gw-cs-narrow-small-stage">/* (2 Nov, owner compared with TurboWarp at half screen): when the window is narrow, the stage switches to Small
    by itself (the code area gets the room, like TurboWarp), unless you picked a stage size yourself. */
-(()=>{const btn=t=>[...document.querySelectorAll('.gw154-stage-btn,button')].find(b=>b.offsetParent&&b.textContent.trim()===t);let picked=null;try{picked=localStorage.getItem('gw-stage-pick');}catch(e){}
- document.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target.closest&&e.target.closest('button');if(b&&/^(Small|Normal|Large)$/.test(b.textContent.trim())&&b.closest('#gwStageDock')){picked=b.textContent.trim();try{localStorage.setItem('gw-stage-pick',picked);}catch(err){}}},true);
+(()=>{const VIEW={compact:'Small',regular:'Normal',large:'Large'},btn=t=>[...document.querySelectorAll('[data-gw154-stage-view]')].find(b=>b.offsetParent&&VIEW[b.dataset.gw154StageView]===t);/* 28 Dec 2026: by its kind, not its words, so they can be translated */let picked=null;try{picked=localStorage.getItem('gw-stage-pick');}catch(e){}
+ document.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target.closest&&e.target.closest('button');if(b&&VIEW[b.dataset.gw154StageView]&&b.closest('#gwStageDock')){picked=VIEW[b.dataset.gw154StageView];try{localStorage.setItem('gw-stage-pick',picked);}catch(err){}}},true);
  let last='';const fit=()=>{if(picked||document.fullscreenElement)return;const want=innerWidth<1100?'Small':'Normal';if(want===last)return;const b=btn(want);if(!b)return;last=want;b.click();};
  setTimeout(fit,2500);let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,250);});})();</script>
 <style id="gw-cs-zebra-css">/* nested round/hexagon blocks: clear edge + darker shade when inside a block of the same colour (like TurboWarp) */
@@ -27479,7 +27479,7 @@ body.gwc-picking #stageCanvas{cursor:crosshair !important;outline:3px solid #4ad
   #gwCategoryRail{padding-bottom:0!important}
 }
 /* UX3: the empty code area said "Drag a block here" while the block list was hidden - no block to drag */
-body.gwc-pal-hidden #gw4970CodeEmpty::after{content:'Click Motion on the left to see the blocks.';max-width:300px;font-size:13px;line-height:1.35}
+body.gwc-pal-hidden #gw4970CodeEmpty::after{content:var(--gw-empty-say,'Click Motion on the left to see the blocks.');max-width:300px;font-size:13px;line-height:1.35}
 </style>
 <script id="gw-ux-1210">/* 10 Dec (ux): the guided tours get menu items (More -> Help & info) */
 (() => {
@@ -28644,6 +28644,10 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
     if (e.key === 'Tab' && i < 0 && open === more && document.activeElement !== by('extra-menu-trigger')) return;
     e.preventDefault(); e.stopPropagation(); f[e.key === 'Home' ? 0 : e.key === 'End' ? f.length - 1 : i < 0 ? (up ? f.length - 1 : 0) : (i + (up ? -1 : 1) + f.length) % f.length].focus();
   }, true);
+  // the help picture of an empty code area speaks your language too (it lies in the code area, where nothing is translated)
+  let sayIn = 'en'; const EN = new WeakMap(); setInterval(() => { const I = window.GW_I18N, c = I?.current?.() || 'en', box = by('gw4970CodeEmpty'); if (c === 'en' && sayIn === 'en') return; if (!box) return; if (c !== 'en' && !I.pack?.()) return; sayIn = c;
+    const w = 'Click Motion on the left to see the blocks.', t = I.t(w), r = document.documentElement; if (t !== w) r.style.setProperty('--gw-empty-say', JSON.stringify(t)); else r.style.removeProperty('--gw-empty-say');
+    const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const k = EN.get(n) || n.nodeValue; if (!k.trim()) continue; EN.set(n, k); const v = c === 'en' ? k : I.t(k.trim()); if (n.nodeValue !== v) n.nodeValue = v; } }, 1500);
   // the category bar shows which blocks you scrolled to
   let scT = 0; document.addEventListener('scroll', e => { const p = e.target; if (!p?.querySelector || !by('paletteBlocks') || !p.contains?.(by('paletteBlocks')) || p === document) return; clearTimeout(scT); scT = setTimeout(() => {
     if (document.body.classList.contains('gwc-pal-hidden') || !document.querySelector('#gwCategoryRail .gwc-pal-on')) return; const top = p.getBoundingClientRect().top + 60; let now = null;
@@ -28899,7 +28903,7 @@ let t=0;document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='gwCos
  const originals=()=>{const e=E();if(!e)return[];const o=(G()?.drawOrder?G().drawOrder():e.sprites).filter(s=>s&&!s.isClone&&!s.stageProxy);return o;};
  const clones=s=>(E().sprites||[]).filter(x=>x&&x.isClone&&(x.cloneRoot||x.cloneOf)===s||x&&x.isClone&&x.cloneRoot===s).length;
  const toast=m=>{try{G()?.toast?.(m);}catch(e){}};
- function header(){const sp=[...document.querySelectorAll('#panelSprites span')].find(x=>/^\s*your sprites\s*$/i.test(x.textContent));return sp?sp.parentElement:null;}
+ function header(){const sp=[...document.querySelectorAll('#panelSprites span')].find(x=>/^\s*your sprites\s*$/i.test(x.textContent)||x.dataset.gwYs);if(sp)sp.dataset.gwYs='1';return sp?sp.parentElement:null;}
  function ensure(){const hd=header(),panel=by('panelSprites');if(!hd||!panel)return false;
   if(!by('gwcLayoutBtn')){const b=document.createElement('button');b.type='button';b.id='gwcLayoutBtn';b.innerHTML='<i class="fa-solid fa-layer-group" aria-hidden="true"></i> Layout';b.title='Layout: see which sprite is in front (highest number) and which is at the back (1). Drag to change it.';
    b.onclick=()=>{on=!on;try{localStorage.setItem('gwc-layout',on?'on':'off');}catch(e){}paint(true);};const sp=hd.firstElementChild;(sp||hd).after?sp.after(b):hd.appendChild(b);}
@@ -30902,7 +30906,7 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
       if (px < 9) { s.style.setProperty('max-width', '100%'); s.style.setProperty('overflow-wrap', 'anywhere'); } }); };
   let raf = 0;
   const check = () => { raf = 0;
-    fitAll([document.getElementById('gw154StageToolbar'), document.querySelector('#gwStageDock .gw154-sprite-info-grid')], wide);
+    fitAll([document.getElementById('gw154StageToolbar')], wide); fitAll([document.querySelector('#gwStageDock .gw154-sprite-info-grid')], el => wide(el) || [...el.querySelectorAll('input')].some(i => shown(i) && i.clientWidth < 48)); // 28 Dec 2026: "90" was shown as "9" in Vietnamese
     const M = document.getElementById('gwpeMode'); watchEl(M, true); fitAll([M], tall, [...LV, 'gw-fit-t3']);
     railFit(); };
   const ask = () => { if (!raf) raf = requestAnimationFrame(check); };
@@ -30911,7 +30915,7 @@ body:not(.gw-song-plain) #gwArrNeedle::before{display:none} /* the old red arrow
     '#gwStageDock #gw154StageToolbar.gw-fit-t1 .gw154-tool-group{gap:2px!important}' +
     '#gwStageDock #gw154StageToolbar.gw-fit-t1 .gw154-stage-btn{padding-left:5px!important;padding-right:5px!important}' +
     '#gwStageDock #gw154StageToolbar.gw-fit-t2 .gw154-stage-btn{padding-left:3px!important;padding-right:3px!important;letter-spacing:0!important}' +
-    '#gwStageDock .gw154-sprite-info-grid.gw-fit-t1 label{letter-spacing:0!important}' +
+    '#gwStageDock .gw154-sprite-info-grid.gw-fit-t1 > *,#gwStageDock .gw154-sprite-info-grid.gw-fit-t1 #gwsiEyes{gap:3px!important}#gwStageDock #panelSprites .gw154-sprite-info-grid.gw-fit-t1 :is(label,#gwsiEyes > :first-child):not(:has(button,input)){letter-spacing:0!important;font-size:10px!important;max-width:64px;white-space:normal!important;overflow-wrap:anywhere;line-height:1.05!important}' + // 28 Dec 2026: long words on two lines first (a third row pushed the sprites off the screen in German)
     '#gwStageDock .gw154-sprite-info-grid.gw-fit-t2 > *{grid-column:span 6!important}' +
     '#gwpeMode.gw-fit-t1{gap:2px!important;padding-left:3px!important;padding-right:3px!important}' +
     '#gwpeMode.gw-fit-t1 .gwpe-lb{min-width:0!important;padding-left:3px!important;padding-right:3px!important;letter-spacing:-.2px}' +

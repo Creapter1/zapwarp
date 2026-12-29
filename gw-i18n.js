@@ -16,7 +16,7 @@
   'use strict';
   if (window.GW_I18N) return;
   const KEY = 'gwarp-language', HOME = 'https://playzapwarp.com/languages/';
-  const PACKS = '20261227'; // version of the language files; tools/i18n/build.py writes it, a new value downloads them again
+  const PACKS = '20261228'; // version of the language files; tools/i18n/build.py writes it, a new value downloads them again
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} } };
   let code = (store.get(KEY) || 'en').toLowerCase();
   let pack = null; // the language file in use (null = English)
@@ -78,8 +78,7 @@
     'option:not([value])'].join(','); // 15 Dec 2026: an option with no value uses its text as its value (the Song maker's instrument pickers); translating it changed what was picked
   // words other parts of the app look for by their English text: changing them would break those parts, so they stay English
   const KEEP = [
-    ['#gwStageDock', /^(Small|Normal|Large|Stage)$/], ['.gw154-section-label', /^Stage$/], ['#panelSprites', /^your sprites$/i],
-    ['#extra-apps-dropdown .extra-menu-section', /./], ['#extra-apps-dropdown', /^(File|Not saved to a file yet)$/, 'button'],
+        ['#extra-apps-dropdown .extra-menu-section', /./], ['#extra-apps-dropdown', /^(File|Not saved to a file yet)$/, 'button'],
     ['#gwSndRecordBtn', /^Record$/], ['#gwCosPlayBtn', /./], ['#gw12DangerDlg .gw8-dlg-foot', /anyway/],
     ['[role="dialog"]', /^(Extensions|Add blocks|Built in|Added ✓|Pen|Safe|Tilemap & Behaviors)$/]];
   const skipEl = el => !!el.closest(SKIP);

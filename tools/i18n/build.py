@@ -16,6 +16,8 @@ OUT = os.path.join(ROOT, 'languages')
 # words that are the same in every language (names, units): not counted as missing
 SAME = re.compile(r'^(ZapWarp|G-Spark|G-Warp|Scratch|TurboWarp|PenguinMod|Gandi IDE|GitHub|HQ|FPS|OK|px|Beta v[\d.]+|v[\d.]+|[\d\s.,:%×x+−-]+( ?(FPS|Hz|%|px|BPM))?|https?://\S+|\S+@\S+|[A-G][#♯b♭]?\d?)$')
 NEAR = {'es': 'es-419', 'pt': 'pt-br'}  # Spanish (Spain) and Portuguese (Portugal) borrow the Latin American / Brazilian words they lack
+# two words that came out the same, so two buttons looked alike (28 Dec 2026): the doubtful one stays English
+DROP = {'bew': ['Undo'], 'rw': ['Undo', 'Copy', 'Paste'], 'tn': ['Delete']}
 SPEAKERS = {'es': 47e6, 'es-419': 420e6, 'pt': 35e6, 'pt-br': 215e6, 'zh-cn': 1200e6, 'zh-tw': 40e6, 'ja-hira': 1}  # Scratch's regional ones
 
 def load(p, default=None):
@@ -47,6 +49,7 @@ def main():
             if isinstance(v, str) and v.strip() and v != k and k not in ui: ui[k] = v
         for k, v in (hand.get('ui') or {}).items():
             if isinstance(v, str) and v.strip() and v != k: ui[k] = v
+        for k in DROP.get(code, ()): ui.pop(k, None)
         pat = {k: v for k, v in ui.items() if '{0}' in k}
         ui = {k: v for k, v in ui.items() if '{0}' not in k}
         rows = dict(tp['blocks'].get(code, {}))
